@@ -164,7 +164,7 @@ G.setBudgets=club=>{
 };
 
 // ---- Nýr leikur ----
-G.newGame=({country,tier,clubIndex,manager,seed})=>{
+G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G.seedRng(seed||(Date.now()%2147483647));pid=1;
  G._userCountry=country;
  const S={v:2,seed0:G.rngState(),day:G.day(2026,1,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
@@ -202,7 +202,7 @@ G.newGame=({country,tier,clubIndex,manager,seed})=>{
  G.autoLineup(me);
  G.boardSetup(me);
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:me.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(me.target),tb:G.money(me.tbud),wb:G.money(me.wbud)})});
- G.save();return S
+ if(!preview)G.save();return S
 };
 // Lítill heimur fyrir Vinadeild: aðeins ein deild (sama aðferð og í venjulegum leik)
 G.makeMiniWorld=({country,tier,seed})=>{

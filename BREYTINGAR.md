@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.14 – Vinadeild án innskráningar
+- Nýtt: **Spila beint við vini**. Einn er gestgjafi („Vera gestgjafi á þessari tölvu“) og fær 6 stafa kóða. Vinir skrifa kóðann (eða opna boðshlekk) og velja sér lið. Engin innskráning, virkar líka á GitHub-síðunni.
+- Deildin geymist í vafra gestgjafans og heldur áfram eftir endurhleðslu með sama kóða. Gestgjafinn þarf að vera með leikinn opinn á meðan spilað er.
+- Lagfært: ef farið var inn á „Veldu þitt fyrsta starf“ og síðan endurhlaðin byrjaði ferill sjálfkrafa með fyrsta liðinu.
+
 ## 2.13 – Vinadeild (spilað á netinu með vinum)
 - Nýtt: **Vinadeild**. Einn stofnar deild (t.d. Besta deild), hver vinur velur sér laust lið og allir stýra sínu liði í sömu deildinni.
 - Hver stillir upp sínu liði (Leikkerfi/Hópur) og ýtir á **Tilbúinn**. Þegar allir eru tilbúnir er umferðin spiluð sjálfkrafa og úrslit, tafla, mörk og maður leiksins birtast hjá öllum.

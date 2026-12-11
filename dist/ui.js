@@ -337,7 +337,7 @@ function renderNew(){
  $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>Á vallarsíðunni</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
  const st=UI.newState=UI.newState||{country:'eng',tier:0,club:null,name:''};
  const c=G.country(st.country);
- if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,seed:UI.seed||(UI.seed=Math.floor(Math.random()*1e9))});UI.preview.S=G.S;G.S=null}
+ if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=Math.floor(Math.random()*1e9))});UI.preview.S=G.S;G.S=null}
  const PS=UI.preview.S,lg=PS.leagues.find(l=>l.country===st.country&&l.tier===st.tier);
  const prev=G.S;G.S=PS;
  const clubs=lg.clubs.map(id=>PS.clubs[id]).sort((a,b)=>G.clubStrength(b.id)-G.clubStrength(a.id));const started=lg.clubs.some(id=>(lg.table[id]||{}).p>0);

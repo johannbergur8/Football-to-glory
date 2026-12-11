@@ -23,12 +23,45 @@ G.netInit=async()=>{
   if(!db){NET.status='nodb';return}
   if(!user){NET.status='nouser';return}
   NET.me=await user.id();if(!NET.me){NET.status='nouser';return}
-  NET.status='on';
-  if(NET.unsubL)try{NET.unsubL()}catch{}
-  NET.unsubL=db.collection('leagues').onSnapshot(snap=>{NET.leagues=snap.docs.map(d=>({id:d.id,...d.data()}));resolveNames(NET.leagues.flatMap(l=>Object.values(l.clubOwners||{})));if(G.UI&&G.UI.view==='net')G.render()},()=>{});
+  NET.mode='claude';goOn();
  }catch(e){NET.status='nodb'}
- finally{if(G.UI&&G.UI.view==='net')G.render()}
+ finally{
+  if(NET.status!=='on'){ // ekki á claude.ai: halda áfram beinni tengingu ef hún var í gangi
+   let m=null;try{m=localStorage.getItem('vs2p2pmode')}catch{}
+   const q=new URLSearchParams(location.search).get('deild');
+   if(q&&G.p2pName())p2p('join',q);else if(m==='host'&&G.p2pName())p2p('host');else if(m&&m.startsWith('join:')&&G.p2pName())p2p('join',m.slice(5));
+  }
+  if(G.UI&&G.UI.view==='net')G.render()}
 };
+function goOn(){
+ NET.status='on';
+ if(NET.unsubL)try{NET.unsubL()}catch{}
+ NET.unsubL=NET.db.collection('leagues').onSnapshot(snap=>{NET.leagues=snap.docs.map(d=>({id:d.id,...d.data()}));resolveNames(NET.leagues.flatMap(l=>[l.host,...Object.values(l.clubOwners||{})]));if(G.UI&&G.UI.view==='net')G.render()},()=>{});
+}
+// ---- Bein tenging á milli tölva (án innskráningar) ----
+async function p2p(kind,code){
+ if(!G.p2pHost){G.toast(t('Could not connect.'));return}
+ NET.p2pBusy=true;NET.p2pErr='';G.UI.view==='net'&&G.render();
+ try{
+  const onStatus=(s,v)=>{if(s==='peers')NET.p2pPeers=v;if(s==='closed'){NET.status='lost';if(NET.active)G.netLeave();}G.UI.view==='net'&&G.render()};
+  const h=kind==='host'?await G.p2pHost(null,onStatus):await G.p2pJoin(code,onStatus);
+  if(NET.p2p)NET.p2p.close();NET.p2p=h;NET.db=h.db;NET.user=h.user;NET.me=await h.user.id();NET.mode='p2p';
+  try{localStorage.setItem('vs2p2pmode',kind==='host'?'host':'join:'+h.code)}catch{}
+  await h.db.doc('names/'+NET.me).set({name:G.p2pName()||t('A friend')});
+  goOn();
+ }catch(e){NET.p2pErr=kind==='host'?t('Could not start the league on this computer. Check your internet connection and try again.'):t('Could not reach that code. Check the code and that the host has the game open.')}
+ NET.p2pBusy=false;if(G.UI.view==='net')G.render()
+}
+function p2pOff(){try{localStorage.removeItem('vs2p2pmode')}catch{};if(NET.active)G.netLeave();if(NET.p2p)NET.p2p.close();NET.p2p=null;NET.db=null;NET.status='p2p';NET.leagues=[];G.render()}
+function p2pCard(){
+ const busy=NET.p2pBusy;
+ return `<div class="card"><h2>${t('Play directly with friends')}</h2><div class="small mut">${t('No sign-in needed. One of you hosts the league on their computer; the others join with a code. The host needs to have the game open while you play.')}</div>
+ <label class="small">${t('Your name')}<input id="p2pName" maxlength="30" value="${esc(G.p2pName())}" placeholder="${t('Manager')}"></label>
+ <div class="row"><button class="pri" data-act="nethost" ${busy?'disabled':''}>${t('Host a league on this computer')}</button></div>
+ <label class="small">${t('Code from a friend')}<input id="p2pCode" maxlength="8" style="text-transform:uppercase" placeholder="ABC123"></label>
+ <div class="row"><button data-act="netjoincode" ${busy?'disabled':''}>${t('Join')}</button></div>
+ ${busy?`<div class="small mut">${t('Connecting…')}</div>`:''}${NET.p2pErr?`<div class="banner">${esc(NET.p2pErr)}</div>`:''}</div>`
+}
 async function resolveNames(ids){
  const u=NET.user;if(!u||!ids.length)return;
  try{const ps=await u.profiles([...new Set(ids)]);for(const id in ps)NET.names[id]=ps[id]&&ps[id].name||'';if(G.UI&&G.UI.view==='net')G.render()}catch{}
@@ -202,6 +235,7 @@ function lobby(){
  const st=NET.status;
  const back=G.S?'':`<button data-act="netback">${t('Back')}</button>`;
  if(st==='loading')return `<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div><div class="small mut">${t('Connecting…')}</div></div>`;
+ if(st!=='on'&&(st==='noclaude'||st==='p2p'||st==='lost'||NET.p2pBusy||NET.p2pErr||st==='nodb'||st==='nouser'||st==='slow'))return `<div class="grid g2">${p2pCard()}<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div>${st==='slow'?`<p>${t('Still connecting… This usually means you are not signed in to claude.ai in this browser. Sign in (the Sign in button at the top of the page), then reload the page.')}</p>`:''}${st==='lost'?`<div class="banner">${t('The connection to the host was lost. The host needs to have the game open.')}</div>`:''}<p class="small mut">${t('With a claude.ai account you can also play without anyone hosting: open the game through its claude.ai link while signed in.')}</p></div></div>`;
  if(st!=='on'){const why=st==='slow'?t('Still connecting… This usually means you are not signed in to claude.ai in this browser. Sign in (the Sign in button at the top of the page), then reload the page.'):st==='noclaude'?t('This page is not running inside claude.ai (for example a copy on GitHub or a local file). Open the game through its claude.ai link.'):st==='nouser'?t('Could not tell who you are. Make sure you are signed in to claude.ai.'):t('The shared database did not answer. Make sure you are signed in to claude.ai and reload the page. If the page was open before the update, reload it.');
   return `<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div><p>${why}</p>${st==='noclaude'?`<div class="row"><button class="pri" data-act="netclaude">${t('Open the game on claude.ai')}</button></div>`:''}<p class="small mut">${t('To play with friends, the owner of the game shares it with each friend on claude.ai (Share, as a contributor so they can save).')}</p><div class="row"><button class="pri" data-act="netretry">${t('Try again')}</button></div></div>`}
  const mine=NET.leagues.filter(l=>l.host===NET.me||Object.values(l.clubOwners||{}).includes(NET.me));
@@ -209,7 +243,8 @@ function lobby(){
  const card=l=>{const n=l.nClubs||12,taken=Object.keys(l.clubOwners||{}).length;return `<div class="pcard"><b>${esc(l.name)}</b><div class="small mut">${esc(l.leagueName||'')} · ${t('Season')} ${l.season} · ${t('Round')} ${Math.min(l.round,l.total)}/${l.total} · ${taken}/${n} ${t('managers')}</div>
   <div class="small">${t('Host')}: ${esc(nameOf(l.host))}</div><div class="row"><button class="pri" data-act="netopen:${l.id}">${t('Open')}</button></div></div>`};
  const C=G.COUNTRIES;
- return `<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${G.S?'':`<button data-act="netback">${t('Back')}</button>`}</div><div class="small mut">${t('Everyone manages a club in the same league. The round is played as soon as everyone has pressed Ready.')}</div>
+ const p2pBar=NET.mode==='p2p'&&NET.p2p?`<div class="banner">${NET.p2p.host?`${t('You are hosting. Code for friends')}: <b style="font-size:1.3em;letter-spacing:.12em">${esc(NET.p2p.code)}</b> · ${t('{n} connected',{n:NET.p2pPeers||0})}<div class="small">${t('Keep the game open while you play.')}</div>`:`${t('Connected to code')} <b>${esc(NET.p2p.code)}</b>`} <button class="small" data-act="netcopy">${t('Copy invite link')}</button> <button class="small ghost" data-act="netoff">${t('Disconnect')}</button></div>`:'';
+ return `${p2pBar}<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${G.S?'':`<button data-act="netback">${t('Back')}</button>`}</div><div class="small mut">${t('Everyone manages a club in the same league. The round is played as soon as everyone has pressed Ready.')}</div>
  <h3>${t('Your leagues')}</h3><div class="press">${mine.map(card).join('')||`<div class="empty">${t('None yet.')}</div>`}</div>
  <h3>${t('Other leagues')}</h3><div class="press">${others.map(card).join('')||`<div class="empty">${t('None yet.')}</div>`}</div></div>
  <div class="card"><h2>${t('Create a league')}</h2>
@@ -232,13 +267,13 @@ function room(){
  const rows=G.standings(lg);
  const last=(L.results||[]).filter(x=>x.r===L.lastRound);
  const host=isHost();
- return `<div class="grid g2"><div style="display:flex;flex-direction:column;gap:16px"><div class="card"><div class="row sp"><div><div class="k">${esc(lg.name)} · ${t('Season')} ${L.season}</div><h2>${esc(L.name)}</h2></div><button data-act="netleave">${G._career?t('Back to my career'):t('Back')}</button></div>
+ return `${NET.mode==='p2p'&&NET.p2p&&NET.p2p.host?`<div class="banner">${t('You are hosting. Code for friends')}: <b style="letter-spacing:.12em">${esc(NET.p2p.code)}</b> · ${t('{n} connected',{n:NET.p2pPeers||0})} · ${t('Keep the game open while you play.')}</div>`:''}<div class="grid g2"><div style="display:flex;flex-direction:column;gap:16px"><div class="card"><div class="row sp"><div><div class="k">${esc(lg.name)} · ${t('Season')} ${L.season}</div><h2>${esc(L.name)}</h2></div><button data-act="netleave">${G._career?t('Back to my career'):t('Back')}</button></div>
  ${L.status==='done'?`<div class="banner">${t('The season is over! Champions')}: <b>${esc(nameClub(rows[0].id))}</b></div>`:`<div class="k">${t('Round')} ${L.round}/${L.total}</div>`}
  ${nextF&&L.status!=='done'?`<div class="row sp"><div class="row">${G.crest(S.clubs[nextF.h],34)}<b>${esc(nameClub(nextF.h))}</b></div><span class="mut">${t('vs')}</span><div class="row"><b>${esc(nameClub(nextF.a))}</b>${G.crest(S.clubs[nextF.a],34)}</div></div>`:''}
  ${L.status!=='done'?`<div class="row"><button class="${ready?'':'pri'}" data-act="netready">${ready?t('Not ready'):t('Ready')}</button><button data-act="nav:tactics">${t('Tactics')}</button><button data-act="nav:squad">${t('Squad')}</button></div>`:''}
  ${host?`<div class="row">${L.status==='done'?`<button class="pri" data-act="netseason">${t('Start new season')}</button>`:`<button data-act="netplay">${t('Play the round now')}</button>`}</div><div class="small mut">${t('You are the host: you can play the round without waiting, and start a new season.')}</div>`:`<div class="small mut">${t('The round is played as soon as everyone is ready and someone has the game open.')}</div>`}
  <h3>${t('Managers')}</h3><table>${humans}</table>
- <div class="small mut">${t('To invite a friend: share the game with them on claude.ai (as a contributor). They open Friends league and choose a free club.')}</div></div>
+ <div class="small mut">${NET.mode==='p2p'&&NET.p2p?t('To invite a friend: give them the code {code} (or the invite link). They open Friends league, write the code and choose a free club.',{code:NET.p2p.code}):t('To invite a friend: share the game with them on claude.ai (as a contributor). They open Friends league and choose a free club.')}</div></div>
  ${last.length?`<div class="card"><h3>${t('Round')} ${L.lastRound}</h3><table>${last.map(x=>`<tr class="${x.h===myClub||x.a===myClub?'me':''}"><td class="n">${esc(nameClub(x.h))}</td><td class="n"><b>${x.hg} – ${x.ag}</b></td><td>${esc(nameClub(x.a))}</td></tr>`).join('')}</table><div id="netRound"></div></div>`:''}</div>
  <div class="card"><h3>${t('Table')}</h3><table><tr><th>#</th><th>${t('Club')}</th><th class="n">${t('P')}</th><th class="n">${t('GD')}</th><th class="n">${t('Pts')}</th></tr>${rows.map((r,i)=>`<tr class="${r.id===myClub?'me':''}"><td>${i+1}</td><td>${G.crest(S.clubs[r.id],20)} ${esc(nameClub(r.id))}${owners[r.id]?` <span class="small mut">(${esc(nameOf(owners[r.id]))})</span>`:''}</td><td class="n">${r.p}</td><td class="n">${r.gf-r.ga}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table>
  ${(L.champions||[]).length?`<h3>${t('Champions')}</h3><div class="small">${L.champions.map(c=>`${t('Season')} ${c.season}: ${esc(nameClub(c.club))}`).join(' · ')}</div>`:''}</div></div>`
@@ -254,6 +289,10 @@ G.netAfterRender=async()=>{
 };
 G.netAction=async(a,x,y)=>{
  if(a==='netclaude'){window.open('https://claude.ai/artifact/JpvkR4KuuA74ESo9x1D8n4','_blank','noopener');return}
+ if(a==='nethost'||a==='netjoincode'){const nm=(document.querySelector('#p2pName')||{}).value||'';if(!nm.trim()){G.toast(t('Write your name first.'));return}G.p2pName(nm.trim());
+  if(a==='nethost')return p2p('host');const c=((document.querySelector('#p2pCode')||{}).value||'').trim();if(!c){G.toast(t('Write the code first.'));return}return p2p('join',c)}
+ if(a==='netoff')return p2pOff();
+ if(a==='netcopy'){const u=location.origin+location.pathname+'?deild='+encodeURIComponent(NET.p2p.code);try{await navigator.clipboard.writeText(u);G.toast(t('Invite link copied.'))}catch{prompt(t('Invite link'),u)}return}
  if(a==='netretry'){NET.status='loading';G.render();await G.netInit();return}
  if(a==='netlobby'){G.UI.view='net';return G.render()}
  if(a==='netback'){G.UI.view='home';return G.render()}
