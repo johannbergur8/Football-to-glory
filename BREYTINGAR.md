@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.17 – Ísland alla leið niður og frammistaða leikmanna
+- Ísland hefur nú fimm deildir: Besta deild, Lengjudeild, 2. deild, 3. deild og 4. deild, allar með réttum liðum 2026.
+- Raunverulegir leikmenn í Lengjudeild, 2., 3. og 4. deild eftir leikmannalistum KSÍ 2026 (leikir, mörk, aldur). Geta reiknuð út frá því hve mikið menn spiluðu, mörkum, aldri og lokastöðu liðsins. Stöður eru áætlaðar þar sem KSÍ birtir þær ekki.
+- Geta leikmanna í efstu deildum Englands, Spánar, Þýskalands, Frakklands, Ítalíu og Danmerkur tekur nú líka mið af frammistöðu 2025/26 (spilaðar mínútur, mörk og stoðsendingar) úr Transfermarkt-gögnunum sem notandinn sendi.
+- Lagfært: virði og laun sýndu „NaN“ í neðri deildum.
+
 ## 2.16 – Rétt lið og raunverulegir leikmenn
 - Öll lið í öllum deildum heita nú réttum nöfnum (tímabilið 2025/26, Norðurlöndin 2026) og deildirnar sínum réttu nöfnum (Premier League, LaLiga, Bundesliga, Ligue 1, Serie A, Eliteserien, Allsvenskan, Superliga o.s.frv.).
 - Raunverulegir leikmannahópar í efstu tveimur deildum Englands, Spánar, Þýskalands, Frakklands, Ítalíu, Noregs, Svíþjóðar og Danmerkur (286 lið, um 7.000 leikmenn) eftir FotMob í desember 2026: nöfn, stöður, aldur og þjóðerni.

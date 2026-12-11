@@ -34,7 +34,7 @@ G.ca=p=>G.caOf(p);
 G.value=(p,league)=>{
  const ca=G.caOf(p),c=G.country(p.nat),S=G.S;
  const lg=league||(p.c>=0&&S?G.leagueOf(S.clubs[p.c]):null);
- const lf=lg?G.country(lg.country).strength*[1,.8,.62][lg.tier]:c.strength*.7;
+ const lf=lg?G.country(lg.country).strength*[1,.8,.62,.5,.42][lg.tier]:c.strength*.7;
  let v=150e3*Math.exp(.13*(Math.min(ca,85)-40))*(1+Math.max(0,ca-85)*.24)*lf;
  v*=p.age<=19?1.25+(p.pot-ca)*.04:p.age<=22?1.15+(p.pot-ca)*.025:p.age<=27?1:p.age<=29?.82:p.age<=31?.58:p.age<=33?.34:.18;
  if(S&&p.c>=0){const yrs=(p.ce-S.day)/365;v*=yrs<.5?.5:yrs<1?.72:yrs<2?.9:1}
@@ -69,7 +69,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
  for(let i=0;i<t.teams;i++){
   let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+G.ri(-2,2);
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
-  if(country==='isl'&&tier>0)strength-=tier===1?6:11;
+  if(country==='isl'&&tier>0)strength-=[0,6,11,14,16][tier]||16;
   // tilbúin lið í neðri deildum erlendis: miðað við raunverulega getu deildanna fyrir ofan
   if(G.GEN_MEAN&&G.GEN_MEAN[country+tier]!=null)strength+=G.GEN_MEAN[country+tier]-eco.caMean;
   const fx=t.clubs&&t.clubs[i],name=fx?fx[0]:clubName(c,used),id=clubsOut.length,col=fx?[fx[2],fx[3]]:G.pick(COLORS);if(fx)used.add?.(name);

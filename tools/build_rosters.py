@@ -45,6 +45,22 @@ def ca_of(v,age,pos):
     elif age>=31: ca+=min(5,(age-30)*1.0)
     if pos=='GK': ca+=2
     return ca
+PERF=json.load(open(RD+'/perf.json'))
+EXP={'ST':.55,'AM':.4,'ML':.35,'MR':.35,'MC':.2,'DM':.12,'DC':.06,'DL':.1,'DR':.1,'GK':0}
+def pnorm(x): return ' '.join(unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode().lower().replace('-',' ').replace('.',' ').split())
+nperf=0
+def perf_adj(n,age,pos):
+    global nperf
+    for by in (2026-age,2025-age,2027-age):
+        r=PERF.get(pnorm(n)+'|'+str(by))
+        if r: break
+    else: return 0
+    nperf+=1
+    mins,g,a,_=r
+    if mins<300: return -2
+    adj=(min(mins/3060,1)-.45)*5
+    if mins>=600 and pos!='GK': adj+=max(-1.5,min(2.5,((g+a)*90/mins-EXP.get(pos,.2))*4))
+    return max(-3,min(4,adj))
 out={}
 for key,t in mapping.items():
     rest=teams[t].split('#',1)[1]
@@ -64,11 +80,13 @@ for key,t in mapping.items():
     rows=[]
     for n,pos,pos2,age,nat,val in ps:
         ca=ca_of(val,age,pos) if val>0 else med-6-(2 if age<21 else 0)
+        ca+=perf_adj(n,age,pos)
         rows.append([n,pos,pos2,age,nat,round(min(94,max(25,ca)),1),val])
     rows.sort(key=lambda r:-r[5])
     gks=[r for r in rows if r[1]=='GK'][:3];out_=[r for r in rows if r[1]!='GK'][:26-len(gks)]
     out[key]=gks+out_
 json.dump(out,open(RD+'/squads.json','w'),ensure_ascii=False)
+print('perf matched',nperf)
 # summary
 import statistics as st
 for key in list(out)[:3]+[k for k in out if k.startswith('nor|0')][:1]:

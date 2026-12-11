@@ -85,9 +85,9 @@ G.country=id=>G.COUNTRIES.find(c=>c.id===id)||{id,name:'Other',strength:.6,first
 
 // Fjárhagur eftir styrk deildar (evrur): tekjur af sjónvarpi á tímabili, laun, verðmæti
 G.tierEconomy=(country,tier)=>{
- const c=G.country(country),k=c.strength**7*[1,.32,.12][tier];
+ const c=G.country(country),k=c.strength**7*[1,.32,.12,.05,.025][tier];
  return {tv:Math.round(9e7*k),ticket:Math.round(48*Math.max(.25,k**.35)),stadium:Math.round(42000*Math.max(.06,k**.55)),
-  caMean:Math.round(30+49*Math.pow(c.strength*[1,.84,.7][tier],1.6)),prize:Math.round(2.5e7*k)}
+  caMean:Math.round(30+49*Math.pow(c.strength*[1,.84,.7,.6,.52][tier],1.6)),prize:Math.round(2.5e7*k)}
 };
 G.POSITIONS=['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST'];
 G.POS_GROUP={GK:'GK',DC:'DF',DL:'DF',DR:'DF',DM:'MF',MC:'MF',ML:'MF',MR:'MF',AM:'MF',ST:'FW'};

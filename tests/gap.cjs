@@ -1,5 +1,5 @@
 // Getumunur: lið úr íslensku úrvalsdeildinni á móti liðum úr ensku úrvalsdeildinni og neðri deildum
-const G=require('./load.cjs')(['util.js','data.js','realclubs.js','rosters.js','rosters2.js','world.js','engine.js']);
+const G=require('./load.cjs')(['util.js','data.js','realclubs.js','rosters.js','rosters2.js','rosters3.js','world.js','engine.js']);
 G.boardSetup=c=>{c.target='x';c.conf=60};G.inbox=()=>{};G.save=()=>{};
 G.newGame({country:'isl',tier:0,clubIndex:0,seed:11});
 const S=G.S,isl=S.leagues.find(l=>l.country==='isl'&&l.tier===0),eng=S.leagues.find(l=>l.country==='eng'&&l.tier===0);
