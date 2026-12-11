@@ -25,10 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload dist
+      - name: Build site (root + dist/)
+        run: |
+          mkdir -p _site/dist
+          cp -r dist/. _site/
+          cp -r dist/. _site/dist/
+          touch _site/.nojekyll
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
