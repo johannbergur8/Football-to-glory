@@ -13,7 +13,8 @@ G.netInit=async()=>{
  try{
   NET.status='loading';
   // claude.use getur birst aðeins eftir að síðan hleðst: bíða í allt að 15 sek.
-  for(let i=0;i<60&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
+  const outside=location.protocol==='file:'||/github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
+  for(let i=0;i<(outside?4:24)&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
   if(!(window.claude&&window.claude.use)){NET.status='noclaude';return}
   // Ef enginn er innskráður getur svarið dregist lengi: sýna leiðbeiningar eftir 10 sek. en halda áfram að bíða
   const slow=setTimeout(()=>{if(NET.status==='loading'){NET.status='slow';if(G.UI&&G.UI.view==='net')G.render()}},10000);
@@ -25,8 +26,8 @@ G.netInit=async()=>{
   NET.status='on';
   if(NET.unsubL)try{NET.unsubL()}catch{}
   NET.unsubL=db.collection('leagues').onSnapshot(snap=>{NET.leagues=snap.docs.map(d=>({id:d.id,...d.data()}));resolveNames(NET.leagues.flatMap(l=>Object.values(l.clubOwners||{})));if(G.UI&&G.UI.view==='net')G.render()},()=>{});
- }catch(e){NET.status='off'}
- if(G.UI&&G.UI.view==='net')G.render();
+ }catch(e){NET.status='nodb'}
+ finally{if(G.UI&&G.UI.view==='net')G.render()}
 };
 async function resolveNames(ids){
  const u=NET.user;if(!u||!ids.length)return;
@@ -202,7 +203,7 @@ function lobby(){
  const back=G.S?'':`<button data-act="netback">${t('Back')}</button>`;
  if(st==='loading')return `<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div><div class="small mut">${t('Connecting…')}</div></div>`;
  if(st!=='on'){const why=st==='slow'?t('Still connecting… This usually means you are not signed in to claude.ai in this browser. Sign in (the Sign in button at the top of the page), then reload the page.'):st==='noclaude'?t('This page is not running inside claude.ai (for example a copy on GitHub or a local file). Open the game through its claude.ai link.'):st==='nouser'?t('Could not tell who you are. Make sure you are signed in to claude.ai.'):t('The shared database did not answer. Make sure you are signed in to claude.ai and reload the page. If the page was open before the update, reload it.');
-  return `<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div><p>${why}</p><p class="small mut">${t('To play with friends, the owner of the game shares it with each friend on claude.ai (Share, as a contributor so they can save).')}</p><div class="row"><button class="pri" data-act="netretry">${t('Try again')}</button></div></div>`}
+  return `<div class="card"><div class="row sp"><h2>${t('Friends league')}</h2>${back}</div><p>${why}</p>${st==='noclaude'?`<div class="row"><button class="pri" data-act="netclaude">${t('Open the game on claude.ai')}</button></div>`:''}<p class="small mut">${t('To play with friends, the owner of the game shares it with each friend on claude.ai (Share, as a contributor so they can save).')}</p><div class="row"><button class="pri" data-act="netretry">${t('Try again')}</button></div></div>`}
  const mine=NET.leagues.filter(l=>l.host===NET.me||Object.values(l.clubOwners||{}).includes(NET.me));
  const others=NET.leagues.filter(l=>!mine.includes(l));
  const card=l=>{const n=l.nClubs||12,taken=Object.keys(l.clubOwners||{}).length;return `<div class="pcard"><b>${esc(l.name)}</b><div class="small mut">${esc(l.leagueName||'')} · ${t('Season')} ${l.season} · ${t('Round')} ${Math.min(l.round,l.total)}/${l.total} · ${taken}/${n} ${t('managers')}</div>
@@ -252,6 +253,7 @@ G.netAfterRender=async()=>{
   <div class="small mut">${t('Shots')} ${m.st[0].sh}–${m.st[1].sh} · ${t('On target')} ${m.st[0].ot}–${m.st[1].ot} · xG ${m.st[0].xg}–${m.st[1].xg}${m.motm?` · ${t('Player of the match')}: ${esc(m.motm)}`:''}</div>`}catch{}
 };
 G.netAction=async(a,x,y)=>{
+ if(a==='netclaude'){window.open('https://claude.ai/artifact/JpvkR4KuuA74ESo9x1D8n4','_blank','noopener');return}
  if(a==='netretry'){NET.status='loading';G.render();await G.netInit();return}
  if(a==='netlobby'){G.UI.view='net';return G.render()}
  if(a==='netback'){G.UI.view='home';return G.render()}
