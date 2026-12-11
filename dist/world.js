@@ -70,6 +70,8 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+G.ri(-2,2);
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
   if(country==='isl'&&tier>0)strength-=tier===1?6:11;
+  // tilbúin lið í neðri deildum erlendis: miðað við raunverulega getu deildanna fyrir ofan
+  if(G.GEN_MEAN&&G.GEN_MEAN[country+tier]!=null)strength+=G.GEN_MEAN[country+tier]-eco.caMean;
   const fx=t.clubs&&t.clubs[i],name=fx?fx[0]:clubName(c,used),id=clubsOut.length,col=fx?[fx[2],fx[3]]:G.pick(COLORS);if(fx)used.add?.(name);
   const rep=G.clamp(Math.round((strength-30)*1.4),5,99);
   const club={id,name,short:fx?fx[1]:shortName(name),country,tier,rep,str:strength,col,alt:G.pick(COLORS.filter(x=>x!==col)),
@@ -78,6 +80,16 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   clubsOut.push(club);ids.push(id);
   const plan=['GK','GK','DC','DC','DC','DC','DL','DL','DR','DR','DM','DM','MC','MC','MC','ML','MR','AM','AM','ST','ST','ST'];if(country===G._userCountry)plan.push('GK','MC');
   // Raunverulegur leikmannahópur ef hann er til (íslensku liðin): raunveruleg nöfn, stöður og aldur; getan er áætluð
+  // Raunverulegir hópar í efstu deildum erlendis (FotMob, des. 2026): getan er reiknuð fyrir fram út frá markaðsvirði og aldri
+  const real2=fx&&G.REAL_SQUADS2&&G.REAL_SQUADS2[country+'|'+tier+'|'+name];
+  if(real2){
+   for(const row of real2.split('|')){
+    const [n,pos,pos2,ag,nat,ca]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
+    const p=G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id);p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    players.push(p)
+   }
+   continue
+  }
   const real=fx&&G.REAL_SQUADS&&G.REAL_SQUADS[name];
   if(real){
    let gks=0;

@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.16 – Rétt lið og raunverulegir leikmenn
+- Öll lið í öllum deildum heita nú réttum nöfnum (tímabilið 2025/26, Norðurlöndin 2026) og deildirnar sínum réttu nöfnum (Premier League, LaLiga, Bundesliga, Ligue 1, Serie A, Eliteserien, Allsvenskan, Superliga o.s.frv.).
+- Raunverulegir leikmannahópar í efstu tveimur deildum Englands, Spánar, Þýskalands, Frakklands, Ítalíu, Noregs, Svíþjóðar og Danmerkur (286 lið, um 7.000 leikmenn) eftir FotMob í desember 2026: nöfn, stöður, aldur og þjóðerni.
+- Geta leikmanna er reiknuð út frá markaðsvirði (sem endurspeglar frammistöðu), aldri og stöðu. Íslensku leikmennirnir í Bestu deild halda mati sínu eftir frammistöðu 2025–2026.
+- 3. deildir erlendis og Lengjudeild/2. deild á Íslandi: rétt liðsnöfn en tilbúnir leikmenn (engar aðgengilegar leikmannaskrár). Styrkur þeirra er stilltur fyrir neðan deildina fyrir ofan.
+- Leikmenn undir 18 ára eru ekki teknir með.
+
 ## 2.15 – Vistanir
 - Nýtt: síðan **Vistanir**. Vistaðu ferilinn í eins mörgum aðskildum vistunum og þú vilt, hlaððu þeim inn aftur, yfirskrifaðu eða eyddu.
 - **Vistunarskrá**: sæktu ferilinn sem skrá (.vallar) og opnaðu hana á annarri tölvu eða síma, líka á GitHub-síðunni.

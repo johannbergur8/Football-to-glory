@@ -1,5 +1,5 @@
 // Kvörðun: hermir marga leiki og ber saman við raunverulegar tölur
-const G=require('./load.cjs')(['util.js','data.js','rosters.js','world.js','engine.js']);
+const G=require('./load.cjs')(['util.js','data.js','realclubs.js','rosters.js','rosters2.js','world.js','engine.js']);
 G.boardSetup=c=>{c.target='x';c.conf=60};G.inbox=()=>{};G.save=()=>{};
 G.newGame({country:'eng',tier:0,clubIndex:0,seed:7});
 const S=G.S,lg=S.leagues[0],N=+process.argv[2]||60;
