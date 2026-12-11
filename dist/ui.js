@@ -1,0 +1,469 @@
+// Viðmót: allir skjáir leiksins.
+(function(G){
+'use strict';
+const t=G.t,esc=G.esc,$=s=>document.querySelector(s);
+const UI=G.UI={view:'home',msg:null,league:null,search:{pos:'',maxAge:40,minAge:15,maxValue:'',league:'',text:'',free:false,sort:'ca'},tab:'search',sel:null,sq:{sort:'pos',dir:null}};
+const S=()=>G.S,me=()=>S().user>=0?S().clubs[S().user]:null;
+const player=id=>S().players.find(p=>p.id===id);
+
+// ---- Smáhlutir ----
+G.crest=(club,size=34)=>{if(!club)return '';const [a,b]=club.col;return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 7 V19 C36 29 29 35 20 38 C11 35 4 29 4 19 V7 Z" fill="${a}" stroke="${b}" stroke-opacity=".5" stroke-width="1.5"/><text x="20" y="24" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="${club.short.length>2?10:13}" fill="${b}">${esc(club.short)}</text></svg>`};
+const posTag=p=>`<span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span>`;
+const rt=(n,hi=70,lo=45)=>`<span class="rt ${n>=hi?'hi':n<lo?'lo':''}">${n}</span>`;
+const clubName=id=>id>=0?esc(S().clubs[id].name):t('Free agent');
+const potText=p=>{const c=G.caOf(p),gap=p.pot-c;return gap<3?'—':gap<8?'+':gap<16?'++':'+++'};
+const statusTag=p=>p.inj?`<span class="pos FW" title="${esc(G.injName(p))}">${t('INJ')} ${Math.ceil(p.inj)}${t('d')}</span>`:p.ban?`<span class="pos FW">${t('BAN')} ${p.ban}</span>`:p.listed?`<span class="pos GK">${t('LIST')}</span>`:'';
+const contractLeft=p=>{const d=p.ce-S().day;return d<0?'—':d<365?Math.round(d/30)+' '+t('mo'):(d/365).toFixed(1)+' '+t('yrs')};
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),3200)}
+G.toast=toast;
+
+// ---- Rammi ----
+function frame(){
+ const c=me(),s=S();
+ $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${G.standings(G.leagueOf(c)).findIndex(r=>r.id===c.id)+1}. ${t('place')}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
+ $('#topDate').textContent=G.fmtDate(s.day);
+ $('#topMoney').textContent=c?t('Balance')+' '+G.money(c.bal):'';
+ const w=c?G.windowAt(c.country,s.day):null;$('#topWindow').textContent=w?t('Window open'):t('Window closed');$('#topWindow').style.color=w?'var(--acct)':'var(--mut)';
+ const unread=s.inbox.filter(m=>!m.read).length;
+ if(s.net){
+  $('#topDate').textContent=t('Friends league');$('#topMoney').textContent='';$('#topWindow').textContent='';
+  $('#nav').innerHTML=[['net','Friends league'],['squad','Squad'],['tactics','Tactics'],['league','League']].map(([v,l])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}</button>`).join('');
+  const A=G.NET&&G.NET.active,mm=A&&(A.members||[]).find(m=>m.uid===G.NET.me);$('#continue').hidden=!(A&&s.user>=0&&A.L.status!=='done');$('#continue').textContent=mm&&mm.ready===A.L.round?t('Ready ✓'):t('Ready →');return
+ }
+ $('#continue').hidden=false;
+ const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['settings','Settings']];
+ $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+ const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
+}
+G.render=()=>{
+ if(!G.S){if(UI.view==='net'&&G.netView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.netView();return}renderNew();return}
+ document.documentElement.lang=G.lang;
+ document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
+ frame();
+ const v=UI.view,main=$('#main');
+ const lv=G.liveMatch&&G.liveMatch();if(lv&&v!=='match'){lv.away=true;lv.paused=true}
+ if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
+ if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
+ const fn={home,squad,tactics,fixtures,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch}[v]||home;
+ if(v!=='match')main.innerHTML=fn()||'';
+ if(v==='tactics')bindTactics();
+};
+
+// ---- Pósthólf ----
+function home(){
+ const s=S(),c=me();
+ const msgs=s.inbox.slice(0,60);if(!UI.msg&&msgs[0])UI.msg=msgs[0].id;
+ const sel=s.inbox.find(m=>m.id===UI.msg);if(sel)sel.read=true;
+ const f=G.userFixture();
+ const next=f&&c?`<div class="card"><div class="k">${t('Next match')} · ${G.fmtDate(f.d,{weekday:'long',day:'numeric',month:'long'})}</div>
+  <div class="row sp"><div class="row">${G.crest(s.clubs[f.h],40)}<b>${esc(s.clubs[f.h].name)}</b></div><span class="hd mut">${t('vs')}</span><div class="row"><b>${esc(s.clubs[f.a].name)}</b>${G.crest(s.clubs[f.a],40)}</div></div>
+  <div class="small mut">${f.h===s.user?t('Home'):t('Away')} · ${esc(G.leagueOf(c).name)} · ${t('Round')} ${f.r}</div></div>`:'';
+ const lg=c?G.leagueOf(c):null,rows=lg?G.standings(lg):[],i=rows.findIndex(r=>r.id===s.user);
+ const mini=lg?`<div class="card"><div class="row sp"><h3>${esc(lg.name)}</h3><button class="ghost small" data-act="nav:league">${t('Full table')}</button></div><table>${rows.slice(Math.max(0,i-3),Math.max(0,i-3)+7).map((r)=>`<tr class="${r.id===s.user?'me':''}"><td class="n">${rows.indexOf(r)+1}</td><td>${esc(s.clubs[r.id].name)}</td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table></div>`:'';
+ const med=(s.media||[]).slice(0,4).map(mediaCard).join('');
+ const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(n.text)}</li>`).join('');
+ return `<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
+  <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
+  <div>${sel?msgView(sel):''}</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:16px">${next}${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
+}
+function msgView(m){
+ const s=S();let act='';
+ if(m.action==='incoming'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='pending')act=`<div class="row"><button class="pri" data-act="in:${b.id}:accept">${t('Accept')} ${G.money(b.fee)}</button><button data-act="in:${b.id}:counter">${t('Ask for more')}</button><button class="dang" data-act="in:${b.id}:reject">${t('Reject')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
+ if(m.action==='gossip'){const g=s.gossipOpen;if(g&&g.id===m.gossip)act=`<div class="row"><button data-act="goss:${g.id}:ban">${t('Disciplinary ban')}</button><button data-act="goss:${g.id}:fine">${t('Fine him')}</button><button data-act="goss:${g.id}:talk">${t('Let it slide')}</button><button data-act="goss:${g.id}:defend">${t('Defend him in public')}</button></div>`}
+ if(m.action==='bribe'){const b=s.bribe;if(b&&b.id===m.bribe&&b.status==='offer')act=`<div class="row"><button data-act="bribe:${b.id}:accept">${t('Take the money')}</button><button class="pri" data-act="bribe:${b.id}:decline">${t('Decline politely')}</button><button data-act="bribe:${b.id}:report">${t('Report it to the board')}</button></div><div class="small mut">${t('Your choice can have consequences.')}</div>`}
+ if(m.action==='counter'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='countered')act=`<div class="row"><button class="pri" data-act="counterok:${b.id}">${t('Offer')} ${G.money(b.counter)}</button><button data-act="rebid:${b.id}">${t('Negotiate')}</button><button data-act="player:${b.pid}">${t('View player')}</button></div>`}
+ if(m.action==='talks'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='accepted')act=`<button class="pri" data-act="talks:${b.pid}">${t('Agree personal terms')}</button>`}
+ if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>`}
+ if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
+ return `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="k">${G.fmtDate(m.day)}</div><h3>${esc(m.title)}</h3>${m.pic&&G.pressPic?`<div class="ppic">${G.pressPic(m.pic,m.id,m)}</div>`:''}<p style="margin:0;white-space:pre-line">${esc(G.renameText?G.renameText(m.body||''):(m.body||''))}</p>${act}</div>`
+}
+
+// ---- Röðun á töflum: smelltu á dálkaheiti ----
+const POS_ORDER={GK:0,DC:1,DL:2,DR:3,DM:4,MC:5,ML:6,MR:7,AM:8,ST:9};
+G.PSORT={pos:p=>POS_ORDER[p.pos]*1000-G.caOf(p),name:p=>p.n,club:p=>p.c>=0?S().clubs[p.c].name:'~',age:p=>p.age,ca:p=>G.caOf(p),pot:p=>p.pot,cond:p=>p.cond,morale:p=>p.morale??70,
+ apps:p=>p.st.apps,goals:p=>p.st.g,value:p=>G.value(p),wage:p=>p.wage,contract:p=>p.c>=0?p.ce:-1};
+const SORT_DESC={ca:1,pot:1,cond:1,morale:1,apps:1,goals:1,value:1,wage:1};
+G.sortPlayers=(list,key,dir)=>{const f=G.PSORT[key]||G.PSORT.ca,d=dir??(SORT_DESC[key]?-1:1);return list.sort((a,b)=>{const x=f(a),y=f(b);return (typeof x==='string'?x.localeCompare(y,G.lang):x-y)*d})};
+function sortHead(act,cur,dir,k,label,cls=''){const on=cur===k,d=dir??(SORT_DESC[k]?-1:1);return `<th class="${cls}"><button class="thsort${on?' on':''}" data-act="${act}:${k}">${t(label)}${on?(d<0?' ▼':' ▲'):''}</button></th>`}
+function nextSort(o,k){if(o.sort===k)o.dir=-(o.dir??(SORT_DESC[k]?-1:1));else{o.sort=k;o.dir=null}}
+
+// ---- Peningareitir: sýndir í völdum gjaldmiðli, með hnöppum til að hækka/lækka hratt ----
+function niceStep(x){if(!(x>0))return 1;const p=10**Math.floor(Math.log10(x)),m=x/p;return (m<2?1:m<5?2:5)*p}
+function moneyField(id,eur,label){
+ const r=(G.fx[G.currency]||G.fx.EUR)[0],v=eur*r,st=niceStep(v*.01),val=Math.round(v/st)*st;
+ return `<div class="mfield"><label class="small">${label}</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="${id}" type="number" min="0" step="${st}" value="${val}" data-r="${r}" style="width:150px"><b class="small" id="${id}Txt">${G.money(val/r)}</b></div>
+ <div class="mbtns">${[-10,-5,-1,1,5,10].map(pc=>`<button type="button" class="small" data-adj="${id}:${pc}">${pc>0?'+':'−'}${Math.abs(pc)}%</button>`).join('')}</div></div>`
+}
+function readMoney(id){const el=$('#'+id);return el?(+el.value||0)/(+el.dataset.r||1):0}
+function setMoney(id,eur){const el=$('#'+id);if(!el)return;const r=+el.dataset.r||1,st=+el.step||1;el.value=Math.max(0,Math.round(eur*r/st)*st);const tx=$('#'+id+'Txt');if(tx)tx.textContent=G.money(+el.value/r)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const [id,pc]=b.dataset.adj.split(':');setMoney(id,readMoney(id)*(1+pc/100))});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.rename!==undefined&&G.setCustomName){G.setCustomName(el.dataset.rename,el.value);G.toast&&G.toast(t('Saved.'))}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.r){const tx=$('#'+el.id+'Txt');if(tx)tx.textContent=G.money((+el.value||0)/(+el.dataset.r||1))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const [id,v]=b.dataset.set.split(':');setMoney(id,+v)});
+function logHtml(log){return (log||[]).length?`<div class="nlog">${log.map(l=>`<div class="nyou">${esc(l.you)}</div><div class="nhim">${esc(l.him)}</div>`).join('')}</div>`:''}
+
+// ---- Hópur ----
+function squad(){
+ const s=S(),list=G.squad(s.user);const order={GK:0,DC:1,DL:2,DR:3,DM:4,MC:5,ML:6,MR:7,AM:8,ST:9};
+ const so=UI.sq;G.sortPlayers(list,so.sort,so.dir);
+ const th=(k,l,cls='')=>sortHead('ssort',so.sort,so.dir,k,l,cls);
+ return `<div class="card"><div class="row sp"><h2>${t('Squad')} · ${list.length}</h2><span class="small mut">${t('Wages')} ${G.money(G.clubWages(s.user))}/${t('wk')} · ${t('budget')} ${G.money(me().wbud)}</span></div><div class="scroll"><table>
+ <tr>${th('pos','Pos')}${th('name','Name')}${th('age','Age','n')}${th('ca','Rating','n')}${th('pot','Pot.','n')}${th('cond','Fitness','n')}${th('morale','Morale','n')}${th('apps','Apps','n')}${th('goals','Goals','n')}${th('value','Value','n')}${th('wage','Wage','n')}${th('contract','Contract','n')}<th></th></tr>
+ ${list.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td><b>${esc(p.n)}</b>${p.pos2?` <span class="small mut">${p.pos2}</span>`:''}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p),me().str+4,me().str-8)}</td><td class="n mut">${potText(p)}</td><td class="n">${Math.round(p.cond)}%</td><td class="n">${p.morale>75?t('Good'):p.morale<45?t('Poor'):t('OK')}</td><td class="n">${p.st.apps}</td><td class="n">${p.st.g}</td><td class="n">${G.money(G.value(p))}</td><td class="n">${G.money(p.wage)}</td><td class="n">${contractLeft(p)}</td><td>${statusTag(p)}</td></tr>`).join('')}</table></div></div>`
+}
+
+// ---- Leikmaður (gluggi) ----
+G.openPlayer=id=>{
+ const s=S(),p=player(id);if(!p)return;const mine=p.c===s.user,club=p.c>=0?s.clubs[p.c]:null;
+ const avgR=p.st.apps?(p.st.rt/p.st.apps).toFixed(2):'—';
+ const names={pac:'Pace',pas:'Passing',dri:'Dribbling',sho:'Shooting',def:'Defending',gk:'Goalkeeping',sta:'Stamina'};
+ const attrs=G.ATTRS.filter(k=>k!=='gk'||p.pos==='GK').map(k=>`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:${p.a[k]*5}%;background:${p.a[k]>=15?'var(--acc)':p.a[k]<8?'var(--red)':'var(--amb)'}"></i></div><b class="n">${p.a[k]}</b></div>`).join('');
+ let actions='';
+ const w=me()?G.windowAt(me().country,s.day):null;
+ if(mine){actions=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${!p.ban?`<button data-act="discban:${p.id}">${t('Disciplinary ban')}</button>`:''}<button data-act="list:${p.id}">${p.listed?t('Remove from transfer list'):t('Add to transfer list')}</button></div>`}
+ else if(me()){
+  const bid=s.bids.find(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','accepted'].includes(b.status));
+  if(p.c<0)actions=`<button class="pri" data-act="talks:${p.id}">${t('Offer contract')}</button>`;
+  else if(bid)actions=`<div class="banner ok">${t('Offer status')}: ${t(bid.status)}${bid.status==='accepted'?` · <button class="pri" data-act="talks:${p.id}">${t('Agree personal terms')}</button>`:''}</div>`;
+  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
+ }
+ modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years')} · ${esc(p.natName||t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
+ <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${G.caOf(p)}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
+ <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${attrs}</div><div class="small" style="display:flex;flex-direction:column;gap:6px">
+ <div class="row sp"><span class="mut">${t('Potential')}</span><b>${potText(p)}</b></div><div class="row sp"><span class="mut">${t('Contract until')}</span><b>${p.c>=0?G.fmtDate(p.ce,{month:'short',year:'numeric'}):'—'}</b></div>
+ <div class="row sp"><span class="mut">${t('This season')}</span><b>${p.st.apps} ${t('apps')} · ${p.st.g} ${t('goals')} · ${p.st.as} ${t('assists')}</b></div><div class="row sp"><span class="mut">${t('Average rating')}</span><b>${avgR}</b></div>
+ <div class="row sp"><span class="mut">${t('Fitness')}</span><b>${Math.round(p.cond)}%</b></div>${p.inj?`<div class="banner bad">${t('Injured')}${G.injName(p)?': '+esc(G.injName(p)):''} · ${Math.ceil(p.inj)} ${t('days')}</div>`:''}${p.ban&&p.disc?`<div class="banner warn">${t('Disciplinary ban')} · ${p.ban} ${t('match(es)')}</div>`:''}${p.ban?`<div class="banner bad">${t('Suspended')} · ${p.ban} ${t('match(es)')}</div>`:''}
+ </div></div>${actions}`)
+};
+const interestText=p=>{const i=G.interest(p,me());return i>.75?t('High'):i>.45?t('Medium'):i>.15?t('Low'):t('None')};
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m)}
+function closeModal(){const m=$('#modal');if(m)m.remove()}
+G.closeModal=closeModal;
+
+// ---- Samningaviðræður ----
+function openTalks(pid,renew){
+ const s=S(),p=player(pid);let tk=(s.talks||[]).find(x=>x.pid===pid&&x.status==='open');
+ if(!tk){const r=G.startTalks(p,(s.bids.find(b=>b.pid===pid&&b.status==='accepted')||{}).fee||0,renew);if(!r.ok){toast(r.msg);return}tk=r.talks}
+ modal(`<div class="row sp"><h2>${renew?t('New contract'):t('Personal terms')}: ${esc(p.n)}</h2><button data-act="close" aria-label="${t('Close')}">✕</button></div>
+ <div class="banner warn">${t('{player} asks for {wage} per week as a {role} player.',{player:p.n,wage:G.money(tk.demand),role:t(tk.role)})} ${t('Round')} ${tk.rounds+1}/5.</div>
+ ${logHtml(tk.log)}
+ <div class="grid g3"><div>${moneyField('tkWage',tk.rounds?tk.demand*.97:tk.demand*.88,t('Weekly wage'))}<button type="button" class="small" data-set="tkWage:${tk.demand}">${t('Give him what he asks')} (${G.money(tk.demand)})</button></div>
+ <label class="small">${t('Years')}<select id="tkYears">${[1,2,3,4,5].map(y=>`<option ${y===tk.years?'selected':''}>${y}</option>`).join('')}</select></label>
+ <label class="small">${t('Squad role')}<select id="tkRole">${G.ROLES.map(([r])=>`<option value="${r}" ${r===tk.role?'selected':''}>${t(r)}</option>`).join('')}</select></label></div>
+ <div class="small mut">${t('Wage budget')}: ${G.money(me().wbud)} · ${t('current wages')} ${G.money(G.clubWages(s.user))}${tk.fee?' · '+t('Agreed fee')+' '+G.money(tk.fee):''}</div>
+ <div class="row"><button class="pri" data-act="tkgo:${tk.id}">${t('Offer contract')}</button><button data-act="close">${t('Cancel')}</button></div>`)
+}
+
+// ---- Leikaðferð ----
+function tactics(){
+ const c=me();if(!c.lineup||!c.lineup.xi||c.lineup.xi.length!==G.FORMATIONS[c.formation].length)G.autoLineup(c);
+ // óleikfærir (meiddir/í banni) fara úr liðinu en stöðunni er haldið tómri svo þú getir valið sjálfur
+ c.lineup.xi=c.lineup.xi.map(id=>{const p=id&&player(id);return p&&p.c===c.id&&!p.inj&&!p.ban?id:null});
+ const empty=c.lineup.xi.filter(x=>!x).length;
+ const shape=G.FORMATIONS[c.formation],xi=c.lineup.xi.map(player),bench=c.lineup.bench.map(player).filter(Boolean);
+ const others=G.squad(c.id).filter(p=>!xi.includes(p)&&!bench.includes(p));
+ const toks=shape.map(([pos,x,y],i)=>{const p=xi[i];return `<button class="tok ${UI.sel===i?'sel':''} ${p&&G.posFit(p,pos)<.9?'bad':''}" draggable="true" data-drag="s:${i}" data-drop="s:${i}" style="left:${y*100}%;top:${(1-x)*92+4}%" data-act="slot:${i}" title="${p?esc(p.n)+' · '+p.pos+(p.pos2?'/'+p.pos2:''):''}"><span class="c">${p?G.ratingIn(p,pos):'?'}</span><span class="nm">${p?esc(p.n.split(' ').slice(-1)[0]):t('Empty')}</span><span class="ps">${pos}</span></button>`}).join('');
+ const row=(p,where)=>`<tr class="click" draggable="true" data-drag="p:${p.id}" data-act="pick:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n">${Math.round(p.cond)}%</td><td>${statusTag(p)}${where==='bench'?` <span class="small mut">${t('Bench')}</span>`:''}</td></tr>`;
+ return `<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Tactics')}</h2><button class="pri" data-act="bestxi">${t('Best XI')}</button></div>
+ <div class="row"><label class="small">${t('Formation')} <select id="formation">${Object.keys(G.FORMATIONS).map(f=>`<option ${f===c.formation?'selected':''}>${f}</option>`).join('')}</select></label>
+ <label class="small">${t('Mentality')} <select id="style"><option value="-1" ${c.style==-1?'selected':''}>${t('Defensive')}</option><option value="0" ${c.style==0?'selected':''}>${t('Balanced')}</option><option value="1" ${c.style==1?'selected':''}>${t('Attacking')}</option></select></label></div>
+ ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="pitchEd">${toks}</div><div class="small mut">${UI.sel!==null&&UI.sel!==undefined?t('Now choose a player from the list to put in this position.'):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div></div>
+ <div class="card"><h3>${t('Substitutes')} (${bench.length}/7)</h3><div class="dropzone" data-drop="bench"><table>${bench.map(p=>row(p,'bench')).join('')||`<tr><td class="empty">${t('Drag players here')}</td></tr>`}</table></div><h3>${t('Reserves')}</h3><div class="dropzone" data-drop="res"><table>${others.map(p=>row(p)).join('')}</table></div></div></div>`
+}
+function bindTactics(){
+ const c=me();
+ $('#formation').onchange=e=>{c.formation=e.target.value;G.autoLineup(c);UI.sel=null;G.save();G.render()};
+ $('#style').onchange=e=>{c.style=+e.target.value;G.save()};
+}
+// Færa leikmenn: src/dst = 's:<staða>' | 'p:<leikmaður>' | 'bench' | 'res'
+function moveLineup(src,dst){
+ const c=me(),l=c.lineup;l.bench=l.bench||[];
+ const idOf=k=>k.startsWith('s:')?l.xi[+k.slice(2)]:k.startsWith('p:')?+k.slice(2):null;
+ const pid=idOf(src);if(pid==null)return;const p=player(pid);
+ const where=id=>{const xi=l.xi.indexOf(id);if(xi>=0)return 's:'+xi;if(l.bench.includes(id))return 'bench';return 'res'};
+ const from=src.startsWith('s:')?src:where(pid);
+ const remove=(id)=>{const i=l.xi.indexOf(id);if(i>=0)l.xi[i]=null;l.bench=l.bench.filter(x=>x!==id)};
+ if(dst.startsWith('s:')||dst.startsWith('p:')&&where(+dst.slice(2)).startsWith('s:')){
+  const si=dst.startsWith('s:')?+dst.slice(2):l.xi.indexOf(+dst.slice(2));
+  if(p.inj||p.ban){toast(t('{player} is not available.',{player:p.n}));return}
+  const other=l.xi[si];if(other===pid)return;
+  remove(pid);l.xi[si]=pid;
+  if(other!=null){ // skipta: hinn fer þangað sem þessi var
+   if(from.startsWith('s:'))l.xi[+from.slice(2)]=other;else if(from==='bench')l.bench.push(other);
+  }
+ }else if(dst==='bench'||dst.startsWith('p:')&&where(+dst.slice(2))==='bench'){
+  if(l.bench.includes(pid))return;
+  if(l.bench.length>=7&&!from.startsWith('s:')){toast(t('The bench is full (7).'));return}
+  remove(pid);l.bench.push(pid);if(l.bench.length>7)l.bench.length=7;
+ }else{remove(pid)}
+ G.save()
+}
+document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el)return;e.dataTransfer.setData('text/plain',el.dataset.drag);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
+document.addEventListener('dragend',e=>{document.querySelectorAll('.dragging,.over').forEach(x=>x.classList.remove('dragging','over'))});
+document.addEventListener('dragover',e=>{const el=e.target.closest&&e.target.closest('[data-drop],[data-drag^="p:"]');if(!el)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==el&&x.classList.remove('over'));el.classList.add('over')});
+document.addEventListener('drop',e=>{const el=e.target.closest&&e.target.closest('[data-drop],[data-drag^="p:"]');if(!el)return;e.preventDefault();const src=e.dataTransfer.getData('text/plain');if(!src)return;
+ const dst=el.dataset.drop&&el.dataset.drop.startsWith('s:')?el.dataset.drop:el.dataset.drag&&el.dataset.drag.startsWith('p:')?el.dataset.drag:el.dataset.drop;
+ if(dst&&dst!==src){moveLineup(src,dst);UI.sel=null;G.render()}});
+function pickPlayer(pid){
+ const c=me(),l=c.lineup;
+ if(UI.sel===null||UI.sel===undefined){toast(t('Tap a position on the pitch first.'));return}
+ const p=player(pid);if(p.inj||p.ban){toast(t('{player} is not available.',{player:p.n}));return}
+ const cur=l.xi[UI.sel],bi=l.bench.indexOf(pid),xi=l.xi.indexOf(pid);
+ if(xi>=0)l.xi[xi]=cur;else if(bi>=0)l.bench[bi]=cur;
+ l.xi[UI.sel]=pid;l.bench=l.bench.filter(Boolean);UI.sel=null;G.save();G.render()
+}
+
+// ---- Leikir og deild ----
+function fixtures(){
+ const s=S(),lg=G.leagueOf(me()),list=lg.fixtures.filter(f=>f.h===s.user||f.a===s.user);
+ return `<div class="card"><h2>${t('Fixtures')} · ${esc(lg.name)} ${G.seasonLabel(lg.country,lg.season)}</h2><div class="scroll"><table>${list.map(f=>{const home=f.h===s.user,opp=s.clubs[home?f.a:f.h],res=f.hg===null?'':(home?f.hg-f.ag:f.ag-f.hg);return `<tr class="${f.hg===null&&f===G.userFixture()?'me':''}"><td class="small mut">${G.fmtDate(f.d,{weekday:'short',day:'numeric',month:'short'})}</td><td class="small">${home?t('H'):t('A')}</td><td>${G.crest(opp,22)} ${esc(opp.name)}</td><td class="n">${f.hg===null?'':`<b>${f.hg} – ${f.ag}</b> <span class="dot ${res>0?'W':res<0?'L':'D'}"></span>`}</td></tr>`}).join('')}</table></div></div>`
+}
+function league(){
+ const s=S();UI.league=UI.league||(me()?G.leagueOf(me()).id:s.leagues[0].id);
+ const lg=s.leagues.find(l=>l.id===UI.league),rows=G.standings(lg),n=rows.length,moves=Math.max(2,Math.round(n/8));
+ const tiers=s.leagues.filter(l=>l.country===lg.country).length;
+ const sc=s.players.filter(p=>p.c>=0&&lg.clubs.includes(p.c)&&p.st.g>0).sort((a,b)=>b.st.g-a.st.g).slice(0,10);
+ return `<div class="row"><label class="small">${t('League')} <select id="leagueSel">${s.leagues.map(l=>`<option value="${l.id}" ${l.id===lg.id?'selected':''}>${esc(t(G.country(l.country).name))} · ${esc(l.name)}</option>`).join('')}</select></label></div>
+ <div class="grid gs"><div class="card"><h2>${esc(lg.name)} ${G.seasonLabel(lg.country,lg.season)}</h2><div class="scroll"><table><tr><th class="n">#</th><th>${t('Club')}</th><th class="n">${t('P')}</th><th class="n">${t('W')}</th><th class="n">${t('D')}</th><th class="n">${t('L')}</th><th class="n">${t('GF')}</th><th class="n">${t('GA')}</th><th class="n">${t('GD')}</th><th class="n">${t('Pts')}</th><th>${t('Form')}</th></tr>
+ ${rows.map((r,i)=>{const band=lg.tier>0&&i<moves?'var(--acc)':lg.tier<tiers-1&&i>=n-moves?'var(--red)':i===0?'var(--acc)':'transparent';return `<tr class="${r.id===s.user?'me':''}"><td class="n" style="box-shadow:inset 4px 0 ${band}">${i+1}</td><td>${G.crest(s.clubs[r.id],22)} ${esc(s.clubs[r.id].name)}</td><td class="n">${r.p}</td><td class="n">${r.w}</td><td class="n">${r.d}</td><td class="n">${r.l}</td><td class="n">${r.gf}</td><td class="n">${r.ga}</td><td class="n">${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td><td class="n"><b>${r.pts}</b></td><td>${r.form.split('').map(x=>`<span class="dot ${x}"></span>`).join('')}</td></tr>`}).join('')}</table></div></div>
+ <div class="card"><h3>${t('Top scorers')}</h3><table>${sc.map((p,i)=>`<tr class="click" data-act="player:${p.id}"><td class="n">${i+1}</td><td>${esc(p.n)}<div class="small mut">${esc(s.clubs[p.c].name)}</div></td><td class="n"><b>${p.st.g}</b></td></tr>`).join('')||`<tr><td class="empty">${t('No goals yet')}</td></tr>`}</table></div></div>`
+}
+
+// ---- Félagaskipti ----
+function transfers(){
+ const _c=me();if(_c&&UI.search._for!==_c.id){UI.search._for=_c.id;UI.search.league='c:'+_c.country;UI.search.nat=''}
+ const s=S(),c=me();if(!c)return `<div class="card empty">${t('You need a club to make transfers.')}</div>`;
+ const w=G.windowAt(c.country,s.day),nw=G.nextWindow(c.country,s.day);
+ const ban=w?`<div class="banner ok">${t('The {name} transfer window is open until {date}.',{name:t(w.name),date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})}</div>`:`<div class="banner warn">${t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(nw.o,{day:'numeric',month:'long',year:'numeric'})})} ${t('Free agents can be signed at any time.')}</div>`;
+ const tabs=[['search','Search'],['offers','Offers'],['history','History']].map(([k,l])=>`<button data-act="ttab:${k}" aria-pressed="${UI.tab===k}">${t(l)}</button>`).join('');
+ let body='';
+ if(UI.tab==='search'){
+  if(UI.search._club!==c.id){UI.search._club=c.id;UI.search.maxValue=String(Math.max(2e5,Math.round(c.tbud/1e5)*1e5))}
+  const q=UI.search,res=G.searchPlayers({...q,maxValue:q.maxValue?+q.maxValue:Infinity});
+  body=`<div class="row"><input id="sText" placeholder="${t('Name or club')}" value="${esc(q.text)}" style="flex:1 1 180px">
+  <select id="sPos"><option value="">${t('All positions')}</option>${['GK','DF','MF','FW',...G.POSITIONS.slice(1)].map(x=>`<option ${q.pos===x?'selected':''}>${x}</option>`).join('')}</select>
+  <select id="sLeague"><option value="">${t('All leagues')}</option>${[...new Set(s.leagues.map(l=>l.country))].map(cc=>`<optgroup label="${esc(t(G.country(cc).name))}"><option value="c:${cc}" ${q.league==='c:'+cc?'selected':''}>${t('All of {country}',{country:t(G.country(cc).name)})}</option>${s.leagues.filter(l=>l.country===cc).map(l=>`<option value="${l.id}" ${q.league===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <select id="sNat" aria-label="${t('Nationality')}"><option value="">${t('Any nationality')}</option>${[...new Set(s.leagues.map(l=>l.country))].map(cc=>`<option value="${cc}" ${q.nat===cc?'selected':''}>${esc(t(G.country(cc).name))}</option>`).join('')}</select>
+  <label class="small">${t('Max age')} <input id="sAge" type="number" min="16" max="40" value="${q.maxAge}" style="width:70px"></label>
+  <label class="small">${t('Max value')} <input id="sVal" type="number" step="100000" min="0" value="${q.maxValue}" style="width:130px"></label>
+  <label class="small"><input id="sFree" type="checkbox" ${q.free?'checked':''}> ${t('Free agents')}</label>
+  </div>
+  <div class="scroll"><table><tr>${[['pos','Pos'],['name','Name'],['club','Club'],['age','Age','n'],['ca','Rating','n'],['pot','Pot.','n'],['value','Value','n'],['wage','Wage','n'],['contract','Contract','n']].map(([k,l,c])=>sortHead('tsort',q.sort,q.dir,k,l,c)).join('')}</tr>
+  ${res.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td><b>${esc(p.n)}</b></td><td class="small">${clubName(p.c)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n mut">${potText(p)}</td><td class="n">${G.money(G.value(p))}</td><td class="n">${G.money(p.wage)}</td><td class="n">${p.c>=0?contractLeft(p):'—'}</td></tr>`).join('')}</table></div>`
+ }else if(UI.tab==='offers'){
+  const mine=s.bids.filter(b=>b.dir==='out'&&b.buyer===s.user).slice(-30).reverse(),inc=s.bids.filter(b=>b.dir==='in').slice(-30).reverse();
+  const st=b=>`<span class="pos ${b.status==='done'?'MF':['rejected','collapsed','expired','withdrawn'].includes(b.status)?'FW':'GK'}">${t(b.status)}</span>`;
+  body=`<h3>${t('Your offers')}</h3><table>${mine.map(b=>{const p=player(b.pid);return p?`<tr class="click" data-act="player:${p.id}"><td>${esc(p.n)}</td><td class="small">${clubName(b.seller)}</td><td class="n">${G.money(b.fee)}</td><td>${st(b)}</td></tr>`:''}).join('')||`<tr><td class="empty">${t('No offers yet')}</td></tr>`}</table>
+  <h3>${t('Offers for your players')}</h3><table>${inc.map(b=>{const p=player(b.pid);return p?`<tr><td>${esc(p.n)}</td><td class="small">${clubName(b.buyer)}</td><td class="n">${G.money(b.fee)}</td><td>${st(b)}</td><td>${b.status==='pending'?`<button class="small" data-act="in:${b.id}:accept">${t('Accept')}</button> <button class="small" data-act="in:${b.id}:counter">${t('Ask for more')}</button> <button class="small dang" data-act="in:${b.id}:reject">${t('Reject')}</button>`:''}</td></tr>`:''}).join('')||`<tr><td class="empty">${t('No offers yet')}</td></tr>`}</table>`
+ }else{
+  body=`<table>${s.history.slice(0,80).map(h=>`<tr><td class="small mut">${G.fmtDate(h.day,{day:'numeric',month:'short',year:'numeric'})}</td><td>${esc(h.name)}</td><td class="small">${h.from>=0?esc(s.clubs[h.from].name):t('Free agent')} → ${esc(s.clubs[h.to].name)}</td><td class="n">${h.fee?G.money(h.fee):t('Free')}</td></tr>`).join('')}</table>`
+ }
+ return `${ban}<div class="card"><div class="row sp"><h2>${t('Transfers')}</h2><span class="small mut">${t('Transfer budget')} <b>${G.money(c.tbud)}</b> · ${t('Wage budget')} <b>${G.money(c.wbud)}</b>/${t('wk')}</span></div><div class="tabs">${tabs}</div>${body}</div>`
+}
+function bindSearch(){
+ const q=UI.search,map={sText:'text',sPos:'pos',sLeague:'league',sAge:'maxAge',sVal:'maxValue',sNat:'nat'};
+ for(const id in map){const el=$('#'+id);if(el)el.onchange=()=>{q[map[id]]=id==='sAge'?+el.value:el.value;G.render();bindSearch()}}
+ const f=$('#sFree');if(f)f.onchange=()=>{q.free=f.checked;G.render();bindSearch()};
+}
+
+// ---- Fjármál, félag, ferill ----
+function finances(){
+ const c=me(),fin=c.fin||[],sum=k=>G.sum(fin.slice(0,4).map(x=>x[k]||0));
+ const income=sum('tv')+sum('spons')+sum('gate'),out=sum('wages');
+ return `<div class="grid g3"><div class="card"><span class="k">${t('Balance')}</span><h1>${G.money(c.bal)}</h1></div><div class="card"><span class="k">${t('Transfer budget')}</span><h1>${G.money(c.tbud)}</h1></div><div class="card"><span class="k">${t('Wage budget')}</span><h1>${G.money(c.wbud)}<span class="small mut">/${t('wk')}</span></h1><div class="small mut">${t('Current wages')} ${G.money(G.clubWages(c.id))}</div></div></div>
+ <div class="card"><h2>${t('Last 4 weeks')}</h2><table><tr><td>${t('TV money')}</td><td class="n">${G.money(sum('tv'))}</td></tr><tr><td>${t('Sponsors')}</td><td class="n">${G.money(sum('spons'))}</td></tr><tr><td>${t('Ticket sales')}</td><td class="n">${G.money(sum('gate'))}</td></tr><tr><td>${t('Wages')}</td><td class="n" style="color:var(--red)">−${G.money(out)}</td></tr><tr><td><b>${t('Total')}</b></td><td class="n"><b>${G.money(income-out)}</b></td></tr></table>
+ <div class="small mut">${t('Board confidence')}: ${Math.round(c.conf)}/100 · ${t('Target')}: ${t(c.target)}</div></div>`
+}
+function club(){
+ const c=me(),youth=G.squad(c.id).filter(p=>p.age<=19);
+ return `<div class="grid g2"><div class="card"><div class="row">${G.crest(c,64)}<div><h1>${esc(c.name)}</h1><div class="mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></div></div>
+ <table><tr><td>${t('Reputation')}</td><td class="n">${c.rep}/100</td></tr><tr><td>${t('Stadium capacity')}</td><td class="n">${G.num(c.cap)}</td></tr><tr><td>${t('Training facilities')}</td><td class="n">${'★'.repeat(c.fac)}${'☆'.repeat(5-c.fac)}</td></tr><tr><td>${t('Youth facilities')}</td><td class="n">${'★'.repeat(c.youth)}${'☆'.repeat(5-c.youth)}</td></tr><tr><td>${t('Board target')}</td><td class="n">${t(c.target)}</td></tr><tr><td>${t('Board confidence')}</td><td class="n">${Math.round(c.conf)}/100</td></tr></table>
+ <div class="row"><button data-act="upgrade:fac">${t('Improve training')} · ${G.money(upCost(c,'fac'))}</button><button data-act="upgrade:youth">${t('Improve youth academy')} · ${G.money(upCost(c,'youth'))}</button><button data-act="upgrade:cap">${t('Expand stadium')} · ${G.money(upCost(c,'cap'))}</button></div></div>
+ <div class="card"><h3>${t('Youth players')}</h3><table>${youth.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p))}</td><td class="n mut">${potText(p)}</td></tr>`).join('')||`<tr><td class="empty">${t('New youth players arrive every March.')}</td></tr>`}</table></div></div>`
+}
+const upCost=(c,k)=>{const eco=G.tierEconomy(c.country,c.tier);return Math.round((k==='cap'?eco.tv*.25:eco.tv*.15*(k==='fac'?c.fac:c.youth))/1e4)*1e4};
+// ---- Fjölmiðlar ----
+function mediaCard(n){return `<article class="pcard ${n.kind}">${n.pic?`<div class="ppic">${G.pressPic(n.pic,n.id,n)}</div>`:''}<div class="k">${esc(n.outlet)} · ${G.fmtDate(n.day,{day:'numeric',month:'short'})}</div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><div class="small mut">${esc(G.nameOf?G.nameOf(n.author):n.author)}${n.role?', '+esc(n.role):''}</div></article>`}
+function press(){const s=S(),list=s.media||[];return `<div class="card"><h2>${t('Press & pundits')}</h2><div class="small mut">${t('What the (fictional) media are saying about you and your club.')}</div><div class="press grid g2">${list.map(mediaCard).join('')||`<div class="empty">${t('Nothing yet. Play some matches.')}</div>`}</div></div>`}
+function avatarEditor(m){
+ const a=m.avatar,O=G.AVATAR_OPT,sw=(k,list)=>`<div class="avrow"><span class="small mut">${t(AVL[k])}</span><div class="avsw">${list.map(v=>`<button class="sw ${a[k]===v?'on':''}" style="background:${v}" data-act="av:${k}:${v.replace('#','')}" aria-label="${v}"></button>`).join('')}</div></div>`,
+  sel=(k,list)=>`<div class="avrow"><span class="small mut">${t(AVL[k])}</span><div class="avsw">${list.map(v=>`<button class="small ${a[k]===v?'pri':''}" data-act="av:${k}:${v}">${t(AVN[v]||v)}</button>`).join('')}</div></div>`;
+ return `<div class="card"><div class="row sp"><h3>${t('Your look')}</h3><button class="small" data-act="avrand">${t('Random')}</button></div><div class="small mut">${t('This is how you appear in the news and press photos.')}</div>
+ <div class="avwrap"><div>${G.avatarCard(a,150)}</div><div class="aved">${sw('skin',O.skin)}${sel('hair',O.hair)}${sw('hairCol',O.hairCol)}${sel('beard',O.beard)}${sel('glasses',O.glasses)}${sel('outfit',O.outfit)}${sw('outfitCol',O.outfitCol)}</div></div>
+ <div class="small mut">${t('Or pick a ready-made look')}:</div><div class="avpre">${G.AVATAR_PRESETS.map((p,i)=>`<button class="avp" data-act="avpre:${i}">${G.avatarCard(p,56)}</button>`).join('')}</div></div>`
+}
+const AVL={skin:'Skin',hair:'Hair',hairCol:'Hair colour',beard:'Beard',glasses:'Glasses',outfit:'Outfit',outfitCol:'Outfit colour'};
+const AVN={short:'Short',buzz:'Buzz cut',side:'Side parting',curly:'Curly',long:'Long',bun:'Bun',ponytail:'Ponytail',mohawk:'Mohawk',bald:'Bald',none:'None',stubble:'Stubble',full:'Full beard',goatee:'Goatee',moustache:'Moustache',round:'Round',square:'Square',sun:'Sunglasses',suit:'Suit',tracksuit:'Tracksuit',coat:'Coat',hoodie:'Hoodie',polo:'Polo'};
+function career(){
+ const s=S(),m=s.manager;if(!m.avatar&&G.randomAvatar)m.avatar=G.randomAvatar(m.name);const vac=s.clubs.filter(c=>c.vacant&&c.id!==s.user).sort((a,b)=>b.rep-a.rep).slice(0,25);
+ return `${G.avatarCard?avatarEditor(m):''}<div class="grid g2"><div class="card"><h2>${esc(m.name)}</h2><div class="grid g2"><div class="stat"><span class="k">${t('Reputation')}</span><b>${Math.round(m.rep)}/100</b></div><div class="stat"><span class="k">${t('Trophies')}</span><b>${m.trophies.length}</b></div><div class="stat"><span class="k">${t('Personal savings')}</span><b>${G.money(m.cash||0)}</b></div></div>
+ <div class="small mut">${t('Clubs offer jobs to managers with a reputation close to their own. Win titles and beat expectations to climb from small leagues to the biggest ones.')}</div>
+ <h3>${t('History')}</h3><table>${m.seasons.map(x=>`<tr><td>${esc(x.season)}</td><td>${esc(x.club)}</td><td class="small">${x.sacked?t('Sacked'):x.left?t('Left'):esc(x.league)+' · '+x.rank+'/'+x.of}</td></tr>`).join('')||`<tr><td class="empty">${t('Your first season is under way.')}</td></tr>`}</table>
+ ${m.trophies.length?`<h3>${t('Trophies')}</h3><ul>${m.trophies.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+ <div class="card"><h2>${t('Job vacancies')}</h2><table>${vac.map(c=>`<tr><td>${G.crest(c,22)} ${esc(c.name)}<div class="small mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></td><td class="n">${t('Rep.')} ${c.rep}</td><td><button class="small" data-act="apply:${c.id}">${t('Apply')}</button></td></tr>`).join('')||`<tr><td class="empty">${t('No vacancies right now.')}</td></tr>`}</table></div></div>`
+}
+// ---- Búð (prufuhamur) ----
+function shop(){
+ const s=S(),c=me(),w=s.shop;w.gold=w.gold||0;w.inj=w.inj||{};
+ return `<div class="card"><h2>${t('Shop')} · ${t('test mode')}</h2><div class="banner warn">${t('Simulated payments. No card numbers and no real charges.')}</div>
+ <div class="row sp"><b>${w.gold} ${t('gold')}</b><label class="small"><input type="checkbox" id="adult"> ${t('I am 18 or older and accept the test purchase.')}</label></div>
+ <div class="grid g3"><div class="stat"><span class="k">${t('Gold')}</span><b>100</b><div class="small mut">990 ISK ${t('(test)')}</div><button class="pri" data-act="buy:gold">${t('Buy')}</button></div>
+ <div class="stat"><span class="k">${t('Cash injection')}</span><b>${G.money(Math.round(G.tierEconomy(c.country,c.tier).tv*.08))}</b><div class="small mut">${t('30 gold · once per season')}</div><button data-act="buy:cash">${t('Buy')}</button></div>
+ <div class="stat"><span class="k">${t('New kit colours')}</span><b>${t('Kit')}</b><div class="small mut">${t('25 gold · cosmetic only')}</div><button data-act="buy:kit">${t('Buy')}</button></div></div>
+ <div class="small mut">${t('Gold can also be earned: +25 for winning a league.')}</div></div>`
+}
+function buy(item){
+ const s=S(),w=s.shop,c=me();if(!$('#adult')?.checked){toast(t('Confirm that you are 18 or older first.'));return}
+ if(item==='gold'){w.gold+=100;toast(t('Test purchase confirmed.'))}
+ else if(item==='cash'){const key=G.leagueOf(c).id+G.leagueOf(c).season;if(w.inj[key])return toast(t('Already used this season.'));if(w.gold<30)return toast(t('Not enough gold.'));w.gold-=30;w.inj[key]=1;const v=Math.round(G.tierEconomy(c.country,c.tier).tv*.08);c.bal+=v;c.tbud+=v;toast(t('Test purchase confirmed.'))}
+ else if(item==='kit'){if(w.gold<25)return toast(t('Not enough gold.'));w.gold-=25;c.col=[G.pick(['#0ea5e9','#e11d48','#22c55e','#a855f7','#f59e0b','#111827']),'#ffffff'];toast(t('Test purchase confirmed.'))}
+ G.save();G.render()
+}
+// ---- Stillingar ----
+function settings(){
+ return `<div class="card"><h2>${t('Settings')}</h2><div class="grid g3">
+ <label class="small">${t('Language')}<select id="setLang"><option value="en" ${G.lang==='en'?'selected':''}>English</option><option value="is" ${G.lang==='is'?'selected':''}>Íslenska</option></select></label>
+ <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+ <div class="row"><button class="dang" data-act="newgame">${t('Start a new career')}</button></div><div class="small mut">${t('Your career is saved in this browser automatically.')}</div></div>
+ ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
+  return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
+  <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}`
+}
+
+// ---- Nýr leikur ----
+function renderNew(){
+ document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
+ $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>Á vallarsíðunni</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
+ const st=UI.newState=UI.newState||{country:'eng',tier:0,club:null,name:''};
+ const c=G.country(st.country);
+ if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,seed:UI.seed||(UI.seed=Math.floor(Math.random()*1e9))});UI.preview.S=G.S;G.S=null}
+ const PS=UI.preview.S,lg=PS.leagues.find(l=>l.country===st.country&&l.tier===st.tier);
+ const prev=G.S;G.S=PS;
+ const clubs=lg.clubs.map(id=>PS.clubs[id]).sort((a,b)=>G.clubStrength(b.id)-G.clubStrength(a.id));const started=lg.clubs.some(id=>(lg.table[id]||{}).p>0);
+ const html=`<div class="card" style="max-width:980px;margin:0 auto;width:100%"><div class="k">${t('New manager career')} · 1 ${t('January')} 2026</div><h1>${t('Choose your first job')}</h1>
+ <div class="small mut">${t('You take over in the middle of the season. The January transfer window is open in most countries; in the Nordic countries and Iceland the new season starts in spring.')}</div>
+ <div class="grid g3"><label class="small">${t('Your name')}<input id="nName" value="${esc(st.name)}" placeholder="${t('Manager')}"></label>
+ <label class="small">${t('Country')}<select id="nCountry">${G.COUNTRIES.map(x=>`<option value="${x.id}" ${x.id===st.country?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label>
+ <label class="small">${t('League')}<select id="nTier">${c.tiers.map((x,i)=>`<option value="${i}" ${i===st.tier?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label></div>
+ <div class="scroll"><table><tr><th>${t('Club')}</th><th class="n">${t('Position')}</th><th class="n">${t('Squad rating')}</th><th class="n">${t('Transfer budget')}</th><th>${t('Board target')}</th><th></th></tr>
+ ${clubs.map(cl=>{const rank=G.standings(lg).findIndex(r=>r.id===cl.id)+1,bt=G.boardTarget(cl);return `<tr class="${st.club===cl.id?'me':''}"><td>${G.crest(cl,26)} <b>${esc(cl.name)}</b></td><td class="n">${started?rank+'.':'—'}</td><td class="n">${Math.round(G.clubStrength(cl.id))}</td><td class="n">${G.money(cl.tbud)}</td><td class="small">${t(bt.target)}</td><td><button class="${st.club===cl.id?'pri':''}" data-act="nclub:${cl.id}">${st.club===cl.id?t('Selected'):t('Choose')}</button></td></tr>`}).join('')}</table></div>
+ <div class="row"><button class="pri" data-act="nstart" ${st.club===null?'disabled':''}>${t('Start career')}</button><button data-act="netlobby">${t('Friends league')}</button></div></div>`;
+ G.S=prev;
+ $('#main').innerHTML=html;
+ $('#nCountry').onchange=e=>{st.country=e.target.value;st.tier=0;st.club=null;renderNew()};
+ $('#nTier').onchange=e=>{st.tier=+e.target.value;st.club=null;renderNew()};
+ $('#nName').oninput=e=>{st.name=e.target.value};
+}
+function startCareer(){
+ const st=UI.newState,PS=UI.preview.S;G.S=PS;
+ const club=PS.clubs[st.club];PS.manager.name=st.name.trim()||t('Manager');
+ PS.user=club.id;PS.manager.club=club.id;PS.manager.joined=PS.day;PS.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
+ PS.inbox=[];G.autoLineup(club);G.boardSetup(club);
+ G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
+ const w=G.windowAt(club.country,PS.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
+ UI.preview=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;G.save();G.render()
+}
+
+// ---- Atburðir ----
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const [a,x,y]=el.dataset.act.split(':'),s=S();
+ if(a.startsWith('net')&&G.netAction){G.netAction(a,x,y);return}
+ if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
+ if(a==='msg'){UI.msg=+x;G.render();return}
+ if(a==='discban'){const p=player(+x);if(p){p.ban=1;p.disc=1;p.morale=Math.max(0,p.morale-15);toast(t('{player} is suspended for 1 match by the club.',{player:p.n}));G.closeModal&&G.closeModal();G.autoLineupIfNeeded();G.save();G.render()}return}
+ if(a==='av'){const m=s.manager;m.avatar[x]=['skin','hairCol','outfitCol'].includes(x)?'#'+y:y;G.save();G.render();return}
+ if(a==='avrand'){s.manager.avatar=G.randomAvatar(Math.random());G.save();G.render();return}
+ if(a==='avpre'){s.manager.avatar={...G.AVATAR_PRESETS[+x]};G.save();G.render();return}
+ if(a==='goss'){const r=G.answerGossip(x,y);if(r.msg)toast(r.msg);G.save();G.render();return}
+ if(a==='bribe'){const r=G.answerBribe(x,y);toast(r.msg);G.save();G.render();return}
+ if(a==='readall'){s.inbox.forEach(m=>m.read=true);G.render();return}
+ if(a==='player'){G.openPlayer(+x);return}
+ if(a==='close'){closeModal();return}
+ if(a==='ssort'){nextSort(UI.sq,x);G.render();return}
+ if(a==='tsort'){nextSort(UI.search,x);G.render();bindSearch();return}
+ if(a==='bid'){const r=G.makeBid(+x,readMoney('bidFee'));toast(t(r.msg));if(r.ok){closeModal();G.save()}return}
+ if(a==='talks'){openTalks(+x,false);return}
+ if(a==='renew'){openTalks(+x,true);return}
+ if(a==='tkgo'){const r=G.offerContract(x,readMoney('tkWage'),+$('#tkYears').value,$('#tkRole').value);if(r.done||r.ok){toast(r.msg);closeModal();G.save();G.render()}else{const tk=(s.talks||[]).find(z=>z.id===x);if(tk&&tk.status==='open'){openTalks(tk.pid,tk.renew);G.save()}else{toast(r.msg);closeModal()}}return}
+ if(a==='rebid'){openRebid(x);return}
+ if(a==='rebidgo'){const r=G.rebid(x,readMoney('rbFee'));G.save();if(!r.ok){toast(t(r.msg));return}if(r.accepted){closeModal();toast(r.msg);G.render();return}openRebid(x);if(r.done)G.render();return}
+ if(a==='counterok'){const r=G.acceptCounter(x);toast(t(r.msg||'Offer sent.'));G.save();G.render();return}
+ if(a==='in'){if(y==='counter'){const b=s.bids.find(z=>z.id===x),p=player(b.pid);openAsk(b.id);return}const r=G.answerIncoming(x,y,0);if(r.msg)toast(r.msg);G.save();G.render();return}
+ if(a==='incask'){const r=G.answerIncoming(x,'counter',readMoney('askFee'));G.save();if(r.open){openAsk(x);return}closeModal();if(r.msg)toast(r.msg);G.render();return}
+ if(a==='incacc'){const r=G.answerIncoming(x,'accept',0);closeModal();if(r.msg)toast(r.msg);G.save();G.render();return}
+ if(a==='list'){const p=player(+x);p.listed=!p.listed;toast(p.listed?t('{player} is now on the transfer list.',{player:p.n}):t('{player} is no longer listed.',{player:p.n}));G.save();G.openPlayer(p.id);return}
+ if(a==='job'){const r=G.acceptJob(x);toast(r.msg);UI.view='home';UI.msg=null;G.save();G.render();return}
+ if(a==='jobno'){s.manager.offers=(s.manager.offers||[]).filter(o=>o.id!==x);toast(t('You declined the offer.'));G.render();return}
+ if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
+ if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
+ if(a==='pick'){pickPlayer(+x);return}
+ if(a==='bestxi'){G.autoLineup(me());UI.sel=null;G.save();G.render();toast(t('Best available team picked.'));return}
+ if(a==='ttab'){UI.tab=x;G.render();bindSearch();return}
+ if(a==='upgrade'){const c=me(),cost=upCost(c,x);if(c.bal<cost)return toast(t('Not enough money.'));if(x!=='cap'&&c[x]>=5)return toast(t('Already at the highest level.'));c.bal-=cost;if(x==='cap')c.cap=Math.round(c.cap*1.15/100)*100;else c[x]++;toast(t('Upgrade complete.'));G.save();G.render();return}
+ if(a==='buy'){buy(x);return}
+ if(a==='newgame'){modal(`<h2>${t('Start a new career? Your current save will be replaced.')}</h2><div class="row"><button class="dang" data-act="newyes">${t('Yes, start over')}</button><button data-act="close">${t('Cancel')}</button></div>`);return}
+ if(a==='newyes'){closeModal();G.clearSave();G.S=null;UI.newState=null;UI.preview=null;G.render();return}
+ if(a==='nclub'){UI.newState.club=+x;renderNew();return}
+ if(a==='nstart'){startCareer();return}
+ if(a==='theme'){G.setTheme(x);return}
+});
+// prompt og confirm virka ekki alls staðar: einfaldir gluggar í staðinn
+function prompt2(b){const v=Math.round(Math.max(b.fee*1.25,G.value(player(b.pid))*1.2)/1e4)*1e4;return v}
+function bindLeague(){const el=$('#leagueSel');if(el)el.onchange=()=>{UI.league=el.value;G.render();bindLeague()}}
+function bindSettings(){
+ $('#setLang').onchange=e=>{G.lang=e.target.value;try{localStorage.vs2lang=G.lang}catch{}G.render();bindSettings()};
+ $('#setCur').onchange=e=>{G.currency=e.target.value;try{localStorage.vs2cur=G.currency}catch{}G.render();bindSettings()};
+}
+G.setTheme=mode=>{document.documentElement.classList.toggle('dark',mode==='dark');try{localStorage.vs2theme=mode}catch{};document.querySelectorAll('[data-act^="theme"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act==='theme:'+mode))};
+
+// ---- Continue ----
+G.onContinue=()=>{closeModal();
+ if(!G.S)return;
+ if(G.S.net){G.netContinue&&G.netContinue();return}
+ if(G.liveMatch&&G.liveMatch()){G.returnToMatch();return}
+ if(G.todayUserFixture()){UI.view='prematch';G.render();return}
+ const btn=$('#continue');btn.disabled=true;
+ setTimeout(()=>{
+  const r=G.continueGame();btn.disabled=false;G.save();
+  if(r.stop==='match'){UI.view='prematch';G.render();return}
+  UI.view='home';UI.msg=S().inbox[0]?.id;G.render()
+ },10)
+};
+// Samningaviðræður um kaupverð: þú býður, félagið svarar strax
+function openRebid(id){
+ const s=S(),b=s.bids.find(z=>z.id===id);if(!b)return;const p=player(b.pid),open=b.status==='countered';
+ modal(`<div class="row sp"><h2>${t('Negotiate')}: ${esc(p.n)}</h2><button data-act="close" aria-label="${t('Close')}">✕</button></div>
+ <div class="banner ${open?'warn':''}">${open?t('{club} want {fee}. Market value {value}.',{club:clubName(b.seller),fee:G.money(b.counter),value:G.money(G.value(p))}):t('These talks are over.')}</div>
+ ${logHtml(b.log)}
+ ${open?`<div class="row" style="align-items:flex-end">${moneyField('rbFee',b.log&&b.log.length?b.counter*.95:(b.fee+b.counter)/2,t('Your offer'))}</div>
+ <div class="small mut">${t('Transfer budget')}: ${G.money(me().tbud)}</div>
+ <div class="row"><button class="pri" data-act="rebidgo:${b.id}">${t('Send offer')}</button><button data-act="counterok:${b.id}">${t('Accept')} ${G.money(b.counter)}</button><button data-act="close">${t('Cancel')}</button></div>`:`<div class="row"><button data-act="close">${t('Close')}</button></div>`}`)
+}
+// Tilboð í þinn leikmann: biðja um meira og fá svar strax
+function openAsk(id){
+ const s=S(),b=s.bids.find(z=>z.id===id);if(!b)return;const p=player(b.pid),open=b.status==='pending';
+ modal(`<div class="row sp"><h2>${t('Ask for more')}: ${esc(p.n)}</h2><button data-act="close" aria-label="${t('Close')}">✕</button></div>
+ <div class="banner ${open?'warn':''}">${t('They offer {fee}. His market value is {value}.',{fee:G.money(b.fee),value:G.money(G.value(p))})}</div>
+ ${logHtml(b.log)}
+ ${open?`<div class="row" style="align-items:flex-end">${moneyField('askFee',prompt2(b),t('Your asking price'))}</div>
+ <div class="row"><button class="pri" data-act="incask:${b.id}">${t('Send')}</button><button data-act="incacc:${b.id}">${t('Accept')} ${G.money(b.fee)}</button><button data-act="close">${t('Cancel')}</button></div>`:`<div class="row"><button data-act="close">${t('Close')}</button></div>`}`)
+}
+
+})(globalThis.G=globalThis.G||{});
+// Aðrar töflur (deild, markahæstir, fjármál o.fl.): smelltu á dálkaheiti til að raða í vafranum
+(()=>{
+ const num=s=>{s=s.replace(/\s/g,'').replace('−','-');const m=s.match(/^[€£$]?(-?[\d.,]+)(M|K|m\.|þ\.|%)?/);if(!m)return /^\++$/.test(s)?s.length:null;
+  let v=+m[1].replace(G.lang==='is'?/\./g:/,/g,'').replace(',','.');if(m[2]==='M'||m[2]==='m.')v*=1e6;else if(m[2]==='K'||m[2]==='þ.')v*=1e3;
+  if(/mo|mán/.test(s))v/=12;return isNaN(v)?null:v};
+ document.addEventListener('click',e=>{
+  const th=e.target.closest('th');if(!th||th.querySelector('button')||!th.closest('#main'))return;
+  const tr=th.parentElement,table=tr.closest('table'),col=[...tr.children].indexOf(th);
+  const rows=[...table.querySelectorAll('tr')].filter(r=>r!==tr&&!r.querySelector('th'));if(rows.length<2)return;
+  const dir=th.dataset.dir==='1'?-1:1;tr.querySelectorAll('th').forEach(x=>{delete x.dataset.dir;x.classList.remove('on')});th.dataset.dir=dir>0?'1':'-1';th.classList.add('on');
+  const val=r=>{const c=r.children[col];return c?c.textContent.trim():''};
+  rows.sort((a,b)=>{const x=val(a),y=val(b),nx=num(x),ny=num(y);const r=nx!=null&&ny!=null?nx-ny:x.localeCompare(y,G.lang);return r*dir});
+  const parent=rows[0].parentElement;rows.forEach(r=>parent.appendChild(r));
+ });
+})();

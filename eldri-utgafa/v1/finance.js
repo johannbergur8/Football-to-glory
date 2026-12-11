@@ -1,6 +1,6 @@
 // All ledger entries are whole euros. FX is display-only (ECB, 9 December 2026).
 const fx={ISK:136.8,EUR:1,GBP:.83390,USD:1.0880};
-let currency='ISK';try{currency=localStorage.vallarCurrency in fx?localStorage.vallarCurrency:'ISK'}catch{}
+let currency='EUR';try{currency=localStorage.vallarCurrency in fx?localStorage.vallarCurrency:'EUR'}catch{}
 function cashText(euros){return Math.round(euros*fx[currency]).toLocaleString('de-DE')+' '+({ISK:'kr.',EUR:'€',GBP:'£',USD:'$'})[currency]}
 const values=[[20,1000],[40,10000],[50,40000],[60,220000],[65,700000],[70,1800000],[75,5500000],[80,14000000],[85,34000000],[90,80000000],[95,150000000],[99,185000000]];
 function valueAt(q){

@@ -32,7 +32,7 @@ function syncFrame(){
  el('frameLeague').textContent=tiers(s.land)[s.div-1]+' · '+(order().indexOf(0)+1)+'. sæti';
  el('frameCash').textContent=cashText(s.cash);
  el('frameRound').textContent=new Intl.DateTimeFormat(document.documentElement.lang||'is',{weekday:'short',day:'numeric',month:'short'}).format(new Date())+' · Umferð '+(s.round+1)+'/'+rounds();
- if(!goldLoaded){goldLoaded=true;fetch('/api/shop').then(r=>r.json()).then(v=>{if(Number.isFinite(v.gold))el('frameGold').textContent=v.gold+' gull'}).catch(()=>{})}
+ if(!goldLoaded){goldLoaded=true;shopCall(null).then(r=>{const v=r.data;if(Number.isFinite(v.gold))el('frameGold').textContent=v.gold+' gull'}).catch(()=>{})}
 }
 new MutationObserver(()=>{el('frameGold').textContent=el('gold').textContent}).observe(el('gold'),{childList:true,characterData:true,subtree:true});
 frameSelect(1);syncFrame()

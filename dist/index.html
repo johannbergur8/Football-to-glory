@@ -1,142 +1,50 @@
-<!doctype html><html lang="is"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Á vallarsíðunni</title><style>
-*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:24px;background:#101c1a;color:#eef5ed;font:16px system-ui}header,section{padding:20px;background:#1c2d29;border-radius:16px;margin-bottom:14px}header{border-top:4px solid #d9fa75}h1,h2,p{margin:0 0 12px}small{color:#c3d9c8}h1{font: bold clamp(30px,6vw,60px) Georgia}button,select{font:inherit;border-radius:8px;border:0;padding:10px;margin:3px;background:#d9fa75;color:#132622;cursor:pointer}button:disabled{opacity:.45}canvas{width:100%;display:block;margin:12px 0;border-radius:7px}main{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #45564e;padding:6px 0}output{display:block;color:#deff91;min-height:24px}@media(max-width:650px){main{display:block}body{padding:10px}}
-header{background:linear-gradient(135deg,#243932,#10261d);border-radius:0 0 24px 24px}body{padding-top:0;font-family:'DM Sans',system-ui}button,select{min-height:44px}button{font-weight:650}button:disabled{opacity:.55}select{background:#f1f5e6}label{display:inline-block}#intro label{display:block;margin:16px 0}#intro select{display:block;width:100%;margin:6px 0}#intro{max-width:580px;margin:24px auto}#intro h2{font: bold 36px Georgia}nav{display:flex;gap:4px;position:sticky;top:0;background:#101c1a;padding:6px 0;z-index:2}nav button{flex:1;background:#263e33;color:white;font-size:14px}nav button[aria-current=true]{background:#d9fa75;color:#18271c}#market,#squad{max-height:55vh;overflow:auto}#market article,#squad article{gap:8px}#market button,#squad button{white-space:nowrap}#score{font-size:26px}#feedback{width:100%}[hidden]{display:none!important}section{box-shadow:0 1px 0 #385345}main{display:block}button:focus-visible,select:focus-visible{outline:3px solid #ffae78}nav{overflow-x:auto}nav button{padding:8px 5px}article small{display:block}#academy button{margin:8px 0}.kitrow{display:flex;gap:12px;margin:8px 0}.kitrow span{display:grid;text-align:center;font-size:14px}strong svg,article svg{vertical-align:middle}#fixtureKits{display:flex;align-items:center;gap:10px}#balance{position:sticky;top:0;z-index:3;background:#d9fa75;color:#132622;padding:10px 14px;font-weight:750;border-radius:8px}nav{top:41px}#book{padding:12px;margin:12px 0;border:1px solid #52715e;border-radius:9px}#book label{display:block}#betAmount{max-width:100%;font:inherit;padding:9px;border-radius:6px}#board{position:relative;margin:16px 0;background:linear-gradient(90deg,transparent 49.6%,#50645a 50%,transparent 50.4%),repeating-linear-gradient(90deg,#243a32 0 12.5%,#293f36 12.5% 25%);border:2px solid #698374;border-radius:8px;height:clamp(350px,65vw,500px)}#board:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #657d70;border-radius:50%;width:16%;aspect-ratio:1}.footballer{position:absolute;transform:translate(-50%,-50%);background:none;color:white;margin:0;padding:0;width:19%;max-width:115px;line-height:1.2}.footballer svg{display:block;width:clamp(33px,7vw,53px);margin:auto}.footballer em{position:absolute;top:-3px;left:55%;font:700 12px system-ui;background:#ffac50;color:#241a10;border-radius:8px;padding:1px 4px}.footballer span{display:block;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.7vw,15px)}.footballer[aria-pressed=true] svg{outline:3px solid #d9fa75;border-radius:50%}#replacement{max-width:100%}</style><link rel="stylesheet" href="dugout.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Poppins:wght@700&amp;display=swap"><link rel="stylesheet" href="frame.css"><header id="frameBar"><div class="frameClub"><span id="frameBadge"></span><div><small id="frameLeague">Fótboltastjóri</small><strong id="frameClub" class="frameName">Á vallarsíðunni</strong></div></div><span class="pill" id="frameCash">—</span><span class="pill" id="frameGold">— gull</span><span class="pill" id="frameRound">—</span><div class="themePair"><button id="lightMode">☀ Ljóst</button><button id="darkMode">☾ Dökkt</button></div><button id="forward">Áfram →</button></header><header id="oldHead"><small>FÓTBOLTASTJÓRI</small><h1>Á vallarsíðunni</h1><details id="settings"><summary>⚙ <span>Stillingar</span></summary><fieldset><legend>Birting</legend><label>Tungumál <select id="language"><option value="is">Íslenska</option><option value="en">English</option><option value="es">Español</option><option value="pl">Polski</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label> <label>Gjaldmiðill <select id="currency"><option>ISK</option><option>EUR</option><option>GBP</option><option>USD</option></select></label></fieldset><fieldset><legend>Leikurinn</legend><label>Lengd heils leiks <select id="matchSeconds"><option value="20">20 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><label>Sýningarhamur <select id="coverage"><option value="full">Allur leikurinn</option><option value="action">Leikatriði</option><option value="key">Helstu hápunktar</option></select></label><small>Hápunktar sleppa rólegum köflum. Breytingar gilda frá næsta deildarleik.</small></fieldset></details><b id="info"></b><details><summary>Velja feril</summary><div id="careerLinks"></div></details></header><section id="intro"><small>NÝR ÞJÁLFARAFERILL</small><h2>Veldu fyrsta starfið</h2><label>Land<select id="land"></select></label><label>Deild<select id="tier"><option value="3">3. deild</option><option value="2">2. deild</option><option value="1">1. deild</option></select></label><label id="groupLabel" hidden>Riðill<select id="group"></select></label><label>Félag · skálduð lið<select id="club"></select></label><label>Styrktarsamningur<select id="deal"><option value="fixed">Fastar 20 þús. kr. eftir hvern leik</option><option value="bonus">8 þús. kr. og 30 þús. í sigurbónus</option></select></label><div id="clubLook"></div><p id="brief"></p><button id="hire">Taka við félaginu</button></section><div id="game" hidden><div id="boardMessage" role="alert"></div><div id="notices"></div><div id="balance" role="status"></div><div class="playLayout"><nav></nav><div class="tabBody"><section><h2 id="fixture"></h2><div id="fixtureKits"></div><b id="score"></b><canvas width="840" height="330" id="pitch"></canvas><label>Leikstíll <select id="stylePick"><option value="0">Jafnvægi</option><option value="1">Sókn</option><option value="-1">Vörn</option></select></label><button id="start">Hefja leik</button><p id="mission"></p><pre id="matchSummary"></pre><output id="note" aria-live="polite"></output><ol id="events" aria-label="Match events"></ol></section><main><section><button id="europeLink">Evrópusæti</button><h2>Deildartafla</h2><div id="table"></div><pre id="seasonSummary"></pre></section><section><h2>Félagssjóður</h2><p id="money"></p><p id="report"></p><div id="rescue"><h3>Aðstoð stjórnar</h3><button id="boardLoan"></button><span id="loanInfo"></span><p><select id="contractPlayer"></select><button id="cutPay">Semja um 15% launalækkun</button></p><p><select id="loanPlayer"></select><button id="lend">Lána ungmenni til tímabilsloka</button></p></div><small>Markmiðið er að vinna deildina. Efsta liðið fer upp og neðsta fellur þar sem önnur deild tekur við.</small></section></main><main><section><h2>Leikmannamarkaður</h2><small>Styrkur · áætlað kaupverð</small><select id="filter" aria-label="Sía leikmenn"><option value="all">Allir leikmenn</option><option value="cheap">Innan fjárhagsáætlunar</option><option value="strong">Styrkur 65 eða meiri</option></select><label>Staða <select id="roleFilter"><option value="">Allar stöður</option><option>M</option><option>V</option><option>T</option><option>S</option></select></label><p id="funds"></p><div id="market"></div><h3>Sölulisti og tilboð</h3><div id="negotiations"></div></section><section id="teamDesk"><div class="deskTop"><span id="deskCrest"></span><div><small id="deskLeague"></small><h2 id="lineTitle">Mitt lið</h2></div><button id="matchLink">Opna leikdag</button></div><div class="deskMain"><div class="pitchPanel"><h3>Uppstilling</h3><button id="bestXI">Besta lið</button><label>Leikkerfi <select id="shape"><option value="custom" id="customShape" hidden disabled></option><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>5-3-2</option></select></label><label>Leikstíll <select id="plan"><option value="0">Jafnvægi</option><option value="1">Sókn</option><option value="-1">Vörn</option></select></label><div class="tacticStage"><div id="board" aria-label="Uppstilling"></div><aside id="benchDrawer" hidden><button id="closeBench" aria-label="Close">×</button><h3>Bekkur</h3><b id="benchFor"></b><div id="benchChoices"></div></aside></div><small>Dragðu leikmann til að færa hann. Haltu inni til að velja varamann.</small></div><div class="deskAside"><div class="sideCard"><h3>Valinn leikmaður</h3><div id="deskPlayer"></div><dl id="deskAttributes"></dl><label for="replacement" id="slotName"></label><select id="replacement" aria-label="Velja leikmann"></select><button id="switchPlayer">Skipta um leikmann</button></div><div class="sideCard"><h3>Félagsyfirlit</h3><dl id="deskStats"></dl><div class="kitrow" id="deskKits"></div></div><div class="sideCard"><h3>Næsti mótherji</h3><div id="deskOpponent"></div></div></div></div><div class="rosterPanel"><h3>Leikmannahópur</h3><small>M · markvörður, V · vörn, T · miðja, S · sókn.</small><p><label>Æfing fyrir næsta leik <select id="trainee"></select></label><button id="train">Þjálfa · 5 þús. kr.</button></p><div id="squad"></div></div></section></main><section id="academy"><h2>Akademía og völlur</h2><p id="buildStatus"></p><button id="expand">Stækka völl</button><p id="academyInfo"></p><button id="upgrade"></button><h3>Unglingahópur</h3><div id="youth"></div><p id="careerNews"></p></section><section><h2>Evrópa</h2><p id="access"></p><p id="euroReport"></p><h3 id="euroState"></h3><button id="euroPlay"></button><p id="euroLog"></p><details><summary>Evróputafla</summary><div id="euroTable" style="white-space:pre-line;line-height:1.7"></div></details><small>Úthlutun miðast við 2026/27. Innlendir bikarar eru hermdir. Ljúktu Evrópukeppni fyrir síðustu deildarumferð.</small></section><section><h2>Búð · prófunarhamur</h2><strong id="shopCash"></strong> · <strong id="gold">…</strong><p>Gervigreiðslur. Engin kortanúmer eða raunveruleg gjaldfærsla.</p><label><input type="checkbox" id="adult"> Ég er 18 ára eða eldri og samþykki prufukaupin.</label><h3>Gull</h3><button data-sku="pack">100 gull · 990 ISK í prufu</button><h3>Leikmenn</h3><p>Leikmenn fást á félagaskiptamarkaðnum fyrir félagssjóð.</p><h3>Félag</h3><button data-sku="fund">Innspýting · 8% af upphafssjóði · 30 gull, einu sinni á tímabili</button><button data-sku="speed">Ljúka framkvæmd · 10 gull</button><h3>Útlit</h3><button data-sku="shirt">Kopartreyja · 25 gull</button><button data-sku="badge">Gullmerki · 25 gull</button><button data-sku="turf">Næturvöllur · 25 gull</button><output id="shopMessage"></output><h3>Kaupsaga</h3><div id="history"></div></section></div></div></div><script>
-const el=id=>document.getElementById(id), baseTeams=['Mýrin','Klettur','Hamar','Vík','Fálkar','Lind'],names=['Aron','Birnir','Davíð','Elvar','Gísli','Kári','Ómar','Róbert','Snær','Þór'],last=['Árnason','Geirsson','Pálsson','Freyr','Leósson','Karlsson'];
-const countries={'England':['Northwick','Ashford Vale','Bramley Heath','Marshfield','Kingsmere','Wickbrook'],'Ísland':baseTeams,'Spánn':['Puerto Sol','Monte Azul','Villa Norte','Costa Verde','Real Olmo','Sierra Sur']};
-const clubs={
- England:[
- ['Mersey Docks','Manchester Irons','North London Archers','West London Royals','Tyneside Forge','Birmingham Lions'],
- ['Sheffield Foundry','Leeds Millworks','Solent Mariners','Coventry Loom','Norfolk Reedbeds','Bristol Harbourmen'],
- ['Bolton Spindles','Derbyshire Stags','Reading Rivers','Blackpool Promenade','Cardiff Docklands','Plymouth Sound Athletic'],
- ['Grimsby Trawlers','Cheshire Railworks','Walsall Saddlery','Swindon Junction','Kent Hopfields','Lancaster Quays'],
- ['York Minster Vale','Rochdale Mill End','Halifax Loomworks','Southend Tide','Carlisle Fellside','Forest of Dean Rovers']],
- Ísland:[
- ['Vesturbæjarvíkingar','Hlíðarendi 11','Akureyrarblik','Kópavogsöldur','Hafnarfjarðarhamrar','Árbæjarfálkar'],
- ['Grafarvogsöldungar','Breiðholtsljón','Akranesviti','Eyjafjarðarelding','Suðurnesjablik','Seltjarnarsund'],
- ['Elliðaárdalur','Keflavíkurhöfn','Mosfellsheiði','Selfossbakkar','Húsavíkurhöfði','Ísafjarðartindar']],
- Spánn:[
- ['Madrid del Prado','Barcelona Marina','Sevilla Azahar','Valencia Turia','Bilbao Forja','Villarreal Naranja'],
- ['Granada Alba','Zaragoza del Ebro','Cádiz Bahía','Málaga Brisa','Gijón Puerto','Oviedo Roble'],
- ['Toledo Muralla','León del Monte','Murcia Huerta','Córdoba Patio','Burgos Arco','Huelva Marea']]
-};
-const extraCountries={
- 'Þýskaland':{places:'Berlin Hamburg München Bremen Köln Dresden Essen Kiel Mainz Bonn Trier Ulm Jena Lübeck Kassel Aachen Erfurt Leipzig Rostock Halle',suffix:['Wappen','Adler','Eiche'],counts:[18,18,20]},
- 'Frakkland':{places:'Paris Lyon Lille Nice Rouen Brest Reims Tours Nantes Dijon Metz Nancy Lens Caen Angers Troyes Nîmes Laval',suffix:['Étoile','Union','Avenir'],counts:[18,18,18]},
- 'Ítalía':{places:'Torino Milano Roma Napoli Verona Parma Siena Como Pisa Bari Modena Lucca Arezzo Pavia Trento Lecce Genova Venezia Rimini Padova',suffix:['Aurora','Stella','Riviera'],counts:[20,20,20]}
-};
-const sizes={England:[20,24,24,24,24],Ísland:[12,12,12],Spánn:[20,22,20]};
-const placeNames={
- England:['Durham','Essex','Avon','Cornwall','Surrey','Kent','Sussex','Cheshire','Suffolk','Norfolk','Devon','Oxford','Lancaster','Somerset','Dorset','Stafford','Salford','Preston'],
- Ísland:['Borgarfjarðar','Hafnar','Dala','Héraðs','Fljóts','Reykja'],
- Spánn:['Girona','Almería','Salamanca','Lugo','Córdoba','Cuenca','Murcia','León','Lorca','Huesca','Soria','Ávila','Mérida','Reus','Teruel','Elda']
-};
-const endings={England:[' Vale',' Forge',' Gate',' Moor',' Bridge'],Ísland:['stjörnur','tindar','fálkar'],Spánn:[' del Río',' del Valle',' del Mar']};
-for(const [land,config] of Object.entries(extraCountries)){
- sizes[land]=config.counts;
- clubs[land]=config.counts.map((n,level)=>config.places.split(' ').slice(0,n).map(city=>city+' '+config.suffix[level]));
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Á vallarsíðunni</title>
+<meta name="claude:search" content="A football manager game in the browser. You take over a club in January 2026, pick your team and tactics, watch every match simulated live, trade players in realistic transfer windows and climb from small leagues to the biggest clubs. Clean light and dark design with a green pitch. Similar to Football Manager.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+<script>try{if(localStorage.vs2theme==='dark'||(!localStorage.vs2theme&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}</script>
+</head>
+<body>
+<header class="top" hidden>
+ <div class="club" id="topClub"></div>
+ <span class="chip hide" id="topWindow"></span>
+ <span class="chip hide" id="topMoney"></span>
+ <span class="chip" id="topDate"></span>
+ <div class="tog" role="group" aria-label="Theme"><button data-act="theme:light" aria-label="Light">☀</button><button data-act="theme:dark" aria-label="Dark">☾</button></div>
+ <button id="continue">Continue →</button>
+</header>
+<div class="layout" hidden>
+ <nav class="side" id="nav" aria-label="Menu"></nav>
+ <main id="main"><div class="empty">Loading…</div></main>
+</div>
+<script src="util.js"></script>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="rosters.js"></script>
+<script src="world.js"></script>
+<script src="engine.js"></script>
+<script src="market.js"></script>
+<script src="career.js"></script>
+<script src="media.js"></script>
+<script src="avatar.js"></script>
+<script src="pics.js"></script>
+<script src="ui.js"></script>
+<script src="matchui.js"></script>
+<script src="net.js"></script>
+<script>
+{
+ try{G.lang=localStorage.vs2lang||'en';G.currency=localStorage.vs2cur||'EUR'}catch{}
+ G.setTheme(document.documentElement.classList.contains('dark')?'dark':'light');
+ document.getElementById('continue').onclick=()=>G.onContinue();
+ if(!G.load())G.S=null;
+ if(!(G.S&&G.S.inMatch&&G.resolvePendingMatch()))G.render();
+ G.netInit&&G.netInit();
 }
-for(const [land,divisions] of Object.entries(clubs)){
- divisions.forEach((roster,level)=>{
-  const extra=sizes[land][level]-roster.length;
-  for(let i=0;i<extra;i++)roster.push(placeNames[land][i]+endings[land][level]);
- });
-}
-function groupNames(land,tier){
- if(Number(tier)!==3)return [];
- if(land==='Ítalía')return ['Girone A','Girone B','Girone C'];
- if(land==='Spánn')return ['Grupo 1','Grupo 2'];
- return [];
-}
-function divisionClubs(land,tier,group=0){
- const roster=clubs[land][Number(tier)-1];
- if(!groupNames(land,tier).length||!group)return roster;
- if(land==='Spánn')return 'Vigo Jaén Cádiz Logroño Zamora Oviedo Elche Toledo Gandía Lleida Lorca Alcoy Lugo Badajoz Zamudio Zambrana Salamanca Huelva Alzira Cáceres'.split(' ').map(city=>city+' del Parque');
- return roster.map(name=>name.replace('Riviera',group===1?'Collina':'Levante'));
-}
-function refreshOpponents(){let candidates=divisionClubs(s.land,s.div,s.group).filter(n=>n!==s.club);s.opponents=candidates.slice(0,divisionClubs(s.land,s.div).length-1);teams=[s.club,...s.opponents]}
-let teams=[...baseTeams];
-const rand=n=>Math.floor(Math.random()*n), player=(i,q)=>({age:18+rand(18),name:names[i%10]+' '+last[Math.floor(i/10)%6],q}), offers=()=>Array.from({length:60},(_,i)=>player(rand(60),i<12?28+rand(20):i<48?46+rand(29):75+rand(21))), blank=()=>teams.map(()=>0);
-let s={season:1,div:3,round:0,cash:150,wallet:50,stake:0,points:blank(),team:Array.from({length:6},(_,i)=>player(i,40+rand(12))),pool:offers(),report:'Upphafsstyrkur félagsins er 150 þús. kr.'};
-const careerSlots=['A','B','C','D','E','F'];
-const requested=new URLSearchParams(location.search).get('ferill');
-const slot=careerSlots.includes(requested)?requested:'A';
-const saveKey=slot==='A'?'vallarBeta2':'vallarBeta2'+slot;
-function careerLinks(){el('careerLinks').replaceChildren(...careerSlots.map(key=>{
- const link=document.createElement('a');link.href='?ferill='+key;
- let career;try{career=JSON.parse(localStorage[key==='A'?'vallarBeta2':'vallarBeta2'+key]||'{}')}catch{}
- link.textContent=key+' · '+(career?.club||'Nýr ferill');link.style.cssText='display:block;color:#deff91;padding:8px';return link;
-}))}
-careerLinks();
-try{Object.assign(s,JSON.parse(localStorage[saveKey]||'{}'))}catch{}
-let active=false,min=0,goals=[0,0],side=0,lane=0,phase=0;
-function save(){try{localStorage[saveKey]=JSON.stringify(s);careerLinks()}catch{}}
-function icelandFinals(){return s.land==="Ísland"&&s.div===1&&!s.legacySeason}
-function rounds(){return s.legacySeason?5:icelandFinals()?27:2*(teams.length-1)}
-function isHome(){return (s.round%(teams.length-1))%2===(s.round<teams.length-1?0:1)}
-function pairs(){
- if(icelandFinals()&&s.round>=22){
-  const field=[...circle(s.split.slice(0,6),s.round-22),...circle(s.split.slice(6),s.round-22)];
-  const own=field.find(pair=>pair.includes(0));
-  return [[0,own.find(i=>i!==0)],...field.filter(pair=>pair!==own)];
- }
- return circle(teams.map((_,i)=>i),s.round)
-}
-function circle(ids,round){
- const rotation=[...ids],half=rotation.length-1;
- for(let i=0;i<round%half;i++)rotation.splice(1,0,rotation.pop());
- return rotation.slice(0,rotation.length/2).map((club,i)=>[club,rotation[half-i]]);
-}
-function order(){return teams.map((_,i)=>i).sort((a,b)=>(s.split?Math.floor(s.split.indexOf(a)/6)-Math.floor(s.split.indexOf(b)/6):0)||s.points[b]-s.points[a]||a-b)}
-const english=['Premier League','Championship','League One','League Two','National League'];
-function tiers(land){return ({England:english,'Ísland':['Besta deild karla','Lengjudeild karla','2. deild karla'],'Spánn':['La Liga','Segunda División','Primera Federación'],'Þýskaland':['Bundesliga','2. Bundesliga','3. Liga'],'Frakkland':['Ligue 1','Ligue 2','Ligue 3'],'Ítalía':['Serie A','Serie B','Serie C']})[land]}
-function difficulty(){return tiers(s.land).length-s.div}
-function wage(p){return Math.round((p.discount||1)*(130+valueAt(p.q)*.0013)*(1+Math.max(0,p.age-29)*.08))}
-function payroll(){return s.team.reduce((total,p)=>total+wage(p),0)}
-function price(p){return transferPrice(p)}
-function recruit(){let p=player(rand(60),30+s.academy*4+rand(10));p.age=15+rand(3);return p}
-function grow(p,academyBonus){p.age++;if(p.age<=24)p.q=Math.min(99,p.q+1+rand(3)+academyBonus);else if(p.age>=31)p.q=Math.max(20,p.q-rand(4))}
-function succession(){const retired=s.team.filter(p=>p.age>=34&&Math.random()<Math.min(.15,.008+(p.age-34)*.006));s.team=s.team.filter(p=>!retired.includes(p));const msg=retired.length?'Leikmenn hættir: '+retired.map(p=>p.name).join(', ')+'.':'';if(msg)(s.notices??=[]).push(msg);return msg}
-
-function academyView(){
- const cost=upgradeCost(),up=el('upgrade');
- el('academyInfo').textContent='Stig '+s.academy+' af 5. Nýir ungliðar koma á hverju tímabili. Betri aðstaða eykur byrjunarstyrk þeirra og framfarir meðan þeir æfa hér.';
- up.textContent=s.academy===5?'Hæsta stig':'Uppfæra fyrir '+cashText(cost);up.disabled=active||s.academy>=5||s.cash<cost;
- el('careerNews').textContent=s.news||'';
- el('youth').replaceChildren(...s.youth.map((p,i)=>{const row=document.createElement('article'),b=document.createElement('button');row.textContent=p.name+' · '+p.age+' ára · styrkur '+p.q;b.textContent='Semja · '+cashText(wage(p))+'/leik';b.disabled=active;b.onclick=()=>{s.team.push(...s.youth.splice(i,1));save();render()};row.append(b);return row}))
-}
-el('upgrade').onclick=()=>{if(active||s.academy>=5||s.cash<upgradeCost())return;startBuild('academy')};
-s.academy??=1;s.youth??=[recruit(),recruit()];for(const p of [...s.team,...s.pool])p.age??=18+rand(18);
-
-function list(id,items,buy){el(id).replaceChildren(...items.map((p,i)=>{if(buy&&el('roleFilter').value&&p.role!==el('roleFilter').value)return null;if(buy&&((el('filter').value==='cheap'&&price(p)>s.cash)||(el('filter').value==='strong'&&p.q<65)))return null;let row=document.createElement('article'),b=document.createElement('button'),v=buy?price(p):Math.floor(price(p)*.75);row.textContent=p.name+' · '+p.age+' ára · styrkur '+p.q+' · laun '+cashText(wage(p))+'/leik';if(buy){const incumbent=[...s.team].filter(t=>t.role===p.role).sort((a,b)=>b.q-a.q)[0];row.textContent+=' · '+p.role+(incumbent?' · '+incumbent.name+' '+incumbent.q:'');}b.textContent=buy?'Kaupa '+cashText(v):s.listings[p.playerKey]?'Á lista':'Á sölulista';b.disabled=active||(buy?s.cash<v:s.debtAge>=3||p.homegrownSeason===s.season||s.dismissed);b.onclick=()=>{if(buy){s.cash-=v;s.team.push(...s.pool.splice(i,1))}else{listed(p);return}save();render()};row.append(b);return row}).filter(Boolean))}
-function render(){xpState();changeMoneyLabels();el('train').textContent='Þjálfa · '+cashText(trainingCost());readySquad();financePanel();lineupView();save();const rival=teams[pairs()[0][1]],colors=kits(s.club,rival,isHome());el('fixtureKits').innerHTML=badge(s.club)+shirt(colors[0])+' gegn '+shirt(colors[1])+badge(rival);europeView();academyView();el('trainee').innerHTML=s.team.map((p,i)=>p.age>=30?'':'<option value='+i+'>'+p.name+'</option>').join('');el('train').disabled=active||s.trained||s.cash<trainingCost()||s.team.every(p=>p.age>=30);el('info').textContent=(s.land||'')+' · '+tiers(s.land)[s.div-1]+(groupNames(s.land,s.div).length?' · '+groupNames(s.land,s.div)[s.group||0]:'')+' · Tímabil '+s.season+' · Umferð '+(s.round+1)+'/'+rounds();el('fixture').textContent=teams[0]+' gegn '+teams[pairs()[0][1]]+(isHome()?' · Heima':' · Úti');el('money').textContent=cashText(s.cash)+' · Laun á leik '+cashText(payroll());el('report').textContent=s.matchReport&&s.report.startsWith(s.matchReport.prefix)?s.report.replace(s.matchReport.token,'Miðasala '+cashText(s.matchReport.fans)+' · Styrktaraðili '+cashText(s.matchReport.sponsor)+' · Laun '+cashText(s.matchReport.wages)):s.report;const pendingEurope=s.round===rounds()-1&&s.europe&&!['won','out'].includes(s.europe.stage);el('start').disabled=active||pendingEurope||s.dismissed;el('start').textContent=s.dismissed?'Þjálfara sagt upp':pendingEurope?'Ljúktu fyrst keppni í Evrópu':'Hefja leik';el('balance').textContent='Félagssjóður · '+cashText(s.cash);el('table').innerHTML=order().map((i,j)=>'<article><span>'+(j+1)+'. '+badge(teams[i])+' '+teams[i]+'</span><b>'+s.points[i]+' stig</b></article>').join('');list('market',s.pool,true);list('squad',s.team,false);seasonView();if(typeof syncFrame==="function")syncFrame();if(s.dismissed)game.querySelectorAll('button,select,input').forEach(control=>control.disabled=true)}
-function draw(){const c=el('pitch').getContext('2d');for(let i=0;i<10;i++){c.fillStyle=s.skin?.turf?(i%2?'#183e51':'#194858'):(i%2?'#297052':'#26694d');c.fillRect(i*84,0,84,330)}c.strokeStyle='#b4d4ba';c.strokeRect(14,14,812,302);c.strokeRect(14,85,90,160);c.strokeRect(736,85,90,160);c.beginPath();c.moveTo(420,14);c.lineTo(420,316);c.stroke();c.beginPath();c.arc(420,165,44,0,7);c.stroke();for(let t=0;t<2;t++)for(let i=0;i<11;i++){const pos=(t?coordinates("4-4-2"):tacticalSlots())[i];let x=pos.x*4.7+(i?Math.sin(phase+i)*12:0)+(side===t?i*6:0),y=20+pos.y*2.9;if(t)x=840-x;const kit=kits(s.club,teams[pairs()[0][1]],isHome())[t];c.fillStyle=kit.main;c.beginPath();c.arc(x,y,9,0,7);c.fill();c.fillStyle=kit.trim;c.fillRect(x-2,y-7,4,14);if(side===t&&i===lane){c.fillStyle='white';c.beginPath();c.arc(x+10,y+6,5,0,7);c.fill()}}}
-function award(a,b,x,y){recordGame(a,b,x,y);s.points[a]+=x>y?3:x===y?1:0;s.points[b]+=y>x?3:x===y?1:0}
-function finish(){active=false;const fixtures=pairs(),op=fixtures[0][1];award(0,op,...goals);for(const [a,b] of fixtures.slice(1))award(a,b,...scoreMatch(teams[a],teams[b]));const home=isHome(),acct=leagueAccounts(s.referenceWages,home,s.deal==='bonus',goals[0]>goals[1]),wages=payroll();weekEnd(acct);const repayment=Math.min(s.loan||0,Math.ceil(s.referenceWages*.2));s.loan=(s.loan||0)-repayment;s.cash+=acct.tickets+acct.sponsor-wages-acct.operating-repayment;s.report=teams[0]+' '+goals.join('–')+' '+teams[op]+' · '+(home?'Heima':'Úti')+' · Áhorfendur á heimavelli '+acct.attendance+' · Miðasala '+cashText(acct.tickets)+' · Styrktaraðili '+cashText(acct.sponsor)+' · Laun '+cashText(wages)+' · Rekstur '+cashText(acct.operating)+(repayment?' · Afborgun '+cashText(repayment):'');s.matchReport=null;boardUpdate(true);s.news=succession();s.round++;if(icelandFinals()&&s.round===22)s.split=order();if(s.round===rounds()){let rank=order().indexOf(0)+1;allocateEurope(rank);seasonResult(rank);s.div=Math.max(1,Math.min(tiers(s.land).length,s.div+(rank===1?-1:rank===teams.length?1:0)));s.report+=' Lokastaða: '+rank+'. sæti. Næsta tímabil: '+tiers(s.land)[s.div-1]+'.';for(const p of s.team)grow(p,0);for(const p of s.youth)grow(p,s.academy);s.youth.push(recruit(),recruit());s.news+=" Nýtt tímabil: tveir ungliðar komu í akademíuna.";s.team.push(...(s.loanees||[]));s.loanees=[];s.season++;delete s.split;s.legacySeason=false;refreshOpponents();s.round=0;s.points=blank();s.stats=null}s.trained=false;s.pool=offers();save();render();el('note').textContent='Leik lokið. Næsti andstæðingur er tilbúinn.'}
-
-const intro=el('intro'),game=el('game');
-function options(id,values){el(id).replaceChildren(...values.map(v=>new Option(v,v)))}
-</script><script src="identity.js"></script><script src="finance.js"></script><script>options('land',Object.keys(clubs));
-function jobs(){const t=tiers(el('land').value);el('tier').replaceChildren(...t.map((n,i)=>new Option(n,i+1)).reverse());clubChoices()}
-function clubChoices(){const names=groupNames(el('land').value,el('tier').value);el('groupLabel').hidden=!names.length;el('group').replaceChildren(...names.map((n,i)=>new Option(n,i)));chooseRoster()}
-function chooseRoster(){options('club',divisionClubs(el('land').value,el('tier').value,Number(el('group').value)));brief()}
-el('group').onchange=chooseRoster;
-function brief(){changeMoneyLabels();let d=Number(el('tier').value);el('clubLook').innerHTML=kitDisplay(el('club').value);el('brief').textContent=el('club').value+' býður þér '+cashText(budget(el('club').value))+' í félagssjóð. '+divisionClubs(el('land').value,d).length+' lið í deildinni. '+(d===1?'Markmið stjórnar: vinna titilinn.':'Markmið stjórnar: komast upp um deild.')}
-el('land').onchange=jobs;el('tier').onchange=clubChoices;el('club').onchange=brief;jobs();
-function enter(){
- const expected=divisionClubs(s.land,s.div).length;
- if(s.round>0&&s.points.length===6){
-  s.legacySeason=true;
-  s.opponents??=countries[s.land].filter(n=>n!==s.club).slice(0,5);
- }else if(!s.opponents||s.opponents.length!==expected-1||s.points.length!==expected){
-  refreshOpponents();s.points=blank();s.legacySeason=false;
- }
- teams=[s.club,...s.opponents];save();
- intro.hidden=true;game.hidden=false;render();draw()}
-el('hire').onclick=()=>{s.land=el('land').value;s.club=el('club').value;s.group=Number(el('group').value)||0;s.div=Number(el('tier').value);s.cash=budget(s.club);s.euroLedger=true;s.team.forEach(p=>p.q=Math.min(99,profile(s.club).rating-6+rand(12)));s.deal=el('deal').value;s.report='Samningur undirritaður. Fyrsti leikurinn nálgast.';save();enter()};
-el('train').onclick=()=>{if(active||s.trained||s.cash<trainingCost())return;let p=s.team[Number(el('trainee').value)];if(!p||p.age>=30)return;p.q=Math.min(99,p.q+2);s.cash-=trainingCost();s.trained=true;s.report=p.name+' lauk aukaæfingu. Styrkur: '+p.q+'.';save();render()};
-el('expand').onclick=()=>startBuild('stadium');el('roleFilter').onchange=el('filter').onchange=render;
-const sections=[...game.querySelectorAll('section')],groups=[[4],[0],[1,2],[3],[5],[6],[7]],nav=game.querySelector('nav');
-function tab(i){if(i===6)shopRequest();el("benchDrawer").hidden=true;sections.forEach((n,j)=>n.hidden=!groups[i].includes(j));[...nav.children].forEach((b,j)=>b.setAttribute('aria-current',i===j))}
-;['Mitt lið','Leikdagur','Deild','Markaður','Akademía','Evrópa','Búð'].forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(i);nav.append(b)});tab(0);
-</script><script src="europe.js"></script><script src="lineup.js"></script><script src="matchday.js"></script><script src="accounts.js"></script><script src="board.js"></script><script src="gestures.js"></script><script src="season.js"></script><script src="storefront.js"></script><script>migrateMoney();if(s.club)enter();
-</script><script src="frame.js"></script><script src="languages.js"></script></html>
+</script>
+</body>
+</html>

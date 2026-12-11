@@ -37,7 +37,7 @@ function startLeagueMatch(){
   let visible=false;
   while(min<90&&!visible)visible=advance();
   el('score').textContent=min+'′　'+goals.join(' – ');draw();
-  if(min===90){finish();return}
+  if(min===90){finish();el('score').textContent='Síðasti leikur · '+goals.join(' – ');return}
   setTimeout(tick,duration/45)
  }
  el('score').textContent='0′　0 – 0';draw();setTimeout(tick,duration/45)

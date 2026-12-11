@@ -1,0 +1,128 @@
+# Breytingar – útgáfa 2 (nýr kjarni, sama útlit)
+
+Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
+
+## 2.13 – Vinadeild (spilað á netinu með vinum)
+- Nýtt: **Vinadeild**. Einn stofnar deild (t.d. Besta deild), hver vinur velur sér laust lið og allir stýra sínu liði í sömu deildinni.
+- Hver stillir upp sínu liði (Leikkerfi/Hópur) og ýtir á **Tilbúinn**. Þegar allir eru tilbúnir er umferðin spiluð sjálfkrafa og úrslit, tafla, mörk og maður leiksins birtast hjá öllum.
+- Lás tryggir að umferð er bara spiluð einu sinni þótt margir séu með leikinn opinn. Stjórnandi getur spilað umferð án þess að bíða og hafið nýtt tímabil.
+- Ferillinn þinn helst óbreyttur; hægt er að skipta á milli ferils og Vinadeildar hvenær sem er.
+- Gögn frá öðrum spilurum eru hreinsuð og birt sem texti (engin HTML-innsetning).
+- Krefst þess að leikurinn sé opnaður á claude.ai innskráður og að eigandinn deili honum með vinum sem Contributor.
+- Vinadeild bíður nú eftir tengingu við claude.ai, segir nákvæmlega hvað vantar og er með „Reyna aftur“ hnapp.
+- Lagfært: leikur hrundi ef lið var með færri en 11 leikfæra leikmenn (kom fram eftir um 2 tímabil).
+
+## Nýjast (2.12)
+- **Leikkerfi: dragðu og slepptu.** Dragðu leikmann á milli staða á vellinum (þeir skipta), af bekknum/varaliðinu inn í stöðu, eða af vellinum á bekkinn/út. Líka hægt að smella á stöðu og svo á aðra stöðu til að skipta (áður var það ekki hægt, sem var böggurinn). Leikmaður í rangri stöðu er merktur rauður.
+- Tómar stöður haldast tómar á meðan þú velur; þær fyllast sjálfkrafa fyrir leik ef þú gleymir þeim, án þess að restinni af liðinu sé breytt.
+- **Besta liðið** notar nú bestu mögulegu niðurröðun (ungverska aðferðin) svo allir leikmenn fara í réttar stöður og samanlögð geta liðsins verður sem mest. Bekkurinn fær alltaf varamarkmann og mann úr hverri línu.
+
+- **Liðið þitt er notað alltaf:** „Fljót úrslit“, „Beint í úrslit“ og leikur sem klárast sjálfkrafa nota uppstillinguna þína. Áður gat leikurinn endurraðað öllu liðinu ef t.d. varamaður hafði meiðst; nú er aðeins fyllt í stöður sem eru tómar eða með ófærum leikmanni.
+- **Skiptingar þegar leikur er hermdur:** ef þú ferð beint í úrslit eða velur fljót úrslit sér leikurinn um skiptingar fyrir þitt lið (þreyttir, meiddir og menn á gulu spjaldi; ferskir fætur eftir 70. mín.). Tölvuliðin skipta líka oftar (um 3 skiptingar í leik).
+- **Fleiri mörk í lægri deildum:** áður voru leikir í íslensku deildunum markalitlir (um 2 mörk og 0–0 í 17% leikja) af því að getan var lægri á báðum liðum. Nú er getustigið jafnað innan hvers leiks, svo það eru um 3 mörk í leik og 0–0 í um 8% leikja, en munurinn á milli liða helst. Íslenskt lið gegn ensku úrvalsdeildarliði tapar enn nær alltaf.
+
+## Lagfæringar í 2.11
+- **Eigin nöfn á sérfræðingum og slúðurpennum:** undir *Stillingar* er hægt að gefa hverjum sérfræðingi og slúðurpenna nýtt nafn (t.d. nöfn vina). Nöfnin vistast aðeins í vafra viðkomandi spilara (localStorage `vs2names`) og eru ekki hluti af leiknum sjálfum. Tómur reitur = sjálfgefið nafn.
+
+## Lagfæringar í 2.10
+- **Þinn avatar:** undir *Ferill* velur þú útlitið á þjálfaranum: húðlit, hár og hárlit, skegg, gleraugu, föt og lit á fötum, eða eitt af 12 tilbúnum útlitum (og hnappinn *Handahóf*). Þú birtist á fréttamyndum: á blaðamannafundum, á hliðarlínunni þegar liðið vinnur eða tapar, á djamminu og á stefnumótinu í slúðrinu.
+- **Kynning á nýjum leikmönnum:** þegar þú kaupir eða semur við leikmann kemur frétt og mynd í pósthólfið og á fjölmiðlaskjáinn: leikmaðurinn heldur á treyju félagsins með nafni og númeri undir „VELKOMINN“-borða og þú klappar við hliðina. Skáldaðir leikmenn fá teiknað útlit; raunverulegir leikmenn eru sýndir sem skuggamynd.
+- Ný skrá: `dist/avatar.js`.
+
+## Lagfæringar í 2.9
+- **Meiðsli með nafni og raunhæfum tíma:** tognun aftan í læri, tognaður ökkli, nárameiðsli, heilahristingur, nefbrot, liðbandsmeiðsli, slitið krossband o.fl. Sjaldgæf meiðsli eru alvarlegri. Leikmenn geta líka meiðst á æfingum.
+- **Furðuleg meiðsli utan vallar** (aðeins skáldaðir leikmenn): datt af rafskútu, brenndi sig við grillið, tognaði við að dansa á karókí, rann í sturtunni o.fl.
+- **Agabann:** hægt að setja leikmann í agabann (1–2 leikir) vegna slúðurs, eða beint af leikmannasíðunni. Mórall lækkar en stjórnin kann að meta agann.
+- **Paparazzi-myndir:** fréttir og slúður fylgja teiknaðar „paparazzi“-myndir (skemmtistaður, hótel, karókí, heiti potturinn, pylsuvagn, stefnumót, fagn, rigning, blaðamannafundur ...) með filmukorni, flassi, tímastimpli og stundum „EINKARÉTT“-stimpli. Engin andlit, aðeins nafnlausar skuggamyndir. Skráin er `dist/pics.js`.
+
+## Lagfæringar í 2.8
+- **Geta leikmanna í Bestu deildinni byggir á raunverulegri frammistöðu:** tölfræði tímabilsins 2026 af FotMob fyrir öll 12 liðin (FotMob-einkunn, mörk, stoðsendingar, sköpuð færi, mínútur, varnarframlag og markvarsla) og markahæstu menn 2025. Hver leikmaður fær frammistöðubónus (0–10) sem hækkar getuna. Bestu leikmennirnir eru t.d. Aron Sigurðarson (KR), Óskar Borgþórsson (Víkingi), Tryggvi Hrafn Haraldsson (Val) og Elías Már Ómarsson (Víkingi).
+- Stjörnur í veikari liðum (t.d. Hallgrímur Mar hjá KA, Kjartan Halldórsson hjá FH) eru nú metnar eftir eigin frammistöðu en ekki bara styrk liðsins.
+- Röð liða: Víkingur, KR, Valur, Fram, Breiðablik ...
+
+## Lagfæringar í 2.7
+- **Hálfleikur lagaður:** leikurinn stoppar í hálfleik og sýnir hnappinn „Byrja seinni hálfleik“, þar sem líka er hægt að gera skiptingar. Áður gat leikurinn setið fastur á „Hlé“ ef farið var á annan skjá (t.d. Leikkerfi) í miðjum leik og komið aftur, því hlé-hnappurinn sýndi rangt ástand.
+- **Slúður um þitt lið í pósthólfið:** skemmtanalíf, hótel, karókí, heiti potturinn o.fl. (aðeins skáldaðir leikmenn eða þú sjálfur). Þú velur að sekta leikmanninn, láta kyrrt liggja eða verja hann opinberlega, og það hefur áhrif á móral og traust stjórnar. Djamm-slúður gerir leikmanninn líka þreyttan.
+- **Fréttir um leikina þína** koma líka í pósthólfið.
+
+## Lagfæringar í 2.6
+- **Íslensku deildirnar yfirfarnar:** styrkur, orðspor, peningar, völlur og aðstaða hvers liðs fylgja nú raunverulegum styrk hópsins (sterkasta liðið er ríkast o.s.frv.).
+- Skýrara bil milli deilda: Besta deild (um 46–60) > Lengjudeild (um 38–50) > 2. deild (um 29–44).
+- **Markmið stjórnar** miðast við styrk hópsins í samanburði við hin liðin (áður gat sterkasta liðið fengið „Forðast fall“ af því að taflan var tóm fyrir tímabilið). Ný markmið: „Enda í topp þremur“ og „Enda um miðja deild“.
+- Á valskjá fyrir nýjan feril sést „—“ í stað sætis þegar tímabilið er ekki hafið.
+- Ingvar Jónsson tekinn út úr hópi Víkings.
+
+## Lagfæringar í 2.5
+- **Fjölmiðlar og sérfræðingar:** nýr skjár, *Fjölmiðlar*, og kassi á forsíðu. Skáldaðir miðlar (Hliðarlínan, Sparkvarpið, Vallarfréttir) og skáldaðir sérfræðingar með ólíka karaktera (hlaðvarpsstjórnandi, fúll pistlahöfundur, leikgreinandi, fyrrverandi leikmenn) fjalla um leikina þína, kaup, sölur, ráðningar og brottrekstra.
+- **Slúðurhornið:** fyndnar slúðurfréttir um þjálfarann og skáldaða leikmenn frá skálduðum grínurum (raunverulegir leikmenn koma aldrei fyrir í slúðri).
+- Fleiri sérfræðingar með sinn eigin karakter (Gamli Jaxlinn, Dóri Dúndur o.fl.) og miklu fleiri ummæli og slúðurfréttir.
+- **Álitamál:** foreldri getur boðist til að borga þér fyrir að spila syni sínum. Þú getur tekið við peningunum, afþakkað eða tilkynnt stjórninni. Ef þú tekur við og sonurinn byrjar ekki, eða málið lekur út, verður hneyksli: traust stjórnar hrynur og þú gætir verið rekinn. Á aðeins við um skáldaða leikmenn.
+- Eigin sparnaður þjálfarans sést á Ferils-skjánum.
+
+## Lagfæringar í 2.4
+- **Raunverulegir leikmenn í Bestu deildinni:** öll 12 liðin eru með raunverulega leikmannahópa (nöfn, stöður, aldur og þjóðerni) samkvæmt FotMob í desember 2026. Leikmenn yngri en 18 ára eru ekki teknir með. Geta leikmanna er áætluð af leiknum, ekki opinber einkunn. Gögnin eru í `dist/rosters.js` og auðvelt að laga þau eða bæta við liðum.
+- Röð liða í Bestu deildinni miðast við styrk (Víkingur, KR, Valur, Breiðablik, Fram ...).
+- Lengjudeild og 2. deild eru enn með rétt liðanöfn en tilbúin leikmannanöfn.
+
+## Lagfæringar í 2.3
+- **3D-áhorf:** hnappurinn „3D“ í leiknum skiptir yfir í aðalmyndavél eins og í sjónvarpsútsendingu: hátt uppi í stúkunni við miðlínu, snýst með boltanum og þysjar inn við mörkin (stúka, áhorfendur, mörk með neti, leikmenn með treyjunúmerum). Virkar í öllum áhorfshömum; valið er munað.
+- **Leikmannamarkaður í þínu landi:** leitin sýnir sjálfgefið leikmenn úr þínu landi (t.d. „Allt Ísland“). Deildalistinn er flokkaður eftir löndum og nýr reitur, *Þjóðerni*, finnur t.d. íslenska leikmenn erlendis.
+
+## Lagfæringar í 2.2
+- **Samningaviðræður sem svara:** leikmaður og félög svara strax í glugganum og gefa eftir í hverri umferð (allt að 5 umferðir hjá leikmanni, 4 hjá félagi). Saga viðræðnanna sést í glugganum.
+- **Gagntilboð í báðar áttir:** þegar félag vill meira fyrir leikmann getur þú samið (Semja) í stað þess að taka bara verðinu. Þegar þú biður um meira fyrir þinn leikmann hækkar kaupandinn oft tilboðið í stað þess að hætta strax.
+- **Peningareitir:** hnappar −10% / −5% / −1% / +1% / +5% / +10%, skref miðað við upphæðina og upphæðin sýnd í völdum gjaldmiðli. Hnappur „Gefa honum það sem hann biður um“.
+- **Ekki hægt að svindla á leikjum:** hver leikur hefur fast slembifræ, svo sama uppstilling gefur sömu úrslit. Ef þú ferð á annan skjá í miðjum leik bíður hann og „Aftur í leikinn“ heldur áfram þar sem frá var horfið. Ef síðan lokast eða endurhleðst í miðjum leik er hann kláraður sjálfkrafa.
+
+## Lagfæringar í 2.1
+- **Rólegri leikir:** boltinn fer út af og leikurinn stoppar eins og í alvöru (innköst, markspyrnur, horn, aukaspyrnur, fagnaðarlæti eftir mark). Leikmenn ganga í stöður í stað þess að hoppa. Færri sendingar (um 630 á lið) og minni hamagangur.
+- **Áhorfshamir í leik:** *Bara helstu atvik* (mörk, dauðafæri, víti og rauð spjöld), *Öll atvik* (öll skot, horn, spjöld og meiðsli) eða *Allur leikurinn*. Á milli atvika er spólað hratt og klukkan hleypur, en atvikin sjálf eru sýnd á rólegum hraða.
+- **Hraðinn er hóflegri:** „Mjög hratt“ er núna 4× í atvikum og 16× í heilum leik (var 150×).
+- **Rétt íslensk lið 2026:** Besta deild, Lengjudeild og 2. deild með réttum liðum.
+- **Röðun á töflum:** smelltu á dálkaheiti (t.d. Aldur, Einkunn, Virði) til að raða; smelltu aftur til að snúa röðinni.
+
+## Tími og dagatal
+- Ferillinn hefst **1. janúar 2026**. Þú tekur við liði á miðju tímabili.
+- **Áfram-hnappurinn** efst færir tímann dag fyrir dag og stoppar þegar eitthvað skiptir máli: leikdagur, tilboð í leikmann, svar við tilboði, starfstilboð, gluggi opnar/lokar, skilaboð frá stjórn eða nýir unglingar.
+- Tímabil fylgja raunverulegu dagatali hvers lands: England, Spánn, Þýskaland, Frakkland og Ítalía spila ágúst–maí; Noregur, Svíþjóð, Danmörk og Ísland spila að vori og sumri (Úrvalsdeildin byrjar í apríl).
+- Í lok tímabils: upp- og niðurfall milli deilda, nýtt leikjaplan, laun og aldur uppfærast, samningar renna út og leikmenn hætta.
+
+## Leikir
+- Hver leikur er **hermdur í heild sinni** (22 leikmenn, bolti, sendingar, einvígi, rangstaða, föst leikatriði) – ekki bara atvik á 2 mínútna fresti.
+- Hægt að horfa á leikinn í beinni á fjórum hraðastigum, gera hlé, gera skiptingar, breyta hugarfari eða fara beint í úrslit.
+- **Gul og rauð spjöld** (líka beint rautt), leikbönn, **meiðsli** sem geta gerst hvenær sem er (frá 5 upp í 45 daga), vítaspyrnur.
+- Tölfræði: með bolta, skot, á mark, xG, hornspyrnur, brot, sendingar, sendingahlutfall og einkunnir leikmanna (maður leiksins).
+- Meðaltöl í prófunum: um 2,4 mörk í leik, 11 skot og 5–6 á mark hjá hvoru liði, 1–2 gul spjöld og stöku rautt.
+
+## Getumunur milli deilda
+- Deildir eru misjafnlega sterkar: ensk úrvalsdeild > aðrar stórar > Danmörk/Noregur/Svíþjóð > Ísland.
+- Besta lið Íslands tapar nær alltaf fyrir miðlungsliði úr ensku úrvalsdeildinni (í prófun: 0 sigrar, 2 jafntefli, 14 töp í 16 leikjum) en getur strítt liðum úr ensku 1. deild og norsku deildinni.
+- Mórall og heimavöllur hjálpa, svo óvænt úrslit eru möguleg en sjaldgæf.
+
+## Leikmannamarkaður (í anda Football Manager og Transfermarkt)
+- **Raunverulegir félagaskiptagluggar** 2026 fyrir hvert land (t.d. England 15. júní–1. sept. og 1. jan.–2. feb.; Ísland vetrar-/vorgluggi og júlígluggi).
+- Hver leikmaður hefur **markaðsvirði** út frá getu, aldri, samningslengd og deild.
+- Þú gerir tilboð; félagið svarar á 1–3 dögum: **samþykkir, gerir gagntilboð eða hafnar**. Lykilmenn eru oft ekki til sölu.
+- Eftir samþykkt verð þarf að **semja um kjör** við leikmanninn (laun, ár, hlutverk). Hann getur hafnað ef félagið er of lítið eða launin of lág.
+- **Önnur félög gera tilboð í þína leikmenn** – þú getur samþykkt, hafnað eða beðið um meira.
+- Samningslausir leikmenn, sölulisti, samningar sem renna út, endurnýjun samninga.
+- Tölvuliðin kaupa og selja sín á milli (fréttir á forsíðu).
+
+## Þjálfarastiginn
+- Þú hefur **orðspor** (1–100). Félög bjóða bara störf þjálfurum með svipað orðspor.
+- Lið hafa bara samband ef þú hefur verið í starfi í nokkra mánuði og gengur vel (efsti þriðjungur, mikið traust eða titill). Þá koma tilboð frá aðeins stærri félögum – t.d. frá Norðurlöndunum eða neðri deildum annars staðar – ekki strax frá ensku úrvalsdeildinni.
+- **Stjórnin** setur markmið. Ef illa gengur minnkar traust og þú getur verið **rekinn**. Þá sækir þú um laus störf.
+
+## Lönd og deildir (skálduð nöfn)
+England (3 deildir), Spánn, Þýskaland, Frakkland, Ítalía, Noregur, Svíþjóð, Danmörk (2 deildir hvert) og Ísland (3 deildir: Besta deild, Lengjudeild, 2. deild með raunverulegum liðum 2026; önnur lönd með skálduðum nöfnum). Um 320 félög og 7.500 leikmenn.
+
+## Annað
+- Enska sjálfgefin, íslenska í Stillingum. Gjaldmiðill EUR/GBP/USD/ISK.
+- Búðin er í prufuham (gull vistast í vafranum, engar raunverulegar greiðslur).
+- Vistun: localStorage lykill `vs2save` (gamlar v1-vistanir eru ekki fluttar yfir).
+
+## Ekki komið enn
+- Lán á leikmönnum, Evrópukeppnir og bikarkeppnir.
+- Dagsetningar sumra glugga á Norðurlöndum eru nálgun.
+- Sendingafjöldi er enn aðeins hár (~630 á lið).
+- Tölfræðin til hliðar getur sýnt skot nokkrum sekúndum áður en atvikið er spilað.

@@ -157,12 +157,92 @@ Lokastaða|Final position|Posición final|Pozycja końcowa|Classement final|Endp
 Næsta tímabil|Next season|Próxima temporada|Następny sezon|Saison suivante|Nächste Saison
 Nýtt tímabil: tveir ungliðar komu í akademíuna.|New season: two prospects joined the academy.|Nueva temporada: llegan dos juveniles.|Nowy sezon: dwóch juniorów dołączyło do akademii.|Nouvelle saison : deux jeunes rejoignent le centre.|Neue Saison: Zwei Talente sind zur Akademie gestoßen.
 lauk aukaæfingu.|completed extra training.|completó el entrenamiento extra.|ukończył dodatkowy trening.|a terminé l’entraînement supplémentaire.|hat das Zusatztraining absolviert.
-England|England|Inglaterra|Anglia|Angleterre|England`.split('\n').map(line=>line.split('|'));
+England|England|Inglaterra|Anglia|Angleterre|England
+Fyrir leik|Pre-match|Previa|Przed meczem|Avant-match|Vor dem Spiel
+Heimaleikur|Home match|Partido en casa|Mecz u siebie|Match à domicile|Heimspiel
+Útileikur|Away match|Partido fuera|Mecz wyjazdowy|Match à l’extérieur|Auswärtsspiel
+Leik lokið|Full time|Final del partido|Koniec meczu|Fin du match|Abpfiff
+Tölfræði|Statistics|Estadísticas|Statystyki|Statistiques|Statistik
+Gangur leiksins|Match momentum|Dominio del partido|Przebieg meczu|Physionomie du match|Spielverlauf
+Atburðir|Events|Eventos|Wydarzenia|Événements|Ereignisse
+Með bolta|Possession|Posesión|Posiadanie|Possession|Ballbesitz
+Á mark|On target|A puerta|Celne|Cadrés|Aufs Tor
+Hornspyrnur|Corners|Córners|Rzuty rożne|Corners|Ecken
+Gul spjöld|Yellow cards|Tarjetas amarillas|Żółte kartki|Cartons jaunes|Gelbe Karten
+Mjög hratt|Very fast|Muy rápido|Bardzo szybko|Très rapide|Sehr schnell
+Venjulegt|Normal|Normal|Normalnie|Normal|Normal
+Hratt|Fast|Rápido|Szybko|Rapide|Schnell
+Hægt|Slow|Lento|Wolno|Lent|Langsam
+Síðasti leikur|Last match|Último partido|Ostatni mecz|Dernier match|Letztes Spiel
+MARK!|GOAL!|¡GOL!|GOL!|BUT !|TOR!
+Varið!|Saved!|¡Parada!|Obroniony!|Arrêt !|Gehalten!
+Framhjá|Wide|Fuera|Obok|À côté|Vorbei
+Brot|Foul|Falta|Faul|Faute|Foul
+Ýttu á „Hefja leik“|Press “Kick off”|Pulsa «Empezar»|Naciśnij „Rozpocznij”|Appuyez sur « Coup d’envoi »|Drücke „Anpfiff“
+Hraði leiks|Match speed|Velocidad del partido|Tempo meczu|Vitesse du match|Spieltempo
+Heim|Home|Inicio|Start|Accueil|Start
+Félagið|Club|Club|Klub|Club|Verein
+Lið|Team|Equipo|Drużyna|Équipe|Team
+Fjármál|Finances|Finanzas|Finanse|Finances|Finanzen
+Búð|Shop|Tienda|Sklep|Boutique|Shop
+prófunarhamur|test mode|modo de prueba|tryb testowy|mode test|Testmodus
+Besta lið|Best XI|Mejor once|Najlepsza jedenastka|Meilleur onze|Beste Elf
+Evrópusæti|European places|Plazas europeas|Miejsca europejskie|Places européennes|Europapokalplätze
+Fótboltastjóri|Football manager|Mánager de fútbol|Menedżer piłkarski|Manager de football|Fußballmanager
+Gervigreiðslur. Engin kortanúmer eða raunveruleg gjaldfærsla.|Simulated payments. No card numbers and no real charges.|Pagos simulados. Sin números de tarjeta ni cargos reales.|Płatności symulowane. Bez numerów kart i bez prawdziwych obciążeń.|Paiements simulés. Aucun numéro de carte ni débit réel.|Simulierte Zahlungen. Keine Kartennummern und keine echten Abbuchungen.
+Ég er 18 ára eða eldri og samþykki prufukaupin.|I am 18 or older and accept the test purchase.|Tengo 18 años o más y acepto la compra de prueba.|Mam co najmniej 18 lat i akceptuję zakup testowy.|J’ai 18 ans ou plus et j’accepte l’achat test.|Ich bin mindestens 18 Jahre alt und akzeptiere den Testkauf.
+Gull|Gold|Oro|Złoto|Or|Gold
+gull|gold|oro|złota|or|Gold
+í prufu|(test)|(prueba)|(test)|(test)|(Test)
+Innspýting|Cash injection|Inyección de capital|Zastrzyk gotówki|Apport de fonds|Kapitalspritze
+af upphafssjóði|of starting funds|de los fondos iniciales|środków początkowych|des fonds de départ|des Startkapitals
+einu sinni á tímabili|once per season|una vez por temporada|raz na sezon|une fois par saison|einmal pro Saison
+Leikmenn fást á félagaskiptamarkaðnum fyrir félagssjóð.|Players are bought on the transfer market with club funds.|Los jugadores se fichan en el mercado con fondos del club.|Zawodników kupuje się na rynku transferowym za środki klubu.|Les joueurs s’achètent sur le marché avec les fonds du club.|Spieler werden auf dem Transfermarkt mit Vereinsgeld gekauft.
+Ljúka framkvæmd|Finish construction|Terminar obra|Zakończ budowę|Terminer les travaux|Bau abschließen
+Kopartreyja|Copper shirt|Camiseta cobre|Miedziana koszulka|Maillot cuivre|Kupfertrikot
+Gullmerki|Gold badge|Escudo dorado|Złoty herb|Écusson doré|Goldwappen
+Næturvöllur|Night pitch|Campo nocturno|Nocne boisko|Terrain de nuit|Nachtplatz
+Útlit|Cosmetics|Estética|Wygląd|Apparence|Aussehen
+Kaupsaga|Purchase history|Historial de compras|Historia zakupów|Historique d’achats|Kaufverlauf
+Leikmenn|Players|Jugadores|Zawodnicy|Joueurs|Spieler
+Lán frá stjórn|Board loan|Préstamo de la directiva|Pożyczka zarządu|Prêt du conseil|Vorstandskredit
+Lána ungmenni til tímabilsloka|Loan out a youngster until season end|Ceder un juvenil hasta final de temporada|Wypożycz juniora do końca sezonu|Prêter un jeune jusqu’à la fin de saison|Talent bis Saisonende verleihen
+Semja um 15% launalækkun|Negotiate a 15% pay cut|Negociar una rebaja salarial del 15%|Wynegocjuj 15% obniżki pensji|Négocier une baisse de salaire de 15 %|15 % Gehaltskürzung verhandeln
+Mörk|Goals|Goles|Bramki|Buts|Tore
+Staða|Position|Posición|Pozycja|Poste|Position
+Allar stöður|All positions|Todas las posiciones|Wszystkie pozycje|Tous les postes|Alle Positionen
+Aðalstaða / aukastaða|Main / second position|Posición principal / secundaria|Pozycja główna / dodatkowa|Poste principal / secondaire|Haupt- / Nebenposition
+Aðstoð stjórnar|Board support|Ayuda de la directiva|Wsparcie zarządu|Soutien du conseil|Vorstandshilfe
+sæti|place|puesto|miejsce|place|Platz
+Styrktarmarkmið|Sponsor target|Objetivo del patrocinador|Cel sponsora|Objectif du sponsor|Sponsorziel
+Haltu hreinu|Keep a clean sheet|Portería a cero|Zachowaj czyste konto|Clean sheet|Zu null spielen
+Skoraðu þrjú mörk|Score three goals|Marca tres goles|Strzel trzy gole|Marquez trois buts|Drei Tore schießen
+Daglegt verkefni: kláraðu 3 leiki|Daily task: play 3 matches|Tarea diaria: juega 3 partidos|Zadanie dnia: rozegraj 3 mecze|Tâche du jour : jouez 3 matchs|Tagesaufgabe: 3 Spiele spielen
+Stækka völl|Expand stadium|Ampliar estadio|Rozbuduj stadion|Agrandir le stade|Stadion ausbauen
+Akademía og völlur|Academy and stadium|Academia y estadio|Akademia i stadion|Académie et stade|Akademie und Stadion
+Sölulisti og tilboð|Transfer list and offers|Lista de traspasos y ofertas|Lista transferowa i oferty|Liste des transferts et offres|Transferliste und Angebote
+Á sölulista|Listed for sale|En venta|Na liście transferowej|Sur la liste des transferts|Auf der Transferliste
+Áfram →|Continue →|Continuar →|Dalej →|Continuer →|Weiter →
+Ljóst|Light|Claro|Jasny|Clair|Hell
+Dökkt|Dark|Oscuro|Ciemny|Sombre|Dunkel
+Áhorfendur á heimavelli|Home attendance|Asistencia en casa|Frekwencja u siebie|Affluence à domicile|Heimzuschauer
+Laust til kaupa|Available to spend|Disponible para fichar|Dostępne na zakupy|Disponible pour recruter|Verfügbar für Transfers
+Vallarstig|Stadium level|Nivel del estadio|Poziom stadionu|Niveau du stade|Stadionstufe
+Sía leikmenn|Filter players|Filtrar jugadores|Filtruj zawodników|Filtrer les joueurs|Spieler filtern
+Velja leikmann|Choose player|Elegir jugador|Wybierz zawodnika|Choisir un joueur|Spieler wählen
+Félag|Club|Club|Klub|Club|Verein
+Bolti|Possession|Posesión|Posiadanie|Possession|Ballbesitz
+Maður leiksins|Player of the match|Jugador del partido|Zawodnik meczu|Homme du match|Spieler des Spiels
+Sjónvarp|TV|TV|TV|TV|TV
+Rekstur|Running costs|Gastos operativos|Koszty operacyjne|Frais de fonctionnement|Betriebskosten
+Daglegt verkefni|Daily task|Tarea diaria|Zadanie dnia|Tâche du jour|Tagesaufgabe
+Afborgun|Repayment|Amortización|Spłata|Remboursement|Tilgung
+þús. kr.|thousand ISK|mil ISK|tys. ISK|milliers ISK|Tsd. ISK`.split('\n').map(line=>line.split('|'));
 const languageCodes=['is','en','es','pl','fr','de'];
 const lexicon=new Map(languageRows.map(row=>[row[0],row]));
 const pattern=new RegExp('(?<![\\p{L}\\p{N}])(?:'+languageRows.map(r=>r[0]).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','gu');
 const sources=new WeakMap();
-let language='is';try{if(languageCodes.includes(localStorage.vallarLanguage))language=localStorage.vallarLanguage}catch{}
+let language='en';try{if(languageCodes.includes(localStorage.vallarLanguage))language=localStorage.vallarLanguage}catch{}
 function translateText(node){
  const current=node.data,stored=sources.get(node),source=stored&&stored.output===current?stored.source:current;
  if(!source.trim())return;
@@ -180,7 +260,9 @@ function translateTree(root){
  while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('script,style,svg,#language'))translateText(walker.currentNode)
 }
 const languagePicker=document.getElementById('language');
-function applyLanguage(){languagePicker.value=language;document.documentElement.lang=language;translateTree(document.body)}
-languagePicker.onchange=()=>{language=languagePicker.value;try{localStorage.vallarLanguage=language}catch{}applyLanguage()};
+const ariaSource=new WeakMap();
+function translateAria(){const i=languageCodes.indexOf(language);for(const e of document.querySelectorAll('[aria-label]')){if(!ariaSource.has(e))ariaSource.set(e,e.getAttribute('aria-label'));const src=ariaSource.get(e);e.setAttribute('aria-label',i?src.replace(pattern,k=>lexicon.get(k)[i]):src)}}
+function applyLanguage(){languagePicker.value=language;document.documentElement.lang=language;translateTree(document.body);translateAria()}
+languagePicker.onchange=()=>{language=languagePicker.value;try{localStorage.vallarLanguage=language}catch{}if(typeof render==='function'&&typeof s!=='undefined'&&s.club)render();applyLanguage()};
 applyLanguage();
 new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')translateTree(r.target);else for(const n of r.addedNodes)translateTree(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true});

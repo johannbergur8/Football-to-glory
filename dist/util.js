@@ -1,0 +1,52 @@
+// Grunnföll: slembital, dagsetningar, snið og þýðingar.
+(function(G){
+'use strict';
+// Slembital með fræi svo sami heimur verði til aftur
+let seed=1;
+G.seedRng=s=>{seed=(s>>>0)||1};
+G.rngState=()=>seed;
+G.rand=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+G.ri=(a,b)=>a+Math.floor(G.rand()*(b-a+1));
+G.rf=(a,b)=>a+G.rand()*(b-a);
+G.pick=a=>a[Math.floor(G.rand()*a.length)];
+G.chance=p=>G.rand()<p;
+G.gauss=(m=0,s=1)=>{let u=0,v=0;while(!u)u=G.rand();while(!v)v=G.rand();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+G.clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(G.rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+G.sum=a=>a.reduce((s,x)=>s+x,0);
+G.avg=a=>a.length?G.sum(a)/a.length:0;
+
+// Dagar: heiltala, dagar frá 1. janúar 2000 (UTC)
+const EPOCH=Date.UTC(2000,0,1);
+G.day=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5);
+G.dateOf=n=>new Date(EPOCH+n*864e5);
+G.ymd=n=>{const d=G.dateOf(n);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]};
+G.weekday=n=>G.dateOf(n).getUTCDay(); // 0 sunnudagur
+const IS_M=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'],IS_D=['sun.','mán.','þri.','mið.','fim.','fös.','lau.'];
+G.fmtDate=(n,opt={weekday:'short',day:'numeric',month:'short',year:'numeric'})=>{
+ const d=G.dateOf(n);
+ if(G.lang==='is'){const m=IS_M[d.getUTCMonth()],mm=opt.month==='short'?m.slice(0,3)+(m.length>3?'.':''):m;
+  return [opt.weekday?IS_D[d.getUTCDay()]:'',opt.day?d.getUTCDate()+'.':'',opt.month?mm:'',opt.year?d.getUTCFullYear():''].filter(Boolean).join(' ')}
+ try{return new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...opt}).format(d)}catch{return d.toISOString().slice(0,10)}
+};
+
+// Gjaldmiðlar (gildi geymd í evrum)
+G.fx={EUR:[1,'€'],GBP:[.8339,'£'],USD:[1.088,'$'],ISK:[136.8,'kr.']};
+G.currency='EUR';
+G.money=(eur,short=true)=>{
+ const [r,sym]=G.fx[G.currency]||G.fx.EUR,v=eur*r,a=Math.abs(v),sign=v<0?'−':'';
+ let s;
+ if(short&&a>=1e6)s=(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2).replace(/\.?0+$/,'')+(G.lang==='is'?' m.':'M');
+ else if(short&&a>=1e4)s=Math.round(a/1e3)+(G.lang==='is'?' þ.':'K');
+ else s=Math.round(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?'.':',');
+ return G.currency==='ISK'?sign+s+' '+sym:sign+sym+s
+};
+
+// Þýðingar: enska er frumtexti, íslenska í orðabók (i18n.js)
+G.lang='en';
+G.dict={};
+G.t=(s,vars)=>{let r=G.lang==='en'?s:(G.dict[s]??s);if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return vars?r.replace(/(m|þ)\.\.(?!\.)/g,'$1.'):r};
+G.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+G.uid=()=>Math.floor(G.rand()*2**31).toString(36)+Date.now().toString(36).slice(-3);
+G.num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?'.':',');
+})(globalThis.G=globalThis.G||{});

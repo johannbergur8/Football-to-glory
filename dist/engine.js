@@ -1,0 +1,406 @@
+// Leikvél: allur leikurinn er hermdur, 5 sinnum á sekúndu í leiktíma.
+// Leikmenn hreyfa sig, boltinn er sendur, rakinn, unninn og skotið á mark eftir eiginleikum leikmanna.
+(function(G){
+'use strict';
+const PW=105,PH=68,DT=.2,GOAL_W=7.32;
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const R=()=>G.rand();
+// Stillingar sem voru kvarðaðar með þúsundum herma leikja (sjá tests/engine.cjs)
+const K={passSpeed:19,dribbleSpeed:.78,tackleRate:.13,foulRate:.12,shootBias:1,saveBase:.62,interceptR:1.6,controlErr:.11,decision:[3.6,6.4],xgScale:.88,onT:.3};
+G.ENGINE=K;
+
+function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
+ const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
+ return Math.min(.75,(.85*Math.exp(-d/7.2)+.12*ang)*K.xgScale)
+}
+G.xgAt=xgAt;
+
+class Match{
+ constructor(home,away,opts={}){
+  this.clubs=[home,away];this.t=0;this.half=1;this.over=false;this.events=[];this.listeners=[];
+  this.score=[0,0];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
+  this.style=[home.style||0,away.style||0];
+  // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
+  this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?.012:0)+(mo-70)/1000});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
+  this.p=[];
+  [home,away].forEach((club,t)=>{
+   const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.FORMATIONS[club.formation];
+   lineup.xi.forEach((id,i)=>{const pl=G.S.players.find(p=>p.id===id);if(pl)this.addPlayer(pl,t,shape[i])});
+   this['bench'+t]=lineup.bench.map(id=>G.S.players.find(p=>p.id===id)).filter(p=>p&&!p.inj&&!p.ban)
+  });
+  // Stór getumunur (t.d. íslenskt lið gegn ensku úrvalsdeildarliði): veikara liðið berst meira og munurinn minnkar aðeins,
+  // svo óvænt úrslit eru möguleg en sjaldgæf. Innan deildar hefur þetta nær engin áhrif.
+  this.lvMul=Math.max(1,16.5/G.avg(this.p.map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
+  const lvl=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
+  const wk=lvl[0]<lvl[1]?0:1,gap=lvl[1-wk]/Math.max(1,lvl[wk])-1;
+  if(gap>.06)this.boost[wk]*=1+(gap-.06)*(opts.gapClose??.82);
+  this.ball={x:PW/2,y:PH/2,z:0,vx:0,vy:0,vz:0,owner:-1,state:'dead',from:-1,lastTouch:-1,target:null,passer:-1,shotBy:-1};
+  this.kickoff(0)
+ }
+ addPlayer(pl,t,slot,idx){
+  const o={pl,t,pos:slot[0],bx:slot[1],by:slot[2],x:0,y:0,vx:0,vy:0,e:Math.max(55,pl.cond??100),dec:0,run:null,yc:0,off:false,rating:6.5,touches:0,g:0,as:0,sh:0,tk:0,pc:0,pa:0,sv:0,mins:0,in:this.t};
+  o.x=this.homeX(o);o.y=o.by*PH;
+  if(idx===undefined)this.p.push(o);else this.p[idx]=o;
+  return o
+ }
+ // eiginleiki með þreytu og stöðuaðlögun
+ // getustig leiksins er jafnað að viðmiðinu (16.5) svo lægri deildir fái jafn mörg færi og mörk; munur milli liða helst
+ at(o,k){const fit=k==='gk'?1:G.posFit(o.pl,o.pos);return o.pl.a[k]*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
+ homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
+ dirOf(t){return t?-1:1}
+ nx(o,x=o.x){return o.t?PW-x:x} // x séð frá liði o (0 eigið mark .. 105 mark mótherja)
+ on(f){this.listeners.push(f)}
+ emit(type,data={}){const e={type,min:this.minute(),t:this.t,...data};this.events.push(e);for(const f of this.listeners)f(e);return e}
+ minute(){return Math.min(this.half===1?45:90,Math.floor(this.t/60)+1)}
+ team(t){if(!this._tc||this._tcv!==this.p.length+'/'+this.offN){this._tc=[0,1].map(k=>this.p.filter(o=>o.t===k&&!o.off));this._tcv=this.p.length+'/'+this.offN}return this._tc[t]}
+ get offN(){let n=0;for(const o of this.p)if(o.off)n++;return n}
+ kickoff(t){
+  for(const o of this.p){o.x=this.homeX(o);o.y=o.by*PH;if(this.nx(o)>PW/2-1)o.x=o.t?PW/2+1:PW/2-1;o.vx=o.vy=0;o.run=null}
+  const takers=this.team(t).filter(o=>G.POS_GROUP[o.pos]==='FW'||o.pos==='AM').sort((a,b)=>Math.abs(a.by-.5)-Math.abs(b.by-.5));
+  const tm=this.team(t),k=takers[0]||tm[tm.length-1];k.x=PW/2-this.dirOf(t)*.5;k.y=PH/2;
+  this.giveBall(k,.6)
+ }
+ giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*.75;o.touches++;o.drib=null}
+ owner(){return this.ball.owner>=0&&this.ball.state!=="dead"?this.p[this.ball.owner]:null}
+ opp(t){return this.team(1-t)}
+ nearestOpp(o,x=o.x,y=o.y){let best=null,d=1e9;for(const q of this.opp(o.t)){const k=dist(q.x,q.y,x,y);if(k<d){d=k;best=q}}return [best,d]}
+
+ // ---- Eitt skref ----
+ step(){
+  if(this.over)return;
+  this.t+=DT;
+  if(this.half===1&&this.t>=45*60+this.added1){this.half=2;this.t=45*60;this.emit('half');this.kickoff(1);return}
+  if(this.half===2&&this.t>=90*60+this.added2){this.end();return}
+  const own=this.owner();if(own)this.st[own.t].poss+=DT;
+  this.moveBall();
+  this.decide();
+  this.movePlayers();
+  this.duels();
+  if(this.user!==1||this.autoUser)this.aiSubs(1);if(this.user!==0||this.autoUser)this.aiSubs(0)
+ }
+ get added1(){return this._a1??(this._a1=G.ri(0,3)*60)}
+ get added2(){return this._a2??(this._a2=G.ri(2,6)*60)}
+
+ moveBall(){
+  const b=this.ball;
+  if(b.state==='owned'){const o=this.owner();const d=this.dirOf(o.t),sp=Math.hypot(o.vx,o.vy);b.x=o.x+(sp>.5?o.vx/sp:d)*.7;b.y=o.y+(sp>.5?o.vy/sp:0)*.7;b.z=0;return}
+  if(b.state==='dead')return;
+  b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT);b.vz-=9.8*DT;
+  if(b.z<=0){b.vz=0;if(b.state==='loose'){b.vx*=.82;b.vy*=.82}}
+  if(b.state==='pass'||b.state==='cross')this.flightCheck();
+  else if(b.state==='shot')this.shotCheck();
+  else if(b.state==='loose')this.looseCheck();
+  // út af
+  if(b.state!=='dead'&&b.state!=='shot'){
+   if(b.y<0||b.y>PH)this.outSide();
+   else if(b.x<0||b.x>PW)this.outEnd(b.x<0?0:1)
+  }
+ }
+ flightCheck(){
+  const b=this.ball,from=this.p[b.passer];
+  // hleri: mótherjar nálægt bolta á lágu flugi
+  if(b.z<1.8){
+   for(const q of this.opp(b.lastTouch)){
+    const d=dist(q.x,q.y,b.x,b.y);
+    if(d<K.interceptR){
+     const pr=(.06+this.at(q,'def')/20*.16)*(b.state==='cross'?.7:1);
+     if(R()<pr){this.st[q.t].tackles++;q.tk++;q.int=(q.int||0)+1;if(from)from.lost=(from.lost||0)+1;this.emit('interception',{by:q.pl.id,t:q.t});this.giveBall(q);return}
+    }
+   }
+  }
+  const tgt=b.target;if(!tgt)return;
+  if(this.t>=b.arrive){b.x=tgt.x;b.y=tgt.y;b.z=Math.min(b.z,1.5);
+   // næsti leikmaður reynir að taka við
+   let best=null,bd=1e9;for(const o of this.p){if(o.off)continue;const d=dist(o.x,o.y,b.x,b.y);if(d<bd){bd=d;best=o}}
+   let mate=null,md=1e9,foe=null,fd=1e9;for(const o of this.p){if(o.off)continue;const d=dist(o.x,o.y,b.x,b.y);if(o.t===b.lastTouch){if(d<md){md=d;mate=o}}else if(d<fd){fd=d;foe=o}}
+   if(mate&&foe&&md<3&&fd<2.6){
+    const a=this.at(mate,'dri')*.5+this.at(mate,'pac')*.3+(b.z>.8?this.at(mate,'sho')*.2:0)+G.gauss(0,3)-md*1.5;
+    const d=this.at(foe,'def')*.85+G.gauss(0,3)-fd*1.5+(b.z>.8?1.5:0);
+    best=d>a?foe:mate;bd=d>a?fd:md
+   }
+   if(best&&bd<2.6&&b.z<2.2){
+    const rec=best,pres=this.nearestOpp(rec)[1];
+    if(rec.t===b.lastTouch){
+     const fail=K.controlErr*(1.25-this.at(rec,'dri')/20)*(pres<2?1.6:1)*(b.state==='cross'?1.8:1);
+     if(R()<fail){b.state='loose';b.vx*=.4;b.vy*=.4;return}
+     this.st[rec.t].passOk++;if(from)from.pc++;rec.lastPasser=b.passer;rec.lastPassT=this.t;
+     if(b.state==='cross')return this.header(rec);
+     this.giveBall(rec)
+    }else{this.giveBall(rec);if(from)from.lost=(from.lost||0)+1}
+   }else b.state='loose'
+  }
+ }
+ looseCheck(){
+  const b=this.ball;if(b.z>1.6)return;
+  let best=null,bd=1e9;for(const o of this.p){if(o.off)continue;const d=dist(o.x,o.y,b.x,b.y)-this.at(o,'pac')*.03;if(d<bd){bd=d;best=o}}
+  if(best&&bd<1.1)this.giveBall(best)
+ }
+ // ---- Ákvarðanir þess sem er með boltann ----
+ decide(){
+  const o=this.owner();if(!o)return;
+  const [presser,pd]=this.nearestOpp(o);
+  o.dec-=DT*(pd<3?1.5:1)*(this.nx(o)>78?2.5:1);
+  if(o.dec>0)return;
+  o.dec=G.rf(...K.decision)*(1.25-this.at(o,'pas')/40);
+  const t=o.t,d=this.dirOf(t),nx=this.nx(o),style=this.style[t];
+  // hreinsun undir pressu í eigin vítateig/varnarþriðjungi
+  if(nx<30&&pd<2.2&&G.POS_GROUP[o.pos]==='DF'&&R()<.45-this.at(o,'pas')/60){
+   const b=this.ball;b.state='loose';b.owner=-1;b.lastTouch=t;const ang=G.rf(-.7,.7);b.vx=d*Math.cos(ang)*G.rf(20,28);b.vy=Math.sin(ang)*G.rf(20,28)+(o.y<PH/2?-4:4);b.vz=G.rf(5,9);
+   this.emit('clear',{by:o.pl.id,t});o.dec=G.rf(...K.decision);return
+  }
+  // skot?
+  if(nx>70&&o.pos!=='GK'){
+   const xg=xgAt(o.x,o.y,t)*(pd<1.5?.6:pd<3?.8:1);
+   const want=xg*(1.1+style*.2)*K.shootBias*(.7+this.at(o,'sho')/40);
+   if(want>.08||(xg>.03&&R()<want*2))return this.shoot(o,xg)
+  }
+  // fyrirgjöf af kanti
+  if(nx>78&&(o.y<14||o.y>PH-14)&&R()<.55){
+   const targets=this.team(t).filter(q=>q!==o&&this.nx(q)>82&&Math.abs(q.y-PH/2)<12);
+   if(targets.length)return this.pass(o,G.pick(targets),true)
+  }
+  // sendingakostir
+  let best=null,bs=-1e9;
+  for(const q of this.team(t)){
+   if(q===o)continue;
+   const dd=dist(o.x,o.y,q.x,q.y);if(dd<4||dd>(o.pos==='GK'?50:36))continue;
+   const lead=q.run?3:1.2,tx=q.x+q.vx*lead*.5,ty=q.y+q.vy*lead*.5;
+   const prog=(this.nx(q,tx)-nx);
+   const [,space]=this.nearestOpp(q,tx,ty);
+   const risk=this.laneRisk(o,tx,ty);
+   const offside=this.offside(q,tx);
+   let sc=prog*(.03+style*.008)+Math.min(space,8)*.13-risk*2.6-dd*.01-(dd>28?(dd-28)*.06:0)+(q.run?.35:0)+(G.POS_GROUP[q.pos]==='FW'&&this.nx(q)>78?.2:0);
+   if(offside)sc-=3;if(q.pos==='GK')sc-=nx<30?.5:3;
+   sc+=G.gauss(0,.55*(1.3-this.at(o,'pas')/20));
+   if(sc>bs){bs=sc;best=q}
+  }
+  // rekja áfram ef pláss
+  const ahead=this.spaceAhead(o);
+  const dribScore=(ahead>8?.9:ahead>5?.25:-.8)+this.at(o,'dri')/20*.6+(nx>60?.2:0)-(o.pos==='GK'||G.POS_GROUP[o.pos]==='DF'&&nx<40?.8:0)+G.gauss(0,.4);
+  const holdScore=.15+(pd>5?.35:0)+G.gauss(0,.3);
+  if(best&&bs>dribScore&&bs>holdScore)return this.pass(o,best,false);
+  if(holdScore>dribScore&&holdScore>(best?bs:-9)){o.drib={x:o.x+d*G.rf(-1,3),y:G.clamp(o.y+G.rf(-5,5),3,PH-3)};o.dec=G.rf(.8,1.6);return}
+  o.drib={x:o.x+d*G.rf(5,10),y:G.clamp(o.y+G.rf(-4,4)+(PH/2-o.y)*(nx>70?.25:0),3,PH-3)};
+  o.dec=G.rf(1.4,2.6)
+ }
+ laneRisk(o,tx,ty){
+  let r=0;const L=dist(o.x,o.y,tx,ty)||1;
+  for(const q of this.opp(o.t)){
+   const u=((q.x-o.x)*(tx-o.x)+(q.y-o.y)*(ty-o.y))/(L*L);if(u<.05||u>1.05)continue;
+   const px=o.x+u*(tx-o.x),py=o.y+u*(ty-o.y),d=dist(q.x,q.y,px,py);
+   if(d<3.5)r+=(3.5-d)/3.5*(.6+this.at(q,'def')/40)
+  }
+  return r
+ }
+ spaceAhead(o){const d=this.dirOf(o.t);let m=20;for(const q of this.opp(o.t)){const dx=(q.x-o.x)*d;if(dx>0&&dx<20&&Math.abs(q.y-o.y)<6)m=Math.min(m,dist(q.x,q.y,o.x,o.y))}return m}
+ offside(q,tx){
+  const nx=this.nx(q,tx);if(nx<PW/2)return false;
+  const ballN=this.nx(q,this.ball.x);if(nx<=ballN)return false;
+  const defs=this.opp(q.t).map(o=>this.nx(q,o.x)).sort((a,b)=>b-a);
+  return nx>(defs[1]??PW)+.3
+ }
+ pass(o,q,cross){
+  const b=this.ball,d=this.dirOf(o.t),lead=q.run?2.5:1;
+  let tx=q.x+q.vx*lead*.45,ty=q.y+q.vy*lead*.45;
+  if(this.offside(q,tx)&&!cross){
+   this.st[o.t].offsides++;this.emit('offside',{t:o.t,by:q.pl.id});
+   const [rq]=this.nearestOpp(q);return this.setPiece(rq,q.x,q.y,'free')
+  }
+  const L=dist(o.x,o.y,tx,ty),err=L*(.19-this.at(o,'pas')*.0075)*(cross?1.4:1)*(L>30?1.3:1);
+  tx+=G.gauss(0,err);ty+=G.gauss(0,err);
+  const sp=K.passSpeed*(cross?1.05:L>30?1.15:.9),T=L/sp;
+  b.state=cross?'cross':'pass';b.owner=-1;b.passer=this.p.indexOf(o);b.lastTouch=o.t;b.target={x:tx,y:ty};b.arrive=this.t+T;
+  b.vx=(tx-b.x)/T;b.vy=(ty-b.y)/T;b.vz=cross||L>32?Math.min(12,4.9*T):0;b.z=0;
+  this.st[o.t].passes++;o.pa++;o.drib=null
+ }
+ shoot(o,xg){
+  const b=this.ball,t=o.t,gx=t?0:PW;
+  this.st[t].shots++;this.st[t].xg+=xg*1.3;o.xg=(o.xg||0)+xg*1.3;o.sh++;
+  const onT=G.clamp(.32+this.at(o,'sho')/20*.3-(this.nearestOpp(o)[1]<2?.08:0),.2,.75);
+  const on=R()<onT,ty=on?PH/2+G.rf(-GOAL_W/2+.3,GOAL_W/2-.3):PH/2+(R()<.5?-1:1)*G.rf(GOAL_W/2+.5,9);
+  b.state='shot';b.owner=-1;b.shotBy=this.p.indexOf(o);b.lastTouch=t;b.onTarget=on;b.xg=xg;b.target={x:gx,y:ty};
+  const L=dist(b.x,b.y,gx,ty),sp=24+this.at(o,'sho')*.4;
+  b.vx=(gx-b.x)/L*sp;b.vy=(ty-b.y)/L*sp;b.vz=on?G.rf(0,3):G.rf(1,5);
+  this.emit('shot',{by:o.pl.id,t,xg,on})
+ }
+ shotCheck(){
+  const b=this.ball,t=b.lastTouch,gx=t?0:PW,shooter=this.p[b.shotBy];
+  // blokk frá varnarmanni
+  for(const q of this.opp(t)){if(q.pos==='GK')continue;if(dist(q.x,q.y,b.x,b.y)<1&&R()<.35){q.tk++;if(R()<.4){this.emit('block',{by:q.pl.id,t:q.t});return this.corner(t)}b.state='loose';b.vx*=-.3;b.vy*=.3;this.emit('block',{by:q.pl.id,t:q.t});return}}
+  if((t===0&&b.x<PW-.2)||(t===1&&b.x>.2))return;
+  // við marklínu
+  if(b.onTarget){
+   this.st[t].ot++;
+   const gk=this.opp(t).find(q=>q.pos==='GK');
+   const gkq=gk?this.at(gk,'gk')/20:.3,shq=shooter?this.at(shooter,'sho')/20:.5;
+   const pGoal=G.clamp(b.xg/K.onT*(1+(shq-.5)*.5-(gkq-.5)*.9),.03,.9);
+   const scored=R()<pGoal;
+   if(scored)return this.goal(t,shooter);
+   this.st[1-t].saves++;if(gk)gk.sv++;
+   this.emit('save',{by:gk?.pl.id,t:1-t,shooter:shooter?.pl.id});
+   const rr=R();if(rr<.4&&gk){this.giveBall(gk,1.2);return}
+   if(rr<.72)return this.corner(t);
+   b.state='loose';b.x=gx+(t?2:-2);b.vx=-this.dirOf(t)*G.rf(4,9);b.vy=G.rf(-6,6);b.vz=1;return
+  }
+  this.emit('miss',{by:shooter?.pl.id,t});
+  if(R()<.2)return this.corner(t);
+  this.goalKick(1-t)
+ }
+ header(o){
+  const [q,d]=this.nearestOpp(o),t=o.t;
+  const win=this.at(o,'sho')*.5+this.at(o,'pac')*.2-(d<1.5?this.at(q,'def')*.6:0)+G.gauss(0,3);
+  if(win>2){const xg=Math.min(.3,xgAt(o.x,o.y,t)*.65);this.shoot(o,xg);this.emit('header',{by:o.pl.id,t});return}
+  this.emit('clear',{by:q?.pl.id,t:1-t});if(R()<.3)return this.corner(t);
+  this.ball.state='loose';this.ball.vx=this.dirOf(t)*-G.rf(6,14);this.ball.vy=G.rf(-6,6);this.ball.vz=3;this.ball.lastTouch=q?q.t:1-t
+ }
+ goal(t,scorer){
+  this.score[t]++;
+  const pass=scorer&&scorer.lastPasser>=0&&this.t-scorer.lastPassT<12?this.p[scorer.lastPasser]:null;
+  if(scorer)scorer.g++;if(pass&&pass.t===t&&pass!==scorer)pass.as++;
+  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score]});
+  this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
+  for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
+  this.afterPause=()=>this.kickoff(1-t)
+ }
+ outSide(){
+  const b=this.ball,t=1-b.lastTouch;b.y=G.clamp(b.y,0,PH);
+  let best=null,d=1e9;for(const o of this.team(t)){if(o.pos==='GK')continue;const k=dist(o.x,o.y,b.x,b.y);if(k<d){d=k;best=o}}
+  this.setPiece(best,b.x,b.y<1?.5:PH-.5,'throw')
+ }
+ outEnd(side){ // side 0: vinstri marklína (mark liðs 0)
+  const b=this.ball,defender=side===0?0:1;
+  if(b.lastTouch===defender)this.corner(1-defender);else this.goalKick(defender)
+ }
+ corner(t){
+  this.st[t].corners++;this.emit('corner',{t});
+  const gx=t?0:PW,cy=R()<.5?.5:PH-.5;
+  const taker=this.team(t).filter(o=>o.pos!=='GK').sort((a,b)=>b.pl.a.pas-a.pl.a.pas)[0];
+  // leikmenn inn í teig
+  for(const o of this.p){if(o.off)continue;if(o.t===t&&o!==taker&&(G.POS_GROUP[o.pos]!=='DF'||o.pos==='DC')&&o.pos!=='GK'){o.sp={x:gx-this.dirOf(t)*G.rf(6,14),y:PH/2+G.rf(-9,9)}}else if(o.t!==t&&o.pos!=='GK'){o.sp={x:gx-this.dirOf(t)*G.rf(3,12),y:PH/2+G.rf(-10,10)}}}
+  this.setPiece(taker,gx-this.dirOf(t)*.5,cy,'corner')
+ }
+ goalKick(t){
+  const gk=this.team(t).find(o=>o.pos==='GK')||this.team(t)[0],gx=t?PW-5.5:5.5;
+  for(const o of this.p){if(o.off||o===gk)continue;o.sp={x:this.homeX(o)+(o.t===t?0:this.dirOf(o.t)*8),y:o.by*PH}}
+  this.setPiece(gk,gx,PH/2+G.rf(-6,6),'goalkick')
+ }
+ setPiece(o,x,y,kind){
+  const b=this.ball;b.state="dead";b.owner=-1;b.vx=b.vy=b.vz=0;b.z=0;b.x=x;b.y=y;
+  // raunhæfur tími þar til boltinn fer aftur í leik (boltinn er úr leik um þriðjung leiktímans í alvöru)
+  this.pauseFor=kind==='free'?(this.nx(o,x)>70?G.rf(20,32):G.rf(10,18)):kind==='corner'?G.rf(18,28):kind==='goalkick'?G.rf(12,20):kind==='throw'?G.rf(6,12):2;
+  this.spTaker=o;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
+  this.afterPause=()=>{o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);
+   if(kind==='corner'){const targets=this.team(o.t).filter(q=>q!==o&&this.nx(q)>85);if(targets.length)this.pass(o,G.pick(targets),true)}
+   if(kind==='free'&&this.nx(o)>72&&xgAt(x,y,o.t)>.02&&R()<.45)this.shoot(o,xgAt(x,y,o.t)*.6)
+  }
+ }
+ // ---- Návígi: tæklingar og brot ----
+ duels(){
+  const o=this.owner();if(!o)return;
+  for(const q of this.opp(o.t)){
+   const d=dist(q.x,q.y,o.x,o.y);if(d>1.7)continue;
+   if(R()>K.tackleRate*DT*(.5+this.at(q,'def')/30))continue;
+   q.tk++;this.st[q.t].tackles++;
+   const foul=R()<K.foulRate*(1.3-this.at(q,'def')/30);
+   if(foul)return this.foul(q,o);
+   const win=this.at(q,'def')*1.15-this.at(o,'dri')+G.gauss(0,4.5)+(o.pos==='GK'?-6:0);
+   if(win>0){o.lost=(o.lost||0)+1;if(this.nx(q)<18&&R()<.2){this.emit('tackle',{by:q.pl.id,t:q.t});return this.corner(o.t)}const edge=Math.min(o.y,PH-o.y);if(edge<16&&R()<.65){this.emit('tackle',{by:q.pl.id,t:q.t});const b=this.ball;b.lastTouch=q.t;b.y=o.y<PH/2?-.5:PH+.5;b.x=o.x;return this.outSide()}
+    if(R()<.6)this.giveBall(q,.4);else{const b=this.ball;b.state='loose';b.owner=-1;b.vx=G.rf(-5,5);b.vy=G.rf(-5,5);b.lastTouch=q.t}
+    this.emit('tackle',{by:q.pl.id,t:q.t});return}
+   else{o.bt=(o.bt||0)+1;o.beat=this.t+1.4;o.dec=Math.min(o.dec,.3);q.stun=this.t+1}
+  }
+ }
+ foul(q,o){
+  const t=o.t;this.st[q.t].fouls++;
+  let card=null;
+  if(R()<(q.yc?.06:.14)){q.yc++;card=q.yc>=2?'red':'yellow';this.st[q.t][card==='red'?'red':'yel']++;if(card==='red'){q.off=true;q.sentOff=true}}
+  if(R()<.0015&&!q.sentOff){card='red';q.off=true;q.sentOff=true;this.st[q.t].red++}
+  this.emit('foul',{by:q.pl.id,t:q.t,on:o.pl.id,card});
+  if(card)this.emit('card',{by:q.pl.id,t:q.t,card});
+  if(R()<.006*(this.at(q,'def')<10?2:1)){o.injured=true;this.emit('injury',{by:o.pl.id,t})}
+  const inBox=this.nx(o)>PW-16.5&&Math.abs(o.y-PH/2)<20.16;
+  if(inBox){const pk=this.team(t).filter(z=>z.pos!=='GK').sort((a,b)=>b.pl.a.sho-a.pl.a.sho)[0];this.emit('penalty',{t});const px=t?11:PW-11;this.ball.state='dead';this.pauseFor=G.rf(60,90);this.afterPause=()=>{pk.x=px-this.dirOf(t)*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this.shoot(pk,.76)};return}
+  this.setPiece(o,o.x,o.y,'free')
+ }
+ // ---- Hreyfing leikmanna ----
+ movePlayers(){
+  const b=this.ball,own=this.owner(),pt=own?own.t:b.state==='pass'||b.state==='cross'||b.state==='shot'?b.lastTouch:-1;
+  if(this.pauseFor>0){this.pauseFor-=DT;if(this.pauseFor<=0){const f=this.afterPause;this.afterPause=null;for(const o of this.p)o.sp=null;f&&f()}}
+  const bnx=[b.x,PW-b.x];
+  const offLine=[0,1].map(t=>{const xs=this.opp(t).map(q=>t?PW-q.x:q.x).sort((a,c)=>c-a);return Math.max(PW/2,xs[1]??PW/2,t?PW-b.x:b.x)});
+  const pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose')return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==='loose'?2:1+(this.style[t]>0?1:0)).map(x=>x[0])});
+  for(const o of this.p){
+   if(o.off)continue;
+   const t=o.t,d=this.dirOf(t),poss=pt===t,bx=bnx[t]/PW,st=this.style[t];
+   let tx=(poss?o.bx*.8+.1+st*.03+bx*.26:o.bx*.62+.03+st*.03+bx*.32)*PW,ty=o.by*PH+(b.y-o.by*PH)*(poss?.18:.32);
+   if(poss&&!o.run&&o.pos!=='GK'){const line=offLine[t];if(tx>line-.6)tx=line-.6}
+   if(o.pos==='GK'){tx=Math.min(15,2+bx*15);ty=PH/2+(b.y-PH/2)*.3}
+   tx=G.clamp(tx,1,PW-1);if(t)tx=PW-tx;
+   // svæðisdekkun: varnarmenn fylgja næsta sóknarmanni í sínu svæði, alltaf nær eigin marki
+   if(!poss&&pt>=0&&o.pos!=='GK'&&!pressers[t].includes(o)&&(G.POS_GROUP[o.pos]!=='FW')){
+    const ownG=t?PW:0;let mk=null,md=G.POS_GROUP[o.pos]==='DF'?16:11;
+    for(const q of this.team(1-t)){if(q.pos==='GK')continue;const k=dist(q.x,q.y,tx,ty);if(k<md&&Math.abs(q.x-ownG)<62){md=k;mk=q}}
+    if(mk){const gx=ownG,gy=PH/2,L=dist(mk.x,mk.y,gx,gy)||1;tx=mk.x+(gx-mk.x)/L*1.8;ty=mk.y+(gy-mk.y)/L*1.8}
+   }
+   // hlaup inn fyrir
+   if(poss&&own&&own!==o&&(G.POS_GROUP[o.pos]==='FW'||o.pos==='AM'||(o.pos==='ML'||o.pos==='MR')&&this.style[t]>=0)){
+    if(!o.run&&this.nx(own)>40&&R()<.03){const line=offLine[t];o.run={x:t?PW-Math.min(PW-6,line+G.rf(3,10)):Math.min(PW-6,line+G.rf(3,10)),y:G.clamp(o.y+G.rf(-10,10),8,PH-8),until:this.t+G.rf(2.5,5)}}
+    if(o.run){if(this.t>o.run.until)o.run=null;else{tx=o.run.x;ty=o.run.y}}
+   }else o.run=null;
+   if(o===own){if(o.drib){tx=o.drib.x;ty=o.drib.y}else{tx=o.x+d*.5;ty=o.y}}
+   if(pressers[t].includes(o)){const ox=own?own.x:b.x,oy=own?own.y:b.y;tx=ox-d*.8;ty=oy}
+   if((b.state==='pass'||b.state==='cross')&&b.target&&t===b.lastTouch){const near=this.team(t).filter(z=>z!==this.p[b.passer]).sort((x,y)=>dist(x.x,x.y,b.target.x,b.target.y)-dist(y.x,y.y,b.target.x,b.target.y))[0];if(near===o){tx=b.target.x;ty=b.target.y}}
+   if(b.state==='loose'&&pressers[t].includes(o)){tx=b.x;ty=b.y}
+   if(this.pauseFor>0&&b.state==='dead'){if(o.sp){tx=o.sp.x;ty=o.sp.y}else if(o.pos!=='GK'){ty=o.by*PH+(b.y-o.by*PH)*.25}}
+   // hreyfa
+   if(o.stun>this.t){tx=o.x;ty=o.y}
+   const dx=tx-o.x,dy=ty-o.y,dd=Math.hypot(dx,dy),max=(4.6+this.at(o,'pac')*.2)*(o===own?K.dribbleSpeed:1)*(o.pos==='GK'?.8:1);
+   const want=dd>8?max:dd>1.5?max*.65:dd*1.2,vx=dd>.05?dx/dd*want:0,vy=dd>.05?dy/dd*want:0;
+   o.vx+=(vx-o.vx)*Math.min(1,DT*3.2);o.vy+=(vy-o.vy)*Math.min(1,DT*3.2);
+   if(o===own&&!(o.beat>this.t)){ // varnarmaður fyrir framan stöðvar framgang
+    for(const q of this.opp(t)){const rx=(q.x-o.x)*d,ry=q.y-o.y;if(rx>0&&rx<1.8&&Math.abs(ry)<1.4){if(o.vx*d>.4)o.vx=.4*d;o.dec=Math.min(o.dec,1.8);break}}
+   }
+   o.x=G.clamp(o.x+o.vx*DT,-1,PW+1);o.y=G.clamp(o.y+o.vy*DT,-1,PH+1);
+   if(o===own&&o.drib&&dist(o.x,o.y,o.drib.x,o.drib.y)<1)o.drib=null;
+   const sp=Math.hypot(o.vx,o.vy);o.e=Math.max(20,o.e-DT*(.0035+.0016*sp*sp/16)*(1.55-this.at(o,'sta')/20)*100/100);
+   o.mins+=DT/60
+  }
+ }
+ // ---- Skiptingar ----
+ aiSubs(t){
+  if(this.subs[t]>=5||this.t<55*60||this.ball.state!=='dead')return;
+  const tired=this.team(t).filter(o=>(o.e<62||o.injured||o.yc)&&o.pos!=='GK').sort((a,b)=>(b.injured-a.injured)||a.e-b.e)[0];
+  if(tired&&(tired.injured||R()<.035))return this.sub(t,tired,null);
+  // eftir 70. mínútu: ferskir fætur ef færri en 3 skiptingar
+  if(this.t>70*60&&this.subs[t]<3&&R()<.025){const o=this.team(t).filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0];if(o)this.sub(t,o,null)}
+ }
+ sub(t,outO,inPl){
+  const bench=this['bench'+t];if(this.subs[t]>=5||!bench.length)return false;
+  const inP=inPl||bench.slice().sort((a,b)=>G.ratingIn(b,outO.pos)-G.ratingIn(a,outO.pos))[0];
+  const idx=this.p.indexOf(outO);if(idx<0)return false;
+  bench.splice(bench.indexOf(inP),1);this.subs[t]++;
+  outO.off=true;outO.subbedOff=true;
+  const n=this.addPlayer(inP,t,[outO.pos,outO.bx,outO.by]);n.x=outO.x;n.y=outO.y;
+  if(this.ball.owner===idx){this.ball.owner=this.p.indexOf(n)}
+  this.emit('sub',{t,out:outO.pl.id,in:inP.id});return true
+ }
+
+ rate(o){
+  const conc=this.score[1-o.t],res=this.score[o.t]-conc,g=G.POS_GROUP[o.pos];
+  let r=6.3+o.g*1+o.as*.6+Math.min(.45,o.sh*.07)+G.clamp((o.pc-o.pa*.78)*.03,-.5,.5)+Math.min(.6,o.tk*.06)+Math.min(.4,(o.bt||0)*.04)-Math.min(.4,(o.lost||0)*.03);
+  if(o.pos==='GK')r+=o.sv*.25-conc*.3+(conc===0&&o.mins>60?.4:0);
+  else if(g==='DF')r+=(conc===0&&o.mins>60?.35:0)-conc*.12;
+  r+=(this.over?(res>0?.3:res<0?-.25:0):0)-(o.sentOff?1.5:o.yc?.2:0);
+  return G.clamp(Math.round(r*10)/10,3,10)
+ }
+ end(){
+  this.over=true;this.ball.state='dead';
+  const [a,b]=this.score;
+  this.emit('end',{score:[a,b]})
+ }
+ simulate(){while(!this.over){this.step();if(this.pauseFor>0&&this.ball.state==='dead'){}}return this}
+ ratings(t){return this.p.filter(o=>o.t===t&&o.mins>1).map(o=>({id:o.pl.id,name:o.pl.n,pos:o.pos,r:this.rate(o),g:o.g,as:o.as,mins:Math.round(o.mins)}))}
+}
+G.Match=Match;
+G.PITCH={W:PW,H:PH,DT};
+})(globalThis.G=globalThis.G||{});

@@ -1,0 +1,287 @@
+// Heimurinn: leikmenn, félög, deildir, leikjaplan, staða og vistun.
+(function(G){
+'use strict';
+const A=['pac','pas','dri','sho','def','gk','sta']; // hraði, sendingar, knatttækni, skot, vörn, markvarsla, úthald
+G.ATTRS=A;
+const W={GK:{gk:.72,pas:.08,pac:.05,sta:.05,def:.1},DF:{def:.42,pac:.18,pas:.15,sta:.15,dri:.05,sho:.05},MF:{pas:.32,dri:.2,sta:.14,def:.14,sho:.1,pac:.1},FW:{sho:.36,dri:.2,pac:.24,pas:.1,sta:.1}};
+G.WEIGHTS=W;
+G.caOf=(p,pos=p.pos)=>{const w=W[G.POS_GROUP[pos]];let s=0;for(const k in w)s+=w[k]*p.a[k];return Math.round(s*5)};
+G.ratingIn=(p,pos)=>Math.round(G.caOf(p,pos)*G.posFit(p,pos)*(1-.25*(1-(p.cond??100)/100)));
+
+function makeAttrs(target,pos){
+ const g=G.POS_GROUP[pos],w=W[g],base=target/5,a={};
+ for(const k of A){
+  const primary=w[k]||0;
+  let v=k==='gk'?(g==='GK'?base:G.ri(1,4)):base*(primary>.15?1.05:primary>0?.9:.75)+G.gauss(0,1.6);
+  a[k]=G.clamp(Math.round(v),1,20)
+ }
+ // juster svo vegin geta passi
+ for(let i=0;i<6;i++){const ca=G.caOf({a},pos),d=Math.round((target-ca)/5);if(!d)break;for(const k in w)a[k]=G.clamp(a[k]+Math.sign(d),1,20)}
+ return a
+}
+let pid=1;
+G.newPlayer=(country,pos,target,age,clubId)=>{
+ const c=G.country(country),a=makeAttrs(target,pos);
+ const p={id:pid++,n:G.pick(c.first.split(' '))+' '+G.pick(c.last.split(' ')),nat:country,pos,pos2:null,age,a,
+  pot:0,c:clubId,cond:100,morale:70,inj:0,ban:0,ce:0,wage:0,listed:false,st:{apps:0,g:0,as:0,rt:0}};
+ const g=G.POS_GROUP[pos];
+ if(g!=='GK'&&G.chance(.35)){const alt={DF:['DC','DL','DR','DM'],MF:['DM','MC','ML','MR','AM'],FW:['ST','AM','ML','MR']}[g].filter(x=>x!==pos);p.pos2=G.pick(alt)}
+ const ca=G.caOf(p);
+ p.pot=G.clamp(Math.round(ca+Math.max(0,G.gauss(age<=19?18:age<=21?12:age<=24?6:1,5))),ca,99);
+ return p
+};
+G.ca=p=>G.caOf(p);
+G.value=(p,league)=>{
+ const ca=G.caOf(p),c=G.country(p.nat),S=G.S;
+ const lg=league||(p.c>=0&&S?G.leagueOf(S.clubs[p.c]):null);
+ const lf=lg?G.country(lg.country).strength*[1,.8,.62][lg.tier]:c.strength*.7;
+ let v=150e3*Math.exp(.13*(Math.min(ca,85)-40))*(1+Math.max(0,ca-85)*.24)*lf;
+ v*=p.age<=19?1.25+(p.pot-ca)*.04:p.age<=22?1.15+(p.pot-ca)*.025:p.age<=27?1:p.age<=29?.82:p.age<=31?.58:p.age<=33?.34:.18;
+ if(S&&p.c>=0){const yrs=(p.ce-S.day)/365;v*=yrs<.5?.5:yrs<1?.72:yrs<2?.9:1}
+ v=Math.max(10e3,v);
+ const r=v<1e5?5e3:v<1e6?25e3:v<1e7?1e5:5e5;return Math.round(v/r)*r
+};
+G.fairWage=(p,clubRep=50,club)=>{
+ const v=G.value(p),lg=club?G.leagueOf(club):p.c>=0&&G.S?G.leagueOf(G.S.clubs[p.c]):null,wf=lg&&lg.wf||1;
+ return Math.max(50,Math.round((300+v*.0017)*(.75+clubRep/200)*wf/50)*50)
+};
+// launastig deildar þannig að laun séu um 60% af tekjum
+G.calibrateWages=lg=>{
+ const eco=G.tierEconomy(lg.country,lg.tier),target=eco.tv*1.7*.6/52/22;lg.wf=1;
+ const raw=G.avg(lg.clubs.flatMap(id=>G.squad(id).map(p=>G.fairWage(p,G.S.clubs[id].rep))));
+ lg.wf=G.clamp(target/raw,.05,3)
+};
+
+// ---- Félög ----
+const COLORS=[['#be123c','#ffffff'],['#1d4ed8','#ffffff'],['#15803d','#ffffff'],['#facc15','#1c1917'],['#0f172a','#facc15'],['#f97316','#0f172a'],['#7c3aed','#ffffff'],['#0891b2','#ffffff'],['#e2e8f0','#0f172a'],['#991b1b','#facc15'],['#166534','#facc15'],['#1e3a8a','#e2e8f0'],['#be185d','#ffffff'],['#334155','#f8fafc'],['#a16207','#0f172a'],['#0f766e','#f8fafc']];
+function clubName(c,used){
+ for(let i=0;i<200;i++){
+  const town=G.pick(c.place)+G.pick(c.suffix),type=G.pick(c.type),
+   n=c.id==='isl'?town:c.id==='eng'?town[0].toUpperCase()+town.slice(1)+' '+type:(G.chance(.5)?type+' '+town:town+' '+type);
+  const name=n.trim().replace(/\s+/g,' ');if(!used.has(name)){used.add(name);return name}
+ }
+ return c.name+' '+used.size
+}
+function shortName(n){const w=n.replace(/^(FC|CF|CD|UD|SD|AC|AS|US|SV|VfB|TSV|SC|Real|Club|Stade|Racing|Olympique|Sporting|Deportivo|Atlético|Atletico|Virtus|Calcio|Juventina|Eintracht|Borussia|Union)\s+/,'').replace(/\s+(FC|CF|Town|City|United|Athletic|Rovers|Wanderers|Albion|County|Club|SC|AC)$/,'');return w.replace(/[^A-Za-zÀ-ÿÞÐÆÖþðæö]/g,'').slice(0,3).toUpperCase()}
+
+G.buildLeague=(country,tier,clubsOut,players,used)=>{
+ const c=G.country(country),eco=G.tierEconomy(country,tier),t=c.tiers[tier],ids=[];
+ for(let i=0;i<t.teams;i++){
+  let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+G.ri(-2,2);
+  // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
+  if(country==='isl'&&tier>0)strength-=tier===1?6:11;
+  const fx=t.clubs&&t.clubs[i],name=fx?fx[0]:clubName(c,used),id=clubsOut.length,col=fx?[fx[2],fx[3]]:G.pick(COLORS);if(fx)used.add?.(name);
+  const rep=G.clamp(Math.round((strength-30)*1.4),5,99);
+  const club={id,name,short:fx?fx[1]:shortName(name),country,tier,rep,str:strength,col,alt:G.pick(COLORS.filter(x=>x!==col)),
+   bal:Math.round(eco.tv*G.rf(.15,.45)),tbud:0,wbud:0,cap:Math.round(eco.stadium*G.rf(.6,1.3)/100)*100,
+   fac:G.clamp(Math.round(strength/20)-1,1,5),youth:G.clamp(Math.round(strength/20)-1+G.ri(-1,1),1,5),formation:G.pick(['4-4-2','4-3-3','4-2-3-1','4-4-2','4-3-3','3-5-2']),style:0,lineup:null};
+  clubsOut.push(club);ids.push(id);
+  const plan=['GK','GK','DC','DC','DC','DC','DL','DL','DR','DR','DM','DM','MC','MC','MC','ML','MR','AM','AM','ST','ST','ST'];if(country===G._userCountry)plan.push('GK','MC');
+  // Raunverulegur leikmannahópur ef hann er til (íslensku liðin): raunveruleg nöfn, stöður og aldur; getan er áætluð
+  const real=fx&&G.REAL_SQUADS&&G.REAL_SQUADS[name];
+  if(real){
+   let gks=0;
+   // frammistöðubónus úr raunverulegri tölfræði; leikmenn án tölfræði eru að jafnaði varamenn
+   for(const [n,pos,pos2,age,nat,bonus] of real){
+    const gkPen=pos==='GK'&&!bonus?(gks++>0?6:2):0;
+    const oth=nat.startsWith('oth'),off=(strength-eco.caMean)*.7,tgt=G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91);
+    const p=G.newPlayer(oth?country:nat,pos,tgt,age,id);p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    players.push(p)
+   }
+   continue
+  }
+  for(const pos of plan){
+   const age=G.clamp(Math.round(G.gauss(26,4.2)),17,36),spread=G.gauss(0,5)-(pos==='GK'&&plan.indexOf(pos)>0?4:0);
+   const p=G.newPlayer(G.chance(c.id==='isl'?.9:.8)?country:G.pick(G.COUNTRIES).id,pos,G.clamp(Math.round(strength+spread-(age<21?6:age>32?3:0)),20,91),age,id);
+   players.push(p)
+  }
+ }
+ return {id:country+tier,country,tier,name:t.name,clubs:ids,season:0,fixtures:[],table:{}}
+};
+G.leagueOf=club=>G.S.leagues.find(l=>l.country===club.country&&l.tier===club.tier);
+G.squad=clubId=>{const S=G.S;if(!S._sq||S._sqv!==S._ver){S._sq=new Map();for(const p of S.players){if(!S._sq.has(p.c))S._sq.set(p.c,[]);S._sq.get(p.c).push(p)}S._sqv=S._ver}return (S._sq.get(clubId)||[]).filter(p=>p.c===clubId)};
+G.touch=()=>{G.S._ver=(G.S._ver||0)+1};
+G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
+
+// ---- Leikjaplan ----
+G.seasonDates=(country,startYear)=>{const s=G.country(country).season;return {start:G.day(startYear,...s.start),end:G.day(startYear+(s.cross?1:0),...s.end)}};
+G.seasonLabel=(country,y)=>G.country(country).season.cross?y+'/'+String(y+1).slice(2):String(y);
+G.makeFixtures=(league,startYear)=>{
+ const ids=G.shuffle([...league.clubs]),n=ids.length,rounds=[];
+ const arr=[...ids];if(n%2)arr.push(-1);
+ const m=arr.length;
+ for(let r=0;r<m-1;r++){
+  const games=[];
+  for(let i=0;i<m/2;i++){const a=arr[i],b=arr[m-1-i];if(a<0||b<0)continue;games.push(r%2?[b,a]:[a,b])}
+  rounds.push(games);arr.splice(1,0,arr.pop())
+ }
+ const second=rounds.map(g=>g.map(([a,b])=>[b,a])),all=[...rounds,...G.shuffle(second)];
+ const {start,end}=G.seasonDates(league.country,startYear),span=end-start,step=span/(all.length-1);
+ const used=new Set();
+ league.fixtures=[];league.season=startYear;league.table={};
+ for(const id of league.clubs)league.table[id]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:''};
+ all.forEach((games,r)=>{
+  let d=Math.round(start+r*step);
+  // laugardagur ef bil er nóg, annars þriðjudagur
+  const wd=G.weekday(d),toSat=(6-wd+7)%7,toTue=(2-wd+7)%7;
+  d+=step>=6?(toSat<=3?toSat:toSat-7):(toTue<=3?toTue:toSat);
+  while(used.has(d))d++;used.add(d);
+  for(const [h,a] of games)league.fixtures.push({d,r:r+1,h,a,hg:null,ag:null})
+ });
+ league.fixtures.sort((x,y)=>x.d-y.d)
+};
+
+// ---- Fljótleg hermun fyrir leiki sem notandinn horfir ekki á ----
+function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=G.rand()}while(p>L);return k-1}
+G.quickResult=(h,a)=>{
+ const sh=G.clubStrength(h)+2.5,sa=G.clubStrength(a),d=sh-sa;
+ return [poisson(1.38*Math.exp(.045*d)),poisson(1.12*Math.exp(-.045*d))]
+};
+G.creditGoals=(clubId,goals)=>{
+ const sq=G.squad(clubId).filter(p=>!p.inj&&p.pos!=='GK');if(!sq.length)return;
+ for(let i=0;i<goals;i++){
+  const w=sq.map(p=>(G.POS_GROUP[p.pos]==='FW'?5:G.POS_GROUP[p.pos]==='MF'?2:.6)*p.a.sho);
+  let r=G.rand()*G.sum(w),k=0;while(r>w[k])r-=w[k++];sq[Math.min(k,sq.length-1)].st.g++
+ }
+ G.shuffle(sq).slice(0,11).forEach(p=>{p.st.apps++;p.st.rt+=G.rf(6.2,7.6)})
+};
+G.applyResult=(league,f,hg,ag)=>{
+ f.hg=hg;f.ag=ag;const H=league.table[f.h],Aw=league.table[f.a];
+ H.p++;Aw.p++;H.gf+=hg;H.ga+=ag;Aw.gf+=ag;Aw.ga+=hg;
+ if(hg>ag){H.w++;Aw.l++;H.pts+=3;H.form=(H.form+'W').slice(-5);Aw.form=(Aw.form+'L').slice(-5)}
+ else if(hg<ag){Aw.w++;H.l++;Aw.pts+=3;H.form=(H.form+'L').slice(-5);Aw.form=(Aw.form+'W').slice(-5)}
+ else{H.d++;Aw.d++;H.pts++;Aw.pts++;H.form=(H.form+'D').slice(-5);Aw.form=(Aw.form+'D').slice(-5)}
+};
+G.standings=league=>league.clubs.map(id=>({id,...league.table[id]})).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||G.S.clubs[x.id].name.localeCompare(G.S.clubs[y.id].name));
+
+// ---- Samningar og fjárhagsáætlun ----
+G.setContract=(p,years,wage,day)=>{p.ce=(day??G.S.day)+Math.round(years*365);p.wage=wage};
+G.clubWages=clubId=>G.sum(G.squad(clubId).map(p=>p.wage));
+G.setBudgets=club=>{
+ const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
+ club.wbud=Math.round(Math.max(wages*1.04,eco.tv/52*.62*(.8+club.rep/250))/100)*100;
+ club.tbud=Math.max(0,Math.round(Math.min(club.bal*.55,eco.tv*(.12+club.rep/400))/1e4)*1e4)
+};
+
+// ---- Nýr leikur ----
+G.newGame=({country,tier,clubIndex,manager,seed})=>{
+ G.seedRng(seed||(Date.now()%2147483647));pid=1;
+ G._userCountry=country;
+ const S={v:2,seed0:G.rngState(),day:G.day(2026,1,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
+  manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
+  user:-1,nextMsg:1,shop:{},settings:{}};
+ if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
+ G.S=S;const used=new Set();
+ for(const c of G.COUNTRIES){
+  const tiers=c.id===country?c.tiers.map((x,i)=>i):[0,1];
+  for(const t of tiers)S.leagues.push(G.buildLeague(c.id,t,S.clubs,S.players,used))
+ }
+ // styrkur, orðspor, fjárhagur og völlur fylgja raunverulegum styrk hópsins
+ for(const lg of S.leagues){
+  const eco=G.tierEconomy(lg.country,lg.tier),cl=lg.clubs.map(id=>S.clubs[id]);
+  for(const c of cl){c.str=Math.round(G.clubStrength(c.id));c.rep=G.clamp(Math.round((c.str-30)*1.4),5,99)}
+  cl.sort((a,b)=>b.str-a.str).forEach((c,r)=>{const q=cl.length>1?r/(cl.length-1):0;
+   c.bal=Math.round(eco.tv*(.55-.4*q)*G.rf(.85,1.15));c.cap=Math.round(eco.stadium*(1.35-.7*q)*G.rf(.9,1.1)/100)*100;
+   c.fac=G.clamp(Math.round(4.5-3*q),1,5);c.youth=G.clamp(Math.round(4-2.5*q+G.rf(-.6,.6)),1,5)});
+ }
+ // samningar og laun
+ for(const lg of S.leagues)G.calibrateWages(lg);
+ for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025,7,1)+G.ri(-400,0))}
+ for(const club of S.clubs)G.setBudgets(club);
+ // tímabil og liðnir leikir
+ for(const lg of S.leagues){
+  const c=G.country(lg.country),startYear=c.season.cross?2025:2026;
+  G.makeFixtures(lg,startYear);
+  for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg);G.creditGoals(f.a,ag)}
+ }
+ const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
+ S.user=lg.clubs[clubIndex??0];
+ S.manager.club=S.user;S.manager.joined=S.day;
+ S.manager.rep=G.clamp(Math.round(S.clubs[S.user].rep*.55),8,60);
+ const me=S.clubs[S.user];me.lineup=null;
+ G.autoLineup(me);
+ G.boardSetup(me);
+ G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:me.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(me.target),tb:G.money(me.tbud),wb:G.money(me.wbud)})});
+ G.save();return S
+};
+// Lítill heimur fyrir Vinadeild: aðeins ein deild (sama aðferð og í venjulegum leik)
+G.makeMiniWorld=({country,tier,seed})=>{
+ const keep={pid,rng:G.rngState(),uc:G._userCountry,S:G.S};
+ try{return mini(country,tier,seed)}finally{pid=keep.pid;G.seedRng(keep.rng);G._userCountry=keep.uc;G.S=keep.S}
+};
+function mini(country,tier,seed){
+ G.seedRng(seed);pid=1;G._userCountry=country;
+ const S={v:2,net:true,seed0:seed,day:G.day(2026,4,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],media:[],
+  manager:{name:'',rep:30,club:-1,joined:0,sacked:false,trophies:[],seasons:[]},user:-1,nextMsg:1,shop:{},settings:{}};
+ G.S=S;const used=new Set(),lg=G.buildLeague(country,tier,S.clubs,S.players,used);S.leagues.push(lg);
+ const eco=G.tierEconomy(country,tier),cl=lg.clubs.map(id=>S.clubs[id]);
+ for(const c of cl){c.str=Math.round(G.clubStrength(c.id));c.rep=G.clamp(Math.round((c.str-30)*1.4),5,99)}
+ G.calibrateWages(lg);
+ for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4),G.fairWage(p,club.rep),G.day(2026,1,1))}
+ for(const c of cl){G.setBudgets(c);c.lineup=null;G.autoLineup(c)}
+ G.makeFixtures(lg,2026);
+ return S
+}
+// Væntingar stjórnar: miðast við styrk hópsins miðað við hin liðin í deildinni,
+// og ef tímabilið er hafið líka við stöðuna í töflunni.
+G.boardTarget=club=>{
+ const lg=G.leagueOf(club),n=lg.clubs.length,rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,played=(lg.table[club.id]||{}).p||0;
+ const pre=[...lg.clubs].sort((a,b)=>G.clubStrength(b)-G.clubStrength(a)).indexOf(club.id)+1;
+ const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
+ const top=club.tier>0?'Promotion or a top finish':'Finish in the top three';
+ const target=expect<=1?'Win the league':expect<=Math.max(2,Math.round(n*.25))?top:expect<=Math.ceil(n/2)?'Finish in the top half':expect<=n-3?'Finish mid-table':'Avoid relegation';
+ return {expect,target,pre}
+};
+G.boardSetup=club=>{const b=G.boardTarget(club);club.expect=b.expect;club.target=b.target;club.conf=60};
+
+// ---- Uppstilling ----
+// Ungverska aðferðin: hámarkar samanlagða getu byrjunarliðsins með hverjum leikmanni í réttri stöðu
+function assign(cost){ // cost[n][m], n<=m, lágmarkar
+ const n=cost.length,m=cost[0].length,INF=1e18,u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),way=Array(m+1).fill(0);
+ for(let i=1;i<=n;i++){p[0]=i;let j0=0;const minv=Array(m+1).fill(INF),used=Array(m+1).fill(false);
+  do{used[j0]=true;const i0=p[j0];let delta=INF,j1=0;
+   for(let j=1;j<=m;j++)if(!used[j]){const cur=cost[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<delta){delta=minv[j];j1=j}}
+   for(let j=0;j<=m;j++)if(used[j]){u[p[j]]+=delta;v[j]-=delta}else minv[j]-=delta;j0=j1}while(p[j0]!==0);
+  do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0)}
+ const res=Array(n).fill(-1);for(let j=1;j<=m;j++)if(p[j])res[p[j]-1]=j-1;return res
+}
+G.autoLineup=club=>{
+ const shape=G.FORMATIONS[club.formation],pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban);
+ const val=(p,pos)=>G.ratingIn(p,pos)+(p.cond<70?-6:0)-(pos==='GK'&&p.pos!=='GK'?40:0)-(pos!=='GK'&&p.pos==='GK'?40:0);
+ let chosen=Array(shape.length).fill(null);
+ if(pool.length){
+  const pl=pool.slice(),n=shape.length;while(pl.length<n)pl.push(null);
+  const cost=shape.map(([pos])=>pl.map(p=>p?-val(p,pos):1000));
+  const res=assign(cost);chosen=res.map(j=>pl[j]?pl[j].id:null)
+ }
+ const used=new Set(chosen.filter(Boolean)),rest=pool.filter(p=>!used.has(p.id)).sort((a,b)=>G.caOf(b)-G.caOf(a));
+ // varamenn: einn markmaður, svo bestu menn úr hverri línu, svo bestu þar á eftir
+ const bench=[],take=p=>{if(p&&!bench.includes(p.id)&&bench.length<7)bench.push(p.id)};
+ take(rest.find(p=>p.pos==='GK'));for(const g of ['DF','MF','FW'])take(rest.find(p=>G.POS_GROUP[p.pos]===g&&!bench.includes(p.id)));
+ for(const p of rest)if(p.pos!=='GK'||!bench.some(id=>G.S.players.find(x=>x.id===id).pos==='GK'))take(p);
+ club.lineup={xi:chosen,bench};return club.lineup
+};
+// Fyllir aðeins í tómar eða ógildar stöður og heldur vali notandans
+G.fillLineup=club=>{
+ const l=club.lineup;if(!l||!l.xi||l.xi.length!==G.FORMATIONS[club.formation].length)return G.autoLineup(club);
+ const ok=id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.c===club.id&&!p.inj&&!p.ban};
+ const shape=G.FORMATIONS[club.formation];l.xi=l.xi.map(id=>ok(id)?id:null);l.bench=(l.bench||[]).filter(ok).filter(id=>!l.xi.includes(id));
+ for(let i=0;i<shape.length;i++)if(!l.xi[i]){let pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!l.xi.includes(p.id));if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id)&&!p.ban);if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id));let best=null,bv=-1;for(const p of pool){const v=G.ratingIn(p,shape[i][0])-(shape[i][0]==='GK'&&p.pos!=='GK'?40:0)-(shape[i][0]!=='GK'&&p.pos==='GK'?40:0);if(v>bv){bv=v;best=p}}if(best){l.xi[i]=best.id;l.bench=l.bench.filter(x=>x!==best.id)}}
+ return l
+};
+G.validLineup=club=>{
+ const l=club.lineup;if(!l||!l.xi||l.xi.length!==11)return false;
+ const ids=new Set();for(const id of l.xi){const p=G.S.players.find(x=>x.id===id);if(!p||p.c!==club.id||p.inj||p.ban||ids.has(id))return false;ids.add(id)}
+ return true
+};
+
+// ---- Pósthólf ----
+G.inbox=msg=>{const S=G.S;S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
+
+// ---- Vistun ----
+const KEY='vs2save';
+G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{const {_sq,_sqv,...rest}=G.S;localStorage.setItem(KEY,JSON.stringify({S:rest,pid,rng:G.rngState()}))}catch(e){console.warn('save failed',e)}};
+G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=d.S;pid=d.pid;G.seedRng(d.rng);return true}catch{return false}};
+G.clearSave=()=>{try{localStorage.removeItem(KEY)}catch{}};
+G.nextPid=()=>pid++;
+})(globalThis.G=globalThis.G||{});

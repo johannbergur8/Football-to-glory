@@ -1,6 +1,6 @@
 # Á vallarsíðunni
 
-Fótboltastjóraleikur í vafra. Veldu félag, stilltu upp liðinu, spilaðu deildarleiki og stýrðu fjármálunum. Ferillinn vistast í vafranum. Prufugull og kaupsaga vistast hjá búðarþjóninum þegar hann er tengdur.
+Fótboltastjóraleikur í vafra (útgáfa 2). Ferillinn hefst 1. janúar 2026 og þú færir tímann áfram með Áfram-hnappnum. Hver leikur er hermdur í heilar 90 mínútur, leikmannamarkaðurinn fylgir raunverulegum félagaskiptagluggum og þú þarft að vinna þig upp þjálfarastigann. Leikurinn er á ensku sjálfgefið en hægt er að skipta yfir á íslensku í stillingum. Ferillinn vistast í vafranum.
 
 ## Spila í tölvu
 
@@ -8,17 +8,17 @@ Afþjappaðu pakkanum, opnaðu skipanalínu í möppunni sem inniheldur README.m
 
     python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
-Í Windows má nota `py -3` í stað `python3`. Opnaðu http://127.0.0.1:8000 í vafra. Stöðvaðu þjóninn með Ctrl+C. Þessi skipun keyrir framendann. Búðin þarf líka /api/shop á sama vefslóða. Google Fonts sækir Poppins og DM Sans yfir netið.
+Í Windows má nota `py -3` í stað `python3`. Opnaðu http://127.0.0.1:8000 í vafra. Stöðvaðu þjóninn með Ctrl+C. Leikurinn þarf engan bakenda. Google Fonts sækir Poppins og DM Sans yfir netið.
 
 ## Möppuskipan
 
 | Mappa | Hlutverk |
 |---|---|
-| dist/ | Frumskrár framendans. Hér breytir þú HTML, CSS og JavaScript. Stílar eru í index.html, dugout.css og frame.css. Grafík er innbyggð. Þetta er vefrótin fyrir kyrrstæða hýsingu. |
-| worker/ | shop.mjs inniheldur frumkóða búðarinnar. build.py les HTML-, CSS- og JS-skrár úr dist/ og sameinar þær og búðarþjóninn í server/index.js. |
-| server/ | Tilbúinn netþjónspakki. index.js er inngangsskrá fyrir Workers-umhverfi sem útvegar R2-geymslu með tenginafninu BUCKET. Pakkinn þjónar bæði leiknum og /api/shop. |
-| tests/ | seasons.cjs prófar hagkerfi framendans. profa-100-timabil.cjs er eldri sjálfstæð hermun með eigin reiknifalli. shop.mjs prófar búðina með geymslu í minni. |
-| eldri-utgafa/ | Sögulegt eintak af wagers.js frá því fyrir brottnám veðmála. |
+| dist/ | Leikurinn sjálfur (vefrót). util.js (hjálparföll, dagsetningar, þýðingarfall), i18n.js (íslensk þýðing), data.js (lönd, deildir, gluggar, leikkerfi), world.js (leikmenn, félög, virði, laun, leikjadagskrá, vistun), engine.js (hermun leikja), market.js (félagaskipti og samningar), career.js (dagatal, fjármál, stjórn, störf, tímabilaskipti), ui.js (skjáir), matchui.js (leikur í beinni), app.css (útlit, ljóst og dökkt). |
+| worker/ | shop.mjs inniheldur frumkóða búðarþjónsins. build.py les HTML-, CSS- og JS-skrár úr dist/ og sameinar þær og búðarþjóninn í server/index.js. |
+| server/ | Tilbúinn netþjónspakki. index.js er inngangsskrá fyrir Workers-umhverfi sem útvegar R2-geymslu með tenginafninu BUCKET. |
+| tests/ | engine.cjs hermir marga leiki og sýnir tölfræði. gap.cjs mælir getumun milli deilda. career.cjs keyrir feril í marga daga. shop.mjs prófar búðarþjóninn. load.cjs hleður leikskránum í Node. |
+| eldri-utgafa/ | v1/ er fyrri útgáfa leiksins ásamt gömlu prófunum. wagers.js er sögulegt eintak frá því fyrir brottnám veðmála. |
 | .openai/ og dist/.openai/ | Stillingar úr fyrri hýsingu, með verkefnisauðkenni og heiti gagnageymslu. |
 
 ## Byggja netþjóninn
@@ -33,12 +33,13 @@ Keyrðu úr rót eftir breytingu á framenda eða worker/shop.mjs:
 
 Með Node.js 22 eða nýrra skaltu keyra úr rót:
 
-    node tests/seasons.cjs
-    node tests/profa-100-timabil.cjs
+    node tests/engine.cjs 40
+    node tests/gap.cjs
+    node tests/career.cjs eng 1 300
     node tests/shop.mjs
 
-Fyrstu tvær skipanirnar birta niðurstöður 100 tímabila. Þriðja prófið staðfestir meðal annars prufukaup, aldursstaðfestingu og meðhöndlun tvítekinnar beiðni.
+engine.cjs sýnir meðaltöl úr 40 leikjum (mörk, skot, xG, spjöld). gap.cjs lætur besta lið Íslands mæta liðum úr öðrum deildum. career.cjs tekur land, deild (0 = efsta) og fjölda daga. shop.mjs prófar búðarþjóninn.
 
 ## Greiðslur og stillingar
 
-Búðin framkvæmir hermd kaup. Verð í krónum er skráð á prufukvittun. Engin greiðsluþjónusta eða kortavinnsla er tengd. Kóðinn fær BUCKET frá hýsingarumhverfinu og þarf enga greiðslulykla eða lykilorð. .gitignore útilokar meðal annars .env og staðbundnar leynistillingar.
+Búðin í leiknum er í prufuham og vistar gull í vafranum; engar raunverulegar greiðslur. Búðarþjónninn (worker/shop.mjs) framkvæmir líka bara hermd kaup. Verð í krónum er skráð á prufukvittun. Engin greiðsluþjónusta eða kortavinnsla er tengd. Kóðinn fær BUCKET frá hýsingarumhverfinu og þarf enga greiðslulykla eða lykilorð. .gitignore útilokar meðal annars .env og staðbundnar leynistillingar.
