@@ -51,7 +51,7 @@ function matchSeed(f){const s=S();let h=(s.seed0||987654321)^Math.imul(f.day+1,2
 function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
- const m=new G.Match(H,A,{user:f.h===s.user?0:1});m._keep=keep;return m
+ const m=new G.Match(H,A,{user:f.h===s.user?0:1});m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;
@@ -103,6 +103,7 @@ function subsPanel(){
 function onEvent(e){
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
+ if(m.fun){for(const x of m.fun)if(!x.shown&&x.min<=e.min&&e.type!=='end'){x.shown=1;live.feed.unshift(`<li class="fun">${esc(x.min+'′ '+G.funnyText(x))}</li>`)}}
  if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500}}
  else if(e.type==='save'){txt=`${e.min}′ ${t('Save by')} ${name(e.by)}`}

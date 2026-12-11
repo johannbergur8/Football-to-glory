@@ -185,5 +185,5 @@ G.mediaUnveil=(p,club,fee)=>{
  G.media({kind:'news',pic:'unveil',mgr:true,pl,club:cl,outlet:'Hliðarlínan',author:'Bjössi Blástur',role:is?'hlaðvarpsstjórnandi':'podcast host',title,body});
  G.inbox({type:'press',pic:'unveil',pl,club:cl,title,body});
 };
-G.mediaDaily=()=>{const s=S();if(G.weekday(s.day)===1)weekly();checkLeak()};
+G.mediaDaily=()=>{const s=S();if(G.weekday(s.day)===1){weekly();if(G.funnyWeekly)G.funnyWeekly()}checkLeak()};
 })(globalThis.G=globalThis.G||{});

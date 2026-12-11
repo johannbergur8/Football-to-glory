@@ -1,5 +1,5 @@
 // Spilar ferilinn áfram í rúm 2 ár og athugar að heimurinn haldist í jafnvægi
-const G=require('./load.cjs')(['util.js','data.js','realclubs.js','rosters.js','rosters2.js','rosters3.js','world.js','engine.js','market.js','career.js','media.js','avatar.js','pics.js']);
+const G=require('../load.cjs')(['util.js','data.js','rosters.js','world.js','engine.js','market.js','career.js','media.js','funny.js','avatar.js','pics.js']);
 const country=process.argv[2]||'isl',tier=+(process.argv[3]||0),days=+(process.argv[4]||800);
 G.newGame({country,tier,clubIndex:5,seed:21});
 const S=G.S,t0=Date.now();let matches=0,stops={};

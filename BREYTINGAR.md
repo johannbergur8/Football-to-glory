@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.18 – Fyndin atvik og furðufréttir
+- Fyndin atvik í leikjum: hundar, mávar og kettir á vellinum, vindur, sprunginn bolti, misheppnaðar hreinsanir og sendingar til baka sem fara næstum í eigið mark. Um 4 af hverjum 10 leikjum fá eitt eða tvö slík atvik. Þau hafa engin áhrif á úrslit.
+- Ef eitthvað fyndið gerist í leiknum þínum kemur frétt um „Atvik leiksins“ í Fjölmiðla.
+- Vikulegar furðufréttir úr deildinni og stundum „Brandari vikunnar“. Allt frumsamið.
+- Raunverulegir leikmenn eru aldrei nafngreindir í þessu, bara skáldaðir leikmenn.
+
 ## 2.17 – Ísland alla leið niður og frammistaða leikmanna
 - Ísland hefur nú fimm deildir: Besta deild, Lengjudeild, 2. deild, 3. deild og 4. deild, allar með réttum liðum 2026.
 - Raunverulegir leikmenn í Lengjudeild, 2., 3. og 4. deild eftir leikmannalistum KSÍ 2026 (leikir, mörk, aldur). Geta reiknuð út frá því hve mikið menn spiluðu, mörkum, aldri og lokastöðu liðsins. Stöður eru áætlaðar þar sem KSÍ birtir þær ekki.

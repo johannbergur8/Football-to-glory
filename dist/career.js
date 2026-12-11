@@ -289,7 +289,7 @@ G.finishUserMatch=(f,m)=>{
  const lvl=me().rep/50,opp=s.clubs[uT?f.h:f.a],upset=(opp.str-me().str)/10;
  s.manager.rep=G.clamp(s.manager.rep+(res>0?.25+Math.max(0,upset)*.3:res<0?-.2:0)*lvl,1,99);
  G.boardReview(true,res);
- if(G.mediaAfterMatch){G.mediaAfterMatch(f,m);G.bribeAfterMatch(m)}
+ if(G.mediaAfterMatch){G.mediaAfterMatch(f,m);G.bribeAfterMatch(m)}if(G.funnyAfterMatch)G.funnyAfterMatch(f,m);
  s.lastMatch={f:{...f},score:[hg,ag],stats:m.st,events:m.events.filter(e=>['goal','card','sub','injury'].includes(e.type)).map(e=>({...e})),ratings:[m.ratings(0),m.ratings(1)],home:f.h,away:f.a,xg:[m.st[0].xg,m.st[1].xg]};
  G.autoLineupIfNeeded();G.save()
 };
