@@ -282,6 +282,8 @@ G.inbox=msg=>{const S=G.S;S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,.
 const KEY='vs2save';
 G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{const {_sq,_sqv,...rest}=G.S;localStorage.setItem(KEY,JSON.stringify({S:rest,pid,rng:G.rngState()}))}catch(e){console.warn('save failed',e)}};
 G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=d.S;pid=d.pid;G.seedRng(d.rng);return true}catch{return false}};
+G.saveData=()=>{const {_sq,_sqv,...rest}=G.S;return JSON.stringify({S:rest,pid,rng:G.rngState()})};
+G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=d.S;pid=d.pid;G.seedRng(d.rng);G.touch();return true};
 G.clearSave=()=>{try{localStorage.removeItem(KEY)}catch{}};
 G.nextPid=()=>pid++;
 })(globalThis.G=globalThis.G||{});

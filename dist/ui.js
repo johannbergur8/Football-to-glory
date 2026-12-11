@@ -31,11 +31,12 @@ function frame(){
   const A=G.NET&&G.NET.active,mm=A&&(A.members||[]).find(m=>m.uid===G.NET.me);$('#continue').hidden=!(A&&s.user>=0&&A.L.status!=='done');$('#continue').textContent=mm&&mm.ready===A.L.round?t('Ready ✓'):t('Ready →');return
  }
  $('#continue').hidden=false;
- const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['settings','Settings']];
- $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+ const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
+ $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
 G.render=()=>{
+ if(!G.S&&UI.view==='saves'&&G.savesView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.savesView();return}
  if(!G.S){if(UI.view==='net'&&G.netView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.netView();return}renderNew();return}
  document.documentElement.lang=G.lang;
  document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
@@ -44,6 +45,7 @@ G.render=()=>{
  const lv=G.liveMatch&&G.liveMatch();if(lv&&v!=='match'){lv.away=true;lv.paused=true}
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
+ if(UI.view==='saves'){main.innerHTML=G.savesView();return}
  const fn={home,squad,tactics,fixtures,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
@@ -348,7 +350,7 @@ function renderNew(){
  <label class="small">${t('League')}<select id="nTier">${c.tiers.map((x,i)=>`<option value="${i}" ${i===st.tier?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label></div>
  <div class="scroll"><table><tr><th>${t('Club')}</th><th class="n">${t('Position')}</th><th class="n">${t('Squad rating')}</th><th class="n">${t('Transfer budget')}</th><th>${t('Board target')}</th><th></th></tr>
  ${clubs.map(cl=>{const rank=G.standings(lg).findIndex(r=>r.id===cl.id)+1,bt=G.boardTarget(cl);return `<tr class="${st.club===cl.id?'me':''}"><td>${G.crest(cl,26)} <b>${esc(cl.name)}</b></td><td class="n">${started?rank+'.':'—'}</td><td class="n">${Math.round(G.clubStrength(cl.id))}</td><td class="n">${G.money(cl.tbud)}</td><td class="small">${t(bt.target)}</td><td><button class="${st.club===cl.id?'pri':''}" data-act="nclub:${cl.id}">${st.club===cl.id?t('Selected'):t('Choose')}</button></td></tr>`}).join('')}</table></div>
- <div class="row"><button class="pri" data-act="nstart" ${st.club===null?'disabled':''}>${t('Start career')}</button><button data-act="netlobby">${t('Friends league')}</button></div></div>`;
+ <div class="row"><button class="pri" data-act="nstart" ${st.club===null?'disabled':''}>${t('Start career')}</button><button data-act="netlobby">${t('Friends league')}</button><button data-act="svopen">${t('Load a saved game')}</button></div></div>`;
  G.S=prev;
  $('#main').innerHTML=html;
  $('#nCountry').onchange=e=>{st.country=e.target.value;st.tier=0;st.club=null;renderNew()};
@@ -370,7 +372,9 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;
  const [a,x,y]=el.dataset.act.split(':'),s=S();
  if(a.startsWith('net')&&G.netAction){G.netAction(a,x,y);return}
- if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
+ if(a==='svopen'){UI.view='saves';G.render();G.savesOpen();return}
+ if(a.startsWith('sv')&&G.savesAction){G.savesAction(...el.dataset.act.split(':'));return}
+ if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
  if(a==='msg'){UI.msg=+x;G.render();return}
  if(a==='discban'){const p=player(+x);if(p){p.ban=1;p.disc=1;p.morale=Math.max(0,p.morale-15);toast(t('{player} is suspended for 1 match by the club.',{player:p.n}));G.closeModal&&G.closeModal();G.autoLineupIfNeeded();G.save();G.render()}return}
  if(a==='av'){const m=s.manager;m.avatar[x]=['skin','hairCol','outfitCol'].includes(x)?'#'+y:y;G.save();G.render();return}

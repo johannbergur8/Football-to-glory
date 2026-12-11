@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.15 – Vistanir
+- Nýtt: síðan **Vistanir**. Vistaðu ferilinn í eins mörgum aðskildum vistunum og þú vilt, hlaððu þeim inn aftur, yfirskrifaðu eða eyddu.
+- **Vistunarskrá**: sæktu ferilinn sem skrá (.vallar) og opnaðu hana á annarri tölvu eða síma, líka á GitHub-síðunni.
+- **Vistanir á netinu** (claude.ai, innskráður): fylgja aðganginum þínum á milli tækja og bara þú sérð þær.
+- „Hlaða vistuðum leik“ á upphafsskjánum.
+
 ## 2.14 – Vinadeild án innskráningar
 - Nýtt: **Spila beint við vini**. Einn er gestgjafi („Vera gestgjafi á þessari tölvu“) og fær 6 stafa kóða. Vinir skrifa kóðann (eða opna boðshlekk) og velja sér lið. Engin innskráning, virkar líka á GitHub-síðunni.
 - Deildin geymist í vafra gestgjafans og heldur áfram eftir endurhleðslu með sama kóða. Gestgjafinn þarf að vera með leikinn opinn á meðan spilað er.
