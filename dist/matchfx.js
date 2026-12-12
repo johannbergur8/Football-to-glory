@@ -1,0 +1,125 @@
+// Útlit og stemning leikja: búningar, veður, áhorfendur og hljóð.
+(function(G){
+'use strict';
+const S=()=>G.S,is=()=>G.lang==='is';
+function hash(str){let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+function rng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+
+// ---------- Búningar ----------
+const KNOWN={stripes:['Barcelona','Juventus','Newcastle','Inter','AC Milan','Atlético','Athletic','Sunderland','Brentford','Sheffield United','Stoke','Udinese','Atalanta','Sporting','Lens','Brighton'],halves:['Blackburn','Genoa'],hoops:['QPR','Queens Park'],sash:['Rayo Vallecano']};
+G.kitStyle=club=>{
+ for(const [k,list] of Object.entries(KNOWN))if(list.some(n=>club.name.includes(n)))return {pat:k,collar:hash(club.name)%3};
+ const h=hash(club.name),r=(h%100)/100;
+ const pat=r<.58?'plain':r<.72?'stripes':r<.8?'hoops':r<.87?'halves':r<.93?'sash':'pinstripes';
+ return {pat,collar:(h>>8)%3};
+};
+// teiknar mynstur innan í þegar klipptu svæði (x,y,w,h)
+function pattern(c,k,x,y,w,h){
+ const a=k.main,b=k.trim;c.fillStyle=a;c.fillRect(x,y,w,h);c.fillStyle=b;
+ if(k.pat==='stripes'){const n=5;for(let i=1;i<n;i+=2)c.fillRect(x+w*i/n,y,w/n,h)}
+ else if(k.pat==='pinstripes'){for(let i=1;i<9;i+=2)c.fillRect(x+w*i/9,y,w/22,h)}
+ else if(k.pat==='hoops'){const n=5;for(let i=1;i<n;i+=2)c.fillRect(x,y+h*i/n,w,h/n)}
+ else if(k.pat==='halves')c.fillRect(x+w/2,y,w/2,h);
+ else if(k.pat==='sash'){c.beginPath();c.moveTo(x,y+h*.1);c.lineTo(x+w*.3,y);c.lineTo(x+w,y+h*.75);c.lineTo(x+w,y+h);c.lineTo(x+w*.75,y+h);c.lineTo(x,y+h*.35);c.closePath();c.fill()}
+}
+G.shirt2D=(c,x,y,r,k)=>{c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();pattern(c,k,x-r,y-r,2*r,2*r);c.restore()};
+G.shirt3D=(c,x,y,w,h,k,rad)=>{c.save();c.beginPath();c.roundRect(x,y,w,h,rad);c.clip();pattern(c,k,x,y,w,h);
+ // kragi
+ c.fillStyle=k.collarCol||k.trim;if(k.collar===0){c.beginPath();c.ellipse(x+w/2,y,w*.22,h*.12,0,0,Math.PI);c.fill()}else if(k.collar===1){c.beginPath();c.moveTo(x+w*.3,y);c.lineTo(x+w/2,y+h*.22);c.lineTo(x+w*.7,y);c.closePath();c.fill()}else c.fillRect(x+w*.25,y,w*.5,h*.1);
+ c.restore()};
+
+// ---------- Veður ----------
+// líkur eftir landi og mánuði: [rigning, snjór, rok, þoka]
+const CLIMATE={
+ isl:m=>[.38,m<=3||m>=11?.28:m===4||m===10?.08:0,.35,.08],
+ nor:m=>[.33,m<=3||m>=11?.3:m===4?.08:0,.15,.1],
+ swe:m=>[.28,m<=3||m>=11?.25:0,.12,.1],
+ den:m=>[.33,m<=2||m===12?.1:0,.25,.12],
+ eng:m=>[m>=10||m<=3?.38:.22,m<=2||m===12?.04:0,.15,.08],
+ ger:m=>[.25,m<=2||m===12?.1:0,.1,.08],
+ fra:m=>[.22,m<=2?.03:0,.08,.06],
+ ita:m=>[m>=10||m<=3?.2:.08,0,.05,.06],
+ esp:m=>[m>=10||m<=3?.14:.04,0,.05,.03]
+};
+G.weatherFor=(f,country)=>{
+ const r=rng(hash(`${f.d}|${f.h}|${f.a}`)),[,mo]=G.ymd(f.d),cl=(CLIMATE[country]||CLIMATE.eng)(mo);
+ let kind='clear';const x=r();
+ if(x<cl[1])kind='snow';else if(x<cl[1]+cl[0])kind=(cl[1]>0&&r()<.35)?'sleet':'rain';else if(x<cl[1]+cl[0]+cl[3])kind='fog';
+ const wind=r()<cl[2]?G.clamp(.5+r()*.5,0,1):r()*.3;
+ const winter=mo<=2||mo>=11,night=winter?r()<.75:r()<.35;
+ const temp=Math.round(({isl:[0,0,1,3,7,10,12,11,8,4,1,0],nor:[-3,-3,0,5,10,14,16,15,11,6,1,-2],swe:[-2,-2,1,6,11,15,18,17,12,7,3,0],den:[1,1,3,8,12,15,18,18,14,10,5,2],eng:[5,5,7,10,13,16,18,18,15,12,8,6],ger:[1,2,5,10,14,17,19,19,15,10,5,2],fra:[5,6,9,12,16,19,22,21,18,13,8,6],ita:[7,8,11,15,19,24,27,27,22,17,12,8],esp:[9,10,13,15,19,24,27,27,23,18,13,10]}[country]||[10,10,10,10,10,10,10,10,10,10,10,10])[mo-1]+r()*6-3);
+ return {kind,wind,night,temp,dir:r()<.5?1:-1};
+};
+G.weatherFx=w=>{
+ const e={pass:1,shot:0,slip:0};if(!w)return e;
+ if(w.kind==='rain'){e.pass=1.06;e.slip=.06}if(w.kind==='sleet'){e.pass=1.1;e.shot=.02;e.slip=.07}
+ if(w.kind==='snow'){e.pass=1.14;e.shot=.03;e.slip=.05}if(w.kind==='fog')e.pass=1.04;
+ if(w.wind>.5){e.pass*=1+(w.wind-.5)*.25;e.shot+=(w.wind-.5)*.08}
+ return e;
+};
+G.weatherText=w=>{
+ if(!w)return '';const K={clear:is()?'Heiðskírt':'Clear',rain:is()?'Rigning':'Rain',sleet:is()?'Slydda':'Sleet',snow:is()?'Snjókoma':'Snow',fog:is()?'Þoka':'Fog'};
+ return `${K[w.kind]}${w.wind>.5?(is()?', rok':', windy'):''}${w.night?(is()?', flóðljós':', floodlights'):''} · ${w.temp}°C`;
+};
+// agnir fyrir veður (fastar, hreyfðar eftir tíma)
+const DROPS=Array.from({length:260},(_,i)=>[((i*7919)%1000)/1000,((i*104729)%1000)/1000,((i*1299709)%1000)/1000]);
+G.drawWeather=(c,W,H,w,now,d3)=>{
+ if(!w)return;const t=now/1000;
+ if(w.night){c.fillStyle=d3?'rgba(2,6,23,.28)':'rgba(2,6,23,.32)';c.fillRect(0,0,W,H);
+  for(const [x,y] of (d3?[[.08,.06],[.92,.06],[.3,.03],[.7,.03]]:[[0,0],[1,0],[0,1],[1,1]])){const g=c.createRadialGradient(x*W,y*H,0,x*W,y*H,W*.45);g.addColorStop(0,'rgba(255,250,220,.22)');g.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+ const wx=(w.wind||0)*w.dir;
+ if(w.kind==='rain'||w.kind==='sleet'){c.strokeStyle='rgba(200,220,255,.45)';c.lineWidth=Math.max(1,W/900);c.beginPath();
+  for(const [a,b,s] of DROPS){const sp=.9+s*.6,y=((b+t*sp*1.6)%1)*H,x=((a+t*wx*.15+1)%1)*W;c.moveTo(x,y);c.lineTo(x+wx*W*.012-W*.002,y+H*.035)}c.stroke()}
+ if(w.kind==='snow'||w.kind==='sleet'){c.fillStyle='rgba(255,255,255,.85)';const n=w.kind==='snow'?DROPS.length:90;
+  for(let i=0;i<n;i++){const [a,b,s]=DROPS[i],y=((b+t*(.12+s*.1))%1)*H,x=((a+Math.sin(t*1.3+i)*.01+t*wx*.05+1)%1)*W;c.beginPath();c.arc(x,y,Math.max(1,W/700)*(1+s*1.4),0,7);c.fill()}}
+ if(w.kind==='fog'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(220,226,232,.55)');g.addColorStop(.6,'rgba(220,226,232,.28)');g.addColorStop(1,'rgba(220,226,232,.4)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ if(w.wind>.5){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=Math.max(1,W/1000);c.beginPath();for(let i=0;i<10;i++){const y=((i*.37)%1)*H,x=((t*.35*w.dir+i*.17)%1+1)%1*W;c.moveTo(x,y);c.quadraticCurveTo(x+w.dir*W*.03,y-H*.01,x+w.dir*W*.06,y)}c.stroke()}
+};
+
+// ---------- Áhorfendur ----------
+G.attendanceFor=f=>{
+ const s=S(),h=s.clubs[f.h],a=s.clubs[f.a];if(!h)return 0;
+ const lg=G.leagueOf(h),row=lg&&lg.table[h.id]||{},form=(row.form||'').split('').reduce((x,c)=>x+(c==='W'?.03:c==='L'?-.03:0),0);
+ let imp=0;
+ if(f.cup){const c=G.cupOf&&G.cupOf(f);imp+=c&&c.kind==='euro'?.35:.12;if(c&&(c.size>>f.ri)<=4)imp+=.25}
+ if(G.isRival&&G.isRival(f.h,f.a))imp+=.2;
+ if(lg){const rows=G.standings(lg),ph=rows.findIndex(r=>r.id===h.id),pa=rows.findIndex(r=>r.id===a.id),late=rows[0]&&rows[0].p>lg.clubs.length;
+  if(ph<3&&pa<3)imp+=.15;if(late&&(ph<2||ph>=rows.length-3))imp+=.1}
+ imp+=(a.rep-h.rep)/400;
+ const fill=G.clamp(.42+h.rep/260+form+imp+G.rf(-.04,.04),.18,1);
+ return {att:Math.round(h.cap*fill),fill,imp};
+};
+
+// ---------- Hljóð (WebAudio, búið til í vafranum) ----------
+const A={ctx:null,crowd:null,gain:null,on:true};
+try{A.on=localStorage.getItem('vs2snd')!=='0'}catch(e){}
+function noiseBuf(ctx){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
+G.sfx={
+ get on(){return A.on},
+ toggle(){A.on=!A.on;try{localStorage.setItem('vs2snd',A.on?'1':'0')}catch(e){}if(!A.on)this.stop();return A.on},
+ start(level){ // kallað eftir smell notanda
+  if(!A.on)return;try{
+   A.ctx=A.ctx||new (window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();
+   this.stop();const ctx=A.ctx,src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);src.loop=true;
+   const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;const g=ctx.createGain();g.gain.value=.02+level*.07;
+   src.connect(bp).connect(g).connect(ctx.destination);src.start();A.crowd=src;A.gain=g;A.base=g.gain.value;
+  }catch(e){}
+ },
+ stop(){try{if(A.crowd)A.crowd.stop()}catch(e){}A.crowd=null},
+ swell(amount,dur=2.5,freq=900){ // fagnaðarlæti eða „úúú“
+  if(!A.on||!A.ctx||!A.gain)return;const ctx=A.ctx,now=ctx.currentTime;
+  try{const src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=.8;const g=ctx.createGain();
+   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amount,now+.25);g.gain.exponentialRampToValueAtTime(.001,now+dur);src.connect(bp).connect(g).connect(ctx.destination);src.start();src.stop(now+dur+.1)}catch(e){}
+ },
+ boo(dur=2.2){ // baul: lágt, titrandi
+  if(!A.on||!A.ctx)return;const ctx=A.ctx,now=ctx.currentTime;
+  try{const g=ctx.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.06,now+.3);g.gain.exponentialRampToValueAtTime(.001,now+dur);g.connect(ctx.destination);
+   for(const f0 of [110,138,165]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f0;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=5+Math.random()*2;lg.gain.value=6;lfo.connect(lg).connect(o.frequency);o.connect(lp).connect(g);o.start();lfo.start();o.stop(now+dur);lfo.stop(now+dur)}}catch(e){}
+ },
+ whistle(n=1){
+  if(!A.on||!A.ctx)return;const ctx=A.ctx;let t0=ctx.currentTime;
+  try{for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=2900;const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=38;lg.gain.value=120;lfo.connect(lg).connect(o.frequency);
+   const len=i===n-1&&n>1?.7:.3;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.02);g.gain.setValueAtTime(.05,t0+len-.05);g.gain.linearRampToValueAtTime(0,t0+len);o.connect(g).connect(ctx.destination);o.start(t0);lfo.start(t0);o.stop(t0+len);lfo.stop(t0+len);t0+=len+.12}}catch(e){}
+ }
+};
+})(globalThis.G);

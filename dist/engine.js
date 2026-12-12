@@ -19,7 +19,7 @@ class Match{
  constructor(home,away,opts={}){
   this.clubs=[home,away];this.t=0;this.half=1;this.over=false;this.events=[];this.listeners=[];
   this.score=[0,0];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
-  this.style=[home.style||0,away.style||0];
+  this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
   this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?.012:0)+(mo-70)/1000});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
   this.p=[];
@@ -206,7 +206,7 @@ class Match{
    this.st[o.t].offsides++;this.emit('offside',{t:o.t,by:q.pl.id});
    const [rq]=this.nearestOpp(q);return this.setPiece(rq,q.x,q.y,'free')
   }
-  const L=dist(o.x,o.y,tx,ty),err=L*(.19-this.at(o,'pas')*.0075)*(cross?1.4:1)*(L>30?1.3:1);
+  const L=dist(o.x,o.y,tx,ty),err=L*(.19-this.at(o,'pas')*.0075)*(cross?1.4:1)*(L>30?1.3:1)*this.wx.pass;
   tx+=G.gauss(0,err);ty+=G.gauss(0,err);
   const sp=K.passSpeed*(cross?1.05:L>30?1.15:.9),T=L/sp;
   b.state=cross?'cross':'pass';b.owner=-1;b.passer=this.p.indexOf(o);b.lastTouch=o.t;b.target={x:tx,y:ty};b.arrive=this.t+T;
@@ -216,7 +216,7 @@ class Match{
  shoot(o,xg){
   const b=this.ball,t=o.t,gx=t?0:PW;
   this.st[t].shots++;this.st[t].xg+=xg*1.3;o.xg=(o.xg||0)+xg*1.3;o.sh++;
-  const onT=G.clamp(.32+this.at(o,'sho')/20*.3-(this.nearestOpp(o)[1]<2?.08:0),.2,.75);
+  const onT=G.clamp(.32+this.at(o,'sho')/20*.3-(this.nearestOpp(o)[1]<2?.08:0)-this.wx.shot,.2,.75);
   const on=R()<onT,ty=on?PH/2+G.rf(-GOAL_W/2+.3,GOAL_W/2-.3):PH/2+(R()<.5?-1:1)*G.rf(GOAL_W/2+.5,9);
   b.state='shot';b.owner=-1;b.shotBy=this.p.indexOf(o);b.lastTouch=t;b.onTarget=on;b.xg=xg;b.target={x:gx,y:ty};
   const L=dist(b.x,b.y,gx,ty),sp=24+this.at(o,'sho')*.4;
@@ -233,7 +233,7 @@ class Match{
    this.st[t].ot++;
    const gk=this.opp(t).find(q=>q.pos==='GK');
    const gkq=gk?this.at(gk,'gk')/20:.3,shq=shooter?this.at(shooter,'sho')/20:.5;
-   const pGoal=G.clamp(b.xg/K.onT*(1+(shq-.5)*.5-(gkq-.5)*.9),.03,.9);
+   const pGoal=G.clamp(b.xg/K.onT*(1+(shq-.5)*.5-(gkq-.5)*.9)*(1+this.wx.slip),.03,.9);
    const scored=R()<pGoal;
    if(scored)return this.goal(t,shooter);
    this.st[1-t].saves++;if(gk)gk.sv++;

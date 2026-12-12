@@ -29,7 +29,7 @@ function simulateDay(){
 G.matchIncome=(club,home)=>{
  if(!home)return 0;const eco=G.tierEconomy(club.country,club.tier),lg=G.leagueOf(club);
  const row=lg.table[club.id]||{},form=(row.form||'').split('').reduce((a,c)=>a+(c==='W'?.03:c==='L'?-.03:0),0);
- const fill=G.clamp(.45+club.rep/250+form+G.rf(-.05,.05),.25,1),att=Math.round(club.cap*fill);
+ let fill=G.clamp(.45+club.rep/250+form+G.rf(-.05,.05),.25,1),att=Math.round(club.cap*fill);if(club._attOverride){att=club._attOverride;delete club._attOverride}
  const inc=Math.round(att*eco.ticket);club.bal+=inc;club._lastGate={att,inc};return inc
 };
 function weekly(){

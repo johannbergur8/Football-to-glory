@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.26 – Búningar, veður, áhorfendur og hljóð
+- Búningar með mynstri (rendur, gjarðir, helmingar, borði), kraga og númerum, í 2D og 3D.
+- Leikmenn í 3D með hendur, og liðið fagnar mörkum (markaskorarinn hoppar). Leikurinn staldrar við í smástund eftir mark.
+- Veður eftir landi og árstíma: rigning, slydda, snjór, rok og þoka, og flóðljós á kvöldin. Veðrið sést á vellinum og hefur smá áhrif (sendingar, skot, markverðir renna).
+- Áhorfendafjöldi fer eftir mikilvægi leiksins, gengi og bikar/Evrópu. Stúkan fyllist eftir því og miðasala fylgir.
+- Hljóð: kliður í stúkunni, fagnaðarlæti við mörk, „úúú“ við markvörslu, baul þegar illa gengur og flautan. Hægt að slökkva á hljóði.
+
 ## 2.25 – Nýtt nafn: Á hliðarlínunni
 - Leikurinn heitir nú „Á hliðarlínunni“ (á ensku „On the Touchline“). Vistanir halda sér.
 
