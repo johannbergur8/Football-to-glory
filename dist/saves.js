@@ -71,7 +71,7 @@ G.savesView=()=>{
 let loaded=false;
 G.savesOpen=async()=>{if(!loaded){loaded=true;await refreshLocal();if(G.UI.view==='saves')G.render()}refreshCloud().then(()=>{if(G.UI.view==='saves')G.render()})};
 function download(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-const fname=x=>('vallarsidan-'+(x.club||'ferill')+'-'+new Date(x.ts||Date.now()).toISOString().slice(0,10)).replace(/[^A-Za-z0-9ÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö_-]+/g,'-')+'.vallar';
+const fname=x=>('hlidarlinan-'+(x.club||'ferill')+'-'+new Date(x.ts||Date.now()).toISOString().slice(0,10)).replace(/[^A-Za-z0-9ÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö_-]+/g,'-')+'.vallar';
 async function busy(fn){if(SV.busy)return;SV.busy=true;G.render();try{await fn()}catch(e){G.toast(t('Something went wrong. Try again.'))}SV.busy=false;SV.confirm=null;G.render()}
 G.savesAction=async(a,x,y,z)=>{
  if(a==='svback'){G.UI.view='home';return G.render()}

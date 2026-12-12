@@ -35,7 +35,7 @@ function frame(){
  $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
-G.render=()=>{
+G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}catch(e){}
  if(!G.S&&UI.view==='saves'&&G.savesView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.savesView();return}
  if(!G.S){if(UI.view==='net'&&G.netView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.netView();return}renderNew();return}
  document.documentElement.lang=G.lang;
@@ -351,7 +351,7 @@ function settings(){
 // ---- Nýr leikur ----
 function renderNew(){
  document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
- $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>Á vallarsíðunni</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
+ $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
  const st=UI.newState=UI.newState||{country:'eng',tier:0,club:null,name:''};
  const c=G.country(st.country);
  if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=Math.floor(Math.random()*1e9))});UI.preview.S=G.S;G.S=null}

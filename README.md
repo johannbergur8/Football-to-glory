@@ -1,4 +1,4 @@
-# Á vallarsíðunni
+# Á hliðarlínunni (On the Touchline)
 
 Fótboltastjóraleikur í vafra (útgáfa 2). Ferillinn hefst 1. janúar 2026 og þú færir tímann áfram með Áfram-hnappnum. Hver leikur er hermdur í heilar 90 mínútur, leikmannamarkaðurinn fylgir raunverulegum félagaskiptagluggum og þú þarft að vinna þig upp þjálfarastigann. Leikurinn er á ensku sjálfgefið en hægt er að skipta yfir á íslensku í stillingum. Ferillinn vistast í vafranum.
 
