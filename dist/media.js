@@ -116,7 +116,7 @@ function weekly(){
   if(!p)s.gossipOpen=null;
  }
  // slúður
- if(G.rand()<.18){
+ if(G.rand()<.10){
   // slúður nefnir aldrei raunverulega leikmenn, bara skáldaða leikmenn og þjálfarann (þig)
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18);const v={mgr:s.manager.name||(G.lang==='is'?'Þjálfarinn':'The manager'),club:c.name,player:sq.length?pick(sq).n:''};
   const pool=T.gossip.concat((G.MORE&&G.MORE.gossip)||[]).filter(g=>v.player||!L(g).includes('{player}'));

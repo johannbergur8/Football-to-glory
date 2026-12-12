@@ -151,6 +151,54 @@ add(pod,'press','Ég lofa því hér í beinni: ef {club} vinnur næsta leik, m�
 
 G.MORE={mgrClub:mgr,gossip:gos,odd,jokes:jok,pod};
 
+// --- Makar og tengdafólk (alltaf ónafngreindir leikmenn) ---
+const wag=[];
+add(wag,'phone','Eiginkona eins leikmanns liðsins er sögð öskureið út í þjálfarann fyrir að banna leikmönnum að sofa heima nóttina fyrir leiki. „Ég giftist manninum, ekki liðshótelinu,“ skrifaði hún á samfélagsmiðla.','The wife of one of the players is said to be furious with the manager for making the squad sleep at the team hotel before games. "I married him, not the hotel," she posted.');
+add(wag,'stadium','Kærasta eins leikmanns mætti á æfingu með skilti: „SKILAÐU HONUM FYRIR KVÖLDMAT“.','A player’s girlfriend turned up at training with a sign: "RETURN HIM BY DINNER".');
+add(wag,'sofa','Eiginkona markvarðarins segist hafa fengið nóg: hann ver öll skot en hittir aldrei í þvottakörfuna með sokkana.','The keeper’s wife says she has had enough: he saves everything but never gets his socks in the laundry basket.');
+add(wag,'phone','Kærasta kantmannsins hefur bannað honum að ræða rangstöðu við matarborðið. Hann hefur ekki sagt orð í þrjá daga.','The winger’s girlfriend has banned offside talk at the dinner table. He has not said a word in three days.');
+add(wag,'press','Eiginkona eins leikmanns sendi félaginu reikning fyrir „tilfinningalegt tjón“ eftir að maðurinn hennar sat á bekknum á brúðkaupsafmælinu þeirra.','A player’s wife sent the club an invoice for "emotional damage" after her husband was benched on their wedding anniversary.');
+add(wag,'phone','Tengdamóðir eins leikmanns hefur hringt fimm sinnum í félagið til að kvarta yfir að hann sé ekki í byrjunarliðinu. Hún hefur aldrei séð leik.','A player’s mother-in-law has phoned the club five times to complain he is not starting. She has never watched a match.');
+add(wag,'stadium','Kærasta eins leikmanns sást í stúkunni með stærra skilti en stuðningsmannasveitin: „ÉG ELDA BETUR EN ÞJÁLFARINN STILLIR UPP“.','A player’s girlfriend had a bigger banner than the ultras: "I COOK BETTER THAN THE MANAGER PICKS TEAMS".');
+add(wag,'sofa','Eiginkona eins varnarmanns segir að hann tækli koddann í svefni. Hún sefur nú í gestaherberginu.','A defender’s wife says he slide-tackles the pillow in his sleep. She now sleeps in the spare room.');
+add(wag,'phone','Kærasta eins leikmanns frétti af félagaskiptum hans á undan honum sjálfum. Hún var búin að pakka þegar hann kom heim.','A player’s girlfriend heard about his transfer before he did. She had already packed when he got home.');
+add(wag,'sofa','Eiginkona eins leikmanns skipti um lykilorð á sjónvarpinu svo hann gæti ekki horft á fleiri leiki. Hann horfir nú í gegnum glugga nágrannans.','A player’s wife changed the TV password so he could not watch more football. He now watches through the neighbour’s window.');
+add(wag,'stadium','Unnusta eins leikmanns vill gifta sig á heimavellinum á leikdegi. Þjálfarinn hefur boðist til að vera svaramaður ef athöfnin klárast fyrir upphitun.','A player’s fiancée wants to get married at the stadium on matchday. The manager has offered to be best man if it finishes before the warm-up.');
+add(wag,'karaoke','Makar leikmanna hafa stofnað hóp sem kallar sig „Varamannabekkinn“. Þau hittast og syngja karókí á meðan leikirnir eru.','The players’ partners have formed a group called "The Bench". They do karaoke while the matches are on.');
+add(wag,'celebrate','Kærasta framherjans segir að hann fagni öllu eins og marki: þegar pizzan kemur, þegar strætóinn kemur og þegar hann finnur fjarstýringuna.','The striker’s girlfriend says he celebrates everything like a goal: the pizza arriving, the bus arriving, finding the remote.');
+add(wag,'stadium','Eiginkona eins leikmanns reyndi að sannfæra dómarann í hálfleik um að maðurinn hennar hefði ekki brotið af sér. Spjaldið stóð.','A player’s wife tried to convince the referee at half time that her husband had not fouled anyone. The card stood.');
+add(wag,'stadium','Kærasta eins leikmanns hefur verið beðin að lækka róminn í stúkunni eftir að hafa öskrað „SKJÓTTU!“ í hvert sinn sem hann fékk boltann, líka í eigin vítateig.','A player’s girlfriend has been asked to keep it down after shouting "SHOOT!" every time he got the ball, including in his own box.');
+add(wag,'sofa','Eiginkona markvarðarins hefur bannað honum að grípa hluti heima eftir að hann stökk á eftir fjarstýringunni yfir sófaborðið.','The keeper’s wife has banned him from catching things at home after he dived across the coffee table for the remote.');
+add(wag,'press','Kærasta eins leikmanns sendi þjálfaranum lista: „Tíu leiðir til að nota manninn minn betur“. Liður eitt: láta hann spila.','A player’s girlfriend sent the manager a list: "Ten ways to use my boyfriend better". Number one: play him.');
+add(wag,'shower','Eiginkona eins leikmanns segir að hann hafi talað upp úr svefni alla nóttina fyrir síðasta leik: „Pressa! Pressa! Pressa!“','A player’s wife says he talked in his sleep all night before the last game: "Press! Press! Press!"');
+add(wag,'stadium','Tengdafaðir eins leikmanns mætir á alla leiki með flautu og dæmir sjálfur úr stúkunni. Hann er sagður strangari en dómarinn.','A player’s father-in-law brings a whistle to every match and referees from the stand. He is said to be stricter than the real ref.');
+add(wag,'date','Eiginkona eins leikmanns segir að hann hafi bókað brúðkaupsferðina eftir leikjadagskránni. Þau gistu á þremur útivöllum.','A player’s wife says he planned their honeymoon around the fixture list. They stayed near three away grounds.');
+
+// --- Ríginn og samfélagsmiðlar félaga ---
+const rival=[];
+add(rival,'phone','Samfélagsmiðlastjóri félagsins birti mynd af tómri bikarahillu erkifjendanna. Erkifjendurnir svöruðu með mynd af tómri stúku. Umræðan stendur enn.','The club’s social media admin posted a photo of their rivals’ empty trophy cabinet. The rivals replied with a photo of an empty stand. It is still going.');
+add(rival,'signing','Félagið kynnti nýjan leikmann með myndbandi þar sem hann stígur út úr ísskáp. Enginn veit af hverju.','The club announced a new signing with a video of him stepping out of a fridge. Nobody knows why.');
+add(rival,'stadium','Félagið lofaði nýjum velli „innan tveggja ára“ fyrir fimmtán árum. Skóflustungan er sögð „í skoðun“.','The club promised a new stadium "within two years", fifteen years ago. The first spade is said to be "under review".');
+add(rival,'press','Erkifjendurnir sendu félaginu blómvönd eftir tapið um helgina. Á kortinu stóð „Innilegar samúðarkveðjur“.','The rivals sent the club a bouquet after the weekend defeat. The card read "Deepest sympathies".');
+add(rival,'signing','Félagið kynnti nýjan búning. Hann er nákvæmlega eins og sá gamli, nema dýrari.','The club unveiled a new kit. It is exactly the same as the old one, just more expensive.');
+add(rival,'stadium','Leikmaður félagsins fékk rautt spjald fyrir að fara í úlpu af varamannabekknum á 80. mínútu vegna kulda. Stuðningsmenn söfnuðu fyrir sektinni á tveimur tímum.','A player was sent off for putting on a bench coat in the 80th minute because of the cold. Fans raised the money for his fine in two hours.');
+add(rival,'signing','Félagið tilkynnti „Hann er kominn!“ með mynd af takkaskóm. Það reyndist vera nýr vallarstjóri.','The club posted "He’s here!" with a picture of boots. It turned out to be the new groundsman.');
+add(rival,'stadium','Stuðningsmenn erkifjendanna keyptu auglýsingaskilti við heimavöll félagsins. Á því stendur bara „Til hamingju með miðja deild“.','Rival fans bought a billboard outside the club’s ground. It just says "Congratulations on mid-table".');
+add(rival,'stadium','Félagið setti upp risaskjá fyrir „sjónvarpsupplifun“. Hann sýndi veðurfréttirnar allan leikinn.','The club installed a giant screen for "a TV experience". It showed the weather forecast for the whole match.');
+add(rival,'phone','Félagið og erkifjendurnir rifust í heila viku á netinu um hvort liðið ætti betri pylsur. Óháð dómnefnd úrskurðaði jafntefli.','The club and its rivals argued online for a week about whose hot dogs were better. An independent panel called it a draw.');
+
+// --- Furðuleg félagaskipti (skáldað eða ónafngreint) ---
+const tr=[];
+add(tr,'signing','Félagið keypti leikmann eftir að hafa séð hann í myndbandi á netinu. Í ljós kom að myndbandið var úr tölvuleik.','The club signed a player after watching a video online. It turned out the clip was from a video game.');
+add(tr,'signing','Félagið fékk leikmann að láni í skiptum fyrir tvær sláttuvélar og árskort.','The club took a player on loan in exchange for two lawnmowers and a season ticket.');
+add(tr,'signing','Nýr leikmaður félagsins mætti í læknisskoðun í röngu íþróttahúsi og skrifaði næstum undir hjá handboltaliðinu.','A new signing turned up for his medical at the wrong sports hall and nearly signed for the handball team.');
+add(tr,'sad','Dýrasti leikmaður í sögu félagsins hefur spilað 14 mínútur og er nú lánaður út í fimmta sinn.','The most expensive signing in the club’s history has played 14 minutes and is now out on loan for the fifth time.');
+add(tr,'signing','Nýr leikmaður félagsins vildi þriggja ára samning, eigið bílastæði og að fá að ráða tónlistinni í klefanum. Tónlistin tók lengst að semja um.','A new signing wanted a three-year deal, his own parking space and control of the dressing-room music. The music took longest to agree.');
+add(tr,'phone','Umboðsmaður bauð félaginu „næstu stórstjörnu Evrópu“. Það var frændi hans, 34 ára.','An agent offered the club "Europe’s next superstar". It was his 34-year-old cousin.');
+add(tr,'press','Félagið sagðist vera „í viðræðum við nokkra leikmenn“. Það reyndist vera venjulegur starfsmannafundur.','The club said it was "in talks with several players". It turned out to be a normal staff meeting.');
+add(tr,'press','Nýr leikmaður kynnti sig sem „besta leikmann deildarinnar“ á fyrsta blaðamannafundinum. Hann hefur ekki enn spilað leik.','A new signing introduced himself as "the best player in the league" at his first press conference. He has yet to play.');
+Object.assign(G.MORE,{wag,rival,tr});
+
 // velur úr lista án þess að endurtaka það sem kom nýlega
 G.pickFresh=(key,arr,rand=G.rand)=>{
  const s=G.S||{};s.seenM=s.seenM||{};const seen=s.seenM[key]||(s.seenM[key]=[]);

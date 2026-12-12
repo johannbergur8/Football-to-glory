@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.21 – Makar, rígur og furðuleg félagaskipti
+- Nýtt slúður um maka og tengdafólk leikmanna (alltaf ónafngreindra), t.d. eiginkonan sem er reið út í þjálfarann fyrir að láta liðið gista á hóteli fyrir leiki.
+- Rígur milli félaga á netinu, fyndin markaðsmál og furðuleg félagaskipti.
+- Fyndnu fréttirnar koma sjaldnar: í mesta lagi ein á viku, og um helming vikna engin.
+
 ## 2.20 – Miklu meira af fyndnum fréttum
 - Um 150 nýjar fyndnar fréttir: 36 slúðursögur um þig sem þjálfara, 30 slúður vikunnar, 25 furðufréttir úr deildinni, 18 nýir brandarar og 20 skoðanir í hlaðvarpinu Sparkvarpinu hjá Bjössa Blæstri.
 - Sama fréttin kemur ekki aftur fyrr en flestar hinar eru búnar.

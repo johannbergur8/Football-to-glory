@@ -88,6 +88,7 @@ const JOKES=[
 // lítið eigið slembiforrit: snertir ekki slembifræ leikjanna
 function rng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 const pickR=(r,a)=>a[Math.floor(r()*a.length)];
+const pick0=a=>a[Math.floor(G.rand()*a.length)];
 const is=()=>G.lang==='is';
 
 // Hver leikur fær 0–2 fyndin atvik, fast ákveðin út frá leiknum
@@ -120,22 +121,26 @@ G.funnyAfterMatch=(f,m)=>{
 // vikulegt: furðufrétt úr deildinni og stundum brandari
 G.funnyWeekly=()=>{
  const s=S(),me=s.clubs[s.user];if(!me||!G.media)return;
- const r=()=>G.rand();
- if(r()<.3){
-  const lg=G.leagueOf?G.leagueOf(me):null;
-  const ids=lg?lg.clubs:s.clubs.map(c=>c.id);
-  const c=s.clubs[ids[Math.floor(r()*ids.length)]],others=ids.filter(i=>i!==c.id),o=others.length?s.clubs[others[Math.floor(r()*others.length)]]:null;
-  let pool=NEWS;const fic=G.squad(c.id).filter(p=>!p.real&&p.age>=18);
-  if(!fic.length)pool=NEWS.filter(n=>!n.pl);
-  pool=pool.concat((G.MORE&&G.MORE.odd)||[]);const item=G.pickFresh('odd',pool);
-  G.media({kind:'news',pic:'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',
-   title:is()?'Furðufrétt: '+c.name:'Odd news: '+c.name,body:fill(L(item),{club:c.name,opp:o?o.name:(is()?'gestanna':'the visitors'),player:fic.length?fic[Math.floor(r()*fic.length)].n:''})});
- }
- if(r()<.25&&G.funnyPodcast)G.funnyPodcast();
- if(r()<.2){
-  const j=G.pickFresh('jokes',JOKES.concat((G.MORE&&G.MORE.jokes)||[]));
-  G.media({kind:'gossip',pic:'misc',outlet:is()?'Brandarahornið':'Joke Corner',author:is()?'Lúlli Línuvörður':'Lúlli the Linesman',role:is()?'grínisti':'comedian',title:is()?'Brandari vikunnar':'Joke of the week',body:L(j)});
- }
+ const r=()=>G.rand(),M2=G.MORE||{};
+ // í mesta lagi ein fyndin frétt á viku, og ekki alltaf
+ const x=r();let k=null;
+ let acc=0;k=null;for(const [key,w] of [['odd',.13],['pod',.10],['wag',.10],['joke',.07],['rival',.05],['tr',.05]]){acc+=w;if(x<acc){k=key;break}}
+ if(!k)return;
+ const lg=G.leagueOf?G.leagueOf(me):null,ids=lg?lg.clubs:s.clubs.map(c=>c.id);
+ const rc=()=>s.clubs[ids[Math.floor(r()*ids.length)]];
+ if(k==='pod'){if(G.funnyPodcast)G.funnyPodcast();return}
+ if(k==='joke'){const j=G.pickFresh('jokes',JOKES.concat(M2.jokes||[]));
+  G.media({kind:'gossip',pic:'misc',outlet:is()?'Brandarahornið':'Joke Corner',author:is()?'Lúlli Línuvörður':'Lúlli the Linesman',role:is()?'grínisti':'comedian',title:is()?'Brandari vikunnar':'Joke of the week',body:L(j)});return}
+ if(k==='wag'){const it=G.pickFresh('wag',M2.wag||[]);if(!it)return;
+  G.media({kind:'gossip',pic:it.pic||'misc',outlet:'Slúðurhornið',author:pick0(['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta']),role:is()?'slúðurpenni':'gossip columnist',title:(is()?'Slúður: ':'Gossip: ')+me.name,body:L(it)});return}
+ if(k==='rival'||k==='tr'){const it=G.pickFresh(k,M2[k]||[]);if(!it)return;const c=r()<.5?me:rc();
+  G.media({kind:'news',pic:it.pic||'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(k==='tr'?(is()?'Félagaskipti: ':'Transfers: '):(is()?'Á netinu: ':'Online: '))+c.name,body:L(it)});return}
+ const c=rc(),others=ids.filter(i=>i!==c.id),o=others.length?s.clubs[others[Math.floor(r()*others.length)]]:null;
+ let pool=NEWS;const fic=G.squad(c.id).filter(p=>!p.real&&p.age>=18);
+ if(!fic.length)pool=NEWS.filter(n=>!n.pl);
+ pool=pool.concat(M2.odd||[]);const item=G.pickFresh('odd',pool);
+ G.media({kind:'news',pic:'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',
+  title:is()?'Furðufrétt: '+c.name:'Odd news: '+c.name,body:fill(L(item),{club:c.name,opp:o?o.name:(is()?'gestanna':'the visitors'),player:fic.length?fic[Math.floor(r()*fic.length)].n:''})});
 };
 
 // ---- Teikning á vellinum: hvert atvik fær litla hreyfimynd ----
