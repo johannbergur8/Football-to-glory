@@ -106,7 +106,8 @@ function weekly(){
  // slúður um þitt lið, beint í pósthólfið, með viðbrögðum (aðeins skáldaðir leikmenn eða þú sjálfur)
  if(G.rand()<.22&&!(s.gossipOpen)){
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18),mgr=s.manager.name||(G.lang==='is'?'Þjálfarinn':'The manager');
-  const aboutPlayer=sq.length&&G.rand()<.8,item=aboutPlayer?pick(T.club):pick(T.mgrClub),p=aboutPlayer?pick(sq):null;
+  const fr=(k,a)=>G.pickFresh?G.pickFresh(k,a):pick(a);
+  const aboutPlayer=sq.length&&G.rand()<.8,item=aboutPlayer?fr('club',T.club):fr('mgr',T.mgrClub.concat((G.MORE&&G.MORE.mgrClub)||[])),p=aboutPlayer?pick(sq):null;
   const body=fill(L(item),{player:p?p.n:'',mgr,club:c.name}),author=pick(JOKERS),id=G.uid();
   G.media({kind:'gossip',pic:item.pic,mgr:!p,outlet:GOSSIP_OUTLET.name,author,role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.lang==='is'?`Slúður: ${p?p.n:mgr}`:`Gossip: ${p?p.n:mgr}`,body});
   if(p&&item.party)p.cond=Math.max(40,p.cond-12);
@@ -118,8 +119,8 @@ function weekly(){
  if(G.rand()<.18){
   // slúður nefnir aldrei raunverulega leikmenn, bara skáldaða leikmenn og þjálfarann (þig)
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18);const v={mgr:s.manager.name||(G.lang==='is'?'Þjálfarinn':'The manager'),club:c.name,player:sq.length?pick(sq).n:''};
-  const pool=T.gossip.filter(g=>v.player||!L(g).includes('{player}'));
-  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.lang==='is'?'Slúður vikunnar':'Gossip of the week',body:fill(L(pick(pool)),v)})}
+  const pool=T.gossip.concat((G.MORE&&G.MORE.gossip)||[]).filter(g=>v.player||!L(g).includes('{player}'));
+  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.lang==='is'?'Slúður vikunnar':'Gossip of the week',body:fill(L(G.pickFresh?G.pickFresh('gossip',pool):pick(pool)),v)})}
  // greiðslutilboð frá foreldri (aðeins skáldaðir leikmenn, 18 ára og eldri, sem spila lítið)
  if(!s.bribe&&G.rand()<.05){
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18&&p.age<=24&&!(c.lineup?.xi||[]).includes(p.id));

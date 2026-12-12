@@ -127,12 +127,13 @@ G.funnyWeekly=()=>{
   const c=s.clubs[ids[Math.floor(r()*ids.length)]],others=ids.filter(i=>i!==c.id),o=others.length?s.clubs[others[Math.floor(r()*others.length)]]:null;
   let pool=NEWS;const fic=G.squad(c.id).filter(p=>!p.real&&p.age>=18);
   if(!fic.length)pool=NEWS.filter(n=>!n.pl);
-  const item=pool[Math.floor(r()*pool.length)];
+  pool=pool.concat((G.MORE&&G.MORE.odd)||[]);const item=G.pickFresh('odd',pool);
   G.media({kind:'news',pic:'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',
    title:is()?'Furðufrétt: '+c.name:'Odd news: '+c.name,body:fill(L(item),{club:c.name,opp:o?o.name:(is()?'gestanna':'the visitors'),player:fic.length?fic[Math.floor(r()*fic.length)].n:''})});
  }
- if(r()<.15){
-  const j=JOKES[Math.floor(r()*JOKES.length)];
+ if(r()<.25&&G.funnyPodcast)G.funnyPodcast();
+ if(r()<.2){
+  const j=G.pickFresh('jokes',JOKES.concat((G.MORE&&G.MORE.jokes)||[]));
   G.media({kind:'gossip',pic:'misc',outlet:is()?'Brandarahornið':'Joke Corner',author:is()?'Lúlli Línuvörður':'Lúlli the Linesman',role:is()?'grínisti':'comedian',title:is()?'Brandari vikunnar':'Joke of the week',body:L(j)});
  }
 };
@@ -272,6 +273,13 @@ G.funnyDraw=(c,o)=>{
  else if(a==='scoreboard'){if(Math.sin(ph*10)>-.3){c.font='900 '+Math.round(9*o.cs)+'px Poppins,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(239,68,68,.9)';c.fillText('7 – 0',W/2,H*.3)}}
  c.restore();
  caption(c,W,H,o.cs,G.funnyText(gag),0);
+};
+G.funnyPodcast=()=>{
+ const s=S(),me=s.clubs[s.user];if(!me||!G.media||!G.MORE)return;
+ const lg=G.leagueOf?G.leagueOf(me):null,ids=lg?lg.clubs:[me.id],c=G.rand()<.4?me:s.clubs[ids[Math.floor(G.rand()*ids.length)]];
+ const it=G.pickFresh('pod',G.MORE.pod),mgr=s.manager&&s.manager.name||(is()?'Þjálfarinn':'The manager');
+ G.media({kind:'news',pic:'press',outlet:'Sparkvarpið',author:'Bjössi Blástur',role:is()?'hlaðvarpsstjórnandi, alltaf í stuði':'podcast host, permanently excited',
+  title:is()?'Úr hlaðvarpinu':'From the podcast',body:fill(L(it),{club:c.name,mgr})});
 };
 G.FUNNY={MOMENTS,NEWS,JOKES};
 })(globalThis.G);
