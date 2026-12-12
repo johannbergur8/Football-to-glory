@@ -16,9 +16,24 @@ const PUNDITS=[
  {n:'Sigga Sóknarmaður',role:{en:'former striker',is:'fyrrverandi markadrottning'},mood:'explayer'},
  {n:'Hemmi Hálfleikur',role:{en:'studio pundit, loves a stat',is:'sérfræðingur í setti, elskar tölfræði'},mood:'tactical'},
  {n:'Gamli Jaxlinn',role:{en:'played on gravel, proud of it',is:'spilaði á malarvelli og er stoltur af því'},mood:'grumpy'},
- {n:'Dóri Dúndur',role:{en:'radio host, very loud',is:'útvarpsmaður, mjög hávær'},mood:'hype'}
+ {n:'Dóri Dúndur',role:{en:'radio host, very loud',is:'útvarpsmaður, mjög hávær'},mood:'hype'},
+ {n:'Siggi Sófi',role:{en:'watches every match from his sofa',is:'horfir á alla leiki úr sófanum'},mood:'grumpy'},
+ {n:'Gummi Gólf',role:{en:'ex-centre-back, broke three corner flags',is:'fyrrverandi miðvörður, braut þrjá hornfána'},mood:'explayer'},
+ {n:'Lalli Lúður',role:{en:'stadium announcer for 30 years',is:'vallarþulur í 30 ár'},mood:'hype'},
+ {n:'Dísa Dúndurskot',role:{en:'former international, hardest shot in the country',is:'fyrrverandi landsliðskona, fastasta skot landsins'},mood:'explayer'},
+ {n:'Tóti Taktík',role:{en:'draws arrows on everything',is:'teiknar örvar á allt'},mood:'tactical'},
+ {n:'Halli Hælspyrna',role:{en:'tries a backheel every old-boys game',is:'reynir hælspyrnu í öllum old boys leikjum'},mood:'explayer'},
+ {n:'Kalli Klúður',role:{en:'missed a penalty in 1998, still recovering',is:'klúðraði víti 1998 og er enn að jafna sig'},mood:'grumpy'},
+ {n:'Nonni Nöldur',role:{en:'complains about everything, even wins',is:'kvartar yfir öllu, líka sigrum'},mood:'grumpy'},
+ {n:'Beta Bolti',role:{en:'podcast host, never off air',is:'hlaðvarpsstjórnandi, alltaf í loftinu'},mood:'hype'},
+ {n:'Stebbi Stöðutafla',role:{en:'knows every table down to the fifth tier',is:'kann stöðutöfluna niður í 5. deild'},mood:'tactical'},
+ {n:'Óli Offside',role:{en:'retired linesman, still raises his arm',is:'fyrrverandi línuvörður, lyftir enn hendinni'},mood:'grumpy'},
+ {n:'Jonni Jaxl',role:{en:'played 400 games on gravel',is:'spilaði 400 leiki á möl'},mood:'explayer'},
+ {n:'Gugga Greining',role:{en:'xG enthusiast with three laptops',is:'xG-sérfræðingur með þrjár fartölvur'},mood:'tactical'},
+ {n:'Raggi Rassgat',role:{en:'pub pundit, very confident',is:'barsérfræðingur, mjög öruggur með sig'},mood:'hype'}
 ];
-const JOKERS=['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta'];
+const JOKERS=['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta','Sigga Sögusmetta','Palli Pískur','Hulda Heimildarmaður','Gunni Gróa','Rúna Rugl','Krummi Kjaftur','Lóa Leki','Steini Sögusögn'];
+G.JOKERS=JOKERS;
 
 const T={
  winBig:[{en:'{club} run riot: {score}',is:'{club} í ham: {score}'},{en:'Statement win for {club}',is:'Yfirlýsing frá {club}'}],

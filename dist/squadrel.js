@@ -92,7 +92,7 @@ G.squadRelDay=()=>{
  const due=s.grudges.filter(g=>g.day<=s.day);s.grudges=s.grudges.filter(g=>g.day>s.day);
  for(const g of due){const p=s.players.find(x=>x.id===g.pid);if(!p||p.real||p.age<18||p.c!==s.user||!(p.sulk>s.day))continue;
   const body=fill(L(fresh('lies',LIES)),{player:p.n});
-  if(G.media)G.media({kind:'gossip',pic:'phone',outlet:'Slúðurhornið',author:pick(['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta']),role:is()?'slúðurpenni':'gossip columnist',title:is()?`${p.n} lætur gamminn geysa`:`${p.n} lets rip`,body});
+  if(G.media)G.media({kind:'gossip',pic:'phone',outlet:'Slúðurhornið',author:pick((G.JOKERS||['Magga Mýta'])),role:is()?'slúðurpenni':'gossip columnist',title:is()?`${p.n} lætur gamminn geysa`:`${p.n} lets rip`,body});
   G.inbox({type:'gossip',action:'rant',pid:p.id,title:is()?`${p.n} er að bulla um þig`:`${p.n} is spreading rumours about you`,body});
   if(G.rand()<.35)s.grudges.push({pid:p.id,day:s.day+G.ri(10,30)});
  }

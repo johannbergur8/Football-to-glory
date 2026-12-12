@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.23 – Fleiri skemmtileg nöfn
+- 14 nýir sérfræðingar (t.d. Siggi Sófi, Kalli Klúður, Nonni Nöldur, Óli Offside, Tóti Taktík, Beta Bolti) og 8 nýir slúðurpennar (t.d. Gunni Gróa, Lóa Leki, Krummi Kjaftur).
+- Gestir mæta stundum í hlaðvarpið hjá Bjössa Blæstri.
+
 ## 2.22 – Bikarar, Evrópa, lán og fýlupúkar
 - Bikarkeppni í hverju landi (FA Cup, Copa del Rey, DFB-Pokal, Coupe de France, Coppa Italia, NM, Svenska Cupen, Pokalturneringen, Mjólkurbikarinn). Útsláttur, neðri deildar lið fær heimaleik, vítaspyrnukeppni ef jafnt.
 - Meistaradeild Evrópu, Evrópudeildin og Sambandsdeildin fyrir efstu liðin í hverju landi, með verðlaunafé. Ný keppni hefst í september ár hvert.

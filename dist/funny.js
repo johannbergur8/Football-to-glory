@@ -132,7 +132,7 @@ G.funnyWeekly=()=>{
  if(k==='joke'){const j=G.pickFresh('jokes',JOKES.concat(M2.jokes||[]));
   G.media({kind:'gossip',pic:'misc',outlet:is()?'Brandarahornið':'Joke Corner',author:is()?'Lúlli Línuvörður':'Lúlli the Linesman',role:is()?'grínisti':'comedian',title:is()?'Brandari vikunnar':'Joke of the week',body:L(j)});return}
  if(k==='wag'){const it=G.pickFresh('wag',M2.wag||[]);if(!it)return;
-  G.media({kind:'gossip',pic:it.pic||'misc',outlet:'Slúðurhornið',author:pick0(['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta']),role:is()?'slúðurpenni':'gossip columnist',title:(is()?'Slúður: ':'Gossip: ')+me.name,body:L(it)});return}
+  G.media({kind:'gossip',pic:it.pic||'misc',outlet:'Slúðurhornið',author:pick0((G.JOKERS||['Magga Mýta'])),role:is()?'slúðurpenni':'gossip columnist',title:(is()?'Slúður: ':'Gossip: ')+me.name,body:L(it)});return}
  if(k==='rival'||k==='tr'){const it=G.pickFresh(k,M2[k]||[]);if(!it)return;const c=r()<.5?me:rc();
   G.media({kind:'news',pic:it.pic||'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(k==='tr'?(is()?'Félagaskipti: ':'Transfers: '):(is()?'Á netinu: ':'Online: '))+c.name,body:L(it)});return}
  const c=rc(),others=ids.filter(i=>i!==c.id),o=others.length?s.clubs[others[Math.floor(r()*others.length)]]:null;
@@ -284,7 +284,7 @@ G.funnyPodcast=()=>{
  const lg=G.leagueOf?G.leagueOf(me):null,ids=lg?lg.clubs:[me.id],c=G.rand()<.4?me:s.clubs[ids[Math.floor(G.rand()*ids.length)]];
  const it=G.pickFresh('pod',G.MORE.pod),mgr=s.manager&&s.manager.name||(is()?'Þjálfarinn':'The manager');
  G.media({kind:'news',pic:'press',outlet:'Sparkvarpið',author:'Bjössi Blástur',role:is()?'hlaðvarpsstjórnandi, alltaf í stuði':'podcast host, permanently excited',
-  title:is()?'Úr hlaðvarpinu':'From the podcast',body:fill(L(it),{club:c.name,mgr})});
+  title:(is()?'Úr hlaðvarpinu':'From the podcast')+(G.rand()<.5?(is()?' · gestur: ':' · guest: ')+['Beta Bolti','Raggi Rassgat','Lalli Lúður','Gummi Gólf','Nonni Nöldur','Halli Hælspyrna'][Math.floor(G.rand()*6)]:''),body:fill(L(it),{club:c.name,mgr})});
 };
 G.FUNNY={MOMENTS,NEWS,JOKES};
 })(globalThis.G);
