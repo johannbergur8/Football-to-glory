@@ -31,6 +31,10 @@ function kitsFor(home,away){
 const gkCol=(kits)=>['#facc15','#111827','#22d3ee','#f97316','#a3e635'].find(c=>kits.every(k=>cdist(k.main,c)>15000))||'#facc15';
 
 // ---- Fyrir leik ----
+function pressCard(f){
+ if(!G.pressFor)return '';if(f.pc)return `<div class="small mut" style="margin:8px 0">${t('Press conference done.')}</div>`;const pc=G.pressFor(f);if(!pc)return '';
+ return `<div class="card" style="box-shadow:none;background:var(--soft);margin:10px 0"><div class="k">${t('Press conference')}${pc.rival?' · '+t('Derby'):''}</div><p style="margin:6px 0 10px">${esc(pc.q)}</p><div class="row"><button data-act="pc:dig">${t('Fire back')}</button><button data-act="pc:praise">${t('Praise them')}</button><button data-act="pc:calm">${t('Keep it calm')}</button></div></div>`
+}
 G.prematch=()=>{
  const s=S(),f=G.todayUserFixture();if(!f){G.UI.view='home';return ''}
  if(live&&live.f===f){setTimeout(G.returnToMatch);return ''}
@@ -41,7 +45,7 @@ G.prematch=()=>{
  return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}${G.weatherFor?' · '+esc(G.weatherText(G.weatherFor(f,H.country))):''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}</div>
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
  <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation}</h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation}</h3><table>${list(A)}</table></div></div>
- <div class="row"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div></div>`
+ ${pressCard(f)}<div class="row"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div></div>`
 };
 
 // ---- Í beinni ----
@@ -53,7 +57,7 @@ function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
  const wx=G.weatherFor?G.weatherFor(f,H.country):null,att=G.attendanceFor?G.attendanceFor(f):null;
- const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
+ const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;
@@ -80,7 +84,7 @@ function liveHtml(H,A){
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,44)}<div><b>${esc(H.name)}</b><small class="mut" id="lgA"></small></div></div><div><div class="mvScore" id="lScore">0 – 0</div><div class="mvClock live" id="lClock">0′</div><div class="small mut" style="text-align:center">${esc(liveInfo())}</div></div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><small class="mut" id="lgB"></small></div>${G.crest(A,44)}</div></div>
  <div class="mvPitch"><canvas id="lPitch" aria-label="${t('Live match')}"></canvas></div>
  <div class="row"><button id="lPause">${t('Pause')}</button><button id="l3d" aria-pressed="${is3d}" title="${t('Broadcast camera')}">3D</button><button id="lSnd" aria-pressed="${G.sfx&&G.sfx.on}">${t('Sound')}</button><label class="small">${t('View')} <select id="lView">${VIEWS.map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${t(n)}</option>`).join('')}</select></label><div class="tog" role="group" aria-label="${t('Match speed')}">${SPEEDS.map(([n,v])=>`<button data-sp="${v}" aria-pressed="${v===speed}">${t(n)}</button>`).join('')}</div>
- <label class="small">${t('Mentality')} <select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label><span style="flex:1"></span><button id="lSkip">${t('Skip to result')}</button></div>
+ <label class="small">${t('Mentality')} <select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label><button id="lRef">${t('Argue with the referee')}</button><span style="flex:1"></span><button id="lSkip">${t('Skip to result')}</button></div>
  <div class="card" id="lSubs" hidden></div></div>
  <aside style="display:flex;flex-direction:column;gap:12px"><div class="card"><h3>${t('Statistics')}</h3><div id="lStats"></div></div><div class="card"><h3>${t('Match momentum')}</h3><canvas id="lMom" height="64" style="width:100%;height:64px"></canvas></div><div class="card"><h3>${t('Events')}</h3><ul class="feed" id="lFeed"></ul></div><div class="card"><h3>${t('Your players')}</h3><div id="lRatings"></div></div></aside></div>`
 }
@@ -92,7 +96,33 @@ function bindLive(){
  $('#lView').onchange=e=>{view=e.target.value;try{localStorage.vs2view=view}catch{}live.hit=-1;if(view==='full')live.phase='play';else if(live.phase==='play')live.phase='ff'};
  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;try{localStorage.vs2spd=speed}catch{}document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#lStyle').value=String(m.style[live.uT]);$('#lStyle').onchange=e=>{m.style[live.uT]=+e.target.value};
+ $('#lRef').onclick=argueRef;if(live.mgrCards>=2)$('#lRef').disabled=true;
  $('#lSkip').onclick=()=>{m.autoUser=true;while(!m.over)simStep();live.pos=live.fr.length-1;live.phase='play'};
+}
+// rifrildi við dómarann
+const REF_LINES={
+ nothing:[['The referee turns his back on you.','Dómarinn snýr bakinu í þig.'],['The fourth official nods politely and ignores everything.','Fjórði dómarinn kinkar kolli kurteislega og hunsar allt.'],['The referee points at his ears: he cannot hear you over the crowd.','Dómarinn bendir á eyrun: hann heyrir ekki í þér fyrir öskrunum.']],
+ fire:[['The players saw that. They look fired up.','Leikmennirnir sáu þetta. Þeir eru komnir í gírinn.'],['The crowd roars behind you. Your team lifts.','Stúkan öskrar með þér og liðið rís upp.']],
+ even:[['The referee seems a little softer on your players now.','Dómarinn virðist aðeins mildari við þína menn núna.']],
+ yellow:[['The referee walks over and shows YOU a yellow card.','Dómarinn gengur að þér og gefur ÞÉR gult spjald.'],['Yellow card for the manager! The fourth official had enough.','Gult spjald á stjórann! Fjórði dómarinn fékk nóg.']],
+ red:[['RED CARD! You are sent to the stands. Your assistant takes over.','RAUTT SPJALD! Þú ert sendur upp í stúku og aðstoðarþjálfarinn tekur við.']]
+};
+function argueRef(){
+ const m=live.m,u=live.uT,s=S(),now=live.fr.length?live.fr[Math.floor(live.pos)].t:0;
+ if(live.mgrCards>=2)return;if(live.lastArgue!=null&&now-live.lastArgue<600){G.toast(t('Give it a few minutes before you go again.'));return}
+ live.lastArgue=now;const r=Math.random(),pick=a=>{const x=a[Math.floor(Math.random()*a.length)];return G.lang==='is'?x[1]:x[0]};
+ const yellowP=.18+(live.mgrCards?.12:0);let kind;
+ if(r<yellowP)kind=live.mgrCards?'red':'yellow';else if(r<yellowP+.25)kind='fire';else if(r<yellowP+.35)kind='even';else kind='nothing';
+ const min=Math.floor(now/60)+1;let msg=pick(REF_LINES[kind]);
+ if(kind==='fire'){m.boost[u]*=1.025;if(G.sfx)G.sfx.swell(.3,2.2,850)}
+ if(kind==='even'){m.boost[u]*=1.01}
+ if(kind==='yellow'){live.mgrCards=1;if(G.sfx)G.sfx.swell(.2,1.6,700)}
+ if(kind==='red'){live.mgrCards=2;if(G.sfx)G.sfx.swell(.35,2.5,700);m.boost[u]*=.985;const b=$('#lRef');if(b)b.disabled=true;const st=$('#lStyle');if(st)st.disabled=true;
+  const club=s.clubs[s.user];club.bal-=Math.round(G.tierEconomy(club.country,club.tier).ticket*400);club.conf=Math.max(0,(club.conf||50)-3);s.mgrSentOff=(s.mgrSentOff||0)+1;if(G.achUnlock)G.achUnlock('sentoff');
+  if(G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?'Stjórinn rekinn upp í stúku':'Manager sent to the stands',body:G.lang==='is'?`${s.manager.name||'Stjórinn'} missti stjórn á skapi sínu og var rekinn upp í stúku. Hann á yfir höfði sér sekt.`:`${s.manager.name||'The manager'} lost his temper and was sent to the stands. A fine is expected.`})}
+ if(kind==='yellow'||kind==='red'){live.flash={text:kind==='red'?t('Red card'):t('Yellow card'),sub:G.lang==='is'?'Á stjórann!':'For the manager!',col:kind==='red'?'#dc2626':'#eab308',until:performance.now()+1800}}
+ live.feed.unshift(`<li class="${kind==='red'?'red':kind==='yellow'?'card':'fun'}">${esc(min+'′ '+msg)}</li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('');
+ G.toast(msg);
 }
 function resumeLive(){live.paused=false;live.halfBreak=false;live.last=performance.now();const pb=$('#lPause');if(pb)pb.textContent=t('Pause');subsPanel()}
 function subsPanel(){
@@ -320,7 +350,7 @@ G.postmatch=()=>{
  <div class="grid g3"><div><h3>${t('Statistics')}</h3><table>${rowsS.map(([n,a,b])=>`<tr><td class="n"><b>${a}</b></td><td style="text-align:center" class="small mut">${t(n)}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</table></div><div><h3>${esc(H.name)}</h3>${rat(r.ratings[0])}</div><div><h3>${esc(A.name)}</h3>${rat(r.ratings[1])}</div></div>
  <div class="row"><span style="flex:1"></span><button class="pri" data-act="nav:home">${t('Continue')}</button></div></div>`
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
 // Ef farið er af leikskjánum heldur leikurinn sér í hléi og hægt er að fara aftur inn
 G.liveMatch=()=>live&&!live.done?live:null;
 G.returnToMatch=()=>{

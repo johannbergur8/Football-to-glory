@@ -11,8 +11,9 @@ G.crest=(club,size=34)=>{if(!club)return '';const [a,b]=club.col;return `<svg cl
 const posTag=p=>`<span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span>`;
 const rt=(n,hi=70,lo=45)=>`<span class="rt ${n>=hi?'hi':n<lo?'lo':''}">${n}</span>`;
 const clubName=id=>id>=0?esc(S().clubs[id].name):t('Free agent');
-const potText=p=>{const c=G.caOf(p),gap=p.pot-c;return gap<3?'—':gap<8?'+':gap<16?'++':'+++'};
-const statusTag=p=>p.inj?`<span class="pos FW" title="${esc(G.injName(p))}">${t('INJ')} ${Math.ceil(p.inj)}${t('d')}</span>`:p.ban?`<span class="pos FW">${t('BAN')} ${p.ban}</span>`:p.listed?`<span class="pos GK">${t('LIST')}</span>`:'';
+const rtp=(p,hi,lo)=>{const r=G.rtRange&&G.rtRange(p);if(!r)return rt(G.caOf(p),hi,lo);const c=(r[0]+r[1])/2;return `<span class="rt ${c>=hi?'hi':c<lo?'lo':''}" title="${t('Estimate. Send a scout to know more.')}">${r[0]}–${r[1]}</span>`};
+const potText=p=>{if(G.knows&&G.knows(p)<60)return '?';const c=G.caOf(p),gap=p.pot-c;return gap<3?'—':gap<8?'+':gap<16?'++':'+++'};
+const statusTag=p=>p.intl>S().day?`<span class="pos MF">${t('INTL')}</span>`:p.inj?`<span class="pos FW" title="${esc(G.injName(p))}">${t('INJ')} ${Math.ceil(p.inj)}${t('d')}</span>`:p.ban?`<span class="pos FW">${t('BAN')} ${p.ban}</span>`:p.listed?`<span class="pos GK">${t('LIST')}</span>`:'';
 const contractLeft=p=>{const d=p.ce-S().day;return d<0?'—':d<365?Math.round(d/30)+' '+t('mo'):(d/365).toFixed(1)+' '+t('yrs')};
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),3200)}
 G.toast=toast;
@@ -84,7 +85,7 @@ function msgView(m){
 
 // ---- Röðun á töflum: smelltu á dálkaheiti ----
 const POS_ORDER={GK:0,DC:1,DL:2,DR:3,DM:4,MC:5,ML:6,MR:7,AM:8,ST:9};
-G.PSORT={pos:p=>POS_ORDER[p.pos]*1000-G.caOf(p),name:p=>p.n,club:p=>p.c>=0?S().clubs[p.c].name:'~',age:p=>p.age,ca:p=>G.caOf(p),pot:p=>p.pot,cond:p=>p.cond,morale:p=>p.morale??70,
+G.PSORT={pos:p=>POS_ORDER[p.pos]*1000-G.caOf(p),name:p=>p.n,club:p=>p.c>=0?S().clubs[p.c].name:'~',age:p=>p.age,ca:p=>G.caEst?G.caEst(p):G.caOf(p),pot:p=>G.knows&&G.knows(p)<60?0:p.pot,cond:p=>p.cond,morale:p=>p.morale??70,
  apps:p=>p.st.apps,goals:p=>p.st.g,value:p=>G.value(p),wage:p=>p.wage,contract:p=>p.c>=0?p.ce:-1};
 const SORT_DESC={ca:1,pot:1,cond:1,morale:1,apps:1,goals:1,value:1,wage:1};
 G.sortPlayers=(list,key,dir)=>{const f=G.PSORT[key]||G.PSORT.ca,d=dir??(SORT_DESC[key]?-1:1);return list.sort((a,b)=>{const x=f(a),y=f(b);return (typeof x==='string'?x.localeCompare(y,G.lang):x-y)*d})};
@@ -121,7 +122,8 @@ G.openPlayer=id=>{
  const s=S(),p=player(id);if(!p)return;const mine=p.c===s.user,club=p.c>=0?s.clubs[p.c]:null;
  const avgR=p.st.apps?(p.st.rt/p.st.apps).toFixed(2):'—';
  const names={pac:'Pace',pas:'Passing',dri:'Dribbling',sho:'Shooting',def:'Defending',gk:'Goalkeeping',sta:'Stamina'};
- const attrs=G.ATTRS.filter(k=>k!=='gk'||p.pos==='GK').map(k=>`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:${p.a[k]*5}%;background:${p.a[k]>=15?'var(--acc)':p.a[k]<8?'var(--red)':'var(--amb)'}"></i></div><b class="n">${p.a[k]}</b></div>`).join('');
+ const kn=G.knows?G.knows(p):100,hid=kn<70;
+ const attrs=G.ATTRS.filter(k=>k!=='gk'||p.pos==='GK').map(k=>hid?`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:0%"></i></div><b class="n mut">?</b></div>`:`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:${p.a[k]*5}%;background:${p.a[k]>=15?'var(--acc)':p.a[k]<8?'var(--red)':'var(--amb)'}"></i></div><b class="n">${p.a[k]}</b></div>`).join('')+(kn<100?`<div class="small mut" style="margin-top:6px">${t('Scouting knowledge')}: ${kn}% ${(S().scouting||[]).includes(p.id)?'· '+t('being scouted'):''}</div>`:'');
  let actions='';
  const w=me()?G.windowAt(me().country,s.day):null;
  const lt=p.loan?`<div class="banner">${p.c===s.user?t('On loan from {club} until {date}.',{club:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})}):t('On loan at {club} from {from} until {date}.',{club:clubName(p.c),from:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})})}</div>`:'';
@@ -132,10 +134,10 @@ G.openPlayer=id=>{
   const bid=s.bids.find(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','accepted'].includes(b.status));
   if(p.c<0)actions=`<button class="pri" data-act="talks:${p.id}">${t('Offer contract')}</button>`;
   else if(bid)actions=`<div class="banner ok">${t('Offer status')}: ${t(bid.status)}${bid.status==='accepted'?` · <button class="pri" data-act="talks:${p.id}">${t('Agree personal terms')}</button>`:''}</div>`;
-  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button><button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
+  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button>${G.knows&&G.knows(p)<100?`<button data-act="scout:${p.id}">${t('Send scout')}</button>`:''}<button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
  }
  modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years')} · ${esc(p.natName||t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
- <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${G.caOf(p)}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
+ <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${(()=>{const r=G.rtRange&&G.rtRange(p);return r?r[0]+'–'+r[1]:G.caOf(p)})()}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
  <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${attrs}</div><div class="small" style="display:flex;flex-direction:column;gap:6px">
  <div class="row sp"><span class="mut">${t('Potential')}</span><b>${potText(p)}</b></div><div class="row sp"><span class="mut">${t('Contract until')}</span><b>${p.c>=0?G.fmtDate(p.ce,{month:'short',year:'numeric'}):'—'}</b></div>
  <div class="row sp"><span class="mut">${t('This season')}</span><b>${p.st.apps} ${t('apps')} · ${p.st.g} ${t('goals')} · ${p.st.as} ${t('assists')}</b></div><div class="row sp"><span class="mut">${t('Average rating')}</span><b>${avgR}</b></div>
@@ -165,7 +167,7 @@ function openTalks(pid,renew){
 function tactics(){
  const c=me();if(!c.lineup||!c.lineup.xi||c.lineup.xi.length!==G.FORMATIONS[c.formation].length)G.autoLineup(c);
  // óleikfærir (meiddir/í banni) fara úr liðinu en stöðunni er haldið tómri svo þú getir valið sjálfur
- c.lineup.xi=c.lineup.xi.map(id=>{const p=id&&player(id);return p&&p.c===c.id&&!p.inj&&!p.ban?id:null});
+ c.lineup.xi=c.lineup.xi.map(id=>{const p=id&&player(id);return p&&p.c===c.id&&!p.inj&&!p.ban&&!(p.intl>G.S.day)?id:null});
  const empty=c.lineup.xi.filter(x=>!x).length;
  const shape=G.FORMATIONS[c.formation],xi=c.lineup.xi.map(player),bench=c.lineup.bench.map(player).filter(Boolean);
  const others=G.squad(c.id).filter(p=>!xi.includes(p)&&!bench.includes(p));
@@ -230,10 +232,14 @@ function cups(){
  if(!list.length)return `<div class="card"><h2>${t('Cups')}</h2><p class="mut">${t('No cup competitions right now.')}</p></div>`;
  return list.map(c=>{const inIt=c.entrants.includes(s.user),out=inIt&&!c.alive.includes(s.user);
   const head=`<div class="row sp"><h2>${esc(G.cupName(c))}</h2><span class="small ${inIt&&!out?'':'mut'}">${c.done?t('Winner')+': <b>'+esc(s.clubs[c.winner].name)+'</b>':inIt?(out?t('Knocked out'):t('Still in it')):t('Not taking part')}</span></div>`;
-  const rounds=c.rounds.map((r,ri)=>{if(!r.ties)return `<div class="small mut">${esc(G.roundName(c,ri))} · ${G.fmtDate(r.d,{day:'numeric',month:'short'})} · ${t('Not drawn yet')}</div>`;
+  const rounds=c.rounds.map((r,ri)=>{
+   if(r.type==='group'&&r.groups){return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))}</h3><div class="grid g2">${r.groups.map((g,gi)=>{const rows=G.groupTable(c,r,gi),mineG=g.clubs.includes(s.user);
+     const games=mineG?r.ties.filter(x=>x.g===gi&&(x.h===s.user||x.a===s.user)).map(x=>`<tr class="me"><td class="small">${G.fmtDate(x.d,{day:'numeric',month:'short'})}</td><td style="text-align:right">${esc(s.clubs[x.h].name)}</td><td class="n">${x.hg===null?t('vs'):x.hg+' – '+x.ag}</td><td>${esc(s.clubs[x.a].name)}</td></tr>`).join(''):'';
+     return `<div><div class="k">${t('Group')} ${'ABCDEFGH'[gi]}</div><table>${rows.map((x,i)=>`<tr class="${x.id===s.user?'me':''}"><td class="n">${i+1}</td><td>${i<2?'<b>':''}${esc(s.clubs[x.id].name)}${i<2?'</b>':''}</td><td class="n small">${x.p}</td><td class="n small">${x.gf}:${x.ga}</td><td class="n"><b>${x.pts}</b></td></tr>`).join('')}</table>${games?`<table class="small">${games}</table>`:''}</div>`}).join('')}</div>`}
+   if(!r.ties)return `<div class="small mut">${esc(G.roundName(c,ri))} · ${G.fmtDate(r.d,{day:'numeric',month:'short'})} · ${t('Not drawn yet')}</div>`;
    const ties=r.ties.filter(x=>c.kind==='euro'||x.h===s.user||x.a===s.user||(c.size>>ri)<=16);
    const more=r.ties.length-ties.length;
-   return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
+   return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.leg?`<div class="small mut">${x.leg===1?t('1st leg'):t('2nd leg')+(x.agg?' · '+t('agg.')+' '+x.agg[0]+'–'+x.agg[1]:'')}</div>`:''}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
   return `<div class="card">${head}${rounds}</div>`}).join('');
 }
 function league(){
@@ -267,7 +273,7 @@ function transfers(){
   <label class="small"><input id="sFree" type="checkbox" ${q.free?'checked':''}> ${t('Free agents')}</label>
   </div>
   <div class="scroll"><table><tr>${[['pos','Pos'],['name','Name'],['club','Club'],['age','Age','n'],['ca','Rating','n'],['pot','Pot.','n'],['value','Value','n'],['wage','Wage','n'],['contract','Contract','n']].map(([k,l,c])=>sortHead('tsort',q.sort,q.dir,k,l,c)).join('')}</tr>
-  ${res.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td><b>${esc(p.n)}</b></td><td class="small">${clubName(p.c)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n mut">${potText(p)}</td><td class="n">${G.money(G.value(p))}</td><td class="n">${G.money(p.wage)}</td><td class="n">${p.c>=0?contractLeft(p):'—'}</td></tr>`).join('')}</table></div>`
+  ${res.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td><b>${esc(p.n)}</b></td><td class="small">${clubName(p.c)}</td><td class="n">${p.age}</td><td class="n">${rtp(p,c.str+4,c.str-8)}</td><td class="n mut">${potText(p)}</td><td class="n">${G.money(G.value(p))}</td><td class="n">${G.money(p.wage)}</td><td class="n">${p.c>=0?contractLeft(p):'—'}</td></tr>`).join('')}</table></div>`
  }else if(UI.tab==='offers'){
   const mine=s.bids.filter(b=>b.dir==='out'&&b.buyer===s.user).slice(-30).reverse(),inc=s.bids.filter(b=>b.dir==='in').slice(-30).reverse();
   const st=b=>`<span class="pos ${b.status==='done'?'MF':['rejected','collapsed','expired','withdrawn'].includes(b.status)?'FW':'GK'}">${t(b.status)}</span>`;
@@ -292,12 +298,20 @@ function finances(){
  <div class="card"><h2>${t('Last 4 weeks')}</h2><table><tr><td>${t('TV money')}</td><td class="n">${G.money(sum('tv'))}</td></tr><tr><td>${t('Sponsors')}</td><td class="n">${G.money(sum('spons'))}</td></tr><tr><td>${t('Ticket sales')}</td><td class="n">${G.money(sum('gate'))}</td></tr><tr><td>${t('Wages')}</td><td class="n" style="color:var(--red)">−${G.money(out)}</td></tr><tr><td><b>${t('Total')}</b></td><td class="n"><b>${G.money(income-out)}</b></td></tr></table>
  <div class="small mut">${t('Board confidence')}: ${Math.round(c.conf)}/100 · ${t('Target')}: ${t(c.target)}</div></div>`
 }
+function staffCard(){
+ if(!G.staff)return '';const st=G.staff();
+ return `<div class="card"><h3>${t('Staff')}</h3><table>${Object.entries(G.STAFF_ROLES).map(([k,r])=>{const l=st[k];return `<tr><td><b>${esc(G.lang==='is'?r.is:r.en)}</b><div class="small mut">${esc(G.lang==='is'?r.desc.is:r.desc.en)}</div></td><td class="n">${'★'.repeat(l)}${'☆'.repeat(5-l)}<div class="small mut">${G.money(G.staffWage(l))}/${t('wk')}</div></td><td class="n">${l<5?`<button data-act="staff:${k}">${t('Hire better')} · ${G.money(G.staffFee(l+1))}</button>`:''}</td></tr>`}).join('')}</table></div>`
+}
+function recordsCard(){
+ const s=S(),R=(s.records||{})[s.user];if(!R)return '';const row=(k,v)=>v?`<tr><td>${t(k)}</td><td>${v}</td></tr>`:'';
+ return `<div class="card"><h3>${t('Club records')}</h3><table>${row('Biggest win',R.bigWin&&`<b>${R.bigWin.sc}</b> ${t('vs')} ${esc(R.bigWin.opp)} <span class="small mut">${esc(R.bigWin.season)}</span>`)}${row('Heaviest defeat',R.bigLoss&&`<b>${R.bigLoss.sc}</b> ${t('vs')} ${esc(R.bigLoss.opp)} <span class="small mut">${esc(R.bigLoss.season)}</span>`)}${row('Record attendance',R.att&&`<b>${G.num(R.att.n)}</b> ${t('vs')} ${esc(R.att.opp)}`)}${row('Most goals in a season',R.goals&&`<b>${R.goals.g}</b> · ${esc(R.goals.n)} <span class="small mut">${esc(R.goals.season)}</span>`)}${row('Best league finish',R.finish&&`<b>${R.finish.rank}.</b> ${esc(R.finish.league)} <span class="small mut">${esc(R.finish.season)}</span>`)}</table></div>`
+}
 function club(){
  const c=me(),youth=G.squad(c.id).filter(p=>p.age<=19);
  return `<div class="grid g2"><div class="card"><div class="row">${G.crest(c,64)}<div><h1>${esc(c.name)}</h1><div class="mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></div></div>
  <table><tr><td>${t('Reputation')}</td><td class="n">${c.rep}/100</td></tr><tr><td>${t('Stadium capacity')}</td><td class="n">${G.num(c.cap)}</td></tr><tr><td>${t('Training facilities')}</td><td class="n">${'★'.repeat(c.fac)}${'☆'.repeat(5-c.fac)}</td></tr><tr><td>${t('Youth facilities')}</td><td class="n">${'★'.repeat(c.youth)}${'☆'.repeat(5-c.youth)}</td></tr><tr><td>${t('Board target')}</td><td class="n">${t(c.target)}</td></tr><tr><td>${t('Board confidence')}</td><td class="n">${Math.round(c.conf)}/100</td></tr></table>
  <div class="row"><button data-act="upgrade:fac">${t('Improve training')} · ${G.money(upCost(c,'fac'))}</button><button data-act="upgrade:youth">${t('Improve youth academy')} · ${G.money(upCost(c,'youth'))}</button><button data-act="upgrade:cap">${t('Expand stadium')} · ${G.money(upCost(c,'cap'))}</button></div></div>
- <div class="card"><h3>${t('Youth players')}</h3><table>${youth.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p))}</td><td class="n mut">${potText(p)}</td></tr>`).join('')||`<tr><td class="empty">${t('New youth players arrive every March.')}</td></tr>`}</table></div></div>`
+ <div class="card"><h3>${t('Youth players')}</h3><table>${youth.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p))}</td><td class="n mut">${potText(p)}</td></tr>`).join('')||`<tr><td class="empty">${t('New youth players arrive every March.')}</td></tr>`}</table></div></div>${staffCard()}${recordsCard()}`
 }
 const upCost=(c,k)=>{const eco=G.tierEconomy(c.country,c.tier);return Math.round((k==='cap'?eco.tv*.25:eco.tv*.15*(k==='fac'?c.fac:c.youth))/1e4)*1e4};
 // ---- Fjölmiðlar ----
@@ -312,13 +326,19 @@ function avatarEditor(m){
 }
 const AVL={skin:'Skin',hair:'Hair',hairCol:'Hair colour',beard:'Beard',glasses:'Glasses',outfit:'Outfit',outfitCol:'Outfit colour'};
 const AVN={short:'Short',buzz:'Buzz cut',side:'Side parting',curly:'Curly',long:'Long',bun:'Bun',ponytail:'Ponytail',mohawk:'Mohawk',bald:'Bald',none:'None',stubble:'Stubble',full:'Full beard',goatee:'Goatee',moustache:'Moustache',round:'Round',square:'Square',sun:'Sunglasses',suit:'Suit',tracksuit:'Tracksuit',coat:'Coat',hoodie:'Hoodie',polo:'Polo'};
+function achCard(){
+ if(!G.ACH)return '';const s=S(),got=s.ach||{},n=Object.keys(got).length;
+ const aw=(s.awards||[]).slice(0,6);
+ return `<div class="card"><h2>${t('Achievements')} <span class="small mut">${n}/${G.ACH.length}</span></h2><div class="grid g2">${G.ACH.map(a=>`<div class="stat" style="opacity:${got[a.id]?1:.45}"><span class="k">${got[a.id]?G.fmtDate(got[a.id],{day:'numeric',month:'short',year:'numeric'}):t('Locked')}</span><b>${esc(G.lang==='is'?a.is:a.en)}</b><div class="small mut">${esc(G.lang==='is'?a.d.is:a.d.en)}</div></div>`).join('')}</div></div>
+ ${aw.length?`<div class="card"><h2>${t('Season awards')}</h2>${aw.map(r=>`<h3 style="margin-top:8px">${esc(r.league)} ${esc(r.season)}</h3><table><tr><td>${t('Champions')}</td><td><b>${esc(r.champ)}</b></td></tr><tr><td>${t('Player of the season')}</td><td>${r.poty?esc(r.poty.n)+' <span class="small mut">'+esc(r.poty.club)+'</span>':'–'}</td></tr><tr><td>${t('Top scorer')}</td><td>${r.top?esc(r.top.n)+' <span class="small mut">'+esc(r.top.club)+' · '+r.top.g+'</span>':'–'}</td></tr><tr><td>${t('Young player of the season')}</td><td>${r.young?esc(r.young.n)+' <span class="small mut">'+esc(r.young.club)+'</span>':'–'}</td></tr><tr><td>${t('Team of the season')}</td><td class="small">${r.team.map(x=>esc(x.n)).join(', ')}</td></tr></table>`).join('')}</div>`:''}`
+}
 function career(){
  const s=S(),m=s.manager;if(!m.avatar&&G.randomAvatar)m.avatar=G.randomAvatar(m.name);const vac=s.clubs.filter(c=>c.vacant&&c.id!==s.user).sort((a,b)=>b.rep-a.rep).slice(0,25);
  return `${G.avatarCard?avatarEditor(m):''}<div class="grid g2"><div class="card"><h2>${esc(m.name)}</h2><div class="grid g2"><div class="stat"><span class="k">${t('Reputation')}</span><b>${Math.round(m.rep)}/100</b></div><div class="stat"><span class="k">${t('Trophies')}</span><b>${m.trophies.length}</b></div><div class="stat"><span class="k">${t('Personal savings')}</span><b>${G.money(m.cash||0)}</b></div></div>
  <div class="small mut">${t('Clubs offer jobs to managers with a reputation close to their own. Win titles and beat expectations to climb from small leagues to the biggest ones.')}</div>
  <h3>${t('History')}</h3><table>${m.seasons.map(x=>`<tr><td>${esc(x.season)}</td><td>${esc(x.club)}</td><td class="small">${x.sacked?t('Sacked'):x.left?t('Left'):esc(x.league)+' · '+x.rank+'/'+x.of}</td></tr>`).join('')||`<tr><td class="empty">${t('Your first season is under way.')}</td></tr>`}</table>
  ${m.trophies.length?`<h3>${t('Trophies')}</h3><ul>${m.trophies.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
- <div class="card"><h2>${t('Job vacancies')}</h2><table>${vac.map(c=>`<tr><td>${G.crest(c,22)} ${esc(c.name)}<div class="small mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></td><td class="n">${t('Rep.')} ${c.rep}</td><td><button class="small" data-act="apply:${c.id}">${t('Apply')}</button></td></tr>`).join('')||`<tr><td class="empty">${t('No vacancies right now.')}</td></tr>`}</table></div></div>`
+ <div class="card"><h2>${t('Job vacancies')}</h2><table>${vac.map(c=>`<tr><td>${G.crest(c,22)} ${esc(c.name)}<div class="small mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></td><td class="n">${t('Rep.')} ${c.rep}</td><td><button class="small" data-act="apply:${c.id}">${t('Apply')}</button></td></tr>`).join('')||`<tr><td class="empty">${t('No vacancies right now.')}</td></tr>`}</table></div></div>${achCard()}`
 }
 // ---- Búð (prufuhamur) ----
 function shop(){
@@ -412,6 +432,8 @@ document.addEventListener('click',e=>{
  if(a==='in'){if(y==='counter'){const b=s.bids.find(z=>z.id===x),p=player(b.pid);openAsk(b.id);return}const r=G.answerIncoming(x,y,0);if(r.msg)toast(r.msg);G.save();G.render();return}
  if(a==='incask'){const r=G.answerIncoming(x,'counter',readMoney('askFee'));G.save();if(r.open){openAsk(x);return}closeModal();if(r.msg)toast(r.msg);G.render();return}
  if(a==='incacc'){const r=G.answerIncoming(x,'accept',0);closeModal();if(r.msg)toast(r.msg);G.save();G.render();return}
+ if(a==='scout'){const r=G.scoutPlayer(+x);toast(r.msg);G.save();G.openPlayer(+x);return}
+ if(a==='staff'){const r=G.staffUpgrade(x);toast(r.msg);G.save();G.render();return}
  if(a==='loanout'){const r=G.loanOut(+x);toast(r.msg);G.save();if(r.ok){closeModal();G.render()}else G.openPlayer(+x);return}
  if(a==='loanin'){const r=G.loanIn(+x);toast(r.msg);G.save();G.openPlayer(+x);return}
  if(a==='nfs'){const r=G.toggleNotForSale(player(+x));toast(r.msg);G.save();G.openPlayer(+x);return}

@@ -113,7 +113,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
 G.leagueOf=club=>G.S.leagues.find(l=>l.country===club.country&&l.tier===club.tier);
 G.squad=clubId=>{const S=G.S;if(!S._sq||S._sqv!==S._ver){S._sq=new Map();for(const p of S.players){if(!S._sq.has(p.c))S._sq.set(p.c,[]);S._sq.get(p.c).push(p)}S._sqv=S._ver}return (S._sq.get(clubId)||[]).filter(p=>p.c===clubId)};
 G.touch=()=>{G.S._ver=(G.S._ver||0)+1};
-G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
+G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
 
 // ---- Leikjaplan ----
 G.seasonDates=(country,startYear)=>{const s=G.country(country).season;return {start:G.day(startYear,...s.start),end:G.day(startYear+(s.cross?1:0),...s.end)}};
@@ -259,7 +259,7 @@ function assign(cost){ // cost[n][m], n<=m, lágmarkar
  const res=Array(n).fill(-1);for(let j=1;j<=m;j++)if(p[j])res[p[j]-1]=j-1;return res
 }
 G.autoLineup=club=>{
- const shape=G.FORMATIONS[club.formation],pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban);
+ const shape=G.FORMATIONS[club.formation],pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day));
  const val=(p,pos)=>G.ratingIn(p,pos)+(p.cond<70?-6:0)-(pos==='GK'&&p.pos!=='GK'?40:0)-(pos!=='GK'&&p.pos==='GK'?40:0);
  let chosen=Array(shape.length).fill(null);
  if(pool.length){
@@ -277,9 +277,9 @@ G.autoLineup=club=>{
 // Fyllir aðeins í tómar eða ógildar stöður og heldur vali notandans
 G.fillLineup=club=>{
  const l=club.lineup;if(!l||!l.xi||l.xi.length!==G.FORMATIONS[club.formation].length)return G.autoLineup(club);
- const ok=id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.c===club.id&&!p.inj&&!p.ban};
+ const ok=id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.c===club.id&&!p.inj&&!p.ban&&!(p.intl>G.S.day)};
  const shape=G.FORMATIONS[club.formation];l.xi=l.xi.map(id=>ok(id)?id:null);l.bench=(l.bench||[]).filter(ok).filter(id=>!l.xi.includes(id));
- for(let i=0;i<shape.length;i++)if(!l.xi[i]){let pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!l.xi.includes(p.id));if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id)&&!p.ban);if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id));let best=null,bv=-1;for(const p of pool){const v=G.ratingIn(p,shape[i][0])-(shape[i][0]==='GK'&&p.pos!=='GK'?40:0)-(shape[i][0]!=='GK'&&p.pos==='GK'?40:0);if(v>bv){bv=v;best=p}}if(best){l.xi[i]=best.id;l.bench=l.bench.filter(x=>x!==best.id)}}
+ for(let i=0;i<shape.length;i++)if(!l.xi[i]){let pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)&&!l.xi.includes(p.id));if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id)&&!p.ban);if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id));let best=null,bv=-1;for(const p of pool){const v=G.ratingIn(p,shape[i][0])-(shape[i][0]==='GK'&&p.pos!=='GK'?40:0)-(shape[i][0]!=='GK'&&p.pos==='GK'?40:0);if(v>bv){bv=v;best=p}}if(best){l.xi[i]=best.id;l.bench=l.bench.filter(x=>x!==best.id)}}
  return l
 };
 G.validLineup=club=>{

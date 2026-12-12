@@ -1,0 +1,26 @@
+// Landsliðsverkefni: leikmenn valdir í landslið í landsleikjahléum og koma heim þreyttir eða meiddir.
+(function(G){
+'use strict';
+const S=()=>G.S,is=()=>G.lang==='is';
+const BREAKS=[[3,23,8],[6,1,8],[9,1,8],[10,5,8],[11,9,8]]; // [mánuður, dagur, lengd]
+const BAR={eng:80,esp:80,fra:80,ger:79,ita:78,den:70,nor:68,swe:67,isl:52};
+const natName=p=>p.nat==='oth'?(p.natName||(is()?'Annað':'Other')):G.t(G.country(p.nat)?G.country(p.nat).name:p.nat);
+G.intlDay=()=>{
+ const s=S();if(!s||s.net||s.user<0)return;const [y,m,d]=G.ymd(s.day);
+ const br=BREAKS.find(b=>b[0]===m&&b[1]===d);
+ if(br){
+  const picked=[];
+  for(const p of G.squad(s.user)){if(p.inj||p.age<18||p.loan&&p.loan.from!==s.user)continue;const bar=p.nat==='oth'?66:(BAR[p.nat]||66),ca=G.caOf(p);
+   if(ca>=bar&&G.rand()<G.clamp(.55+(ca-bar)*.08,.55,.97)){p.intl=s.day+br[2];picked.push(p)}}
+  if(picked.length)G.inbox({type:'news',title:is()?'Landsliðsval':'International call-ups',body:(is()?'Valdir í landsliðsverkefni: ':'Called up for international duty: ')+picked.map(p=>`${p.n} (${natName(p)})`).join(', ')+(is()?'. Þeir eru frá í um viku.':'. They will be away for about a week.')});
+ }
+ // heimkoma
+ const back=G.squad(s.user).filter(p=>p.intl&&p.intl===s.day);
+ if(back.length){const lines=[];
+  for(const p of back){p.caps=(p.caps||0)+G.ri(1,2);p.cond=Math.max(40,p.cond-G.ri(12,26));p.morale=Math.min(100,(p.morale||70)+4);
+   let note='';if(G.rand()<.06){G.makeInjury(p);note=is()?` meiddist (${G.injName(p)}, ${p.inj} dagar)`:` picked up an injury (${G.injName(p)}, ${p.inj} days)`}
+   else if(G.rand()<.15&&['FW','MF'].includes(G.POS_GROUP[p.pos])){p.intlGoals=(p.intlGoals||0)+1;note=is()?' skoraði í landsleik':' scored for his country'}
+   lines.push(p.n+note);p.intl=0}
+  G.inbox({type:'news',title:is()?'Landsliðsmennirnir komnir heim':'Internationals are back',body:(is()?'Komnir aftur, sumir þreyttir: ':'Back at the club, some of them tired: ')+lines.join(', ')+'.'})}
+};
+})(globalThis.G);

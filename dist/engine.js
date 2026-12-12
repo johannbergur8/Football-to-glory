@@ -26,7 +26,7 @@ class Match{
   [home,away].forEach((club,t)=>{
    const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.FORMATIONS[club.formation];
    lineup.xi.forEach((id,i)=>{const pl=G.S.players.find(p=>p.id===id);if(pl)this.addPlayer(pl,t,shape[i])});
-   this['bench'+t]=lineup.bench.map(id=>G.S.players.find(p=>p.id===id)).filter(p=>p&&!p.inj&&!p.ban)
+   this['bench'+t]=lineup.bench.map(id=>G.S.players.find(p=>p.id===id)).filter(p=>p&&!p.inj&&!p.ban&&!(p.intl>G.S.day))
   });
   // Stór getumunur (t.d. íslenskt lið gegn ensku úrvalsdeildarliði): veikara liðið berst meira og munurinn minnkar aðeins,
   // svo óvænt úrslit eru möguleg en sjaldgæf. Innan deildar hefur þetta nær engin áhrif.

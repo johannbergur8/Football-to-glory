@@ -60,7 +60,7 @@ function monthly(){
  for(const p of s.players){
   const club=p.c>=0?s.clubs[p.c]:null,fac=club?club.fac:1,ca=G.caOf(p);
   let delta=0;
-  if(p.age<=23)delta=(p.pot-ca)*(.035+fac*.006)*(p.c===s.user&&p.st.apps>0?1.2:1);
+  if(p.age<=23)delta=(p.pot-ca)*(.035+fac*.006)*(p.c===s.user&&p.st.apps>0?1.2:1)*(p.c===s.user&&G.staffMul?G.staffMul('assistant'):1);
   else if(p.age<=28)delta=G.rf(-.3,.5);
   else if(p.age<=31)delta=G.rf(-.8,.2);
   else delta=G.rf(-1.6,-.2);
@@ -112,9 +112,11 @@ function promotions(country){
   const up=lgs[t+1].lastTable.slice(0,moves),down=lgs[t].lastTable.slice(-moves);
   lgs[t].clubs=lgs[t].clubs.filter(id=>!down.includes(id)).concat(up);
   lgs[t+1].clubs=lgs[t+1].clubs.filter(id=>!up.includes(id)).concat(down);
-  for(const id of up){s.clubs[id].tier=t;if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
+  for(const id of up){s.clubs[id].tier=t;if(id===s.user)s._promo=true;if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
   for(const id of down){s.clubs[id].tier=t+1;if(id===s.user)G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t+1].name})})}
  }
+ if(lgs.some(l=>l.clubs.includes(s.user))&&G.achSeason){G.achSeason(s._promo?1:null)}delete s._promo;
+ if(G.seasonAwards)G.seasonAwards(lgs);
  const startYear=G.ymd(s.day)[0]+(G.country(country).season.cross?0:1);
  for(const lg of lgs){
   lg.done=false;
@@ -204,6 +206,7 @@ G.acceptJob=offerId=>{
 G.dayTick=()=>{
  const s=S();
  if(!s.cups&&!s.net&&G.cupsInit)G.cupsInit();
+ if(!s.achMeta&&!s.net&&G.achSeason)G.achSeason(null);
  simulateDay();
  s.day++;
  const [y,mo,d]=G.ymd(s.day),wd=G.weekday(s.day);
@@ -224,7 +227,7 @@ G.dayTick=()=>{
  // tímabil búin
  for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>lg.fixtures[lg.fixtures.length-1].d)seasonRollover(lg)}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);
- G.marketDay();if(G.squadRelDay)G.squadRelDay();if(G.loansDay)G.loansDay();
+ G.marketDay();if(G.squadRelDay)G.squadRelDay();if(G.staffDay)G.staffDay();if(G.intlDay)G.intlDay();if(G.loansDay)G.loansDay();
  if(wd===3)vacancies();
  if(s.manager.offers)s.manager.offers=s.manager.offers.filter(o=>o.until>=s.day);
  if(s.news.length>80)s.news.length=80
@@ -295,7 +298,7 @@ G.finishUserMatch=(f,m)=>{
  const lvl=me().rep/50,opp=s.clubs[uT?f.h:f.a],upset=(opp.str-me().str)/10;
  s.manager.rep=G.clamp(s.manager.rep+(res>0?.25+Math.max(0,upset)*.3:res<0?-.2:0)*lvl,1,99);
  G.boardReview(true,res);
- if(G.mediaAfterMatch){G.mediaAfterMatch(f,m);G.bribeAfterMatch(m)}if(G.funnyAfterMatch)G.funnyAfterMatch(f,m);
+ if(G.mediaAfterMatch){G.mediaAfterMatch(f,m);G.bribeAfterMatch(m)}if(G.funnyAfterMatch)G.funnyAfterMatch(f,m);if(G.rivalAfterMatch)G.rivalAfterMatch(f,m);if(G.achAfterMatch)G.achAfterMatch(f,m);
  s.lastMatch={f:{...f},score:[hg,ag],stats:m.st,events:m.events.filter(e=>['goal','card','sub','injury'].includes(e.type)).map(e=>({...e})),ratings:[m.ratings(0),m.ratings(1)],home:f.h,away:f.a,xg:[m.st[0].xg,m.st[1].xg]};
  G.autoLineupIfNeeded();G.save()
 };

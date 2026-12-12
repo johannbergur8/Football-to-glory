@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.27 – Dómarinn, aðrir stjórar, njósnarar, Evrópuriðlar, verðlaun og landslið
+- Rífast við dómarann: getur kveikt í liðinu, mildað dómarann eða gefið þér gult eða rautt spjald (rekinn upp í stúku, sekt og frétt).
+- Hvert tölvulið er með skáldaðan stjóra með skapgerð (skapstór, rólegur, hrokafullur, grínisti). Grannaslagir (t.d. KR–Valur, FH–Haukar, Breiðablik–HK, KA–Þór, Liverpool–Everton, Inter–Milan).
+- Blaðamannafundur fyrir leiki: skjóta á andstæðinginn, hrósa honum eða halda ró sinni. Stjórinn svarar í fjölmiðlum og eftir leik. Erkifjendur skjóta stundum á þig.
+- Njósnarar: getu leikmanna annarra liða sést sem bil þar til njósnari hefur skoðað þá.
+- Starfslið: aðstoðarþjálfari (hraðari framfarir), sjúkraþjálfari (fljótari bati) og yfirnjósnari, hægt að ráða betri.
+- Evrópukeppnir með riðlakeppni (8 riðlar) og tveggja leikja einvígum með samanlögðum úrslitum.
+- Verðlaun í lok tímabils (leikmaður ársins, markakóngur, efnilegastur, lið ársins), met félagsins og 19 afrek.
+- Landsleikjahlé: leikmenn valdir í landslið, eru frá í viku og koma heim þreyttir, stundum meiddir.
+
 ## 2.26 – Búningar, veður, áhorfendur og hljóð
 - Búningar með mynstri (rendur, gjarðir, helmingar, borði), kraga og númerum, í 2D og 3D.
 - Leikmenn í 3D með hendur, og liðið fagnar mörkum (markaskorarinn hoppar). Leikurinn staldrar við í smástund eftir mark.
@@ -195,6 +205,6 @@ England (3 deildir), Spánn, Þýskaland, Frakkland, Ítalía, Noregur, Svíþj�
 - Vistun: localStorage lykill `vs2save` (gamlar v1-vistanir eru ekki fluttar yfir).
 
 ## Ekki komið enn
-- Evrópukeppnir og bikarar eru útsláttur með einum leik (engir riðlar eða tveggja leikja einvígi).
+- Bikarkeppnir innanlands eru útsláttur með einum leik.
 - Gluggadagsetningar í Noregi eru enn nálgun.
 - Tölvulið lána ekki leikmenn sín á milli.
