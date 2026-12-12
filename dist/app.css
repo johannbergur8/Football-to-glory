@@ -114,3 +114,5 @@ th{cursor:pointer;user-select:none}th:hover{color:var(--tx)}th.on{color:var(--ac
 .tok.over{outline:3px dashed var(--acc);outline-offset:2px}.dropzone{border-radius:10px;min-height:40px;transition:background .15s}
 .dropzone.over{background:var(--accs);outline:2px dashed var(--acc)}tr.over td{background:var(--accs)}
 .tok.bad .c{background:#dc2626;color:#fff}
+
+.mvPitch #lPitch{position:relative;z-index:1}

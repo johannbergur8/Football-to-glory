@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.29 – Raunsætt 3D-útlit
+- Nýtt 3D-útlit (three.js) þegar 3D er valið: sjónvarpsmyndavél við miðlínu, raunsætt gras með slegnum röndum og sliti, grannir leikmenn í réttum hlutföllum með búninga og númer, dómari og línuverðir, LED-skilti og stúkur fullar af fólki.
+- Stærð vallar fer eftir félaginu: stór tveggja hæða leikvangur, meðalstór eða lítill völlur með einni stúku (með fjöllum á Íslandi og í Noregi).
+- Flóðljós lýsa upp völlinn þegar dimmt er, með ljósgeislum sem sjást vel í rigningu, slyddu og snjó.
+- Myndavélin fer í nærmynd af markaskoraranum þegar liðið fagnar.
+- Stilling: Gæði 3D (mikil/lítil). Ef tölvan ræður ekki við 3D er eldra útlitið notað sjálfkrafa.
+
 ## 2.28 – Lagfæringar eftir prófun
 - Leikmenn leggja skóna á hilluna aðeins í lok tímabils (35 ára og eldri), ekki á miðju tímabili.
 - Vítaspyrnur sjást í helstu atvikum og í atvikalistanum stendur hvernig fór (mark úr víti, varið, framhjá).

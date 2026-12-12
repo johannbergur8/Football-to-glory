@@ -365,7 +365,8 @@ function buy(item){
 function settings(){
  return `<div class="card"><h2>${t('Settings')}</h2><div class="grid g3">
  <label class="small">${t('Language')}<select id="setLang"><option value="en" ${G.lang==='en'?'selected':''}>English</option><option value="is" ${G.lang==='is'?'selected':''}>Íslenska</option></select></label>
- <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+ <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label>
+ <label class="small">${t('3D quality')}<select onchange="try{localStorage.vs2q=this.value}catch(e){}"><option value="high" ${(G.R3&&G.R3.quality())==='high'?'selected':''}>${t('High (shadows, sharp)')}</option><option value="low" ${(G.R3&&G.R3.quality())==='low'?'selected':''}>${t('Low (faster)')}</option></select></label></div>
  <div class="row"><button class="dang" data-act="newgame">${t('Start a new career')}</button></div><div class="small mut">${t('Your career is saved in this browser automatically.')}</div></div>
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>

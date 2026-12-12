@@ -65,11 +65,11 @@ G.weatherText=w=>{
 const DROPS=Array.from({length:260},(_,i)=>[((i*7919)%1000)/1000,((i*104729)%1000)/1000,((i*1299709)%1000)/1000]);
 G.drawWeather=(c,W,H,w,now,d3)=>{
  if(!w)return;const t=now/1000;
- if(w.night){c.fillStyle=d3?'rgba(2,6,23,.28)':'rgba(2,6,23,.32)';c.fillRect(0,0,W,H);
+ if(w.night&&d3!=='r3'){c.fillStyle=d3?'rgba(2,6,23,.28)':'rgba(2,6,23,.32)';c.fillRect(0,0,W,H);
   for(const [x,y] of (d3?[[.08,.06],[.92,.06],[.3,.03],[.7,.03]]:[[0,0],[1,0],[0,1],[1,1]])){const g=c.createRadialGradient(x*W,y*H,0,x*W,y*H,W*.45);g.addColorStop(0,'rgba(255,250,220,.22)');g.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
  const wx=(w.wind||0)*w.dir;
- if(w.kind==='rain'||w.kind==='sleet'){c.strokeStyle='rgba(200,220,255,.45)';c.lineWidth=Math.max(1,W/900);c.beginPath();
-  for(const [a,b,s] of DROPS){const sp=.9+s*.6,y=((b+t*sp*1.6)%1)*H,x=((a+t*wx*.15+1)%1)*W;c.moveTo(x,y);c.lineTo(x+wx*W*.012-W*.002,y+H*.035)}c.stroke()}
+ if(w.kind==='rain'||w.kind==='sleet'){c.strokeStyle=d3==='r3'?'rgba(210,225,245,.28)':'rgba(200,220,255,.45)';c.lineWidth=Math.max(1,W/(d3==='r3'?1400:900));c.beginPath();
+  for(let i=0;i<DROPS.length;i++){const [a,b,s]=DROPS[i],a2=(a+i*.0037)%1,sp=.9+s*.6,y=((b+t*sp*1.6+i*.013)%1)*H,x=((a2+t*wx*.15+1)%1)*W;c.moveTo(x,y);c.lineTo(x+wx*W*.012-W*.002,y+H*(d3==='r3'?.06:.035))}c.stroke()}
  if(w.kind==='snow'||w.kind==='sleet'){c.fillStyle='rgba(255,255,255,.85)';const n=w.kind==='snow'?DROPS.length:90;
   for(let i=0;i<n;i++){const [a,b,s]=DROPS[i],y=((b+t*(.12+s*.1))%1)*H,x=((a+Math.sin(t*1.3+i)*.01+t*wx*.05+1)%1)*W;c.beginPath();c.arc(x,y,Math.max(1,W/700)*(1+s*1.4),0,7);c.fill()}}
  if(w.kind==='fog'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(220,226,232,.55)');g.addColorStop(.6,'rgba(220,226,232,.28)');g.addColorStop(1,'rgba(220,226,232,.4)');c.fillStyle=g;c.fillRect(0,0,W,H)}

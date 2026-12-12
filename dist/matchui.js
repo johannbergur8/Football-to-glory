@@ -74,7 +74,7 @@ function startMatch(watch){
  record();
  m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty')live.penUntil=k+Math.round(30/DT);if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
- bindLive();resize();requestAnimationFrame(loop);
+ bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}
  {const b=$('#lSnd');if(b)b.onclick=()=>{const on=G.sfx.toggle();b.setAttribute('aria-pressed',on);if(on)G.sfx.start(m.att?m.att.fill:.6)}}
 }
@@ -92,7 +92,7 @@ function bindLive(){
  const m=live.m;
  $('#lPause').onclick=()=>{if(live.paused)resumeLive();else{live.paused=true;$('#lPause').textContent=t('Resume');subsPanel()}};
  $('#lPause').textContent=live.paused?t('Resume'):t('Pause');
- $('#l3d').onclick=e=>{is3d=!is3d;try{localStorage.vs2three=is3d?'1':'0'}catch{}e.currentTarget.setAttribute('aria-pressed',is3d);live.cam=null};
+ $('#l3d').onclick=e=>{is3d=!is3d;if(is3d&&G.R3)G.R3.load();if(!is3d&&live.r3){live.r3.dispose();live.r3=null}try{localStorage.vs2three=is3d?'1':'0'}catch{}e.currentTarget.setAttribute('aria-pressed',is3d);live.cam=null};
  $('#lView').onchange=e=>{view=e.target.value;try{localStorage.vs2view=view}catch{}live.hit=-1;if(view==='full')live.phase='play';else if(live.phase==='play')live.phase='ff'};
  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;try{localStorage.vs2spd=speed}catch{}document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#lStyle').value=String(m.style[live.uT]);$('#lStyle').onchange=e=>{m.style[live.uT]=+e.target.value};
@@ -210,7 +210,7 @@ function drawGag(c,cv){
  const o={P,d3:is3d,cs:is3d?W/110:S8,W,H,p,now,gag:g,kits:live.kits,ball};try{G.funnyDraw(c,o)}catch(e){console.warn(e)}live.gagFocus=o.focus||null;
 }
 function overlays(c,cv,ff){
-c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.height,live.m.wxInfo,performance.now(),is3d);drawGag(c,cv);
+c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.height,live.m.wxInfo,performance.now(),is3d&&live.r3?'r3':is3d);drawGag(c,cv);
  if(ff&&!live.m.over&&!live.paused){c.fillStyle='rgba(15,23,42,.62)';c.beginPath();c.roundRect(X(52.5)-13*S8,Y(34)-2.4*S8,26*S8,4.8*S8,2.4*S8);c.fill();c.fillStyle='#fff';c.font='700 '+Math.round(1.9*S8)+'px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t('Fast forward')+' · '+clockText(live.fr[Math.floor(live.pos)]||live.fr[0])+' ▸▸',X(52.5),Y(34))}
  const fl=live.flash;if(fl&&performance.now()<fl.until){const h=12*S8,y=Y(34)-h/2;c.globalAlpha=.93;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(5.5*S8)+'px Poppins,sans-serif';c.fillText(fl.text,X(52.5),y+h*.42);c.font='600 '+Math.round(1.8*S8)+'px "DM Sans",sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.8)}
  if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):t('Paused'),sub=t('Press space or Resume to continue');c.font='800 '+Math.round(u*1.5)+'px "DM Sans",sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px "DM Sans",sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
@@ -221,6 +221,12 @@ const SKIN=['#f1c9a5','#e0ac69','#c68642','#8d5524','#f5d0b5'];
 const CROWD=(()=>{const a=[];let r=7;for(let i=0;i<3400;i++){r=(r*16807)%2147483647;const u=r/2147483647;r=(r*16807)%2147483647;const v=r/2147483647;r=(r*16807)%2147483647;a.push([u,v,r%5])}return a})();
 function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
+ if(G.R3&&G.R3.ok()&&!live.r3fail){
+  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,homeCol:live.kits[0].main,country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true}
+  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num});live.P3=live.r3.project;
+   if(own){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px "DM Sans",sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
+   return}
+ }
  // Eins og aðalmyndavél í sjónvarpsútsendingu: föst hátt uppi í aðalstúkunni við miðlínu,
  // snýst (pan/tilt) til að fylgja boltanum og þysjar aðeins inn þegar leikurinn er á öðrum vallarhelmingi.
  if(!live.cam)live.cam={x:ball.x,y:ball.y,zoom:1};
@@ -334,7 +340,7 @@ function loop(now){
  if(m.over&&live.pos>=last()-.01){process();hud();const f=live.f;if(!live.done){live.done=true;setTimeout(()=>{if(live&&live.m===m)finish(f,m)},1800)}}
  requestAnimationFrame(loop)
 }
-function finish(f,m){live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
+function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
 
 // ---- Eftir leik ----
 G.postmatch=()=>{
@@ -354,7 +360,7 @@ G.postmatch=()=>{
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
 // Ef farið er af leikskjánum heldur leikurinn sér í hléi og hægt er að fara aftur inn
 G.liveMatch=()=>live&&!live.done?live:null;
-G.returnToMatch=()=>{
+G.returnToMatch=()=>{if(live&&live.r3){try{live.r3.dispose()}catch(e){}live.r3=null}
  if(!live)return;const s=S(),H=s.clubs[live.f.h],A=s.clubs[live.f.a];
  G.UI.view='match';G.render();
  $('#main').innerHTML=liveHtml(H,A);bindLive();resize();

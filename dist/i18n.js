@@ -389,3 +389,4 @@ Object.assign(G.dict,{"INTL":"LANDSL."});
 Object.assign(G.dict,{"Change this position":"Breyta þessari stöðu"});
 Object.assign(G.dict,{"penalty":"víti","Penalty saved by":"Vítaspyrna varin af","Penalty missed!":"Vítaspyrna fór forgörðum!"});
 Object.assign(G.dict,{"Injury: make a substitution below":"Meiðsli: gerðu skiptingu hér fyrir neðan","Press space or Resume to continue":"Ýttu á bilstöngina eða Halda áfram"});
+Object.assign(G.dict,{"3D quality":"Gæði 3D","High (shadows, sharp)":"Mikil (skuggar, skarpt)","Low (faster)":"Lítil (hraðara)"});
