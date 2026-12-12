@@ -203,7 +203,7 @@ function aiTransfers(){
  }
 }
 // Samningar renna út: tölvulið framlengja oftast, aðrir fara á frjálsa sölu
-G.expireContracts=()=>{
+G.expireContracts=(summer)=>{
  const s=S();
  for(const p of s.players){
   if(p.c<0||p.loan||p.ce>s.day)continue;
@@ -213,7 +213,7 @@ G.expireContracts=()=>{
  }
  // gamlir leikmenn leggja skóna á hilluna
  for(const p of s.players){
-  if(p.age>=34&&G.rand()<(p.age-33)*.22||p.c<0&&p.age>=32&&G.rand()<.4){
+  if(summer&&p.age>=35&&G.rand()<(p.age-34)*.25||p.c<0&&p.age>=33&&G.rand()<.4){
    p.retired=true;if(p.c===s.user)G.inbox({type:'news',title:G.t('{player} retires',{player:p.n}),body:G.t('He has decided to end his career.')})
   }
  }

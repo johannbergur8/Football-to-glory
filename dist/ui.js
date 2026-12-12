@@ -164,19 +164,23 @@ function openTalks(pid,renew){
 }
 
 // ---- Leikaðferð ----
+function roleBar(c,shape){
+ const i=UI.sel;if(i===null||i===undefined||!shape[i])return '';const cur=shape[i][0],opts=G.ROLE_OPTS[cur]||G.ROLE_OPTS[G.FORMATIONS[c.formation][i][0]];if(!opts)return '';
+ return `<div class="row" style="margin:8px 0"><span class="small mut">${t('Change this position')}:</span>${opts.map(o=>`<button data-act="role:${i}:${o}" aria-pressed="${o===cur}">${o}</button>`).join('')}</div>`
+}
 function tactics(){
- const c=me();if(!c.lineup||!c.lineup.xi||c.lineup.xi.length!==G.FORMATIONS[c.formation].length)G.autoLineup(c);
+ const c=me();if(!c.lineup||!c.lineup.xi||c.lineup.xi.length!==G.shapeOf(c).length)G.autoLineup(c);
  // óleikfærir (meiddir/í banni) fara úr liðinu en stöðunni er haldið tómri svo þú getir valið sjálfur
  c.lineup.xi=c.lineup.xi.map(id=>{const p=id&&player(id);return p&&p.c===c.id&&!p.inj&&!p.ban&&!(p.intl>G.S.day)?id:null});
  const empty=c.lineup.xi.filter(x=>!x).length;
- const shape=G.FORMATIONS[c.formation],xi=c.lineup.xi.map(player),bench=c.lineup.bench.map(player).filter(Boolean);
+ const shape=G.shapeOf(c),xi=c.lineup.xi.map(player),bench=c.lineup.bench.map(player).filter(Boolean);
  const others=G.squad(c.id).filter(p=>!xi.includes(p)&&!bench.includes(p));
  const toks=shape.map(([pos,x,y],i)=>{const p=xi[i];return `<button class="tok ${UI.sel===i?'sel':''} ${p&&G.posFit(p,pos)<.9?'bad':''}" draggable="true" data-drag="s:${i}" data-drop="s:${i}" style="left:${y*100}%;top:${(1-x)*92+4}%" data-act="slot:${i}" title="${p?esc(p.n)+' · '+p.pos+(p.pos2?'/'+p.pos2:''):''}"><span class="c">${p?G.ratingIn(p,pos):'?'}</span><span class="nm">${p?esc(p.n.split(' ').slice(-1)[0]):t('Empty')}</span><span class="ps">${pos}</span></button>`}).join('');
  const row=(p,where)=>`<tr class="click" draggable="true" data-drag="p:${p.id}" data-act="pick:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n">${Math.round(p.cond)}%</td><td>${statusTag(p)}${where==='bench'?` <span class="small mut">${t('Bench')}</span>`:''}</td></tr>`;
  return `<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Tactics')}</h2><button class="pri" data-act="bestxi">${t('Best XI')}</button></div>
  <div class="row"><label class="small">${t('Formation')} <select id="formation">${Object.keys(G.FORMATIONS).map(f=>`<option ${f===c.formation?'selected':''}>${f}</option>`).join('')}</select></label>
  <label class="small">${t('Mentality')} <select id="style"><option value="-1" ${c.style==-1?'selected':''}>${t('Defensive')}</option><option value="0" ${c.style==0?'selected':''}>${t('Balanced')}</option><option value="1" ${c.style==1?'selected':''}>${t('Attacking')}</option></select></label></div>
- ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="pitchEd">${toks}</div><div class="small mut">${UI.sel!==null&&UI.sel!==undefined?t('Now choose a player from the list to put in this position.'):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div></div>
+ ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="pitchEd">${toks}</div>${roleBar(c,shape)}<div class="small mut">${UI.sel!==null&&UI.sel!==undefined?t('Now choose a player from the list to put in this position.'):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div></div>
  <div class="card"><h3>${t('Substitutes')} (${bench.length}/7)</h3><div class="dropzone" data-drop="bench"><table>${bench.map(p=>row(p,'bench')).join('')||`<tr><td class="empty">${t('Drag players here')}</td></tr>`}</table></div><h3>${t('Reserves')}</h3><div class="dropzone" data-drop="res"><table>${others.map(p=>row(p)).join('')}</table></div></div></div>`
 }
 function bindTactics(){
@@ -442,6 +446,7 @@ document.addEventListener('click',e=>{
  if(a==='job'){const r=G.acceptJob(x);toast(r.msg);UI.view='home';UI.msg=null;G.save();G.render();return}
  if(a==='jobno'){s.manager.offers=(s.manager.offers||[]).filter(o=>o.id!==x);toast(t('You declined the offer.'));G.render();return}
  if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
+ if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;G.save();G.render();return}
  if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}
  if(a==='bestxi'){G.autoLineup(me());UI.sel=null;G.save();G.render();toast(t('Best available team picked.'));return}

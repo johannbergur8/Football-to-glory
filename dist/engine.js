@@ -24,7 +24,7 @@ class Match{
   this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?.012:0)+(mo-70)/1000});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
   this.p=[];
   [home,away].forEach((club,t)=>{
-   const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.FORMATIONS[club.formation];
+   const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.shapeOf(club);
    lineup.xi.forEach((id,i)=>{const pl=G.S.players.find(p=>p.id===id);if(pl)this.addPlayer(pl,t,shape[i])});
    this['bench'+t]=lineup.bench.map(id=>G.S.players.find(p=>p.id===id)).filter(p=>p&&!p.inj&&!p.ban&&!(p.intl>G.S.day))
   });
@@ -218,10 +218,10 @@ class Match{
   this.st[t].shots++;this.st[t].xg+=xg*1.3;o.xg=(o.xg||0)+xg*1.3;o.sh++;
   const onT=G.clamp(.32+this.at(o,'sho')/20*.3-(this.nearestOpp(o)[1]<2?.08:0)-this.wx.shot,.2,.75);
   const on=R()<onT,ty=on?PH/2+G.rf(-GOAL_W/2+.3,GOAL_W/2-.3):PH/2+(R()<.5?-1:1)*G.rf(GOAL_W/2+.5,9);
-  b.state='shot';b.owner=-1;b.shotBy=this.p.indexOf(o);b.lastTouch=t;b.onTarget=on;b.xg=xg;b.target={x:gx,y:ty};
+  b.pen=!!this._pen;this._pen=false;b.state='shot';b.owner=-1;b.shotBy=this.p.indexOf(o);b.lastTouch=t;b.onTarget=on;b.xg=xg;b.target={x:gx,y:ty};
   const L=dist(b.x,b.y,gx,ty),sp=24+this.at(o,'sho')*.4;
   b.vx=(gx-b.x)/L*sp;b.vy=(ty-b.y)/L*sp;b.vz=on?G.rf(0,3):G.rf(1,5);
-  this.emit('shot',{by:o.pl.id,t,xg,on})
+  this.emit('shot',{by:o.pl.id,t,xg,on,pen:b.pen})
  }
  shotCheck(){
   const b=this.ball,t=b.lastTouch,gx=t?0:PW,shooter=this.p[b.shotBy];
@@ -237,12 +237,12 @@ class Match{
    const scored=R()<pGoal;
    if(scored)return this.goal(t,shooter);
    this.st[1-t].saves++;if(gk)gk.sv++;
-   this.emit('save',{by:gk?.pl.id,t:1-t,shooter:shooter?.pl.id});
+   this.emit('save',{by:gk?.pl.id,t:1-t,shooter:shooter?.pl.id,pen:b.pen});
    const rr=R();if(rr<.4&&gk){this.giveBall(gk,1.2);return}
    if(rr<.72)return this.corner(t);
    b.state='loose';b.x=gx+(t?2:-2);b.vx=-this.dirOf(t)*G.rf(4,9);b.vy=G.rf(-6,6);b.vz=1;return
   }
-  this.emit('miss',{by:shooter?.pl.id,t});
+  this.emit('miss',{by:shooter?.pl.id,t,pen:this.ball.pen});
   if(R()<.2)return this.corner(t);
   this.goalKick(1-t)
  }
@@ -257,7 +257,7 @@ class Match{
   this.score[t]++;
   const pass=scorer&&scorer.lastPasser>=0&&this.t-scorer.lastPassT<12?this.p[scorer.lastPasser]:null;
   if(scorer)scorer.g++;if(pass&&pass.t===t&&pass!==scorer)pass.as++;
-  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score]});
+  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen});
   this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
   for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
   this.afterPause=()=>this.kickoff(1-t)
@@ -317,9 +317,9 @@ class Match{
   if(R()<.0015&&!q.sentOff){card='red';q.off=true;q.sentOff=true;this.st[q.t].red++}
   this.emit('foul',{by:q.pl.id,t:q.t,on:o.pl.id,card});
   if(card)this.emit('card',{by:q.pl.id,t:q.t,card});
-  if(R()<.006*(this.at(q,'def')<10?2:1)){o.injured=true;this.emit('injury',{by:o.pl.id,t})}
+  if(R()<.0035*(this.at(q,'def')<10?2:1)){o.injured=true;this.emit('injury',{by:o.pl.id,t})}
   const inBox=this.nx(o)>PW-16.5&&Math.abs(o.y-PH/2)<20.16;
-  if(inBox){const pk=this.team(t).filter(z=>z.pos!=='GK').sort((a,b)=>b.pl.a.sho-a.pl.a.sho)[0];this.emit('penalty',{t});const px=t?11:PW-11;this.ball.state='dead';this.pauseFor=G.rf(60,90);this.afterPause=()=>{pk.x=px-this.dirOf(t)*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this.shoot(pk,.76)};return}
+  if(inBox){const pk=this.team(t).filter(z=>z.pos!=='GK').sort((a,b)=>b.pl.a.sho-a.pl.a.sho)[0];this.emit('penalty',{t});const px=t?11:PW-11;this.ball.state='dead';this.pauseFor=G.rf(16,24);this.afterPause=()=>{pk.x=px-this.dirOf(t)*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this._pen=true;this.shoot(pk,.76)};return}
   this.setPiece(o,o.x,o.y,'free')
  }
  // ---- Hreyfing leikmanna ----

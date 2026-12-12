@@ -40,7 +40,7 @@ G.prematch=()=>{
  if(live&&live.f===f){setTimeout(G.returnToMatch);return ''}
  const H=s.clubs[f.h],A=s.clubs[f.a],mine=s.clubs[s.user],opp=f.h===s.user?A:H;
  G.prepareOpponent(opp);if(!G.validLineup(mine))G.fillLineup(mine);
- const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return `<tr><td><span class="pos ${G.POS_GROUP[G.FORMATIONS[c.formation][i][0]]}">${G.FORMATIONS[c.formation][i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.FORMATIONS[c.formation][i][0])}</td></tr>`}).join('');
+ const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return `<tr><td><span class="pos ${G.POS_GROUP[G.shapeOf(c)[i][0]]}">${G.shapeOf(c)[i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.shapeOf(c)[i][0])}</td></tr>`}).join('');
  const lg=G.leagueOf(mine),pos=id=>{const l=G.leagueOf(s.clubs[id]);return l?G.standings(l).findIndex(r=>r.id===id)+1:''};
  return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}${G.weatherFor?' · '+esc(G.weatherText(G.weatherFor(f,H.country))):''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}</div>
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
@@ -72,7 +72,7 @@ function startMatch(watch){
  live={m,f,kits,gk:gkCol(kits),last:performance.now(),paused:false,feed:[],flash:null,momentum:Array(19).fill(0),uT:f.h===s.user?0:1,
   fr:[],pos:0,q:[],phase:view==='full'?'play':'ff',clipEnd:0,floor:0,hit:-1};
  record();
- m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
+ m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty')live.penUntil=k+Math.round(30/DT);if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
  bindLive();resize();requestAnimationFrame(loop);
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}
@@ -124,7 +124,7 @@ function argueRef(){
  live.feed.unshift(`<li class="${kind==='red'?'red':kind==='yellow'?'card':'fun'}">${esc(min+'′ '+msg)}</li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('');
  G.toast(msg);
 }
-function resumeLive(){live.paused=false;live.halfBreak=false;live.last=performance.now();const pb=$('#lPause');if(pb)pb.textContent=t('Pause');subsPanel()}
+function resumeLive(){live.paused=false;live.halfBreak=false;live.injPause=false;live.last=performance.now();const pb=$('#lPause');if(pb)pb.textContent=t('Pause');subsPanel()}
 function subsPanel(){
  const el=$('#lSubs'),m=live.m,u=live.uT;
  if(!live.paused){el.hidden=true;return}
@@ -138,15 +138,15 @@ function subsPanel(){
 function onEvent(e){
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
- if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200};
+ if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')}${e.pen?' ('+t('penalty')+')':''} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200};
   live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:3000,hold:live.phase==='play'};
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?.55:.16,home?4:2.2,home?950:800);if(!home)setTimeout(()=>G.sfx.boo&&G.sfx.boo(1.4),600)}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500};if(G.sfx&&e.t===0)G.sfx.boo(e.card==='red'?2.6:1.6)}
- else if(e.type==='save'){txt=`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx)G.sfx.swell(.16,1.3,620)}
- else if(e.type==='miss'){txt=`${e.min}′ ${t('Shot wide')} · ${name(e.by)}`}
- else if(e.type==='injury'){txt=`${e.min}′ ${t('Injury')} · ${name(e.by)}`;cls='red';if(e.t===live.uT){live.paused=true;$('#lPause').textContent=t('Resume');subsPanel();G.toast(t('{player} is injured. Make a substitution.',{player:name(e.by)}))}}
+ else if(e.type==='save'){txt=e.pen?`${e.min}′ ${t('Penalty saved by')} ${name(e.by)}!`:`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx)G.sfx.swell(.16,1.3,620)}
+ else if(e.type==='miss'){txt=e.pen?`${e.min}′ ${t('Penalty missed!')} · ${name(e.by)}`:`${e.min}′ ${t('Shot wide')} · ${name(e.by)}`;if(e.pen)cls='card'}
+ else if(e.type==='injury'){txt=`${e.min}′ ${t('Injury')} · ${name(e.by)}`;cls='red';if(e.t===live.uT){live.paused=true;live.injPause=true;$('#lPause').textContent=t('Resume');subsPanel();G.toast(t('{player} is injured. Make a substitution.',{player:name(e.by)}))}}
  else if(e.type==='sub'){txt=`${e.min}′ ${t('Substitution')}: ${name(e.in)} ${t('for')} ${name(e.out)} · ${club(e.t)}`}
- else if(e.type==='penalty'){txt=`${e.min}′ ${t('Penalty!')} · ${club(e.t)}`;cls='card'}
+ else if(e.type==='penalty'){txt=`${e.min}′ ${t('Penalty!')} · ${club(e.t)}`;cls='card';live.flash={text:t('Penalty!'),sub:club(e.t),col:'#eab308',until:performance.now()+1800}}
  else if(e.type==='half'){if(G.sfx){G.sfx.whistle(2);if(live.m.score[0]<live.m.score[1])setTimeout(()=>G.sfx.boo(2.4),900)}txt=t('Half time');cls='card';live.paused=true;live.halfBreak=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}
  else if(e.type==='corner'){txt=`${e.min}′ ${t('Corner')} · ${club(e.t)}`}
  else if(e.type==='end'){txt=t('Full time');cls='card';if(G.sfx){G.sfx.whistle(3);const [a,b]=live.m.score;setTimeout(()=>a<b?G.sfx.boo(3):G.sfx.swell(a>b?.4:.15,3),1400)}}
@@ -211,9 +211,9 @@ function drawGag(c,cv){
 }
 function overlays(c,cv,ff){
 c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.height,live.m.wxInfo,performance.now(),is3d);drawGag(c,cv);
- if(ff&&!live.m.over){c.fillStyle='rgba(15,23,42,.62)';c.beginPath();c.roundRect(X(52.5)-13*S8,Y(34)-2.4*S8,26*S8,4.8*S8,2.4*S8);c.fill();c.fillStyle='#fff';c.font='700 '+Math.round(1.9*S8)+'px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t('Fast forward')+' · '+clockText(live.fr[Math.floor(live.pos)]||live.fr[0])+' ▸▸',X(52.5),Y(34))}
+ if(ff&&!live.m.over&&!live.paused){c.fillStyle='rgba(15,23,42,.62)';c.beginPath();c.roundRect(X(52.5)-13*S8,Y(34)-2.4*S8,26*S8,4.8*S8,2.4*S8);c.fill();c.fillStyle='#fff';c.font='700 '+Math.round(1.9*S8)+'px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t('Fast forward')+' · '+clockText(live.fr[Math.floor(live.pos)]||live.fr[0])+' ▸▸',X(52.5),Y(34))}
  const fl=live.flash;if(fl&&performance.now()<fl.until){const h=12*S8,y=Y(34)-h/2;c.globalAlpha=.93;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(5.5*S8)+'px Poppins,sans-serif';c.fillText(fl.text,X(52.5),y+h*.42);c.font='600 '+Math.round(1.8*S8)+'px "DM Sans",sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.8)}
- if(live.paused){c.fillStyle='rgba(15,23,42,.6)';c.beginPath();c.roundRect(X(52.5)-9*S8,Y(34)-2*S8,18*S8,4*S8,2*S8);c.fill();c.fillStyle='#fff';c.font='700 '+Math.round(1.8*S8)+'px "DM Sans",sans-serif';c.textAlign='center';c.fillText(live.halfBreak?t('Half time'):t('Paused'),X(52.5),Y(34)+.1*S8)}
+ if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):t('Paused'),sub=t('Press space or Resume to continue');c.font='800 '+Math.round(u*1.5)+'px "DM Sans",sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px "DM Sans",sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
 }
 
 // ---- 3D: sjónvarpsmyndavél við hliðarlínuna sem eltir boltann ----
@@ -297,6 +297,7 @@ function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn
 function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n);m.p.forEach((o,i)=>{P[i*2]=o.x;P[i*2+1]=o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
  if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
  live.fr.push({t:m.t,h:m.half,n,P,f,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
+ if(m.fun&&view!=='full')for(const x of m.fun)if(!x.hl&&m.t>=(x.min-1)*60){x.hl=1;const k=live.fr.length-1;live.hit=live.hit<0?k:Math.min(live.hit,k)}
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}
 function simStep(){if(live.m.over)return false;live.m.step();record();return true}
 function simTo(k){while(live.fr.length-1<k&&simStep()){}}
@@ -317,11 +318,11 @@ function loop(now){
    while(last()<target&&live.hit<0&&simStep()){}
    if(live.hit>=0){
     const lead=Math.round((view==='high'?8:6)/DT);
-    live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=live.hit+Math.round(5/DT);live.hit=-1
+    live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=Math.max(live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1
    }else live.pos=last()
   }else{ // clip
    live.pos+=dt*RATE[view][speed]/DT;simTo(Math.ceil(live.pos)+1);
-   if(live.hit>=0){live.clipEnd=Math.max(live.clipEnd,live.hit+Math.round(5/DT));live.hit=-1}
+   if(live.hit>=0){live.clipEnd=Math.max(live.clipEnd,live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1}
    live.pos=Math.min(live.pos,last());
    if(live.pos>=live.clipEnd||m.over&&live.pos>=last()){live.floor=Math.ceil(live.pos);live.phase=view==='full'?'play':'ff'}
   }

@@ -90,6 +90,11 @@ G.tierEconomy=(country,tier)=>{
   caMean:Math.round(30+49*Math.pow(c.strength*[1,.84,.7,.6,.52][tier],1.6)),prize:Math.round(2.5e7*k)}
 };
 G.POSITIONS=['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST'];
+// stöðum í leikkerfi má breyta (t.d. DM -> AM); dýpt fylgir stöðunni
+G.ROLE_OPTS={DM:['DM','MC','AM'],MC:['DM','MC','AM'],AM:['DM','MC','AM'],ST:['ST','AM']};
+const ROLE_X={DM:.36,MC:.44,AM:.58,ST:.7};
+G.shapeOf=club=>{const base=G.FORMATIONS[club.formation]||G.FORMATIONS['4-4-2'];const r=club.roles;if(!r||r.f!==club.formation)return base;
+ return base.map((sl,i)=>{const o=r.o&&r.o[i];if(!o||o===sl[0])return sl;return [o,ROLE_X[o]??sl[1],sl[2]]})};
 G.POS_GROUP={GK:'GK',DC:'DF',DL:'DF',DR:'DF',DM:'MF',MC:'MF',ML:'MF',MR:'MF',AM:'MF',ST:'FW'};
 // Leikkerfi: [staða, x (0 eigin mark .. 1 mótherja), y (0..1 þvert)]
 G.FORMATIONS={

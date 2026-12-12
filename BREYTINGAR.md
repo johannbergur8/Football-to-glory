@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.28 – Lagfæringar eftir prófun
+- Leikmenn leggja skóna á hilluna aðeins í lok tímabils (35 ára og eldri), ekki á miðju tímabili.
+- Vítaspyrnur sjást í helstu atvikum og í atvikalistanum stendur hvernig fór (mark úr víti, varið, framhjá).
+- Hægt að breyta stöðu í leikkerfinu: veldu stöðu og ýttu á DM, MC eða AM (eða ST/AM frammi).
+- Skýrara þegar leikurinn er stopp: „Meiðsli: gerðu skiptingu“ eða „Í hléi“, og textarnir skarast ekki lengur.
+- Bilstöngin: „Áfram“ utan leikja og hlé/áfram í leik.
+- Færri meiðsli (um helmingi færri).
+- Fréttir sem tengjast þínu liði eða leikmönnum koma líka í pósthólfið, í mesta lagi tvær á viku. Umsagnir sérfræðinga eftir leiki koma aðeins í pósthólfið eftir stórleiki.
+- Fyndin atvik á vellinum sjást líka í „helstu atvikum“.
+
 ## 2.27 – Dómarinn, aðrir stjórar, njósnarar, Evrópuriðlar, verðlaun og landslið
 - Rífast við dómarann: getur kveikt í liðinu, mildað dómarann eða gefið þér gult eða rautt spjald (rekinn upp í stúku, sekt og frétt).
 - Hvert tölvulið er með skáldaðan stjóra með skapgerð (skapstór, rólegur, hrokafullur, grínisti). Grannaslagir (t.d. KR–Valur, FH–Haukar, Breiðablik–HK, KA–Þór, Liverpool–Everton, Inter–Milan).

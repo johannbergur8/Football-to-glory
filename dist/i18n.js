@@ -386,3 +386,6 @@ Object.assign(G.dict,{"Estimate. Send a scout to know more.":"Áætlun. Sendu nj
 Object.assign(G.dict,{"Group":"Riðill","1st leg":"Fyrri leikur","2nd leg":"Seinni leikur","agg.":"samanl."});
 Object.assign(G.dict,{"Achievements":"Afrek","Locked":"Læst","Season awards":"Verðlaun tímabila","Champions":"Meistarar","Player of the season":"Leikmaður ársins","Top scorer":"Markakóngur","Young player of the season":"Efnilegasti leikmaðurinn","Team of the season":"Lið ársins","Club records":"Met félagsins","Biggest win":"Stærsti sigur","Heaviest defeat":"Stærsta tap","Record attendance":"Mesti áhorfendafjöldi","Most goals in a season":"Flest mörk á tímabili","Best league finish":"Besti árangur í deild"});
 Object.assign(G.dict,{"INTL":"LANDSL."});
+Object.assign(G.dict,{"Change this position":"Breyta þessari stöðu"});
+Object.assign(G.dict,{"penalty":"víti","Penalty saved by":"Vítaspyrna varin af","Penalty missed!":"Vítaspyrna fór forgörðum!"});
+Object.assign(G.dict,{"Injury: make a substitution below":"Meiðsli: gerðu skiptingu hér fyrir neðan","Press space or Resume to continue":"Ýttu á bilstöngina eða Halda áfram"});

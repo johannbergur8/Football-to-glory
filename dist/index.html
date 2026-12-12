@@ -56,6 +56,15 @@
  try{G.lang=localStorage.vs2lang||'en';G.currency=localStorage.vs2cur||'EUR'}catch{}
  G.setTheme(document.documentElement.classList.contains('dark')?'dark':'light');
  document.getElementById('continue').onclick=()=>G.onContinue();
+ // bilstöngin = Áfram (eða hlé/áfram í leik)
+ document.addEventListener('keydown',e=>{
+  if(e.code!=='Space'&&e.key!==' ')return;if(e.repeat)return;const tg=e.target;
+  if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
+  if(document.querySelector('.modal, dialog[open]'))return;
+  e.preventDefault();
+  const lp=document.getElementById('lPause');if(G.UI&&G.UI.view==='match'&&lp){lp.click();return}
+  const c=document.getElementById('continue');if(c&&!c.disabled&&c.offsetParent!==null)c.click();
+ });
  if(!G.load())G.S=null;
  if(!(G.S&&G.S.inMatch&&G.resolvePendingMatch()))G.render();
  G.netInit&&G.netInit();

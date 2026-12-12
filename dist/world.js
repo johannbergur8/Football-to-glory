@@ -259,7 +259,7 @@ function assign(cost){ // cost[n][m], n<=m, lágmarkar
  const res=Array(n).fill(-1);for(let j=1;j<=m;j++)if(p[j])res[p[j]-1]=j-1;return res
 }
 G.autoLineup=club=>{
- const shape=G.FORMATIONS[club.formation],pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day));
+ const shape=G.shapeOf(club),pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day));
  const val=(p,pos)=>G.ratingIn(p,pos)+(p.cond<70?-6:0)-(pos==='GK'&&p.pos!=='GK'?40:0)-(pos!=='GK'&&p.pos==='GK'?40:0);
  let chosen=Array(shape.length).fill(null);
  if(pool.length){
@@ -276,9 +276,9 @@ G.autoLineup=club=>{
 };
 // Fyllir aðeins í tómar eða ógildar stöður og heldur vali notandans
 G.fillLineup=club=>{
- const l=club.lineup;if(!l||!l.xi||l.xi.length!==G.FORMATIONS[club.formation].length)return G.autoLineup(club);
+ const l=club.lineup;if(!l||!l.xi||l.xi.length!==G.shapeOf(club).length)return G.autoLineup(club);
  const ok=id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.c===club.id&&!p.inj&&!p.ban&&!(p.intl>G.S.day)};
- const shape=G.FORMATIONS[club.formation];l.xi=l.xi.map(id=>ok(id)?id:null);l.bench=(l.bench||[]).filter(ok).filter(id=>!l.xi.includes(id));
+ const shape=G.shapeOf(club);l.xi=l.xi.map(id=>ok(id)?id:null);l.bench=(l.bench||[]).filter(ok).filter(id=>!l.xi.includes(id));
  for(let i=0;i<shape.length;i++)if(!l.xi[i]){let pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)&&!l.xi.includes(p.id));if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id)&&!p.ban);if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id));let best=null,bv=-1;for(const p of pool){const v=G.ratingIn(p,shape[i][0])-(shape[i][0]==='GK'&&p.pos!=='GK'?40:0)-(shape[i][0]!=='GK'&&p.pos==='GK'?40:0);if(v>bv){bv=v;best=p}}if(best){l.xi[i]=best.id;l.bench=l.bench.filter(x=>x!==best.id)}}
  return l
 };

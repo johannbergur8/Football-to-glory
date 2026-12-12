@@ -105,7 +105,14 @@ G.setCustomName=(orig,name)=>{const m=G.customNames();if(name&&name.trim())m[ori
 G.nameOf=n=>G.customNames()[n]||n;
 G.renameText=txt=>{const m=G.customNames();for(const k in m)txt=String(txt).split(k).join(m[k]);return txt};
 
-G.media=item=>{const s=S();s.media=s.media||[];s.media.unshift({id:G.uid(),day:s.day,...item});if(s.media.length>60)s.media.length=60};
+G.media=item=>{const s=S();s.media=s.media||[];s.media.unshift({id:G.uid(),day:s.day,...item});if(s.media.length>60)s.media.length=60;
+ // fréttir sem tengjast þínu liði eða leikmönnum fara líka í pósthólfið, en í mesta lagi tvær á viku
+ try{const c=me();if(!c||item.kind==='match'||s.net)return;const txt=(item.title||'')+' '+(item.body||'');
+  const rel=txt.includes(c.name)||G.squad(c.id).some(p=>txt.includes(p.n))||(s.manager&&s.manager.name&&item.author===s.manager.name);if(!rel)return;
+  if((s.inbox||[]).slice(0,8).some(m=>m.day===s.day&&(m.title||'').includes(item.title||'~~')))return;
+  s.relay=(s.relay||[]).filter(d=>s.day-d<7);if(s.relay.length>=2)return;s.relay.push(s.day);
+  G.inbox({type:'press',pic:item.pic,title:(item.outlet?item.outlet+': ':'')+item.title,body:(item.body||'')+(item.author?' — '+item.author:'')})}catch(e){}
+};
 
 function bestPlayer(m,t){const r=m.ratings(t).sort((a,b)=>b.r-a.r)[0];return r?r.name:''}
 
@@ -121,7 +128,7 @@ G.mediaAfterMatch=(f,m)=>{
  const title=fill(L(pick(T[kind])),v),body=fill(L(pick(T.q[pd.mood][qk])),v);
  const pic=res>0?'celebrate':res<0?'sad':'stadium';
  G.media({kind:'match',pic,mgr:true,outlet:out.name,author:pd.n,role:L(pd.role),title,body});
- G.inbox({type:'press',pic,mgr:true,title:out.name+': '+title,body:body+' — '+pd.n+', '+L(pd.role)});
+ if(big||upset||res<=-3||(G.isRival&&G.isRival(f.h,f.a))||G.rand()<.25)G.inbox({type:'press',pic,mgr:true,title:out.name+': '+title,body:body+' — '+pd.n+', '+L(pd.role)});
  if(big||upset){const pd2=pick(PUNDITS.filter(p=>p!==pd));G.media({kind:'match',outlet:pick(OUTLETS).name,author:pd2.n,role:L(pd2.role),title:fill(L(pick(T[kind])),v),body:fill(L(pick(T.q[pd2.mood][qk])),v)})}
 };
 G.mediaEvent=(title,body,author,pic,extra)=>{const pd=author?{n:author,role:''}:pick(PUNDITS);G.media({...(extra||{}),kind:'news',pic:pic||'press',mgr:!pic||pic==='press'||pic==='signing',outlet:pick(OUTLETS).name,author:pd.n,role:pd.role?L(pd.role):'',title,body})};

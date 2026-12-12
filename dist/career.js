@@ -45,7 +45,7 @@ function weekly(){
 }
 function daily(){
  {const s=S(),c=s.clubs[s.user];if(c)for(const p of G.squad(c.id)){if(p.inj)continue;
-  if(G.rand()<.0009){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Picked up in training. He will be out for about {days} days.',{days:p.inj})})}
+  if(G.rand()<.0004){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Picked up in training. He will be out for about {days} days.',{days:p.inj})})}
   else if(!p.real&&G.rand()<.0006){const it=G.makeInjury(p,true);G.inbox({type:'injury',pic:it.pic,title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'. '+G.t('He will be out for about {days} days.',{days:p.inj})});if(G.media)G.media({kind:'gossip',pic:it.pic,outlet:'Slúðurhornið',author:'Tóti Tvisvar',role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'.'})}}}
 
  const s=S();
@@ -214,7 +214,7 @@ G.dayTick=()=>{
  if(G.mediaDaily)G.mediaDaily();
  if(wd===1)weekly();
  if(d===1)monthly();
- if(mo===7&&d===1){for(const p of s.players)p.age++;G.expireContracts();G.refillSquads()}
+ if(mo===7&&d===1){for(const p of s.players)p.age++;G.expireContracts(true);G.refillSquads()}
  if(mo===1&&d===2){G.expireContracts();G.refillSquads()} // samningar sem renna út um áramót (Norðurlönd)
  if(mo===3&&d===15)youthIntake();
  if(mo===8&&d===1&&G.cupsEuroSeason)G.cupsEuroSeason();
