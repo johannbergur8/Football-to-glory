@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.19 – Atvikin sjást á vellinum
+- Fyndnu atvikin eru nú teiknuð á völlinn, bæði í 2D og í 3D (sjónvarpsmyndavélinni): hundar, kettir, kindur, gæsir, mávar, berrassaðir áhorfendur með gæslumenn á hælunum, sendill með pizzu, dróni, strandbolti, þoka, rafmagnsleysi, vökvunarkerfi og fleira.
+- Leikurinn bíður á meðan atvikið gerist, og í 3D snýr myndavélin sér að því.
+- 14 ný atvik, alls 38. Um helmingur leikja fær eitt eða tvö.
+
 ## 2.18 – Fyndin atvik og furðufréttir
 - Fyndin atvik í leikjum: hundar, mávar og kettir á vellinum, vindur, sprunginn bolti, misheppnaðar hreinsanir og sendingar til baka sem fara næstum í eigið mark. Um 4 af hverjum 10 leikjum fá eitt eða tvö slík atvik. Þau hafa engin áhrif á úrslit.
 - Ef eitthvað fyndið gerist í leiknum þínum kemur frétt um „Atvik leiksins“ í Fjölmiðla.
