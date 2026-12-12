@@ -46,8 +46,10 @@ G.fairWage=(p,clubRep=50,club)=>{
  return Math.max(50,Math.round((300+v*.0017)*(.75+clubRep/200)*wf/50)*50)
 };
 // launastig deildar þannig að laun séu um 60% af tekjum
+// hlutfallsleg laun eftir löndum (íslensk félög greiða mun minna en tekjurnar einar segja til um)
+const WAGE_C={isl:.6};
 G.calibrateWages=lg=>{
- const eco=G.tierEconomy(lg.country,lg.tier),target=eco.tv*1.7*.6/52/22;lg.wf=1;
+ const eco=G.tierEconomy(lg.country,lg.tier),target=eco.tv*1.7*.6/52/22*(WAGE_C[lg.country]||1);lg.wf=1;
  const raw=G.avg(lg.clubs.flatMap(id=>G.squad(id).map(p=>G.fairWage(p,G.S.clubs[id].rep))));
  lg.wf=G.clamp(target/raw,.05,3)
 };
@@ -187,8 +189,10 @@ G.setContract=(p,years,wage,day)=>{p.ce=(day??G.S.day)+Math.round(years*365);p.w
 G.clubWages=clubId=>G.sum(G.squad(clubId).map(p=>p.wage));
 G.setBudgets=club=>{
  const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
- club.wbud=Math.round(Math.max(wages*1.04,eco.tv/52*.62*(.8+club.rep/250))/100)*100;
- club.tbud=Math.max(0,Math.round(Math.min(club.bal*.55,eco.tv*(.12+club.rep/400))/1e4)*1e4)
+ // launasvigrúm: grunnur eftir tekjum; félög í góðum málum fá svigrúm ofan á núverandi laun, skuldsett félög ekki
+ const base=eco.tv/52*.62*(.8+club.rep/250)*(WAGE_C[club.country]||1)*1.1,rich=club.bal>eco.tv*.4,head=club.bal<0?1.0:rich?1.15:1.08;
+ club.wbud=Math.round(Math.max(wages*head,base*(rich?1.15:1))/100)*100;
+ club.tbud=Math.max(0,Math.round(Math.min(club.bal*.55,Math.max(eco.tv*(.2+club.rep/250),club.bal*.25))/1e4)*1e4)
 };
 
 // ---- Nýr leikur ----
@@ -197,7 +201,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G._userCountry=country;
  const S={v:2,seed0:G.rngState(),day:G.day(2026,1,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
   manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
-  user:-1,nextMsg:1,shop:{},settings:{}};
+  user:-1,nextMsg:1,shop:{},settings:{},wfix:1};
  if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
  G.S=S;const used=new Set();
  for(const c of G.COUNTRIES){
@@ -313,10 +317,24 @@ G.inbox=msg=>{const S=G.S;S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,.
 
 // ---- Vistun ----
 const KEY='vs2save';
-G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{const {_sq,_sqv,...rest}=G.S;localStorage.setItem(KEY,JSON.stringify({S:rest,pid,rng:G.rngState()}))}catch(e){console.warn('save failed',e)}};
-G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=d.S;pid=d.pid;G.seedRng(d.rng);return true}catch{return false}};
-G.saveData=()=>{const {_sq,_sqv,...rest}=G.S;return JSON.stringify({S:rest,pid,rng:G.rngState()})};
-G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=d.S;pid=d.pid;G.seedRng(d.rng);G.touch();return true};
+// Þjöppuð vistun: sjálfgefin gildi leikmanna sleppt, eiginleikar sem fylki og leikjaplan sem fylki (um 40% minna)
+const PDEF={pos2:null,cond:100,morale:70,inj:0,ban:0,listed:false};
+const FK=['d','r','h','a','hg','ag'];
+function packP(p){const o={};for(const k in p){const v=p[k];if(k==='_new'||v===undefined||(k in PDEF&&v===PDEF[k])||(k==='intl'&&!v)||(k==='injName'&&!p.inj))continue;
+ if(k==='a'){o.a=A.map(x=>v[x]);continue}if(k==='st'&&!v.apps&&!v.g&&!v.as&&!v.rt)continue;o[k]=v}return o}
+function unpackP(o){if(Array.isArray(o.a)){const a={};A.forEach((x,i)=>a[x]=o.a[i]);o.a=a}for(const k in PDEF)if(!(k in o))o[k]=PDEF[k];if(!o.st)o.st={apps:0,g:0,as:0,rt:0};return o}
+const packF=f=>{for(const k in f)if(!FK.includes(k))return f;return FK.map(k=>f[k])};
+const unpackF=f=>Array.isArray(f)?{d:f[0],r:f[1],h:f[2],a:f[3],hg:f[4],ag:f[5]}:f;
+function packS(){const {_sq,_sqv,...rest}=G.S;return {...rest,pk:1,players:rest.players.map(packP),leagues:rest.leagues.map(l=>({...l,fixtures:l.fixtures.map(packF)}))}}
+function unpackS(S){if(S.pk){S.players=S.players.map(unpackP);for(const l of S.leagues)l.fixtures=l.fixtures.map(unpackF);delete S.pk}return migrate(S)}
+// eldri vistanir: lægri laun á Íslandi (launin voru um tvöfalt of há miðað við tekjur íslenskra félaga)
+function migrate(S){if(!S.wfix){S.wfix=1;for(const p of S.players){const c=p.c>=0?S.clubs[p.c]:null;if(c&&c.country==='isl')p.wage=Math.max(50,Math.round(p.wage*.6/50)*50)}
+ for(const l of S.leagues)if(l.country==='isl')l.wf=(l.wf||1)*.6;for(const c of S.clubs)if(c.country==='isl'){c.wbud=Math.round(c.wbud*.66/100)*100}}return S}
+G.packSave=()=>JSON.stringify({S:packS(),pid,rng:G.rngState()});
+G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{localStorage.setItem(KEY,G.packSave())}catch(e){console.warn('save failed',e);if(!G._saveWarned&&G.toast){G._saveWarned=true;G.toast(G.t('Could not save in this browser (storage full). Use Saves to keep a copy.'))}}};
+G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();return true}catch(e){console.warn('load failed',e);return false}};
+G.saveData=()=>G.packSave();
+G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();return true};
 G.clearSave=()=>{try{localStorage.removeItem(KEY)}catch{}};
 G.nextPid=()=>pid++;
 })(globalThis.G=globalThis.G||{});

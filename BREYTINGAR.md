@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.31 – Leikkerfi, vistun og laun
+- **Leikkerfin eru jafnari.** Prófað með tveimur eins hópum, 60 leikir fyrir hvert kerfi: 4-3-3 skapaði helmingi færri skot en önnur kerfi og 5-3-2 nánast engin. Miðjumenn í 4-3-3 eru nú framar og kantmennirnir nær, og vængbakverðir í þriggja hafsenta kerfum sækja upp kantinn. Öll kerfin skapa nú svipað mörg færi (5-3-2 er enn aðeins varnarsinnaðra, eins og það á að vera).
+- **Vistunin er um 40% minni** (um 1,8 MB í stað 3 MB). Eldri vistanir hlaðast inn eins og áður. Ef vafrinn nær samt ekki að vista birtist viðvörun.
+- **Lægri laun á Íslandi** (um 40% lægri). Meðalleikmaður í Bestu deildinni fær nú um 840 evrur á viku í stað 1.400. Laun í eldri vistunum lækka líka sjálfkrafa.
+- **Svigrúm í launum og kaupum:** launaþakið er alltaf aðeins yfir núverandi launum (meira ef félagið stendur vel), og stjórnin endurskoðar fjárhagsáætlunina mánaðarlega. Félög sem eiga mikið fé fá stærra kaupfé.
+- Lagfærð villa í sniði fjárhæða: 170 milljónir birtust sem „17 m.“ og 100 milljónir sem „1 m.“. Milljarðar sjást nú sem „ma.“.
+
 ## 2.30 – Yfirferð eftir nokkur heil tímabil
 Leikurinn var spilaður í gegn í mörg tímabil (England og Ísland, óvirkur og virkur þjálfari, í tölvu og síma) og eftirfarandi lagað:
 - Liðsandinn fór í spíral: töp drógu liðsandann niður sem leiddi til fleiri tapa (og öfugt). Nú leitar hann aftur í eðlilegt horf og hefur minni áhrif, svo sterkt lið hrynur ekki niður töfluna.

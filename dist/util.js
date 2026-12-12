@@ -36,7 +36,9 @@ G.currency='EUR';
 G.money=(eur,short=true)=>{
  const [r,sym]=G.fx[G.currency]||G.fx.EUR,v=eur*r,a=Math.abs(v),sign=v<0?'−':'';
  let s;
- if(short&&a>=1e6)s=(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2).replace(/\.?0+$/,'')+(G.lang==='is'?' m.':'M');
+ const trim=x=>x.includes('.')?x.replace(/0+$/,'').replace(/\.$/,''):x;
+ if(short&&a>=1e9)s=trim((a/1e9).toFixed(2))+(G.lang==='is'?' ma.':'B');
+ else if(short&&a>=1e6)s=trim((a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2))+(G.lang==='is'?' m.':'M');
  else if(short&&a>=1e4)s=Math.round(a/1e3)+(G.lang==='is'?' þ.':'K');
  else s=Math.round(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?'.':',');
  return G.currency==='ISK'?sign+s+' '+sym:sign+sym+s

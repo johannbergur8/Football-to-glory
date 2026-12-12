@@ -251,6 +251,7 @@ G.dict={
 "This would take you over your wage budget ({wb}/week).": "Þetta færi yfir launasjóðinn þinn ({wb}/viku).",
 "Ticket sales": "Miðasala",
 "Running costs": "Rekstrarkostnaður",
+"Could not save in this browser (storage full). Use Saves to keep a copy.": "Ekki tókst að vista í vafranum (geymslan er full). Notaðu Vistanir til að geyma afrit.",
 "Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick \"Assistant picks the team\" under Tactics.": "Aðstoðarþjálfarinn telur að sterkara lið sé í boði (+{n} stig). Ýttu á Besta liðið eða hakaðu við „Aðstoðarþjálfari velur liðið“ undir Leikkerfi.",
 "Assistant picks the team": "Aðstoðarþjálfari velur liðið",
 "The assistant picks the best available team before every match.": "Aðstoðarþjálfarinn velur besta mögulega liðið fyrir hvern leik.",

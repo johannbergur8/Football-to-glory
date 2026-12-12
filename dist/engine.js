@@ -343,8 +343,10 @@ class Match{
     if(mk){const gx=ownG,gy=PH/2,L=dist(mk.x,mk.y,gx,gy)||1;tx=mk.x+(gx-mk.x)/L*1.8;ty=mk.y+(gy-mk.y)/L*1.8}
    }
    // hlaup inn fyrir
-   if(poss&&own&&own!==o&&(G.POS_GROUP[o.pos]==='FW'||o.pos==='AM'||(o.pos==='ML'||o.pos==='MR')&&this.style[t]>=0)){
-    if(!o.run&&this.nx(own)>40&&R()<.03){const line=offLine[t];o.run={x:t?PW-Math.min(PW-6,line+G.rf(3,10)):Math.min(PW-6,line+G.rf(3,10)),y:G.clamp(o.y+G.rf(-10,10),8,PH-8),until:this.t+G.rf(2.5,5)}}
+   // vængbakverðir í þriggja hafsenta kerfi sækja upp kantinn eins og kantmenn
+   const wb=(o.pos==='DL'||o.pos==='DR')&&(this._wb??=[0,1].map(k=>this.team(k).filter(z=>z.pos==='DC').length>=3))[t];
+   if(poss&&own&&own!==o&&(G.POS_GROUP[o.pos]==='FW'||o.pos==='AM'||(o.pos==='ML'||o.pos==='MR'||wb)&&this.style[t]>=0)){
+    if(!o.run&&this.nx(own)>40&&R()<(wb?.02:.03)){const line=offLine[t],wide=o.pos==='ML'||o.pos==='MR'||wb;o.run={x:t?PW-Math.min(PW-6,line+G.rf(3,10)):Math.min(PW-6,line+G.rf(3,10)),y:wide?(o.by<.5?G.rf(4,12):PH-G.rf(4,12)):G.clamp(o.y+G.rf(-10,10),8,PH-8),until:this.t+G.rf(2.5,5)}}
     if(o.run){if(this.t>o.run.until)o.run=null;else{tx=o.run.x;ty=o.run.y}}
    }else o.run=null;
    if(o===own){if(o.drib){tx=o.drib.x;ty=o.drib.y}else{tx=o.x+d*.5;ty=o.y}}

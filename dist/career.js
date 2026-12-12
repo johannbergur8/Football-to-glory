@@ -87,8 +87,8 @@ function monthly(){
   delta+=G.gauss(0,.4);
   if(Math.abs(delta)>=.5)nudge(p,Math.round(delta))
  }
- // stjórnin metur stöðuna
- const c=me();if(c)G.boardReview(false)
+ // stjórnin metur stöðuna og endurskoðar fjárhagsáætlun (lækkar aldrei launaþakið niður fyrir núverandi laun)
+ const c=me();if(c){G.boardReview(false);const w=c.wbud,tb=c.tbud;G.setBudgets(c);c.wbud=Math.max(c.wbud,Math.min(w,G.clubWages(c.id)*1.05));}
 }
 function nudge(p,steps){
  const w=G.WEIGHTS[G.POS_GROUP[p.pos]],keys=Object.keys(w).sort((a,b)=>w[b]-w[a]);
