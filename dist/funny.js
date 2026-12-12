@@ -93,7 +93,7 @@ const is=()=>G.lang==='is';
 // Hver leikur fær 0–2 fyndin atvik, fast ákveðin út frá leiknum
 G.funnyPlan=(f,m)=>{
  const s=S(),r=rng((s.seed0||1)^Math.imul(f.day+3,2246822519)^Math.imul(f.h+1,3266489917)^Math.imul(f.a+5,668265263));
- const n=r()<.5?(r()<.3?2:1):0,out=[],used=new Set();
+ const n=r()<.2?(r()<.1?2:1):0,out=[],used=new Set();
  for(let i=0;i<n;i++){
   let k;do k=Math.floor(r()*MOMENTS.length);while(used.has(k));used.add(k);
   const t=r()<.5?0:1,club=s.clubs[t?f.a:f.h],opp=s.clubs[t?f.h:f.a];
