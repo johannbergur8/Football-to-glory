@@ -284,7 +284,7 @@ G.funnyPodcast=()=>{
  const lg=G.leagueOf?G.leagueOf(me):null,ids=lg?lg.clubs:[me.id],c=G.rand()<.4?me:s.clubs[ids[Math.floor(G.rand()*ids.length)]];
  const it=G.pickFresh('pod',G.MORE.pod),mgr=s.manager&&s.manager.name||(is()?'Þjálfarinn':'The manager');
  G.media({kind:'news',pic:'press',outlet:'Sparkvarpið',author:'Bjössi Blástur',role:is()?'hlaðvarpsstjórnandi, alltaf í stuði':'podcast host, permanently excited',
-  title:(is()?'Úr hlaðvarpinu':'From the podcast')+(G.rand()<.5?(is()?' · gestur: ':' · guest: ')+['Beta Bolti','Raggi Rassgat','Lalli Lúður','Gummi Gólf','Nonni Nöldur','Halli Hælspyrna'][Math.floor(G.rand()*6)]:''),body:fill(L(it),{club:c.name,mgr})});
+  title:(is()?'Úr hlaðvarpinu':'From the podcast')+(G.rand()<.5?(is()?' · gestur: ':' · guest: ')+(L=>L[Math.floor(G.rand()*L.length)])(['Beta Bolti','Raggi Rassgat','Lalli Lúður','Gummi Gólf','Nonni Nöldur','Halli Hælspyrna','Tóti Tittlingur','Lalli Lygari','Lulli Leiðinlegi','Palli Píka','Siggi Skíthæll','Kiddi Kúkur','Bjarni Bjáni']):''),body:fill(L(it),{club:c.name,mgr})});
 };
 G.FUNNY={MOMENTS,NEWS,JOKES};
 })(globalThis.G);

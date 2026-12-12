@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.24 – Enn dónalegri nöfn
+- Nýir sérfræðingar: Tóti Tittlingur, Lalli Lygari, Lulli Leiðinlegi, Palli Píka, Siggi Skíthæll, Dóri Drulla, Fúsi Fýla, Kiddi Kúkur, Bjarni Bjáni, Óskar Óþolandi og Svenni Sveittur.
+- Nýir slúðurpennar: Maggi Mykja, Gussi Gubb, Nonni Nærbuxur og Haddi Hrotur.
+
 ## 2.23 – Fleiri skemmtileg nöfn
 - 14 nýir sérfræðingar (t.d. Siggi Sófi, Kalli Klúður, Nonni Nöldur, Óli Offside, Tóti Taktík, Beta Bolti) og 8 nýir slúðurpennar (t.d. Gunni Gróa, Lóa Leki, Krummi Kjaftur).
 - Gestir mæta stundum í hlaðvarpið hjá Bjössa Blæstri.

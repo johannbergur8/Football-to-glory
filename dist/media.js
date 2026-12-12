@@ -30,9 +30,20 @@ const PUNDITS=[
  {n:'Óli Offside',role:{en:'retired linesman, still raises his arm',is:'fyrrverandi línuvörður, lyftir enn hendinni'},mood:'grumpy'},
  {n:'Jonni Jaxl',role:{en:'played 400 games on gravel',is:'spilaði 400 leiki á möl'},mood:'explayer'},
  {n:'Gugga Greining',role:{en:'xG enthusiast with three laptops',is:'xG-sérfræðingur með þrjár fartölvur'},mood:'tactical'},
- {n:'Raggi Rassgat',role:{en:'pub pundit, very confident',is:'barsérfræðingur, mjög öruggur með sig'},mood:'hype'}
+ {n:'Raggi Rassgat',role:{en:'pub pundit, very confident',is:'barsérfræðingur, mjög öruggur með sig'},mood:'hype'},
+ {n:'Tóti Tittlingur',role:{en:'smallest striker in history, biggest mouth',is:'minnsti framherji sögunnar, stærsti kjafturinn'},mood:'explayer'},
+ {n:'Lalli Lygari',role:{en:'claims he once turned down Real Madrid',is:'segist hafa hafnað Real Madrid'},mood:'hype'},
+ {n:'Lulli Leiðinlegi',role:{en:'reads out pass-completion stats for an hour',is:'les upp sendingahlutfall í klukkutíma'},mood:'tactical'},
+ {n:'Palli Píka',role:{en:'cries at every final whistle',is:'grætur við hvert lokaflaut'},mood:'hype'},
+ {n:'Siggi Skíthæll',role:{en:'has never said anything nice',is:'hefur aldrei sagt neitt fallegt'},mood:'grumpy'},
+ {n:'Dóri Drulla',role:{en:'played every game in the mud',is:'spilaði alla leiki í drullu'},mood:'explayer'},
+ {n:'Fúsi Fýla',role:{en:'sulks for a week after every loss',is:'fer í fýlu í viku eftir hvert tap'},mood:'grumpy'},
+ {n:'Kiddi Kúkur',role:{en:'ex-goalkeeper, famous for one huge howler',is:'fyrrverandi markvörður, frægur fyrir eitt risaklúður'},mood:'explayer'},
+ {n:'Bjarni Bjáni',role:{en:'gets the score wrong live on air',is:'fer rangt með úrslitin í beinni'},mood:'hype'},
+ {n:'Óskar Óþolandi',role:{en:'says he predicted everything afterwards',is:'segist alltaf hafa spáð þessu, eftir á'},mood:'tactical'},
+ {n:'Svenni Sveittur',role:{en:'sweats through his shirt in every broadcast',is:'svitnar í gegnum skyrtuna í hverri útsendingu'},mood:'hype'}
 ];
-const JOKERS=['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta','Sigga Sögusmetta','Palli Pískur','Hulda Heimildarmaður','Gunni Gróa','Rúna Rugl','Krummi Kjaftur','Lóa Leki','Steini Sögusögn'];
+const JOKERS=['Bensi Bulla','Dísa Djók','Tóti Tvisvar','Magga Mýta','Sigga Sögusmetta','Palli Pískur','Hulda Heimildarmaður','Gunni Gróa','Rúna Rugl','Krummi Kjaftur','Lóa Leki','Steini Sögusögn','Lalli Lygari','Maggi Mykja','Gussi Gubb','Nonni Nærbuxur','Haddi Hrotur'];
 G.JOKERS=JOKERS;
 
 const T={
