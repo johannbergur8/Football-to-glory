@@ -36,8 +36,8 @@ G.prematch=()=>{
  const H=s.clubs[f.h],A=s.clubs[f.a],mine=s.clubs[s.user],opp=f.h===s.user?A:H;
  G.prepareOpponent(opp);if(!G.validLineup(mine))G.fillLineup(mine);
  const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return `<tr><td><span class="pos ${G.POS_GROUP[G.FORMATIONS[c.formation][i][0]]}">${G.FORMATIONS[c.formation][i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.FORMATIONS[c.formation][i][0])}</td></tr>`}).join('');
- const lg=G.leagueOf(mine),rows=G.standings(lg),pos=id=>rows.findIndex(r=>r.id===id)+1;
- return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${esc(lg.name)}</div>
+ const lg=G.leagueOf(mine),pos=id=>{const l=G.leagueOf(s.clubs[id]);return l?G.standings(l).findIndex(r=>r.id===id)+1:''};
+ return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}</div>
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
  <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation}</h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation}</h3><table>${list(A)}</table></div></div>
  <div class="row"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div></div>`
@@ -242,8 +242,8 @@ function draw3d(c,cv,list,own,ball,focus){
 function m_idx(o){return live.m.p.indexOf(o)}
 function m_num(o){return live.m.p.filter(z=>z.t===o.t).indexOf(o)%11+1}
 function hud(){
- const m=live.m,st=m.st,tot=st[0].poss+st[1].poss||1,pos=Math.round(st[0].poss/tot*100);
- const F=live.fr[Math.floor(live.pos)]||live.fr[0];
+ const m=live.m,F=live.fr[Math.floor(live.pos)]||live.fr[0];
+ const st=(F&&F.st&&!(m.over&&live.pos>=live.fr.length-1.01))?F.st:m.st,tot=st[0].poss+st[1].poss||1,pos=Math.round(st[0].poss/tot*100);
  $('#lScore').textContent=F.sc.join(' – ');$('#lClock').textContent=clockText(F);
  const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);$('#lgA').textContent=ev.filter(e=>e.t===0).map(e=>e.min+'′').join(' ');$('#lgB').textContent=ev.filter(e=>e.t===1).map(e=>e.min+'′').join(' ');
  const kA=live.kits[0].main,kB=live.kits[1].main,vis=c=>cdist(c,'#ffffff')<12000?'#94a3b8':c;
@@ -254,7 +254,8 @@ function hud(){
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n);m.p.forEach((o,i)=>{P[i*2]=o.x;P[i*2+1]=o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
- live.fr.push({t:m.t,h:m.half,n,P,f,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score]});
+ if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
+ live.fr.push({t:m.t,h:m.half,n,P,f,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}
 function simStep(){if(live.m.over)return false;live.m.step();record();return true}
 function simTo(k){while(live.fr.length-1<k&&simStep()){}}

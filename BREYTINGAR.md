@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.22 – Bikarar, Evrópa, lán og fýlupúkar
+- Bikarkeppni í hverju landi (FA Cup, Copa del Rey, DFB-Pokal, Coupe de France, Coppa Italia, NM, Svenska Cupen, Pokalturneringen, Mjólkurbikarinn). Útsláttur, neðri deildar lið fær heimaleik, vítaspyrnukeppni ef jafnt.
+- Meistaradeild Evrópu, Evrópudeildin og Sambandsdeildin fyrir efstu liðin í hverju landi, með verðlaunafé. Ný keppni hefst í september ár hvert.
+- Nýr flipi: Bikarar. Bikarleikir birtast líka í Leikjum og sem næsti leikur.
+- Lán: lána út leikmenn út tímabilið eða fá leikmenn að láni (lánsgjald og hlutfall launa).
+- „Ekki til sölu“: leikmaðurinn getur orðið glaður, verið alveg sama eða brjálast, og skáldaðir leikmenn geta farið að ljúga upp á þig í blöðunum. Þú getur rætt við hann, sektað hann eða sett hann á sölulista.
+- Færri tilboð í leikmennina þína (um 2–5 á ári og í mesta lagi eitt á viku).
+- Sendingafjöldi kominn niður í um 500 á lið án þess að mörkum fækki.
+- Tölfræðin til hliðar sýnir aðeins það sem búið er að spila.
+- Réttar gluggadagsetningar 2026 fyrir Svíþjóð, Danmörku og stóru deildirnar (lokað 1. september).
+
 ## 2.21 – Makar, rígur og furðuleg félagaskipti
 - Nýtt slúður um maka og tengdafólk leikmanna (alltaf ónafngreindra), t.d. eiginkonan sem er reið út í þjálfarann fyrir að láta liðið gista á hóteli fyrir leiki.
 - Rígur milli félaga á netinu, fyndin markaðsmál og furðuleg félagaskipti.
@@ -166,7 +177,6 @@ England (3 deildir), Spánn, Þýskaland, Frakkland, Ítalía, Noregur, Svíþj�
 - Vistun: localStorage lykill `vs2save` (gamlar v1-vistanir eru ekki fluttar yfir).
 
 ## Ekki komið enn
-- Lán á leikmönnum, Evrópukeppnir og bikarkeppnir.
-- Dagsetningar sumra glugga á Norðurlöndum eru nálgun.
-- Sendingafjöldi er enn aðeins hár (~630 á lið).
-- Tölfræðin til hliðar getur sýnt skot nokkrum sekúndum áður en atvikið er spilað.
+- Evrópukeppnir og bikarar eru útsláttur með einum leik (engir riðlar eða tveggja leikja einvígi).
+- Gluggadagsetningar í Noregi eru enn nálgun.
+- Tölvulið lána ekki leikmenn sín á milli.

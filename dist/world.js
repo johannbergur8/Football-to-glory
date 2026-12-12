@@ -214,6 +214,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G.autoLineup(me);
  G.boardSetup(me);
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:me.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(me.target),tb:G.money(me.tbud),wb:G.money(me.wbud)})});
+ if(G.cupsInit&&!preview)G.cupsInit();
  if(!preview)G.save();return S
 };
 // Lítill heimur fyrir Vinadeild: aðeins ein deild (sama aðferð og í venjulegum leik)

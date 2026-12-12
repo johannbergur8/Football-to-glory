@@ -60,7 +60,7 @@ class Match{
   const tm=this.team(t),k=takers[0]||tm[tm.length-1];k.x=PW/2-this.dirOf(t)*.5;k.y=PH/2;
   this.giveBall(k,.6)
  }
- giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*.75;o.touches++;o.drib=null}
+ giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*1.0;o.touches++;o.drib=null}
  owner(){return this.ball.owner>=0&&this.ball.state!=="dead"?this.p[this.ball.owner]:null}
  opp(t){return this.team(1-t)}
  nearestOpp(o,x=o.x,y=o.y){let best=null,d=1e9;for(const q of this.opp(o.t)){const k=dist(q.x,q.y,x,y);if(k<d){d=k;best=q}}return [best,d]}
@@ -358,7 +358,7 @@ class Match{
    const want=dd>8?max:dd>1.5?max*.65:dd*1.2,vx=dd>.05?dx/dd*want:0,vy=dd>.05?dy/dd*want:0;
    o.vx+=(vx-o.vx)*Math.min(1,DT*3.2);o.vy+=(vy-o.vy)*Math.min(1,DT*3.2);
    if(o===own&&!(o.beat>this.t)){ // varnarmaður fyrir framan stöðvar framgang
-    for(const q of this.opp(t)){const rx=(q.x-o.x)*d,ry=q.y-o.y;if(rx>0&&rx<1.8&&Math.abs(ry)<1.4){if(o.vx*d>.4)o.vx=.4*d;o.dec=Math.min(o.dec,1.8);break}}
+    for(const q of this.opp(t)){const rx=(q.x-o.x)*d,ry=q.y-o.y;if(rx>0&&rx<1.8&&Math.abs(ry)<1.4){if(o.vx*d>.4)o.vx=.4*d;o.dec=Math.min(o.dec,2.8);break}}
    }
    o.x=G.clamp(o.x+o.vx*DT,-1,PW+1);o.y=G.clamp(o.y+o.vy*DT,-1,PH+1);
    if(o===own&&o.drib&&dist(o.x,o.y,o.drib.x,o.drib.y)<1)o.drib=null;

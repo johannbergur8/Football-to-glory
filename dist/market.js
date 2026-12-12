@@ -143,15 +143,16 @@ function aiBidsForUser(){
  const s=S(),me=s.clubs[s.user];
  if(!G.userWindow())return;
  const mine=G.squad(s.user);
+ if(s.lastInBid!=null&&s.day-s.lastInBid<6)return; // í mesta lagi um eitt tilboð á viku
  for(const p of mine){
-  const v=G.value(p),interestRate=(p.listed?.03:.0013)*(G.caOf(p)>me.str?1.6:1);
+  const v=G.value(p),interestRate=(p.listed?.025:.0009)*(G.caOf(p)>me.str?1.6:1)*(p.nfs?.15:1);
   if(G.rand()>interestRate)continue;
-  if(s.bids.some(b=>b.pid===p.id&&b.dir==='in'&&['pending','countered'].includes(b.status)))continue;
+  if(p.loan||s.bids.some(b=>b.pid===p.id&&b.dir==='in'&&['pending','countered'].includes(b.status)))continue;
   const buyers=s.clubs.filter(c=>c.id!==s.user&&c.tbud>=v*.7&&c.rep>=me.rep-12&&c.str<=G.caOf(p)+6);
   if(!buyers.length)continue;
   const buyer=G.pick(buyers),fee=Math.round(Math.min(buyer.tbud,v*G.rf(.72,1.12))/1e4)*1e4;
   const b={id:G.uid(),pid:p.id,buyer:buyer.id,seller:s.user,fee,max:Math.round(Math.min(buyer.tbud,v*G.rf(1.05,1.45))/1e4)*1e4,status:'pending',day:s.day,due:s.day+5,dir:'in'};
-  s.bids.push(b);
+  s.bids.push(b);s.lastInBid=s.day;p.suitor=buyer.id;p.suitorDay=s.day;
   G.inbox({type:'offer',bid:b.id,title:G.t('{club} make an offer for {player}',{club:buyer.name,player:p.n}),body:G.t('They offer {fee}. His market value is {value}.',{fee:G.money(fee),value:G.money(v)}),action:'incoming'})
  }
 }
@@ -160,7 +161,7 @@ G.answerIncoming=(bidId,answer,ask)=>{
  const p=s.players.find(x=>x.id===b.pid),buyer=s.clubs[b.buyer];
  if(!p||p.c!==s.user){b.status='withdrawn';return {ok:false,msg:'This offer is no longer open.'}}
  if(!G.windowAt(s.clubs[s.user].country,s.day))return {ok:false,msg:'The transfer window is closed.'};
- if(answer==='reject'){b.status='rejected';p.morale=Math.max(0,p.morale-(G.interest(p,buyer)>.7?12:3));return {ok:true,msg:G.t('You rejected the offer from {club}.',{club:buyer.name})}}
+ if(answer==='reject'){b.status='rejected';const keen=G.interest(p,buyer)>.7;p.morale=Math.max(0,p.morale-(keen?8:3));if(keen&&G.playerReaction&&G.rand()<.6)G.playerReaction(p,'reject');return {ok:true,msg:G.t('You rejected the offer from {club}.',{club:buyer.name})}}
  if(answer==='counter'){
   b.log=b.log||[];b.rounds=(b.rounds||0)+1;const you=G.t('You asked for {fee}.',{fee:G.money(ask)});
   if(ask<=b.max){b.fee=ask;b.status='agreed';b.log.push({you,him:G.t('{club}: "Agreed."',{club:buyer.name})})}
@@ -190,7 +191,7 @@ function aiTransfers(){
    let best=null,bv=-1e9;
    for(let k=0;k<400;k++){
     const p=pool[Math.floor(G.rand()*pool.length)];
-    if(p.c===buyer.id||p.c===s.user||G.POS_GROUP[p.pos]!==need[0]||p.age>31)continue;
+    if(p.loan||p.c===buyer.id||p.c===s.user||G.POS_GROUP[p.pos]!==need[0]||p.age>31)continue;
     const ca=G.caOf(p);if(ca<need[1]-1||ca>need[1]+10)continue;
     const fee=p.c<0?0:G.asking(p,buyer)*.85;if(fee>buyer.tbud)continue;
     if(p.c>=0&&(G.notForSale(p,buyer)||G.interest(p,buyer)<.35))continue;
@@ -205,7 +206,7 @@ function aiTransfers(){
 G.expireContracts=()=>{
  const s=S();
  for(const p of s.players){
-  if(p.c<0||p.ce>s.day)continue;
+  if(p.c<0||p.loan||p.ce>s.day)continue;
   if(p.c===s.user){G.inbox({type:'news',title:G.t('{player} has left the club',{player:p.n}),body:G.t('His contract expired.')});p.c=-1;p.wage=0;G.touch();continue}
   const keep=G.squadRank(p)<=18&&p.age<34&&G.rand()<.75;
   if(keep)G.setContract(p,G.ri(1,3),G.fairWage(p,s.clubs[p.c].rep));else{p.c=-1;p.wage=0;G.touch()}

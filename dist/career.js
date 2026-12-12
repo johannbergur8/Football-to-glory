@@ -7,7 +7,9 @@ const me=()=>S().user>=0?S().clubs[S().user]:null;
 // ---- Leikir notandans ----
 G.userFixture=(fromDay=S().day)=>{
  const s=S();if(s.user<0)return null;const lg=G.leagueOf(me());
- return lg.fixtures.find(f=>f.hg===null&&(f.h===s.user||f.a===s.user)&&f.d>=fromDay)||null
+ let f=lg.fixtures.find(f=>f.hg===null&&(f.h===s.user||f.a===s.user)&&f.d>=fromDay)||null;
+ if(G.cupFixtures)for(const t of G.cupFixtures(s.user,fromDay))if(!f||t.d<f.d)f=t;
+ return f
 };
 G.todayUserFixture=()=>{const f=G.userFixture();return f&&f.d===S().day?f:null};
 
@@ -22,6 +24,7 @@ function simulateDay(){
    for(const id of [f.h,f.a])G.matchIncome(s.clubs[id],id===f.h)
   }
  }
+ if(G.cupsDay)G.cupsDay(day)
 }
 G.matchIncome=(club,home)=>{
  if(!home)return 0;const eco=G.tierEconomy(club.country,club.tier),lg=G.leagueOf(club);
@@ -118,6 +121,7 @@ function promotions(country){
   for(const id of lg.clubs){const club=s.clubs[id];club.str=Math.round(G.clubStrength(id));club.rep=G.clamp(Math.round(club.rep*.85+(club.str-30)*1.4*.15),3,99)}
   G.calibrateWages(lg);G.makeFixtures(lg,startYear)
  }
+ if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);
  for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];G.setBudgets(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}
  for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c)))p.st={apps:0,g:0,as:0,rt:0}
 }
@@ -199,6 +203,7 @@ G.acceptJob=offerId=>{
 // ---- Dagatal: einn dagur áfram ----
 G.dayTick=()=>{
  const s=S();
+ if(!s.cups&&!s.net&&G.cupsInit)G.cupsInit();
  simulateDay();
  s.day++;
  const [y,mo,d]=G.ymd(s.day),wd=G.weekday(s.day);
@@ -209,6 +214,7 @@ G.dayTick=()=>{
  if(mo===7&&d===1){for(const p of s.players)p.age++;G.expireContracts();G.refillSquads()}
  if(mo===1&&d===2){G.expireContracts();G.refillSquads()} // samningar sem renna út um áramót (Norðurlönd)
  if(mo===3&&d===15)youthIntake();
+ if(mo===8&&d===1&&G.cupsEuroSeason)G.cupsEuroSeason();
  // gluggar opnast og lokast
  if(s.user>=0){const c=me().country,w=G.windowAt(c,s.day),wy=G.windowAt(c,s.day-1);
   if(w&&!wy)G.inbox({type:'window',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
@@ -218,7 +224,7 @@ G.dayTick=()=>{
  // tímabil búin
  for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>lg.fixtures[lg.fixtures.length-1].d)seasonRollover(lg)}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);
- G.marketDay();
+ G.marketDay();if(G.squadRelDay)G.squadRelDay();if(G.loansDay)G.loansDay();
  if(wd===3)vacancies();
  if(s.manager.offers)s.manager.offers=s.manager.offers.filter(o=>o.until>=s.day);
  if(s.news.length>80)s.news.length=80
@@ -270,7 +276,7 @@ G.injName=p=>p.injName?(G.lang==='is'?p.injName.is:p.injName.en):'';
 
 G.finishUserMatch=(f,m)=>{
  const s=S(),lg=G.leagueOf(me()),[hg,ag]=m.score;
- G.applyResult(lg,f,hg,ag);
+ if(f.cup){G.cupResult(f,hg,ag);G.cupAfterUser()}else G.applyResult(lg,f,hg,ag);
  const uT=f.h===s.user?0:1,res=uT===0?hg-ag:ag-hg;
  // tölfræði leikmanna
  for(const o of m.p){

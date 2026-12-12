@@ -31,7 +31,7 @@ function frame(){
   const A=G.NET&&G.NET.active,mm=A&&(A.members||[]).find(m=>m.uid===G.NET.me);$('#continue').hidden=!(A&&s.user>=0&&A.L.status!=='done');$('#continue').textContent=mm&&mm.ready===A.L.round?t('Ready ✓'):t('Ready →');return
  }
  $('#continue').hidden=false;
- const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
+ const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
  $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
@@ -46,7 +46,7 @@ G.render=()=>{
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
  if(UI.view==='saves'){main.innerHTML=G.savesView();return}
- const fn={home,squad,tactics,fixtures,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch}[v]||home;
+ const fn={home,squad,tactics,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
 };
@@ -59,7 +59,7 @@ function home(){
  const f=G.userFixture();
  const next=f&&c?`<div class="card"><div class="k">${t('Next match')} · ${G.fmtDate(f.d,{weekday:'long',day:'numeric',month:'long'})}</div>
   <div class="row sp"><div class="row">${G.crest(s.clubs[f.h],40)}<b>${esc(s.clubs[f.h].name)}</b></div><span class="hd mut">${t('vs')}</span><div class="row"><b>${esc(s.clubs[f.a].name)}</b>${G.crest(s.clubs[f.a],40)}</div></div>
-  <div class="small mut">${f.h===s.user?t('Home'):t('Away')} · ${esc(G.leagueOf(c).name)} · ${t('Round')} ${f.r}</div></div>`:'';
+  <div class="small mut">${f.h===s.user?t('Home'):t('Away')} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(G.leagueOf(c).name)+' · '+t('Round')+' '+f.r}</div></div>`:'';
  const lg=c?G.leagueOf(c):null,rows=lg?G.standings(lg):[],i=rows.findIndex(r=>r.id===s.user);
  const mini=lg?`<div class="card"><div class="row sp"><h3>${esc(lg.name)}</h3><button class="ghost small" data-act="nav:league">${t('Full table')}</button></div><table>${rows.slice(Math.max(0,i-3),Math.max(0,i-3)+7).map((r)=>`<tr class="${r.id===s.user?'me':''}"><td class="n">${rows.indexOf(r)+1}</td><td>${esc(s.clubs[r.id].name)}</td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table></div>`:'';
  const med=(s.media||[]).slice(0,4).map(mediaCard).join('');
@@ -73,6 +73,7 @@ function msgView(m){
  const s=S();let act='';
  if(m.action==='incoming'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='pending')act=`<div class="row"><button class="pri" data-act="in:${b.id}:accept">${t('Accept')} ${G.money(b.fee)}</button><button data-act="in:${b.id}:counter">${t('Ask for more')}</button><button class="dang" data-act="in:${b.id}:reject">${t('Reject')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
  if(m.action==='gossip'){const g=s.gossipOpen;if(g&&g.id===m.gossip)act=`<div class="row"><button data-act="goss:${g.id}:ban">${t('Disciplinary ban')}</button><button data-act="goss:${g.id}:fine">${t('Fine him')}</button><button data-act="goss:${g.id}:talk">${t('Let it slide')}</button><button data-act="goss:${g.id}:defend">${t('Defend him in public')}</button></div>`}
+ if(m.action==='rant'){const p=player(m.pid);if(p&&p.c===s.user&&p.rantDone!==s.day)act=`<div class="row"><button class="pri" data-act="rant:${p.id}:talk">${t('Talk to him')}</button><button data-act="rant:${p.id}:fine">${t('Fine him')}</button><button data-act="rant:${p.id}:list">${t('Put him on the transfer list')}</button></div>`}
  if(m.action==='bribe'){const b=s.bribe;if(b&&b.id===m.bribe&&b.status==='offer')act=`<div class="row"><button data-act="bribe:${b.id}:accept">${t('Take the money')}</button><button class="pri" data-act="bribe:${b.id}:decline">${t('Decline politely')}</button><button data-act="bribe:${b.id}:report">${t('Report it to the board')}</button></div><div class="small mut">${t('Your choice can have consequences.')}</div>`}
  if(m.action==='counter'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='countered')act=`<div class="row"><button class="pri" data-act="counterok:${b.id}">${t('Offer')} ${G.money(b.counter)}</button><button data-act="rebid:${b.id}">${t('Negotiate')}</button><button data-act="player:${b.pid}">${t('View player')}</button></div>`}
  if(m.action==='talks'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='accepted')act=`<button class="pri" data-act="talks:${b.pid}">${t('Agree personal terms')}</button>`}
@@ -123,12 +124,15 @@ G.openPlayer=id=>{
  const attrs=G.ATTRS.filter(k=>k!=='gk'||p.pos==='GK').map(k=>`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:${p.a[k]*5}%;background:${p.a[k]>=15?'var(--acc)':p.a[k]<8?'var(--red)':'var(--amb)'}"></i></div><b class="n">${p.a[k]}</b></div>`).join('');
  let actions='';
  const w=me()?G.windowAt(me().country,s.day):null;
- if(mine){actions=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${!p.ban?`<button data-act="discban:${p.id}">${t('Disciplinary ban')}</button>`:''}<button data-act="list:${p.id}">${p.listed?t('Remove from transfer list'):t('Add to transfer list')}</button></div>`}
+ const lt=p.loan?`<div class="banner">${p.c===s.user?t('On loan from {club} until {date}.',{club:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})}):t('On loan at {club} from {from} until {date}.',{club:clubName(p.c),from:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})})}</div>`:'';
+ if(mine&&p.loan){actions=lt}
+ else if(!mine&&p.loan){actions=lt}
+ else if(mine){actions=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${!p.ban?`<button data-act="discban:${p.id}">${t('Disciplinary ban')}</button>`:''}<button data-act="list:${p.id}">${p.listed?t('Remove from transfer list'):t('Add to transfer list')}</button><button data-act="nfs:${p.id}">${p.nfs?t('Allow offers again'):t('Not for sale')}</button><button data-act="loanout:${p.id}" ${w?'':'disabled'}>${t('Loan out')}</button></div>`}
  else if(me()){
   const bid=s.bids.find(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','accepted'].includes(b.status));
   if(p.c<0)actions=`<button class="pri" data-act="talks:${p.id}">${t('Offer contract')}</button>`;
   else if(bid)actions=`<div class="banner ok">${t('Offer status')}: ${t(bid.status)}${bid.status==='accepted'?` · <button class="pri" data-act="talks:${p.id}">${t('Agree personal terms')}</button>`:''}</div>`;
-  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
+  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button><button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
  }
  modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years')} · ${esc(p.natName||t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
  <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${G.caOf(p)}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
@@ -218,8 +222,19 @@ function pickPlayer(pid){
 
 // ---- Leikir og deild ----
 function fixtures(){
- const s=S(),lg=G.leagueOf(me()),list=lg.fixtures.filter(f=>f.h===s.user||f.a===s.user);
- return `<div class="card"><h2>${t('Fixtures')} · ${esc(lg.name)} ${G.seasonLabel(lg.country,lg.season)}</h2><div class="scroll"><table>${list.map(f=>{const home=f.h===s.user,opp=s.clubs[home?f.a:f.h],res=f.hg===null?'':(home?f.hg-f.ag:f.ag-f.hg);return `<tr class="${f.hg===null&&f===G.userFixture()?'me':''}"><td class="small mut">${G.fmtDate(f.d,{weekday:'short',day:'numeric',month:'short'})}</td><td class="small">${home?t('H'):t('A')}</td><td>${G.crest(opp,22)} ${esc(opp.name)}</td><td class="n">${f.hg===null?'':`<b>${f.hg} – ${f.ag}</b> <span class="dot ${res>0?'W':res<0?'L':'D'}"></span>`}</td></tr>`}).join('')}</table></div></div>`
+ const s=S(),lg=G.leagueOf(me()),cupT=(s.cups||[]).flatMap(c=>c.rounds.flatMap(r=>(r.ties||[]).filter(f=>f.h===s.user||f.a===s.user))),list=lg.fixtures.filter(f=>f.h===s.user||f.a===s.user).concat(cupT).sort((a,b)=>a.d-b.d);
+ return `<div class="card"><h2>${t('Fixtures')} · ${esc(lg.name)} ${G.seasonLabel(lg.country,lg.season)}</h2><div class="scroll"><table>${list.map(f=>{const home=f.h===s.user,opp=s.clubs[home?f.a:f.h],res=f.hg===null?'':(home?f.hg-f.ag:f.ag-f.hg);return `<tr class="${f.hg===null&&f===G.userFixture()?'me':''}"><td class="small mut">${G.fmtDate(f.d,{weekday:'short',day:'numeric',month:'short'})}</td><td class="small">${home?t('H'):t('A')}</td><td>${G.crest(opp,22)} ${esc(opp.name)}${f.cup?` <span class="small mut">· ${esc(G.cupName(G.cupOf(f)))}</span>`:''}</td><td class="n">${f.hg===null?'':`<b>${f.hg} – ${f.ag}</b>${f.pen?` <span class="small mut">(${f.pen[0]}–${f.pen[1]} ${t('pens')})</span>`:''} <span class="dot ${f.w!=null?(f.w===s.user?'W':'L'):res>0?'W':res<0?'L':'D'}"></span>`}</td></tr>`}).join('')}</table></div></div>`
+}
+function cups(){
+ const s=S(),list=(s.cups||[]).filter(c=>c.kind==='euro'||c.country===me().country).sort((a,b)=>(b.entrants.includes(s.user)-a.entrants.includes(s.user))||(a.kind==='euro')-(b.kind==='euro'));
+ if(!list.length)return `<div class="card"><h2>${t('Cups')}</h2><p class="mut">${t('No cup competitions right now.')}</p></div>`;
+ return list.map(c=>{const inIt=c.entrants.includes(s.user),out=inIt&&!c.alive.includes(s.user);
+  const head=`<div class="row sp"><h2>${esc(G.cupName(c))}</h2><span class="small ${inIt&&!out?'':'mut'}">${c.done?t('Winner')+': <b>'+esc(s.clubs[c.winner].name)+'</b>':inIt?(out?t('Knocked out'):t('Still in it')):t('Not taking part')}</span></div>`;
+  const rounds=c.rounds.map((r,ri)=>{if(!r.ties)return `<div class="small mut">${esc(G.roundName(c,ri))} · ${G.fmtDate(r.d,{day:'numeric',month:'short'})} · ${t('Not drawn yet')}</div>`;
+   const ties=r.ties.filter(x=>c.kind==='euro'||x.h===s.user||x.a===s.user||(c.size>>ri)<=16);
+   const more=r.ties.length-ties.length;
+   return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
+  return `<div class="card">${head}${rounds}</div>`}).join('');
 }
 function league(){
  const s=S();UI.league=UI.league||(me()?G.leagueOf(me()).id:s.leagues[0].id);
@@ -397,7 +412,11 @@ document.addEventListener('click',e=>{
  if(a==='in'){if(y==='counter'){const b=s.bids.find(z=>z.id===x),p=player(b.pid);openAsk(b.id);return}const r=G.answerIncoming(x,y,0);if(r.msg)toast(r.msg);G.save();G.render();return}
  if(a==='incask'){const r=G.answerIncoming(x,'counter',readMoney('askFee'));G.save();if(r.open){openAsk(x);return}closeModal();if(r.msg)toast(r.msg);G.render();return}
  if(a==='incacc'){const r=G.answerIncoming(x,'accept',0);closeModal();if(r.msg)toast(r.msg);G.save();G.render();return}
- if(a==='list'){const p=player(+x);p.listed=!p.listed;toast(p.listed?t('{player} is now on the transfer list.',{player:p.n}):t('{player} is no longer listed.',{player:p.n}));G.save();G.openPlayer(p.id);return}
+ if(a==='loanout'){const r=G.loanOut(+x);toast(r.msg);G.save();if(r.ok){closeModal();G.render()}else G.openPlayer(+x);return}
+ if(a==='loanin'){const r=G.loanIn(+x);toast(r.msg);G.save();G.openPlayer(+x);return}
+ if(a==='nfs'){const r=G.toggleNotForSale(player(+x));toast(r.msg);G.save();G.openPlayer(+x);return}
+ if(a==='rant'){const r=G.answerRant(+x,y);if(r.msg)toast(r.msg);G.save();G.render();return}
+ if(a==='list'){const p=player(+x);p.listed=!p.listed;if(p.listed)p.nfs=false;toast(p.listed?t('{player} is now on the transfer list.',{player:p.n}):t('{player} is no longer listed.',{player:p.n}));G.save();G.openPlayer(p.id);return}
  if(a==='job'){const r=G.acceptJob(x);toast(r.msg);UI.view='home';UI.msg=null;G.save();G.render();return}
  if(a==='jobno'){s.manager.offers=(s.manager.offers||[]).filter(o=>o.id!==x);toast(t('You declined the offer.'));G.render();return}
  if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
