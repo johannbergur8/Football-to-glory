@@ -2,6 +2,21 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.30 – Yfirferð eftir nokkur heil tímabil
+Leikurinn var spilaður í gegn í mörg tímabil (England og Ísland, óvirkur og virkur þjálfari, í tölvu og síma) og eftirfarandi lagað:
+- Liðsandinn fór í spíral: töp drógu liðsandann niður sem leiddi til fleiri tapa (og öfugt). Nú leitar hann aftur í eðlilegt horf og hefur minni áhrif, svo sterkt lið hrynur ekki niður töfluna.
+- Tölvuliðin meiðast nú líka (í leikjum og á æfingum) og missa menn í landsliðsverkefni. Áður var þitt lið eina liðið sem varð fyrir þessu.
+- Leikmenn urðu sífellt betri með árunum (deildirnar styrktust um 6–12 stig á 4 árum). Ungir leikmenn þróast nú hægar og jafnar og eldri dala hægar, svo deildirnar haldast í jafnvægi.
+- Peningar söfnuðust endalaust upp hjá félögunum (allt að tuttugufalt á fjórum árum). Nú er rekstrarkostnaður (sést undir Fjármálum) og tölvulið nota umframfé. Auglýsingatekjur fara meira eftir stærð félags, svo stórlið eins og Real Madrid fara ekki djúpt í mínus.
+- Verðlaun tímabilsins fóru nær alltaf til leikmanna í þínu liði og oft markmanna. Einkunnir í öðrum leikjum taka nú mið af frammistöðu og einkunnir eftir stöðum eru jafnari.
+- Nýr þjálfari fær að jafnaði a.m.k. hálft tímabil áður en hann er rekinn, og færri stjórar eru reknir í heiminum.
+- Valkostur: „Aðstoðarþjálfari velur liðið“ fyrir hvern leik. Fyrir leik birtist viðvörun ef sterkara lið er í boði (t.d. þegar markahæsti maðurinn er kominn úr meiðslum en situr utan hóps). Varamannabekkurinn fyllist sjálfkrafa.
+- Ef hópurinn verður of fámennur (færri en 16 eða einn markmaður) eru ungir leikmenn teknir upp í aðalliðið.
+- Bikartitlar merktir með réttu tímabili (t.d. FA Cup 2025/26).
+- Fjölbreyttari fyrirsagnir á slúðri og furðufréttum.
+- Samningslausir leikmenn sem enginn vill hætta fyrr.
+- Betra útlit í síma: leikkerfið og forsíða leiks.
+
 ## 2.29 – Raunsætt 3D-útlit
 - Nýtt 3D-útlit (three.js) þegar 3D er valið: sjónvarpsmyndavél við miðlínu, raunsætt gras með slegnum röndum og sliti, grannir leikmenn í réttum hlutföllum með búninga og númer, dómari og línuverðir, LED-skilti og stúkur fullar af fólki.
 - Stærð vallar fer eftir félaginu: stór tveggja hæða leikvangur, meðalstór eða lítill völlur með einni stúku (með fjöllum á Íslandi og í Noregi).

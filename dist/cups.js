@@ -105,7 +105,7 @@ function advance(c){
   const u=s.user;if(c.entrants.includes(u)&&!G._quietCups)G.inbox({type:'news',title:G.cupName(c),body:c.alive.includes(u)?(is()?'Þið eruð komin áfram úr riðlinum!':'You are through from the group!'):(is()?'Þið eruð úr leik eftir riðlakeppnina.':'You are out after the group stage.')})}
  if(c.ri===c.rounds.length-1){c.done=true;c.winner=c.alive[0];const wc=s.clubs[c.winner];
   s.news.unshift({day:s.day,text:(is()?`${wc.name} vann ${G.cupName(c)}`:`${wc.name} win the ${G.cupName(c)}`)});
-  if(c.winner===s.user){if(G.achTrophy)G.achTrophy(c);const t=G.cupName(c)+' '+c.season;s.manager.trophies.push(t);s.manager.rep=G.clamp(s.manager.rep+(c.kind==='euro'?(c.eid==='ucl'?12:c.eid==='uel'?7:4):3),1,99);wc.conf=Math.min(100,(wc.conf||50)+(c.kind==='euro'?25:12));
+  if(c.winner===s.user){if(G.achTrophy)G.achTrophy(c);const t=G.cupName(c)+' '+(c.kind==='euro'||!c.country?c.season+'/'+String(c.season+1).slice(2):G.seasonLabel(c.country,c.season));s.manager.trophies.push(t);s.manager.rep=G.clamp(s.manager.rep+(c.kind==='euro'?(c.eid==='ucl'?12:c.eid==='uel'?7:4):3),1,99);wc.conf=Math.min(100,(wc.conf||50)+(c.kind==='euro'?25:12));
    G.inbox({type:'board',important:true,title:is()?`MEISTARAR! ${G.cupName(c)}`:`CHAMPIONS! ${G.cupName(c)}`,body:is()?'Bikarinn er ykkar! Stjórnin og stuðningsmennirnir eru í skýjunum.':'The trophy is yours! The board and the fans are over the moon.'});
    if(G.mediaEvent)G.mediaEvent(is()?`${wc.name} vinnur ${G.cupName(c)}!`:`${wc.name} win the ${G.cupName(c)}!`,is()?'Ótrúlegur dagur fyrir félagið. Bjössi Blástur segist hafa spáð þessu allan tímann.':'An incredible day for the club. Bjössi Blástur says he predicted it all along.')}
   return}
@@ -116,7 +116,7 @@ G.cupsDay=day=>{
  const s=S();if(!s.cups||s.net)return;
  for(const c of s.cups){if(c.done)continue;const r=c.rounds[c.ri];if(!r||!r.ties)continue;
   for(const t of r.ties){if(t.d!==day||t.hg!==null)continue;if(t.h===s.user||t.a===s.user)continue;
-   const [hg,ag]=G.quickResult(t.h,t.a);G.cupResult(t,hg,ag);G.creditGoals(t.h,hg);G.creditGoals(t.a,ag)}
+   const [hg,ag]=G.quickResult(t.h,t.a);G.cupResult(t,hg,ag);G.creditGoals(t.h,hg,ag);G.creditGoals(t.a,ag,hg)}
   advance(c)}
 };
 G.cupAfterUser=()=>{for(const c of S().cups||[])if(!c.done)advance(c)};

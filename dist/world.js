@@ -149,13 +149,29 @@ G.quickResult=(h,a)=>{
  const sh=G.clubStrength(h)+2.5,sa=G.clubStrength(a),d=sh-sa;
  return [poisson(1.38*Math.exp(.045*d)),poisson(1.12*Math.exp(-.045*d))]
 };
-G.creditGoals=(clubId,goals)=>{
- const sq=G.squad(clubId).filter(p=>!p.inj&&p.pos!=='GK');if(!sq.length)return;
+// Tölfræði leikmanna í leikjum sem eru reiknaðir fljótt: líklegt byrjunarlið (bestu menn með smá skiptingu),
+// mörk og stoðsendingar eftir stöðu og getu, og einkunn eftir frammistöðu og úrslitum (svo verðlaun dreifist sanngjarnt)
+G.creditGoals=(clubId,goals,conc)=>{
+ const all=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day));if(!all.length)return;
+ const sc=p=>G.caOf(p)+G.rf(0,7);
+ const gk=all.filter(p=>p.pos==='GK').map(p=>[p,sc(p)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
+ const xi=(gk?[gk]:[]).concat(all.filter(p=>p.pos!=='GK').map(p=>[p,sc(p)]).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]));
+ const out=xi.filter(p=>p.pos!=='GK');if(!out.length)return;
+ const g={},as={};
  for(let i=0;i<goals;i++){
-  const w=sq.map(p=>(G.POS_GROUP[p.pos]==='FW'?5:G.POS_GROUP[p.pos]==='MF'?2:.6)*p.a.sho);
-  let r=G.rand()*G.sum(w),k=0;while(r>w[k])r-=w[k++];sq[Math.min(k,sq.length-1)].st.g++
+  const w=out.map(p=>(G.POS_GROUP[p.pos]==='FW'?5:p.pos==='AM'?3:G.POS_GROUP[p.pos]==='MF'?1.6:.5)*p.a.sho*(G.caOf(p)/50)**2);
+  let r=G.rand()*G.sum(w),k=0;while(k<out.length-1&&r>w[k])r-=w[k++];const sc1=out[k];g[sc1.id]=(g[sc1.id]||0)+1;sc1.st.g++;
+  if(G.rand()<.72){const o2=out.filter(p=>p!==sc1),w2=o2.map(p=>p.a.pas*(G.POS_GROUP[p.pos]==='DF'?.5:1));if(o2.length){let r2=G.rand()*G.sum(w2),k2=0;while(k2<o2.length-1&&r2>w2[k2])r2-=w2[k2++];const a=o2[k2];as[a.id]=(as[a.id]||0)+1;a.st.as=(a.st.as||0)+1}}
  }
- G.shuffle(sq).slice(0,11).forEach(p=>{p.st.apps++;p.st.rt+=G.rf(6.2,7.6)})
+ const avgCa=G.avg(xi.map(p=>G.caOf(p))),res=conc==null?0:goals>conc?.3:goals<conc?-.25:0;
+ for(const p of xi){
+  const grp=G.POS_GROUP[p.pos];
+  let r=6.8+G.rf(-.55,.55)+(G.caOf(p)-avgCa)*.03+res+(g[p.id]||0)*.85+(as[p.id]||0)*.5;
+  if(conc!=null&&(grp==='GK'||grp==='DF'))r+=conc===0?.4:-Math.min(3,conc)*.12;
+  p.st.apps++;p.st.rt+=G.clamp(Math.round(r*10)/10,4.5,9.6);
+  // tölvulið meiðast líka og þreytast (sama tíðni og í leikvélinni)
+  if(G.S.user!==clubId){if(G.rand()<.008&&G.makeInjury)G.makeInjury(p);else p.cond=Math.min(p.cond??100,G.ri(70,88))}
+ }
 };
 G.applyResult=(league,f,hg,ag)=>{
  f.hg=hg;f.ag=ag;const H=league.table[f.h],Aw=league.table[f.a];
@@ -204,7 +220,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  for(const lg of S.leagues){
   const c=G.country(lg.country),startYear=c.season.cross?2025:2026;
   G.makeFixtures(lg,startYear);
-  for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg);G.creditGoals(f.a,ag)}
+  for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}
  }
  const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
  S.user=lg.clubs[clubIndex??0];
@@ -280,6 +296,10 @@ G.fillLineup=club=>{
  const ok=id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.c===club.id&&!p.inj&&!p.ban&&!(p.intl>G.S.day)};
  const shape=G.shapeOf(club);l.xi=l.xi.map(id=>ok(id)?id:null);l.bench=(l.bench||[]).filter(ok).filter(id=>!l.xi.includes(id));
  for(let i=0;i<shape.length;i++)if(!l.xi[i]){let pool=G.squad(club.id).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)&&!l.xi.includes(p.id));if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id)&&!p.ban);if(!pool.length)pool=G.squad(club.id).filter(p=>!l.xi.includes(p.id));let best=null,bv=-1;for(const p of pool){const v=G.ratingIn(p,shape[i][0])-(shape[i][0]==='GK'&&p.pos!=='GK'?40:0)-(shape[i][0]!=='GK'&&p.pos==='GK'?40:0);if(v>bv){bv=v;best=p}}if(best){l.xi[i]=best.id;l.bench=l.bench.filter(x=>x!==best.id)}}
+ // varamannabekkurinn fylltur upp í 7 (markmaður fyrst ef enginn er)
+ {const rest=G.squad(club.id).filter(p=>ok(p.id)&&!l.xi.includes(p.id)&&!l.bench.includes(p.id)).sort((a,b)=>G.caOf(b)-G.caOf(a));
+  const hasGk=l.bench.some(id=>{const p=G.S.players.find(x=>x.id===id);return p&&p.pos==='GK'});if(!hasGk){const g=rest.find(p=>p.pos==='GK');if(g&&l.bench.length<7)l.bench.push(g.id)}
+  for(const p of rest){if(l.bench.length>=7)break;if(!l.bench.includes(p.id)&&p.pos!=='GK')l.bench.push(p.id)}}
  return l
 };
 G.validLineup=club=>{

@@ -132,9 +132,9 @@ G.funnyWeekly=()=>{
  if(k==='joke'){const j=G.pickFresh('jokes',JOKES.concat(M2.jokes||[]));
   G.media({kind:'gossip',pic:'misc',outlet:is()?'Brandarahornið':'Joke Corner',author:is()?'Lúlli Línuvörður':'Lúlli the Linesman',role:is()?'grínisti':'comedian',title:is()?'Brandari vikunnar':'Joke of the week',body:L(j)});return}
  if(k==='wag'){const it=G.pickFresh('wag',M2.wag||[]);if(!it)return;
-  G.media({kind:'gossip',pic:it.pic||'misc',outlet:'Slúðurhornið',author:pick0((G.JOKERS||['Magga Mýta'])),role:is()?'slúðurpenni':'gossip columnist',title:(is()?'Slúður: ':'Gossip: ')+me.name,body:L(it)});return}
+  G.media({kind:'gossip',pic:it.pic||'misc',outlet:'Slúðurhornið',author:pick0((G.JOKERS||['Magga Mýta'])),role:is()?'slúðurpenni':'gossip columnist',title:pick0(is()?['Slúður','Heyrst hefur','Orðrómur','Sagan segir','Hvíslað í bænum','Lekið úr klefanum','Kjaftasagan']:['Gossip','Word is','Rumour','Whispers','Overheard','Dressing-room leak'])+': '+me.name,body:L(it)});return}
  if(k==='rival'||k==='tr'){const it=G.pickFresh(k,M2[k]||[]);if(!it)return;const c=r()<.5?me:rc();
-  G.media({kind:'news',pic:it.pic||'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(k==='tr'?(is()?'Félagaskipti: ':'Transfers: '):(is()?'Á netinu: ':'Online: '))+c.name,body:L(it)});return}
+  G.media({kind:'news',pic:it.pic||'misc',outlet:is()?'Furðufréttir':'Odd News',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(k==='tr'?pick0(is()?['Félagaskipti','Furðuleg félagaskipti','Óvænt skipti']:['Transfers','Odd transfer','Surprise move']):pick0(is()?['Á netinu','Netið logar','Vinsælt á netinu','Myndband fer víða','Fólk er að tala um']:['Online','The internet reacts','Trending','Viral clip','People are talking']))+': '+c.name,body:L(it)});return}
  const c=rc(),others=ids.filter(i=>i!==c.id),o=others.length?s.clubs[others[Math.floor(r()*others.length)]]:null;
  let pool=NEWS;const fic=G.squad(c.id).filter(p=>!p.real&&p.age>=18);
  if(!fic.length)pool=NEWS.filter(n=>!n.pl);

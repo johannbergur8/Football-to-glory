@@ -14,6 +14,9 @@ G.intlDay=()=>{
    if(ca>=bar&&G.rand()<G.clamp(.55+(ca-bar)*.08,.55,.97)){p.intl=s.day+br[2];picked.push(p)}}
   if(picked.length)G.inbox({type:'news',title:is()?'Landsliðsval':'International call-ups',body:(is()?'Valdir í landsliðsverkefni: ':'Called up for international duty: ')+picked.map(p=>`${p.n} (${natName(p)})`).join(', ')+(is()?'. Þeir eru frá í um viku.':'. They will be away for about a week.')});
  }
+ // önnur félög missa líka menn í landsliðsverkefni (annars væru tölvuliðin alltaf fullmönnuð)
+ if(br)for(const p of s.players){if(p.c<0||p.c===s.user||p.inj||p.age<18)continue;const bar=p.nat==='oth'?66:(BAR[p.nat]||66),ca=G.caOf(p);if(ca>=bar&&G.rand()<G.clamp(.55+(ca-bar)*.08,.55,.97))p.intl=s.day+br[2]}
+ for(const p of s.players)if(p.intl&&p.intl===s.day&&p.c!==s.user){p.intl=0;p.cond=Math.max(40,(p.cond??100)-G.ri(12,26));if(G.rand()<.06)G.makeInjury(p)}
  // heimkoma
  const back=G.squad(s.user).filter(p=>p.intl&&p.intl===s.day);
  if(back.length){const lines=[];

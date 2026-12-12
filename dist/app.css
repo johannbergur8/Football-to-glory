@@ -116,3 +116,9 @@ th{cursor:pointer;user-select:none}th:hover{color:var(--tx)}th.on{color:var(--ac
 .tok.bad .c{background:#dc2626;color:#fff}
 
 .mvPitch #lPitch{position:relative;z-index:1}
+
+.autoxi{display:flex;align-items:center;gap:8px;margin:4px 0 8px;white-space:nowrap}.autoxi input{width:auto;margin:0}
+@media (max-width:600px){
+ .mvBoard{gap:6px;padding:10px}.mvScore{font-size:24px}.mvTeam{gap:6px}.mvTeam b{font-size:14px}.mvTeam svg{width:34px;height:34px;flex:none}
+ .pitchEd{aspect-ratio:68/108}.pitchEd .tok{width:70px}.pitchEd .tok .c{width:31px;height:31px;font-size:12px}.pitchEd .tok .nm{font-size:10px;max-width:70px}.pitchEd .tok .ps{font-size:9px}
+}

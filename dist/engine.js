@@ -21,7 +21,7 @@ class Match{
   this.score=[0,0];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
   this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
-  this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?.012:0)+(mo-70)/1000});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
+  this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?.012:0)+G.clamp((mo-70)/1200,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
   this.p=[];
   [home,away].forEach((club,t)=>{
    const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.shapeOf(club);
@@ -387,9 +387,9 @@ class Match{
 
  rate(o){
   const conc=this.score[1-o.t],res=this.score[o.t]-conc,g=G.POS_GROUP[o.pos];
-  let r=6.3+o.g*1+o.as*.6+Math.min(.45,o.sh*.07)+G.clamp((o.pc-o.pa*.78)*.03,-.5,.5)+Math.min(.6,o.tk*.06)+Math.min(.4,(o.bt||0)*.04)-Math.min(.4,(o.lost||0)*.03);
-  if(o.pos==='GK')r+=o.sv*.25-conc*.3+(conc===0&&o.mins>60?.4:0);
-  else if(g==='DF')r+=(conc===0&&o.mins>60?.35:0)-conc*.12;
+  let r=6.2+o.g*.9+o.as*.55+Math.min(.45,o.sh*.07)+G.clamp((o.pc-o.pa*.78)*.03,-.5,.5)+Math.min(.6,o.tk*.06)+Math.min(.4,(o.bt||0)*.04)-Math.min(.4,(o.lost||0)*.03);
+  if(o.pos==='GK')r+=o.sv*.16-conc*.28+(conc===0&&o.mins>60?.35:0)+.12;
+  else if(g==='DF')r+=(conc===0&&o.mins>60?.45:0)-conc*.1+Math.min(.2,(o.tk||0)*.03);
   r+=(this.over?(res>0?.3:res<0?-.25:0):0)-(o.sentOff?1.5:o.yc?.2:0);
   return G.clamp(Math.round(r*10)/10,3,10)
  }

@@ -39,12 +39,16 @@ G.prematch=()=>{
  const s=S(),f=G.todayUserFixture();if(!f){G.UI.view='home';return ''}
  if(live&&live.f===f){setTimeout(G.returnToMatch);return ''}
  const H=s.clubs[f.h],A=s.clubs[f.a],mine=s.clubs[s.user],opp=f.h===s.user?A:H;
- G.prepareOpponent(opp);if(!G.validLineup(mine))G.fillLineup(mine);
+ G.prepareOpponent(opp);G.autoLineupIfNeeded();
+ // er betra lið í boði? (t.d. leikmaður kominn úr meiðslum sem situr enn utan hóps)
+ const xiSum=c=>{const sh=G.shapeOf(c);return G.sum(c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return p?G.ratingIn(p,sh[i][0]):0}))};
+ let better=0;if(!mine.autoXI){const keep=JSON.parse(JSON.stringify(mine.lineup)),cur=xiSum(mine);G.autoLineup(mine);better=xiSum(mine)-cur;mine.lineup=keep}
  const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return `<tr><td><span class="pos ${G.POS_GROUP[G.shapeOf(c)[i][0]]}">${G.shapeOf(c)[i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.shapeOf(c)[i][0])}</td></tr>`}).join('');
  const lg=G.leagueOf(mine),pos=id=>{const l=G.leagueOf(s.clubs[id]);return l?G.standings(l).findIndex(r=>r.id===id)+1:''};
  return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}${G.weatherFor?' · '+esc(G.weatherText(G.weatherFor(f,H.country))):''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}</div>
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
  <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation}</h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation}</h3><table>${list(A)}</table></div></div>
+ ${better>=12?`<div class="banner warn">${t('Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick "Assistant picks the team" under Tactics.',{n:Math.round(better)})} <button class="small" data-act="bestxi">${t('Best XI')}</button></div>`:''}
  ${pressCard(f)}<div class="row"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div></div>`
 };
 

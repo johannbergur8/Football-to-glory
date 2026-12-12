@@ -178,6 +178,7 @@ function tactics(){
  const toks=shape.map(([pos,x,y],i)=>{const p=xi[i];return `<button class="tok ${UI.sel===i?'sel':''} ${p&&G.posFit(p,pos)<.9?'bad':''}" draggable="true" data-drag="s:${i}" data-drop="s:${i}" style="left:${y*100}%;top:${(1-x)*92+4}%" data-act="slot:${i}" title="${p?esc(p.n)+' · '+p.pos+(p.pos2?'/'+p.pos2:''):''}"><span class="c">${p?G.ratingIn(p,pos):'?'}</span><span class="nm">${p?esc(p.n.split(' ').slice(-1)[0]):t('Empty')}</span><span class="ps">${pos}</span></button>`}).join('');
  const row=(p,where)=>`<tr class="click" draggable="true" data-drag="p:${p.id}" data-act="pick:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n">${Math.round(p.cond)}%</td><td>${statusTag(p)}${where==='bench'?` <span class="small mut">${t('Bench')}</span>`:''}</td></tr>`;
  return `<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Tactics')}</h2><button class="pri" data-act="bestxi">${t('Best XI')}</button></div>
+ <label class="small autoxi" title="${t('The assistant picks the best available team before every match.')}"><input type="checkbox" data-act="autoxi" ${c.autoXI?'checked':''}> ${t('Assistant picks the team')}</label>
  <div class="row"><label class="small">${t('Formation')} <select id="formation">${Object.keys(G.FORMATIONS).map(f=>`<option ${f===c.formation?'selected':''}>${f}</option>`).join('')}</select></label>
  <label class="small">${t('Mentality')} <select id="style"><option value="-1" ${c.style==-1?'selected':''}>${t('Defensive')}</option><option value="0" ${c.style==0?'selected':''}>${t('Balanced')}</option><option value="1" ${c.style==1?'selected':''}>${t('Attacking')}</option></select></label></div>
  ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="pitchEd">${toks}</div>${roleBar(c,shape)}<div class="small mut">${UI.sel!==null&&UI.sel!==undefined?t('Now choose a player from the list to put in this position.'):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div></div>
@@ -297,9 +298,9 @@ function bindSearch(){
 // ---- Fjármál, félag, ferill ----
 function finances(){
  const c=me(),fin=c.fin||[],sum=k=>G.sum(fin.slice(0,4).map(x=>x[k]||0));
- const income=sum('tv')+sum('spons')+sum('gate'),out=sum('wages');
+ const income=sum('tv')+sum('spons')+sum('gate'),out=sum('wages')+sum('ops');
  return `<div class="grid g3"><div class="card"><span class="k">${t('Balance')}</span><h1>${G.money(c.bal)}</h1></div><div class="card"><span class="k">${t('Transfer budget')}</span><h1>${G.money(c.tbud)}</h1></div><div class="card"><span class="k">${t('Wage budget')}</span><h1>${G.money(c.wbud)}<span class="small mut">/${t('wk')}</span></h1><div class="small mut">${t('Current wages')} ${G.money(G.clubWages(c.id))}</div></div></div>
- <div class="card"><h2>${t('Last 4 weeks')}</h2><table><tr><td>${t('TV money')}</td><td class="n">${G.money(sum('tv'))}</td></tr><tr><td>${t('Sponsors')}</td><td class="n">${G.money(sum('spons'))}</td></tr><tr><td>${t('Ticket sales')}</td><td class="n">${G.money(sum('gate'))}</td></tr><tr><td>${t('Wages')}</td><td class="n" style="color:var(--red)">−${G.money(out)}</td></tr><tr><td><b>${t('Total')}</b></td><td class="n"><b>${G.money(income-out)}</b></td></tr></table>
+ <div class="card"><h2>${t('Last 4 weeks')}</h2><table><tr><td>${t('TV money')}</td><td class="n">${G.money(sum('tv'))}</td></tr><tr><td>${t('Sponsors')}</td><td class="n">${G.money(sum('spons'))}</td></tr><tr><td>${t('Ticket sales')}</td><td class="n">${G.money(sum('gate'))}</td></tr><tr><td>${t('Wages')}</td><td class="n" style="color:var(--red)">−${G.money(sum('wages'))}</td></tr><tr><td>${t('Running costs')}</td><td class="n" style="color:var(--red)">−${G.money(sum('ops'))}</td></tr><tr><td><b>${t('Total')}</b></td><td class="n"><b>${G.money(income-out)}</b></td></tr></table>
  <div class="small mut">${t('Board confidence')}: ${Math.round(c.conf)}/100 · ${t('Target')}: ${t(c.target)}</div></div>`
 }
 function staffCard(){
@@ -450,6 +451,7 @@ document.addEventListener('click',e=>{
  if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;G.save();G.render();return}
  if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}
+ if(a==='autoxi'){const c=me();c.autoXI=!c.autoXI;if(c.autoXI)G.autoLineup(c);G.save();G.render();toast(c.autoXI?t('The assistant will pick the team before every match.'):t('You pick the team yourself.'));return}
  if(a==='bestxi'){G.autoLineup(me());UI.sel=null;G.save();G.render();toast(t('Best available team picked.'));return}
  if(a==='ttab'){UI.tab=x;G.render();bindSearch();return}
  if(a==='upgrade'){const c=me(),cost=upCost(c,x);if(c.bal<cost)return toast(t('Not enough money.'));if(x!=='cap'&&c[x]>=5)return toast(t('Already at the highest level.'));c.bal-=cost;if(x==='cap')c.cap=Math.round(c.cap*1.15/100)*100;else c[x]++;toast(t('Upgrade complete.'));G.save();G.render();return}

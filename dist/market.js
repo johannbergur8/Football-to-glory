@@ -218,7 +218,7 @@ G.expireContracts=(summer)=>{
   }
  }
  // samningslausir sem enginn vill
- for(const p of s.players)if(p.c<0&&!p.retired&&G.rand()<.15)p.retired=true;
+ for(const p of s.players)if(p.c<0&&!p.retired&&G.rand()<(p.real?.12:p.age>=29?.45:.25))p.retired=true;
  s.players=s.players.filter(p=>!p.retired);G.touch()
 };
 // Fylla upp í hópa tölvuliða
@@ -232,7 +232,8 @@ G.refillSquads=()=>{
   while(n<22||(gks<2&&n<30)){
    const pos=gks<2&&!sq.some(p=>p._new&&p.pos==='GK')?'GK':G.pick(['DC','DL','DR','MC','DM','ML','MR','AM','ST','DC','MC','ST']);
    const free=s.players.filter(p=>p.c<0&&p.pos===pos&&G.caOf(p)<=club.str+3&&G.caOf(p)>=club.str-12).sort((a,b)=>G.caOf(b)-G.caOf(a))[0];
-   const p=free||Object.assign(G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-6+G.gauss(0,4)),20,90),G.ri(17,30),club.id),{_new:true});
+   const p=free||Object.assign(G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-8+G.gauss(0,4)),20,90),G.ri(18,30),club.id),{_new:true});
+   if(!free)p.pot=Math.min(p.pot,Math.max(G.caOf(p),Math.round(club.str+G.gauss(0,4))));
    if(!free)s.players.push(p);p.c=club.id;G.touch();G.setContract(p,G.ri(1,3),G.fairWage(p,club.rep));
    n++;if(pos==='GK'&&gks<2)break
   }
