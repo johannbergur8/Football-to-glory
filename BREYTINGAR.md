@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.45 – Heljarstökk og fleiri spyrnur
+- **Tvö ný fögn:** heljarstökk aftur á bak og hlaup með heljarstökki. Markaskorarar velja nú úr sjö fögnum.
+- **Snögg sending** bætist við spyrnurnar, svo sendingar líta fjölbreyttari út.
+- **Markverðir** hafa fleiri leiðir til að verja með líkamanum.
+
 ## 2.44 – Fagnaðardansar og fleiri hreyfingar
 - **Fögnuður eftir mörk:** markaskorarinn dansar eitt af fimm fögnum (Can Can, tveir kjánadansar, Hokey Pokey og Twist) og sumir samherjar taka sporið með. Hinir fagna með hendur upp.
 - **Hreyfingar fylgja því sem gerist í leiknum:** þrjár ólíkar tæklingar, leikmenn sem brotið er á detta, tvær gerðir af skalla, skot og vítaspyrnur, stundum hjólhestaspyrna, og markverðir kasta sér eða grípa boltann.

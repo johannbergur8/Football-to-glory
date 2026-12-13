@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=244').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=245').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -219,7 +219,7 @@ function build(host,opt){
   if(p.one&&now>p.one.until){p.act[p.one.name].fadeOut(.2);p.one=null;p.cur=null}
   // fögnuður: markaskorarinn dansar (eitt af fögnunum), sumir samherjar líka, hinir fagna með hendur upp
   if(o&&o.cel){if(!p.celName){const D=Object.keys(p.act).filter(k=>/^cel_/.test(k));p.celName=D.length&&(o.scorer||Math.random()<.45)?D[Math.floor(Math.random()*D.length)]:'none';
-    if(p.celName!=='none'){if(p.one){p.act[p.one.name].fadeOut(.15);p.one=null}if(p.cur)p.act[p.cur].fadeOut(.3);const a=p.act[p.celName];a.reset();a.setLoop(T.LoopRepeat,Infinity);a.timeScale=1;a.time=o.scorer?0:Math.random()*2;a.fadeIn(.3).play();p.cur=p.celName}}}
+    if(p.celName!=='none'){if(p.one){p.act[p.one.name].fadeOut(.15);p.one=null}if(p.cur)p.act[p.cur].fadeOut(.3);const a=p.act[p.celName],flip=/flip/.test(p.celName);a.reset();if(flip){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(T.LoopRepeat,Infinity);a.timeScale=1;a.time=o.scorer?0:Math.random()*2;a.fadeIn(.3).play();p.cur=p.celName}}}
   else if(p.celName){if(p.celName!=='none'){p.act[p.celName].fadeOut(.3);p.cur=null}p.celName=null}
   if(!p.one&&!(p.celName&&p.celName!=='none')){const sp=p.v,want=o&&o.cel?'idle':p.gk?(sp<1.8?'gkidle':'jog'):sp<.9?'idle':sp<4.8?'jog':'sprint';
    if(want!==p.cur){if(p.cur)p.act[p.cur].fadeOut(.25);p.act[want].reset().fadeIn(.25).play();p.cur=want}
@@ -299,7 +299,7 @@ function build(host,opt){
   // alvöru leikmenn: spyrna, skalli eða markvarsla þegar boltinn tekur snögga stefnu- eða hraðabreytingu
   if(HQ&&dt>0){const bv=prevB?Math.hypot(b.x-prevB.x,b.y-prevB.y)/dt:0,pv=prevBV;
    if(bv>pv+4.5&&bv>7){let best=null,bd=2.2;for(const it of st.list){const d=Math.hypot(it.x-prevB.x,it.y-prevB.y);if(d<bd){bd=d;best=it}}
-    if(best){const pp=players.get(best.o);if(pp&&pp.hq)oneShot(pp,pp.gk&&Math.abs((best.o.t?PW:0)-best.x)<20&&(b.z||0)>.3?'dive':(b.z||0)>1.25?'header':Math.random()<.5?'kick':'kick2',pp.gk?1.3:1.6)}}
+    if(best){const pp=players.get(best.o);if(pp&&pp.hq)oneShot(pp,pp.gk&&Math.abs((best.o.t?PW:0)-best.x)<20&&(b.z||0)>.3?'dive':(b.z||0)>1.25?'header':['kick','kick2','kick3','kick3'][Math.floor(Math.random()*4)],pp.gk?1.3:1.6)}}
    prevBV=bv;prevB={x:b.x,y:b.y}}
   // dómarar
   const rx=G.clamp(b.x+(b.y<34?-8:8)*0,15,90),ry=G.clamp(b.y+(b.y<34?10:-10),8,60);animate(ref,ref.x+(rx-ref.x)*.02,ref.y+(ry-ref.y)*.02,dt,{ball:b});
@@ -327,7 +327,7 @@ function build(host,opt){
  // atburðir úr leiknum (tækling, skalli, markvarsla, brot…) kalla fram réttar hreyfingar
  function action(pid,kind,extra){if(!HQ)return;let p=null,oo=null;for(const [o,q] of players)if(o.pl&&o.pl.id===pid){p=q;oo=o;break}if(!p||!p.hq)return;
   const pick=a=>a.filter(n=>p.act[n])[Math.floor(Math.random()*a.length)]||a[0];
-  const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block']:['dive','dive2'],1.25,.08],
+  const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block','block2']:['dive','dive2'],1.25,.08],
    shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1]}[kind];
   if(M){p.cd=0;oneShot(p,pick(M[0]),M[1],M[2])}}
  return {render,resize,project,dispose,el,action};
