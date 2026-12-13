@@ -8,7 +8,7 @@ Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bja
 - **Einleikur:** leikmenn sóla varnarmenn („Tilþrif · X fer framhjá varnarmanni“) og geta skorað strax á eftir.
 - Mörkin eru merkt með gerðinni (skalli, viðstöðulaust, hjólhestaspyrna, vippa, einleikur), og lýsendurnir hafa sérstakar línur fyrir hjólhestaspyrnur, vippur og einleik.
 - Í Hágæða 3D fylgir rétt hreyfing: hjólhestaspyrna, snögg spyrna í vippu og móttaka þegar leikmaður sólar.
-- Um 20% marka eru skallamörk og hjólhestaspyrna í um það bil öðrum hverjum 20 leikjum.
+- Um 20% marka eru skallamörk og hjólhestaspyrnumark kemur í um það bil einum af hverjum 20 leikjum.
 
 ## 2.45 – Heljarstökk og fleiri spyrnur
 - **Tvö ný fögn:** heljarstökk aftur á bak og hlaup með heljarstökki. Markaskorarar velja nú úr sjö fögnum.
