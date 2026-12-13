@@ -2,6 +2,9 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.48 – Hreyfingar sjást í endursýningum
+- Endursýningin spilar nú aftur sömu hreyfingar og sáust í leiknum: hjólhestaspyrnur, skalla, spyrnur, tæklingar og markvörslur, í hægagangi eins og myndin sjálf. Áður hlupu leikmennirnir bara um í endursýningunni.
+
 ## 2.47 – Engin spörk út í loftið og minni bið
 - **Leikmenn sparka aðeins þegar þeir senda, skjóta eða hreinsa.** Áður túlkaði 3D-útlitið hverja hraðabreytingu boltans sem spark, svo leikmenn sem tóku á sprett með boltann „spörkuðu“ út í loftið og stundum margir í einu.
 - **Beðið hraðar eftir föstum leikatriðum:** þegar boltinn er dauður (hornspyrna, aukaspyrna, útspark) spólar leikurinn fjórfalt hraðar yfir biðina, svo hlutirnir virðast ekki stoppa. Vítaspyrnur eru undanskildar.

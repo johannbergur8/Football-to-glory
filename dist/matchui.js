@@ -165,7 +165,9 @@ function subsPanel(){
 }
 function onEvent(e){
  // alvöru leikmenn í 3D: tæklingar, brot, skallar, skot og markvarsla fá sínar hreyfingar
- if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A=live.r3.action;try{
+ if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A0=live.r3.action,kk=e.k??Math.floor(live.pos);
+  // hreyfingarnar eru skráðar á ramma svo endursýningin geti spilað þær aftur (t.d. hjólhestaspyrnu)
+  const A=(pid,kind,extra)=>{extra={...(extra||{}),seed:kk};(live.actLog=live.actLog||[]).push({k:kk,pid,kind,extra});if(live.actLog.length>400)live.actLog.shift();A0(pid,kind,extra)};try{
   if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
   else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
   else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill');else if(e.type==='pass')A(e.by,'pass',{long:e.long||e.cross});else if(e.type==='clear')A(e.by,'clear')}catch(err){}}
@@ -290,7 +292,7 @@ function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
  if(G.R3&&G.R3.ok()&&!live.r3fail){
   if(!live.r3){const s=S(),Hc=s.clubs[live.f.h];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,homeCol:live.kits[0].main,country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true}
-  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num,snap:live.snap,rep:live.replay});live.snap=false;live.P3=live.r3.project;
+  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num,snap:live.snap,rep:live.replay,ts:live.replay?live.replay.rate:1});live.snap=false;live.P3=live.r3.project;
    if(own){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
    return}
  }
@@ -384,7 +386,8 @@ function loop(now){
  if(live.away||!$('#lPitch')){live.away=true;requestAnimationFrame(loop);return}
  const last=()=>live.fr.length-1;
  if(live.celeb&&now>live.celeb.t0+live.celeb.dur){const r=live.celeb.rep;live.celeb=null;if(r&&live.fr[r.from]&&!live.paused){live.replay={...r,pos:r.from,t0:now};live.snap=true}}
- if(live.replay&&!live.paused){const r=live.replay;r.pos+=dt*r.rate/DT;if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){live.replay=null;live.snap=true;live.repOut=now}}
+ if(live.replay&&!live.paused){const r=live.replay,prev=r.pos;r.pos+=dt*r.rate/DT;
+  if(live.r3&&live.r3.action&&live.actLog)for(const a of live.actLog)if(a.k>prev&&a.k<=r.pos)try{live.r3.action(a.pid,a.kind,{...(a.extra||{}),ts:r.rate})}catch(err){}if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){live.replay=null;live.snap=true;live.repOut=now}}
  if(!live.paused&&!live.gag&&!(live.celeb&&live.celeb.hold)&&!live.replay){
   const slow=live.slow&&live.pos<live.slow.until?live.slow.rate:1;if(live.slow&&live.pos>=live.slow.until)live.slow=null;
   // dauður bolti (beðið eftir hornspyrnu, aukaspyrnu, útsparki): spólað hratt yfir biðina

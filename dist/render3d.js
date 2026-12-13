@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=247').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=248').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -235,13 +235,13 @@ function build(host,opt){
   if(!p.one&&!(p.celName&&p.celName!=='none')){const sp=p.v,want=o&&o.cel?'idle':p.gk?(sp<1.8?'gkidle':'jog'):sp<.9?'idle':sp<4.8?'jog':'sprint';
    if(want!==p.cur){if(p.cur)p.act[p.cur].fadeOut(.25);p.act[want].reset().fadeIn(.25).play();p.cur=want}
    const a=p.act[p.cur];a.timeScale=p.cur==='jog'?G.clamp(sp/3.4,.75,1.45):p.cur==='sprint'?G.clamp(sp/6,.85,1.35):1}
-  p.mx.update(dt);
+  p.mx.update(dt*((o&&o.ts)||1));
   // fögnuður: hendur upp og hopp (ofan á hreyfinguna)
   if(o&&o.cel&&p.celName==='none'&&p.armL&&p.armR){p.armL.rotation.set(0,0,-.2);p.armR.rotation.set(0,0,.2);p.armL.rotateX(-2.4);p.armR.rotateX(-2.4)}
   const v3=P(x,y);p.g.position.set(v3.x,o&&o.cel&&p.celName==='none'?(o.jump||0):0,v3.z);p.g.rotation.set(0,p.face,0)}
- function oneShot(p,name,rate=1.5,start=.18){if(!p||!p.hq||p.one||!p.act[name]||performance.now()<p.cd)return;const a=p.act[name],d=HQ.A[name].duration;
+ function oneShot(p,name,rate=1.5,start=.18,ts=1){if(!p||!p.hq||p.one||!p.act[name]||performance.now()<p.cd)return;const a=p.act[name],d=HQ.A[name].duration;
   a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=rate;a.time=d*start;a.fadeIn(.08).play();if(p.cur)p.act[p.cur].fadeOut(.08);
-  p.one={name,until:performance.now()+(d*(1-start)/rate-.15)*1000};p.cd=performance.now()+900}
+  p.one={name,until:performance.now()+(d*(1-start)/rate-.15)/ts*1000};p.cd=performance.now()+900}
  function makePlayer(kit,num,gkCol,skinHex,hairHex,id=1){
   if(G.R3.quality()==='ultra'&&HQ)return makeHQ(kit,num,gkCol,skinHex,hairHex,id);
   const h=x=>((id*2654435761+x*40503)>>>0)%1000/1000; // stöðug „slembitala“ fyrir hvern leikmann
@@ -304,7 +304,7 @@ function build(host,opt){
   for(const it of st.list){const o=it.o;let p=players.get(o);
    if(!p){const kit=st.kits[o.t],gk=o.pos==='GK';p=makePlayer(kit,st.num(o),gk?st.gk:null,SKN[(o.pl.id*7)%SKN.length],HAIR[(o.pl.id*3)%HAIR.length],o.pl.id);players.set(o,p)}
    seen.add(o);p.g.visible=true;const cel=st.celeb&&st.celeb.team===o.t;
-   animate(p,it.x,it.y,dt,{ball:st.ball,cel,scorer:cel&&o.pl.id===st.celeb.by,jump:cel&&o.pl.id===st.celeb.by?Math.abs(Math.sin(now/110))*.45:cel?Math.abs(Math.sin(now/160+o.pl.id))*.15:0})}
+   animate(p,it.x,it.y,dt,{ball:st.ball,ts:st.ts||1,cel,scorer:cel&&o.pl.id===st.celeb.by,jump:cel&&o.pl.id===st.celeb.by?Math.abs(Math.sin(now/110))*.45:cel?Math.abs(Math.sin(now/160+o.pl.id))*.15:0})}
   for(const [o,p] of players)if(!seen.has(o))p.g.visible=false;
   const b=st.ball;ball.position.copy(P(b.x,b.y,.13+(b.z||0)));
   // spyrnur koma nú frá atburðum leiksins (sending, skot, hreinsun), ekki frá hraðabreytingum boltans
@@ -333,10 +333,10 @@ function build(host,opt){
  function dispose(){try{R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}el.remove()}
  // atburðir úr leiknum (tækling, skalli, markvarsla, brot…) kalla fram réttar hreyfingar
  function action(pid,kind,extra){if(!HQ)return;let p=null,oo=null;for(const [o,q] of players)if(o.pl&&o.pl.id===pid){p=q;oo=o;break}if(!p||!p.hq)return;
-  const pick=a=>a.filter(n=>p.act[n])[Math.floor(Math.random()*a.length)]||a[0];
+  const pick=a=>{const b=a.filter(n=>p.act[n]);return b.length?b[(extra&&extra.seed!=null?extra.seed+pid:Math.floor(Math.random()*997))%b.length]:a[0]};
   const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block','block2']:['dive','dive2'],1.25,.08],
    shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
-  if(M){p.cd=0;oneShot(p,pick(M[0]),M[1],M[2])}}
+  if(M){p.cd=0;if(p.one){p.act[p.one.name].fadeOut(.05);p.one=null}oneShot(p,pick(M[0]),M[1],M[2],(extra&&extra.ts)||1)}}
  return {render,resize,project,dispose,el,action};
 }
 })(globalThis.G);
