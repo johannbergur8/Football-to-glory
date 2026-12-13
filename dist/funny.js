@@ -205,15 +205,15 @@ function sheep(c,x,y,s,ph,d){
 }
 function burst(c,x,y,s,col,txt){
  c.save();c.translate(x,y);c.fillStyle=col;c.beginPath();for(let i=0;i<16;i++){const r=(i%2?1.1:2.2)*s,a=i/16*Math.PI*2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();
- if(txt){c.fillStyle='#111';c.font='800 '+Math.round(1.1*s)+'px Poppins,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,0)}c.restore();
+ if(txt){c.fillStyle='#111';c.font='800 '+Math.round(1.1*s)+'px BSD,Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,0)}c.restore();
 }
 function caption(c,W,H,s,text,big){
- const fs=Math.max(11,Math.round(1.55*s)),pad=fs*.7,maxw=W*.86;c.font='600 '+fs+'px "DM Sans",sans-serif';
+ const fs=Math.max(11,Math.round(1.55*s)),pad=fs*.7,maxw=W*.86;c.font='600 '+fs+'px Barlow,sans-serif';
  const words=text.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxw-pad*2&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
  const h=lines.length*fs*1.3+pad*1.6,w=Math.min(maxw,Math.max(...lines.map(l=>c.measureText(l).width))+pad*2),x=(W-w)/2,y=H-h-s*1.2;
  c.fillStyle='rgba(91,33,182,.92)';c.beginPath();c.roundRect(x,y,w,h,fs*.6);c.fill();
  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='top';lines.forEach((l,i)=>c.fillText(l,W/2,y+pad*.8+i*fs*1.3));
- c.font='800 '+Math.round(fs*1.05)+'px Poppins,sans-serif';const tag=G.lang==='is'?'ÓVÆNT ATVIK':'UNEXPECTED';const tw=c.measureText(tag).width+fs;
+ c.font='800 '+Math.round(fs*1.05)+'px BSD,Barlow,sans-serif';const tag=G.lang==='is'?'ÓVÆNT ATVIK':'UNEXPECTED';const tw=c.measureText(tag).width+fs;
  c.fillStyle='#facc15';c.beginPath();c.roundRect(W/2-tw/2,y-fs*.9,tw,fs*1.5,fs*.4);c.fill();c.fillStyle='#111';c.textBaseline='middle';c.fillText(tag,W/2,y-fs*.15);
 }
 // c: canvas-samhengi, o.P(x,y): staður á vellinum (metrar) -> {x,y,s} á skjá (s = pixlar á metra þar)
@@ -275,7 +275,7 @@ G.funnyDraw=(c,o)=>{
   else if(a==='hotdog'){const q={x:bx+(W*.5-bx)*p,y:by+(-2*k-by)*p-Math.sin(p*Math.PI)*8*k};c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y,.8*k,0,7);c.fill();if(p>.6)burst(c,W*.5,3*k,k,'#f59e0b','SPLAT')}
   else burst(c,bx,by-2*k,k*(1+Math.sin(ph*10)*.1),'#facc15',a==='ref'?'ÚPS!':'BONK')}
  else if(a==='wind'){const k=o.cs*1.3;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.25*k;c.lineCap='round';for(let i=0;i<14;i++){const yy=H*(.1+.8*((i*37)%68)/68),xx=((ph*40*k+i*97*k)%(W+20*k))-10*k,x2=gag.t?W-xx:xx;c.beginPath();c.moveTo(x2,yy);c.quadraticCurveTo(x2+(gag.t?-4:4)*k,yy-1.5*k,x2+(gag.t?-8:8)*k,yy);c.stroke()}}
- else if(a==='scoreboard'){if(Math.sin(ph*10)>-.3){c.font='900 '+Math.round(9*o.cs)+'px Poppins,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(239,68,68,.9)';c.fillText('7 – 0',W/2,H*.3)}}
+ else if(a==='scoreboard'){if(Math.sin(ph*10)>-.3){c.font='900 '+Math.round(9*o.cs)+'px BSD,Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(239,68,68,.9)';c.fillText('7 – 0',W/2,H*.3)}}
  c.restore();
  caption(c,W,H,o.cs,G.funnyText(gag),0);
 };

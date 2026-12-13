@@ -1,5 +1,7 @@
 // Raunsætt 3D-útlit leikja (three.js). Ef WebGL eða three.js virkar ekki notar leikurinn eldra útlitið.
 (function(G){
+// minni hreyfing ef stýrikerfið biður um það (engin þysjun að markaskorara)
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}};
 'use strict';
 let T=null,loading=null;
 const PW=105,PH=68;
@@ -165,9 +167,10 @@ function build(host,opt){
   const rx=G.clamp(b.x+(b.y<34?-8:8)*0,15,90),ry=G.clamp(b.y+(b.y<34?10:-10),8,60);animate(ref,ref.x+(rx-ref.x)*.02,ref.y+(ry-ref.y)*.02,dt,{ball:b});
   animate(lin1,lin1.x+(G.clamp(b.x,52.5,104)-lin1.x)*.04,-1.2,dt,{ball:b});animate(lin2,lin2.x+(G.clamp(b.x,1,52.5)-lin2.x)*.04,PH+1.2,dt,{ball:b});
   // myndavél: aðalmyndavél við miðlínu sem snýst með boltanum; nærmynd í fagni
-  const f=st.focus||b;const close=st.celeb&&st.celeb.hold?1:0;camS.close+=(close-camS.close)*.06;
+  const f=st.focus||b;const close=st.celeb&&st.celeb.hold&&!RM()?1:0;camS.close+=(close-camS.close)*.06;
+  if(st.snap){camS.x=G.clamp(f.x,8,PW-8);camS.close=close}
   camS.x+=(G.clamp(f.x,8,PW-8)-camS.x)*.05;const off=Math.abs(camS.x-52.5)/52.5;
-  const wantFov=26-off*5;camS.fov+=(wantFov-camS.fov)*.05;
+  const wantFov=26-off*5;if(st.snap)camS.fov=wantFov;camS.fov+=(wantFov-camS.fov)*.05;
   const far=new T.Vector3(0,23,PH/2+42),tgt=P(camS.x,Math.min(34,f.y)*.5+20*.5,0);
   let pos=far,look=tgt,fov=camS.fov;
   if(camS.close>.01&&st.celeb){const sc=st.list.find(i=>i.o.pl.id===st.celeb.by)||{x:f.x,y:f.y};const near=P(sc.x+(sc.x>52?-14:14),sc.y+12,3.5),lk=P(sc.x,sc.y,1.1);

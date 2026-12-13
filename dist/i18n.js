@@ -251,6 +251,7 @@ G.dict={
 "This would take you over your wage budget ({wb}/week).": "Þetta færi yfir launasjóðinn þinn ({wb}/viku).",
 "Ticket sales": "Miðasala",
 "Running costs": "Rekstrarkostnaður",
+"Fast-forwarding to the next highlight": "Spólar að næsta atviki",
 "Finish in the top six": "Enda í topp sex",
 "Derby": "Grannaslagur",
 "pts": "stig",

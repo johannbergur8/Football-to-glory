@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.36 – Róleg hraðspólun (betra fyrir augun og fólk með flogaveiki)
+- Þegar horft er á helstu atvik spólaði leikurinn áfram með því að sýna hvern ramma á ógnarhraða, svo leikmenn og myndavélin hoppuðu og allt hristist. Nú stendur myndin kyrr, skjárinn dökknar mjúklega og birtir „Spólar að næsta atviki“ með klukku og mjórri línu sem sýnir hvar í leiknum spólunin er. Þegar atvikið hefst lýsist skjárinn mjúklega aftur.
+- Myndavélin (bæði 2D og 3D) stekkur beint á réttan stað þegar atvik hefst í stað þess að sveiflast yfir völlinn.
+- Atvik sem spólað er yfir (t.d. gul spjöld) birta ekki lengur litaða borða sem blikka upp; aðeins mörk.
+- Ef stýrikerfið er stillt á minni hreyfingu (Reduce motion) þysjar myndavélin ekki að markaskoraranum.
+
 ## 2.35 – Raunveruleg staða í byrjun, sanngjarnari markmið
 - **Staðan í byrjun leiks er raunveruleg** í efstu deildum Englands, Spánar, Þýskalands, Ítalíu og Frakklands (staðan um áramótin 2025/26). Úrslit fyrri hluta tímabilsins eru valin svo hvert lið fái nákvæmlega réttan fjölda sigra, jafntefla og tapa; t.d. Arsenal 42 stig, City 40, Villa 39 og Liverpool 32. Heimildir: DFB Datencenter og kicker.de.
 - **Markmið stjórnarinnar passa betur við styrk:** „topp þrír“ aðeins fyrir lið sem búist er við að endi þar; nýtt markmið „Enda í topp sex“ fyrir næstu lið.
