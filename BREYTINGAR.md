@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.41 – Flottari leikmenn í 3D
+- **Ný leikmannalíkön:** breiðari axlir, háls, hendur, eyru og nef, þykkari og lagaðri fótleggir með kálfum, sokkar með rönd efst og takkaskór með sóla.
+- **Hver leikmaður lítur öðruvísi út:** sex hárgreiðslur (venjulegt, snoðað, úfið að ofan, afró, snúður og skalli), skegg á sumum, fleiri húð- og hárlitir, mismunandi hæð og litríkir takkaskór (svartir, hvítir, bleikir, gulir, appelsínugulir…).
+- **Markverðir með hanska** og ermar í markmannslitnum.
+- **Eðlilegri hlaup:** leikmenn halla sér fram á spretti, beygja olnbogana, hossast aðeins í hverju skrefi og snúa öxlunum á móti skrefunum.
+- Smæstu smáatriðin (eyru, nef, kálfar, sólar) sjást aðeins í hágæðaham, svo 3D-útlitið verður ekki hægara í símum.
+
 ## 2.40 – Raunverulegri deildir, lýsandi í leikjum og flottari skjáir
 Farið yfir alla skjái (dökkt og ljóst útlit, tölva og sími), horft á leiki í 2D og 3D og spilað heilt tímabil með Fram í Bestu deildinni.
 
