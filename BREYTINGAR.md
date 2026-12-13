@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.38 – Hraðari spólun, betra stöðumat og samantekt tímabilsins
+- **Spólun á milli atvika er miklu hraðari:** leikurinn er hermdur eins hratt og tölvan leyfir á meðan myndin stendur kyrr. Heill leikur með helstu atvikum tók um 1,5 mínútu í prófun, þar af um 9 sekúndur í spólun. Skjámyndin er þó sýnd í minnst 0,7 sek. svo ekki verði hratt flökt.
+- **Nálægar stöður metnar rétt:** leikmaður sem er skráður aftarlegur miðjumaður nýtist nær jafnvel á miðjunni (96%) og framliggjandi miðjumaður líka (94%); kantar sín á milli og kantur/sókn eru líka nálægt. Szoboszlai fær t.d. 86 á miðjunni í stað 77.
+- **Samantekt í lok tímabils:** nýr skjár með bikar (ef þú vannst eitthvað), lokastöðu, mati stjórnarinnar, orðspori og verðlaunum tímabilsins. Leikurinn stoppar þar áður en haldið er í sumarfrí.
+- Verðlaun tímabilsins í efstu deild tóku óvart með leikmenn liða sem voru að koma upp; nú eru þau reiknuð áður en lið færast milli deilda.
+
 ## 2.37 – Endursýningar, dramatík og alvöru vítaspyrnur
 - **Bilstöngin í pósthólfinu:** opnar næstu ólesnu skilaboð (elstu fyrst). Þegar allt er lesið heldur hún áfram eins og áður.
 - **Vítaspyrnur sjást:** allir taka sér stöðu eins og í alvöru (bolti á punktinum, skyttan fyrir aftan, markvörður á línunni, aðrir utan teigs), biðin er styttri (9–12 sek. í stað 16–24), myndavélin beinist að punktinum og spyrnan sjálf er sýnd í hægagangi.

@@ -105,12 +105,15 @@ G.FORMATIONS={
  '5-3-2':[['GK',.03,.5],['DL',.35,.1],['DC',.18,.28],['DC',.16,.5],['DC',.18,.72],['DR',.35,.9],['MC',.47,.33],['MC',.4,.5],['MC',.47,.67],['ST',.67,.4],['ST',.67,.6]]
 };
 // Hvaða staða passar hvaða stöðu (1 = full, 0.85 nálægt)
+// Hversu vel leikmaður nýtist í annarri stöðu en sinni aðalstöðu. Nálægar stöður á miðjunni (aftari miðja, miðja,
+// framliggjandi miðja) eru nærri jafngóðar; kantar sín á milli og kantur/sókn eru líka nálægt.
+const FIT={DM:{MC:.96,AM:.88,DC:.87},MC:{DM:.96,AM:.94,ML:.86,MR:.86,DC:.8},AM:{MC:.94,DM:.88,ST:.88,ML:.9,MR:.9},
+ ML:{MR:.92,AM:.9,ST:.86,MC:.86,DL:.85},MR:{ML:.92,AM:.9,ST:.86,MC:.86,DR:.85},ST:{AM:.88,ML:.86,MR:.86},
+ DC:{DM:.87,DL:.86,DR:.86,MC:.8},DL:{DR:.9,ML:.87,DC:.86},DR:{DL:.9,MR:.87,DC:.86}};
 G.posFit=(player,pos)=>{
- if(player.pos===pos)return 1;if(player.pos2===pos)return .93;
- const g=G.POS_GROUP;if(pos==='GK'||player.pos==='GK')return .2;
- if(g[player.pos]===g[pos])return .85;
- if((player.pos==='AM'&&pos==='ST')||(player.pos==='ST'&&pos==='AM')||(player.pos==='DM'&&pos==='DC')||(player.pos==='DC'&&pos==='DM'))return .86;
- if((/L$/.test(player.pos)&&/L$/.test(pos))||(/R$/.test(player.pos)&&/R$/.test(pos)))return .82;
- return .62
+ if(player.pos===pos)return 1;if(pos==='GK'||player.pos==='GK')return .2;
+ const f=Math.max((FIT[player.pos]||{})[pos]||0,player.pos2===pos?.95:0,player.pos2&&(FIT[player.pos2]||{})[pos]?(FIT[player.pos2][pos]-.04):0);
+ if(f)return f;
+ return G.POS_GROUP[player.pos]===G.POS_GROUP[pos]?.85:.62
 };
 })(globalThis.G=globalThis.G||{});

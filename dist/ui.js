@@ -32,6 +32,34 @@ G.clubColors=()=>{
 };
 // Heimurinn á upphafsskjánum er alltaf sá sami þar til þú byrjar nýjan feril (áður breyttust lið og peningar við hverja endurhleðslu)
 function worldSeed(){try{let v=+localStorage.getItem('vs2seed');if(!v){v=Math.floor(Math.random()*1e9)+1;localStorage.setItem('vs2seed',String(v))}return v}catch{return 20260101}}
+
+// ---- Samantekt tímabilsins ----
+const CUP_SVG=(col)=>`<svg class="trophy" viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe082"/><stop offset="1" stop-color="#a87400"/></linearGradient></defs>
+ <path d="M30 14h60v26c0 22-12 38-30 42-18-4-30-20-30-42z" fill="url(#tg)"/><path d="M30 22H14c0 18 8 28 20 30M90 22h16c0 18-8 28-20 30" fill="none" stroke="url(#tg)" stroke-width="6"/>
+ <rect x="52" y="80" width="16" height="24" fill="url(#tg)"/><rect x="34" y="104" width="52" height="12" rx="3" fill="url(#tg)"/><rect x="26" y="116" width="68" height="20" rx="4" fill="#3b2a10"/><rect x="26" y="118" width="68" height="5" fill="${col}"/></svg>`;
+function review(){
+ const s=S(),r=s.review;if(!r)return home();
+ const c=s.clubs[r.club]||me(),champ=r.rank===1,won=r.trophies&&r.trophies.length;
+ const head=champ?t('Champions!'):won?t('Trophy winners!'):r.move==='up'?t('Promoted!'):r.move==='down'?t('Relegated'):t('Season over');
+ const verdict=r.rank<=r.exp-2?t('The board is delighted. You beat their expectations by a distance.'):r.rank<=r.exp?t('The board is happy. You met their expectations.'):r.rank<=r.exp+2?t('The board expected a little more, but your job is safe.'):t('The board is disappointed. Next season needs to be better.');
+ const rows=(r.rows||[]).map((x,i)=>({...x,i})),me_=rows.find(x=>x.id===r.club),show=rows.slice(0,Math.min(6,rows.length));if(me_&&!show.includes(me_))show.push(me_);
+ const aw=r.awards;
+ return `<div class="review ${champ||won?'gold':''}">
+  <div class="card revHead">${champ||won?CUP_SVG(c.col[0]):''}
+   <div><div class="k">${esc(r.league)} · ${esc(r.season)}</div><h1>${head}</h1>
+   <p class="revRank"><b>${r.rank}.</b> ${t('place of {n}',{n:r.of})} · ${t('The board expected {exp}. place.',{exp:r.exp})}</p>
+   ${won?`<p>${r.trophies.map(x=>`<span class="chip gold">${esc(x)}</span>`).join(' ')}</p>`:''}
+   <p class="mut">${verdict} ${t('Your reputation is now {rep}/100.',{rep:r.rep})}</p></div></div>
+  <div class="grid g2">
+   <div class="card"><h2>${t('Final table')}</h2><table>${show.map(x=>`<tr class="${x.id===r.club?'me':''}"><td class="n">${x.i+1}</td><td>${G.crest(s.clubs[x.id],18)} ${esc(s.clubs[x.id].name)}</td><td class="n">${x.p??''}</td><td class="n"><b>${x.pts??''}</b></td></tr>`).join('')}</table></div>
+   <div class="card"><h2>${t('Season awards')}</h2>${aw?`<ul class="revAw">
+    <li><span class="k">${t('Champions')}</span><b>${esc(aw.champ)}</b></li>
+    ${aw.poty?`<li><span class="k">${t('Player of the season')}</span><b>${esc(aw.poty.n)}</b> <span class="mut">${esc(aw.poty.club)}, ${aw.poty.r}</span></li>`:''}
+    ${aw.top?`<li><span class="k">${t('Golden boot')}</span><b>${esc(aw.top.n)}</b> <span class="mut">${esc(aw.top.club)}, ${aw.top.g} ${t('goals')}</span></li>`:''}
+    ${aw.young?`<li><span class="k">${t('Young player of the season')}</span><b>${esc(aw.young.n)}</b> <span class="mut">${esc(aw.young.club)}</span></li>`:''}</ul>`:`<p class="mut">${t('Awards are announced when every league in the country has finished.')}</p>`}</div>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="pri" data-act="revdone">${t('On to the summer break')}</button></div></div>`
+}
 // ---- Rammi ----
 function frame(){
  const c=me(),s=S();G.clubColors();
@@ -61,7 +89,7 @@ G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touc
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
  if(UI.view==='saves'){main.innerHTML=G.savesView();return}
- const fn={home,squad,tactics,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch}[v]||home;
+ const fn={home,squad,tactics,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
 };
@@ -98,7 +126,7 @@ function seasonBox(lg,rows,i){
 }
 
 // bilstöngin: næstu ólesnu skilaboð (elstu fyrst) áður en haldið er áfram
-G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read);if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
+G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new','review'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read);if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
 // ---- Pósthólf ----
 function home(){
  const s=S(),c=me();
@@ -462,6 +490,7 @@ document.addEventListener('click',e=>{
  if(a==='svopen'){UI.view='saves';G.render();G.savesOpen();return}
  if(a.startsWith('sv')&&G.savesAction){G.savesAction(...el.dataset.act.split(':'));return}
  if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
+ if(a==='revdone'){const r=S().review;if(r)r.seen=true;UI.view='home';G.save();G.render();return}
  if(a==='msg'){UI.msg=+x;G.render();return}
  if(a==='discban'){const p=player(+x);if(p){p.ban=1;p.disc=1;p.morale=Math.max(0,p.morale-15);toast(t('{player} is suspended for 1 match by the club.',{player:p.n}));G.closeModal&&G.closeModal();G.autoLineupIfNeeded();G.save();G.render()}return}
  if(a==='av'){const m=s.manager;m.avatar[x]=['skin','hairCol','outfitCol'].includes(x)?'#'+y:y;G.save();G.render();return}
@@ -522,10 +551,13 @@ G.onContinue=()=>{closeModal();
  if(!G.S)return;
  if(G.S.net){G.netContinue&&G.netContinue();return}
  if(G.liveMatch&&G.liveMatch()){G.returnToMatch();return}
+ if(S().review&&!S().review.seen&&UI.view!=='review'){UI.view='review';G.render();return}
+ if(UI.view==='review'&&S().review){S().review.seen=true;G.save()}
  if(G.todayUserFixture()){UI.view='prematch';G.render();return}
  const btn=$('#continue');btn.disabled=true;
  setTimeout(()=>{
   const r=G.continueGame();btn.disabled=false;G.save();
+  if(r.stop==='review'){UI.view='review';G.render();window.scrollTo(0,0);return}
   if(r.stop==='match'){UI.view='prematch';G.render();return}
   UI.view='home';UI.msg=S().inbox[0]?.id;G.render()
  },10)

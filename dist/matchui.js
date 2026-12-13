@@ -351,12 +351,14 @@ function loop(now){
   const slow=live.slow&&live.pos<live.slow.until?live.slow.rate:1;if(live.slow&&live.pos>=live.slow.until)live.slow=null;
   if(live.phase==='play'){live.pos+=dt*RATE.full[speed]*slow/DT;simTo(Math.ceil(live.pos)+1);live.pos=Math.min(live.pos,last())}
   else if(live.phase==='ff'){
-   const target=last()+dt*FF/DT;live.hit=-1;
-   while(last()<target&&live.hit<0&&simStep()){}
+   // myndin stendur kyrr á meðan, svo hermt er eins hratt og tölvan leyfir (~14 ms á ramma);
+   // skjámyndin er þó sýnd í minnst 0,7 sek svo ekki verði hratt flökt milli dökks og ljóss
+   if(live.ffHit==null){const t0=performance.now();live.hit=-1;while(performance.now()-t0<14&&live.hit<0&&simStep()){}if(live.hit>=0){live.ffHit=live.hit;live.hit=-1}}
+   if(live.ffHit!=null&&now-(live.ffT0||0)>=700){live.hit=live.ffHit;live.ffHit=null}
    if(live.hit>=0){
     const lead=Math.round((view==='high'?8:6)/DT);
     live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=Math.max(live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1
-   }else live.pos=last()
+   }else live.pos=live.ffHit!=null?Math.max(live.floor,Math.min(last(),live.ffHit-Math.round(9/DT))):last()
   }else{ // clip
    live.pos+=dt*RATE[view][speed]*slow/DT;simTo(Math.ceil(live.pos)+1);
    if(live.hit>=0){live.clipEnd=Math.max(live.clipEnd,live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1}

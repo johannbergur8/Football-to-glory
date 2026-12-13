@@ -127,16 +127,18 @@ function seasonRollover(lg){
 function promotions(country){
  const s=S(),lgs=s.leagues.filter(l=>l.country===country).sort((a,b)=>a.tier-b.tier);
  if(!lgs.every(l=>l.done))return;
+ // verðlaun reiknuð áður en lið færast milli deilda
+ if(G.seasonAwards)G.seasonAwards(lgs);
+ if(s.review&&!s.review.seen&&s.awards&&s.awards[0]&&s.awards[0].season===s.review.season)s.review.awards=s.awards[0];
  const moves=Math.max(2,Math.round(lgs[0].clubs.length/8));
  for(let t=0;t<lgs.length-1;t++){
   const up=lgs[t+1].lastTable.slice(0,moves),down=lgs[t].lastTable.slice(-moves);
   lgs[t].clubs=lgs[t].clubs.filter(id=>!down.includes(id)).concat(up);
   lgs[t+1].clubs=lgs[t+1].clubs.filter(id=>!up.includes(id)).concat(down);
-  for(const id of up){s.clubs[id].tier=t;if(id===s.user)s._promo=true;if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
-  for(const id of down){s.clubs[id].tier=t+1;if(id===s.user)G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t+1].name})})}
+  for(const id of up){s.clubs[id].tier=t;if(id===s.user){s._promo=true;if(s.review)s.review.move='up'}if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
+  for(const id of down){s.clubs[id].tier=t+1;if(id===s.user&&s.review)s.review.move='down';if(id===s.user)G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t+1].name})})}
  }
  if(lgs.some(l=>l.clubs.includes(s.user))&&G.achSeason){G.achSeason(s._promo?1:null)}delete s._promo;
- if(G.seasonAwards)G.seasonAwards(lgs);
  const startYear=G.ymd(s.day)[0]+(G.country(country).season.cross?0:1);
  for(const lg of lgs){
   lg.done=false;
@@ -155,7 +157,11 @@ G.endOfSeason=(club,rank,n,lg)=>{
  m.seasons.unshift({club:club.name,league:lg.name,season:G.seasonLabel(lg.country,lg.season),rank,of:n});
  if(rank===1)m.trophies.push(lg.name+' '+G.seasonLabel(lg.country,lg.season));
  club.conf=G.clamp(club.conf+diff*6+(rank===1?20:0),0,100);
- G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:rank+'.'}),body:G.t('The board expected {exp}. place. Your reputation is now {rep}/100.',{exp,rep:m.rep})})
+ G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:rank+'.'}),body:G.t('The board expected {exp}. place. Your reputation is now {rep}/100.',{exp,rep:m.rep})});
+ // samantekt tímabilsins sem birtist sem sér skjár áður en haldið er áfram (bikar, lokastaða, verðlaun, mat stjórnar)
+ const season=G.seasonLabel(lg.country,lg.season),rows=G.standings(lg).map(r=>({id:r.id,pts:r.pts,p:r.p,gd:r.gf-r.ga}));
+ s.review={season,league:lg.name,lid:lg.id,club:club.id,rank,of:n,exp,rep:m.rep,rows,
+  trophies:m.trophies.filter(x=>x.endsWith(season)||x.includes(String(lg.season))),day:s.day,seen:false}
 };
 
 // ---- Stjórnin ----
@@ -258,9 +264,11 @@ G.dayTick=()=>{
 // Continue: áfram þar til eitthvað þarfnast athygli
 G.continueGame=()=>{
  const s=S();let n=0;const startInbox=s.inbox.length?s.inbox[0].id:0;
+ if(s.review&&!s.review.seen)return {stop:'review'};
  if(G.todayUserFixture())return {stop:'match'};
  while(n<120){
   G.dayTick();n++;
+  if(s.review&&!s.review.seen)return {stop:'review',days:n};
   if(G.todayUserFixture())return {stop:'match',days:n};
   const fresh=s.inbox.filter(m=>m.id>startInbox&&!m.read);
   if(fresh.some(m=>m.action||m.important))return {stop:'inbox',days:n};

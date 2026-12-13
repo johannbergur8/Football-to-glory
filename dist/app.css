@@ -214,3 +214,16 @@ nav.side .badge{background:var(--club);color:var(--clubt);font-family:var(--disp
  .nextb{padding:18px 8px;min-height:190px}.nextb .tm b{font-size:27px}.nextb .tm span{font-size:12px}.nextb .md{padding:8px 6px;margin:0 2px}.nextb .md .when{font-size:18px}.nextb .md .where{font-size:12px}.nextb .tm .crest{width:52px;height:52px}
  .season .big{font-size:56px}
 }
+
+/* samantekt tímabilsins */
+.review{display:flex;flex-direction:column;gap:16px}
+.revHead{display:flex;flex-direction:row;gap:26px;align-items:center;justify-content:flex-start;padding:26px 28px}
+.revHead h1{font-size:56px;line-height:.95}
+.revRank{font-size:18px;margin:8px 0}.revRank b{font-family:var(--disp);font-size:28px}
+.review.gold .revHead{background:radial-gradient(500px 220px at 15% 0%,rgba(255,224,130,.22),transparent 70%),var(--panel)}
+.trophy{width:120px;height:150px;flex:none;filter:drop-shadow(0 10px 24px rgba(255,200,60,.35));animation:lift 1.4s ease-out both}
+@keyframes lift{from{transform:translateY(24px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.trophy{animation:none}}
+.chip.gold{border-color:#e9b949;color:var(--tx);background:rgba(233,185,73,.14)}
+.revAw{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}.revAw li{display:flex;flex-direction:column;gap:1px}.revAw b{font-size:17px}
+@media (max-width:760px){.revHead{flex-direction:column;align-items:flex-start;padding:18px}.revHead h1{font-size:42px}.trophy{width:90px;height:112px}}
