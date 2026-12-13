@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=248').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=249').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -180,9 +180,9 @@ function build(host,opt){
   const bank=new T.Group();for(let i=0;i<4;i++)for(let j=0;j<3;j++){const l=new T.Mesh(new T.BoxGeometry(1.3,1,.35),new T.MeshBasicMaterial({color:night?0xfffbea:0x9ca3af}));l.position.set((i-1.5)*1.5,(j-1)*1.2,0);bank.add(l)}
   bank.position.set(x,hh+1,z);bank.lookAt(0,0,0);S.add(bank);
   if(night){const sp=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff4d6,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));sp.scale.set(26,26,1);sp.position.set(x,hh+1,z);S.add(sp);
-   const L=new T.SpotLight(0xfff3dc,big?620:mid?480:360,300,.7,.6,1.35);L.position.set(x,hh+1,z);L.target.position.set(x*.15,0,z*.15);S.add(L,L.target);
-   const len=Math.hypot(x,hh,z),cone=new T.Mesh(new T.ConeGeometry(15,len,20,1,true),new T.MeshBasicMaterial({color:0xfff1d0,transparent:true,opacity:wx.kind==='rain'||wx.kind==='sleet'||wx.kind==='snow'||wx.kind==='fog'?.05:.022,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
-   cone.position.set(x/2,hh/2,z/2);cone.lookAt(x,hh+1,z);cone.rotateX(-Math.PI/2);S.add(cone)}}
+   const L=new T.SpotLight(0xfff3dc,big?38:mid?30:23,300,.95,1,.6);L.position.set(x,hh+1,z);L.target.position.set(x*.15,0,z*.15);S.add(L,L.target);
+   const len=Math.hypot(x,hh,z),cone=new T.Mesh(new T.ConeGeometry(15,len,20,1,true),new T.MeshBasicMaterial({color:0xfff1d0,transparent:true,opacity:wx.kind==='rain'||wx.kind==='sleet'||wx.kind==='snow'||wx.kind==='fog'?.016:.008,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
+   cone.position.set(x/2,hh/2,z/2);cone.lookAt(x,hh+1,z);cone.rotateX(-Math.PI/2);if(wx.kind==='fog')S.add(cone)}} // ljósgeislar sjást aðeins í þoku
  // ---- mörk ----
  const goal=(x0,d)=>{const g=new T.Group(),mat=new T.MeshStandardMaterial({color:0xf8fafc,roughness:.3});
   const post=(x,y,z,h,rx=0)=>{const m=new T.Mesh(new T.CylinderGeometry(.06,.06,h,12),mat);m.position.set(x,y,z);m.rotation.x=rx;m.castShadow=true;g.add(m)};
@@ -225,16 +225,22 @@ function build(host,opt){
   return {g,hq:true,gk,mx,act,cur,one:null,armL:bone('LeftArm'),armR:bone('RightArm'),x:null,y:null,face:0,sp:0,cd:0}}
  function hqAnimate(p,x,y,dt,o){
   const ox=p.x??x,oy=p.y??y,dx=x-ox,dy=y-oy,v=Math.hypot(dx,dy)/Math.max(dt,1e-3);p.x=x;p.y=y;p.v=(p.v||0)+(v-(p.v||0))*.2;
-  if(v>.4)p.face=Math.atan2(dx,dy);else if(o&&o.ball)p.face=Math.atan2(o.ball.x-x,o.ball.y-y);
+  // hlaupastefna miðað við boltann: fram á við, aftur á bak (snýr að boltanum) eða til hliðar
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),bAng=o&&o.ball?Math.atan2(o.ball.x-x,o.ball.y-y):p.face||0,mAng=v>.4?Math.atan2(dx,dy):bAng;
+  let loco='fwd',want=mAng;const rel=wrap(mAng-bAng),spv=p.v||0;
+  if(!p.gk&&v>.4&&spv<4.2&&Math.abs(rel)>2.25){loco='back';want=bAng}
+  else if(!p.gk&&v>.4&&spv<3.6&&Math.abs(rel)>1.05){loco=(-dx*Math.cos(bAng)+dy*Math.sin(bAng))>0?'right':'left';want=bAng}
+  else if(v<=.4)want=bAng;
+  p.face=(p.face??want)+wrap(want-(p.face??want))*Math.min(1,dt*9);p.loco=loco;
   const now=performance.now();
-  if(p.one&&now>p.one.until){p.act[p.one.name].fadeOut(.2);p.one=null;p.cur=null}
+  if(p.one&&now>p.one.until){p.act[p.one.name].fadeOut(.2);p.one=null;p.cur=null;p.g.scale.x=1}
   // fögnuður: markaskorarinn dansar (eitt af fögnunum), sumir samherjar líka, hinir fagna með hendur upp
   if(o&&o.cel){if(!p.celName){const D=Object.keys(p.act).filter(k=>/^cel_/.test(k));p.celName=D.length&&(o.scorer||Math.random()<.45)?D[Math.floor(Math.random()*D.length)]:'none';
     if(p.celName!=='none'){if(p.one){p.act[p.one.name].fadeOut(.15);p.one=null}if(p.cur)p.act[p.cur].fadeOut(.3);const a=p.act[p.celName],flip=/flip/.test(p.celName);a.reset();if(flip){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(T.LoopRepeat,Infinity);a.timeScale=1;a.time=o.scorer?0:Math.random()*2;a.fadeIn(.3).play();p.cur=p.celName}}}
   else if(p.celName){if(p.celName!=='none'){p.act[p.celName].fadeOut(.3);p.cur=null}p.celName=null}
-  if(!p.one&&!(p.celName&&p.celName!=='none')){const sp=p.v,want=o&&o.cel?'idle':p.gk?(sp<1.8?'gkidle':'jog'):sp<.9?'idle':sp<4.8?'jog':'sprint';
+  if(!p.one&&!(p.celName&&p.celName!=='none')){const sp=p.v,want=o&&o.cel?'idle':p.gk?(sp<1.8?'gkidle':'jog'):sp<.9?'idle':p.loco==='back'&&p.act.jogback?'jogback':p.loco==='right'&&p.act.strafeR?'strafeR':p.loco==='left'&&p.act.strafeL?'strafeL':'jog';
    if(want!==p.cur){if(p.cur)p.act[p.cur].fadeOut(.25);p.act[want].reset().fadeIn(.25).play();p.cur=want}
-   const a=p.act[p.cur];a.timeScale=p.cur==='jog'?G.clamp(sp/3.4,.75,1.45):p.cur==='sprint'?G.clamp(sp/6,.85,1.35):1}
+   const a=p.act[p.cur];a.timeScale=p.cur==='jog'?G.clamp(sp/3.4,.75,1.75):/jogback|strafe/.test(p.cur)?G.clamp(sp/2.6,.7,1.4):1}
   p.mx.update(dt*((o&&o.ts)||1));
   // fögnuður: hendur upp og hopp (ofan á hreyfinguna)
   if(o&&o.cel&&p.celName==='none'&&p.armL&&p.armR){p.armL.rotation.set(0,0,-.2);p.armR.rotation.set(0,0,.2);p.armL.rotateX(-2.4);p.armR.rotateX(-2.4)}
@@ -298,7 +304,9 @@ function build(host,opt){
    p.g.position.y=Math.abs(Math.cos(p.ph))*.045*p.sp;if(p.body)p.body.rotation.y=s*.12*p.sp;if(p.headG)p.headG.rotation.y=-s*.08*p.sp}
   const v3=P(x,y);p.g.position.x=v3.x;p.g.position.z=v3.z;p.g.rotation.set(p.sp*.16,p.face,0,'YXZ')}
  let last=performance.now(),prevB=null,prevBV=0;
+ let lastBall=null;const DIVE_SIDE=globalThis.__DS||1;
  function render(st){ // st:{list,ball,kits,gk,celeb,focus,m}
+  if(st.ball)lastBall=st.ball;
   const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
   const seen=new Set();
   for(const it of st.list){const o=it.o;let p=players.get(o);
@@ -335,8 +343,11 @@ function build(host,opt){
  function action(pid,kind,extra){if(!HQ)return;let p=null,oo=null;for(const [o,q] of players)if(o.pl&&o.pl.id===pid){p=q;oo=o;break}if(!p||!p.hq)return;
   const pick=a=>{const b=a.filter(n=>p.act[n]);return b.length?b[(extra&&extra.seed!=null?extra.seed+pid:Math.floor(Math.random()*997))%b.length]:a[0]};
   const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block','block2']:['dive','dive2'],1.25,.08],
-   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
-  if(M){p.cd=0;if(p.one){p.act[p.one.name].fadeOut(.05);p.one=null}oneShot(p,pick(M[0]),M[1],M[2],(extra&&extra.ts)||1)}}
+   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:(p.v||0)>3?['sprint']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
+  if(M){p.cd=0;if(p.one){p.act[p.one.name].fadeOut(.05);p.one=null}
+   // markmaður kastar sér í átt að boltanum: speglum hreyfinguna ef boltinn er hinum megin
+   p.g.scale.x=1;if(kind==='save'&&lastBall&&p.x!=null){const fx=Math.sin(p.face),fy=Math.cos(p.face),side=(lastBall.x-p.x)*fy-(lastBall.y-p.y)*fx;if(side*DIVE_SIDE<0)p.g.scale.x=-1}
+   oneShot(p,pick(M[0]),M[1],M[2],(extra&&extra.ts)||1)}}
  return {render,resize,project,dispose,el,action};
 }
 })(globalThis.G);

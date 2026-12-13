@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.49 – Skrýtnir hlutir í 3D lagaðir
+
+Horft var á nokkra leiki í 3D og það sem leit undarlega út lagað:
+
+- **Leikmenn sparka ekki lengur út í loftið á hlaupum.** Hreyfingin fyrir sprett var í raun „skot á hlaupum“, svo allir sem hlupu hratt virtust sparka. Nú hlaupa þeir eðlilega (hraðari skref eftir hraða) og skot-á-hlaupum er aðeins notað þegar leikmaður skýtur í alvöru á ferð.
+- **Hlaup aftur á bak og til hliðar.** Leikmenn sem hörfa snúa ekki lengur baki í boltann heldur bakka og fylgjast með honum; þeir sem færa sig til hliðar stíga til hliðar. Dómarinn gerir það líka.
+- **Mýkri snúningur.** Leikmenn snúast smám saman í stað þess að smella í nýja átt.
+- **Markmaðurinn kastar sér í rétta átt.** Áður kastaði hann sér alltaf til sömu hliðar; nú fer hann í átt að boltanum.
+- **Hvítu fleygarnir á vellinum horfnir.** Ljósgeislar flóðljósanna voru teiknaðir sem keilur sem litu út eins og hvítar sneiðar yfir völlinn. Þeir sjást nú aðeins í þoku, og flóðljósin lýsa völlinn jafnar (engir ofbjartir blettir nálægt hornunum).
+- **Fínni snjókoma í 3D.** Snjókornin voru stórir hvítir punktar; nú eru þau minni og mjúkari, með dýpt.
+
 ## 2.48 – Hreyfingar sjást í endursýningum
 - Endursýningin spilar nú aftur sömu hreyfingar og sáust í leiknum: hjólhestaspyrnur, skalla, spyrnur, tæklingar og markvörslur, í hægagangi eins og myndin sjálf. Áður hlupu leikmennirnir bara um í endursýningunni.
 
