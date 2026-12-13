@@ -164,6 +164,11 @@ function subsPanel(){
  const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){m.userSubbed=true;G.toast(t('Substitution made.'));subsPanel()}}
 }
 function onEvent(e){
+ // alvöru leikmenn í 3D: tæklingar, brot, skallar, skot og markvarsla fá sínar hreyfingar
+ if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A=live.r3.action;try{
+  if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
+  else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
+  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:Math.random()<.04})}catch(err){}}
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
  if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')}${e.pen?' ('+t('penalty')+')':''} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200};

@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.44 – Fagnaðardansar og fleiri hreyfingar
+- **Fögnuður eftir mörk:** markaskorarinn dansar eitt af fimm fögnum (Can Can, tveir kjánadansar, Hokey Pokey og Twist) og sumir samherjar taka sporið með. Hinir fagna með hendur upp.
+- **Hreyfingar fylgja því sem gerist í leiknum:** þrjár ólíkar tæklingar, leikmenn sem brotið er á detta, tvær gerðir af skalla, skot og vítaspyrnur, stundum hjólhestaspyrna, og markverðir kasta sér eða grípa boltann.
+- Sendingar skiptast á milli tveggja spyrnuhreyfinga svo þær líta ekki allar eins út.
+
 ## 2.43 – Leikurinn festist ekki á „Loading…“
 - Hver útgáfa fær nú sín eigin skráarheiti (útgáfunúmer aftan við), svo vafrinn blandar ekki saman gömlum og nýjum skrám úr minni. Það olli því að leikurinn festist á „Loading…“ hjá sumum eftir uppfærslur.
 - Ef eitthvað bilar við að sýna síðu birtast skýr skilaboð með hnappi til að endurhlaða, í stað þess að allt frjósi. Vistunin er óhreyfð.
