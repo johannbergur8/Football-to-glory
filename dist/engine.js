@@ -76,7 +76,7 @@ class Match{
   this.decide();
   this.movePlayers();
   this.duels();
-  if(this.user!==1||this.autoUser)this.aiSubs(1);if(this.user!==0||this.autoUser)this.aiSubs(0)
+  const as=this.assist&&!this.userSubbed;if(this.user!==1||this.autoUser||as)this.aiSubs(1);if(this.user!==0||this.autoUser||as)this.aiSubs(0)
  }
  get added1(){return this._a1??(this._a1=G.ri(0,3)*60)}
  get added2(){return this._a2??(this._a2=G.ri(2,6)*60)}

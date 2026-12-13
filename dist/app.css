@@ -183,7 +183,7 @@ nav.side .badge{background:var(--club);color:var(--clubt);font-family:var(--disp
 .nextb:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(560px 200px at 50% -40px,rgba(255,241,194,.26),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 64px),linear-gradient(0deg,rgba(0,0,0,.18),transparent 60%)}
 .nextb .tm{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
 .nextb .tm .crest{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
-.nextb .tm b{font:900 40px/0.95 var(--disp);max-width:100%;overflow-wrap:anywhere}
+.nextb .tm b{font:900 calc(40px*var(--fz,1))/0.95 var(--disp);max-width:100%;overflow-wrap:break-word;hyphens:manual}
 .nextb .tm span{font-weight:600;font-size:14px;opacity:.85}
 .nextb .tm.lt{color:#13231C}
 .nextb .md{text-align:center;padding:12px 16px;margin:0 8px;background:rgba(8,20,15,.55);border-radius:14px;backdrop-filter:blur(3px)}
@@ -211,7 +211,7 @@ nav.side .badge{background:var(--club);color:var(--clubt);font-family:var(--disp
  main{padding:10px 10px 140px}
  body[data-view=match] #continue{display:none}body[data-view=match] main{padding-bottom:80px}
  .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
- .nextb{padding:18px 8px;min-height:190px}.nextb .tm b{font-size:27px}.nextb .tm span{font-size:12px}.nextb .md{padding:8px 6px;margin:0 2px}.nextb .md .when{font-size:18px}.nextb .md .where{font-size:12px}.nextb .tm .crest{width:52px;height:52px}
+ .nextb{padding:18px 8px;min-height:190px}.nextb .tm b{font-size:calc(27px*var(--fz,1))}.nextb .tm span{font-size:12px}.nextb .md{padding:8px 6px;margin:0 2px}.nextb .md .when{font-size:18px}.nextb .md .where{font-size:12px}.nextb .tm .crest{width:52px;height:52px}
  .season .big{font-size:56px}
 }
 

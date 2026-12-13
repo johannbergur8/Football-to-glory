@@ -43,7 +43,7 @@ G.prematch=()=>{
  // er betra lið í boði? (t.d. leikmaður kominn úr meiðslum sem situr enn utan hóps)
  const xiSum=c=>{const sh=G.shapeOf(c);return G.sum(c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return p?G.ratingIn(p,sh[i][0]):0}))};
  let better=0;if(!mine.autoXI){const keep=JSON.parse(JSON.stringify(mine.lineup)),cur=xiSum(mine);G.autoLineup(mine);better=xiSum(mine)-cur;mine.lineup=keep}
- const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return `<tr><td><span class="pos ${G.POS_GROUP[G.shapeOf(c)[i][0]]}">${G.shapeOf(c)[i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.shapeOf(c)[i][0])}</td></tr>`}).join('');
+ const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);if(!p)return `<tr><td><span class="pos">${G.shapeOf(c)[i][0]}</span></td><td class="mut">—</td><td></td></tr>`;return `<tr><td><span class="pos ${G.POS_GROUP[G.shapeOf(c)[i][0]]}">${G.shapeOf(c)[i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.shapeOf(c)[i][0])}</td></tr>`}).join('');
  const lg=G.leagueOf(mine),pos=id=>{const l=G.leagueOf(s.clubs[id]);return l?G.standings(l).findIndex(r=>r.id===id)+1:''};
  return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}${G.weatherFor?' · '+esc(G.weatherText(G.weatherFor(f,H.country))):''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}</div>
  <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
@@ -69,6 +69,7 @@ function startMatch(watch){
  const H=s.clubs[f.h],A=s.clubs[f.a];
  const m=newMatch(f);
  if(!watch){m.autoUser=true;m.simulate();finish(f,m);return}
+ try{m.assist=localStorage.vs2assist!=='0'}catch(e){m.assist=true}
  // leikurinn er hafinn: ef síðan lokast eða endurhleðst klárast hann sjálfkrafa með sömu úrslitum
  s.inMatch={day:f.day,h:f.h,a:f.a};G.save();
  G.UI.view='match';G.render();
@@ -135,9 +136,10 @@ function subsPanel(){
  const on=m.team(u),bench=m['bench'+u];
  el.hidden=false;
  const hb=live.halfBreak?`<div class="row sp" style="margin-bottom:8px"><b>${t('Half time')}: ${t('make changes, then start the second half.')}</b><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>`:'';
- el.innerHTML=hb+`<h3>${t('Substitutions')} (${m.subs[u]}/5)</h3><div class="row"><select id="subOut">${on.filter(o=>!o.sentOff).map(o=>`<option value="${m.p.indexOf(o)}">${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select><span>→</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}">${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div>`;
+ el.innerHTML=hb+`<h3>${t('Substitutions')} (${m.subs[u]}/5)</h3><div class="row"><select id="subOut">${on.filter(o=>!o.sentOff).map(o=>`<option value="${m.p.indexOf(o)}">${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select><span>→</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}">${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div><label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${t('Assistant handles substitutions')}</label>`;
+ const sa=$('#subAssist');if(sa)sa.onchange=()=>{m.assist=sa.checked;if(sa.checked)m.userSubbed=false;try{localStorage.vs2assist=sa.checked?'1':'0'}catch(e){}};
  const hg=$('#lHalfGo');if(hg)hg.onclick=()=>resumeLive();
- const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){G.toast(t('Substitution made.'));subsPanel()}}
+ const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){m.userSubbed=true;G.toast(t('Substitution made.'));subsPanel()}}
 }
 function onEvent(e){
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
@@ -321,7 +323,7 @@ function hud(){
  const m=live.m,F=live.fr[Math.floor(live.pos)]||live.fr[0];
  const st=(F&&F.st&&!(m.over&&live.pos>=live.fr.length-1.01))?F.st:m.st,tot=st[0].poss+st[1].poss||1,pos=Math.round(st[0].poss/tot*100);
  $('#lScore').textContent=F.sc.join(' – ');$('#lClock').textContent=clockText(F);
- const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);$('#lgA').textContent=ev.filter(e=>e.t===0).map(e=>e.min+'′').join(' ');$('#lgB').textContent=ev.filter(e=>e.t===1).map(e=>e.min+'′').join(' ');
+ const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);const gl=t0=>ev.filter(e=>e.t===t0).map(e=>{live.nm=live.nm||{};if(e.by!=null&&!(e.by in live.nm)){const p=S().players.find(x=>x.id===e.by);live.nm[e.by]=p?p.n.split(' ').slice(-1)[0]:''}const n=e.by!=null?live.nm[e.by]:'';return (n?n+' ':'')+e.min+'′'+(e.pen?' ('+t('pen.')+')':'')}).join(', ');$('#lgA').textContent=gl(0);$('#lgB').textContent=gl(1);
  const kA=live.kits[0].main,kB=live.kits[1].main,vis=c=>cdist(c,'#ffffff')<12000?'#94a3b8':c;
  const rows=[['Possession',pos+'%',(100-pos)+'%',pos,100-pos],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',st[0].xg.toFixed(2),st[1].xg.toFixed(2)],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
  $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('');

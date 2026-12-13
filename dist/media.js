@@ -108,7 +108,8 @@ G.renameText=txt=>{const m=G.customNames();for(const k in m)txt=String(txt).spli
 G.media=item=>{const s=S();s.media=s.media||[];s.media.unshift({id:G.uid(),day:s.day,...item});if(s.media.length>60)s.media.length=60;
  // fréttir sem tengjast þínu liði eða leikmönnum fara líka í pósthólfið, en í mesta lagi tvær á viku
  try{const c=me();if(!c||item.kind==='match'||s.net)return;const txt=(item.title||'')+' '+(item.body||'');
-  const rel=txt.includes(c.name)||G.squad(c.id).some(p=>txt.includes(p.n))||(s.manager&&s.manager.name&&item.author===s.manager.name);if(!rel)return;
+  if(s.manager&&s.manager.name&&item.author===s.manager.name)return; // þín eigin orð þarf ekki að lesa aftur
+  const rel=txt.includes(c.name)||G.squad(c.id).some(p=>txt.includes(p.n));if(!rel)return;
   if((s.inbox||[]).slice(0,8).some(m=>m.day===s.day&&(m.title||'').includes(item.title||'~~')))return;
   s.relay=(s.relay||[]).filter(d=>s.day-d<7);if(s.relay.length>=2)return;s.relay.push(s.day);
   G.inbox({type:'press',pic:item.pic,title:item.title,body:(item.body||'')+(item.author||item.outlet?' — '+[item.author,item.outlet].filter(Boolean).join(', '):'')})}catch(e){}

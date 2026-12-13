@@ -63,7 +63,7 @@ function review(){
 // ---- Rammi ----
 function frame(){
  const c=me(),s=S();G.clubColors();
- $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${G.standings(G.leagueOf(c)).findIndex(r=>r.id===c.id)+1}. ${t('place')}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
+ $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${(()=>{const rw=G.standings(G.leagueOf(c));return rw.some(r=>r.p>0)?(rw.findIndex(r=>r.id===c.id)+1)+'. '+t('place'):t('Pre-season')})()}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
  $('#topDate').textContent=G.fmtDate(s.day);
  $('#topMoney').textContent=c?t('Balance')+' '+G.money(c.bal):'';
  const w=c?G.windowAt(c.country,s.day):null;$('#topWindow').textContent=w?t('Window open'):t('Window closed');$('#topWindow').style.color=w?'var(--acct)':'var(--mut)';
@@ -98,12 +98,16 @@ G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touc
 // næsti leikur: stórt spjald skipt á ská í litum liðanna
 function nextBoard(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a],c=me();
- let hc=H.col[0],ac=A.col[0];if(Math.abs(lum(hc)-lum(ac))<.04&&hc.toLowerCase()===ac.toLowerCase())ac=A.col[1];
+ // of líkir litir (t.d. Everton og Crystal Palace, báðir bláir): útiliðið fær annan lit sinn
+ const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))},dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+ let hc=H.col[0],ac=A.col[0];if(dist(hc,ac)<110){const alt=[A.col[1],A.col[2]].filter(Boolean).sort((x,y)=>dist(hc,y)-dist(hc,x))[0];if(alt&&dist(hc,alt)>dist(hc,ac))ac=alt}
  const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg?`${k+1}. ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
  const W=G.weatherFor?G.weatherFor(f,c.country):null,wx=W&&G.weatherText?G.weatherText(W):'';
  const comp=f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round')+' '+f.r;
  const derby=G.isRival&&G.isRival(f.h,f.a);
- const tm=(cl,col)=>`<div class="tm ${lum(col)>.5?'lt':''}">${G.crest(cl,78)}<b>${esc(cl.name)}</b><span>${sub(cl)}</span></div>`;
+ // löng orð (Manchester, Wolverhampton) fá minna letur svo þau brotni ekki í miðju orði
+ const fz=n=>{const w=Math.max(...n.split(/\s+/).map(x=>x.length));return w>11?.62:w>8?.74:n.length>16?.86:1};
+ const tm=(cl,col)=>`<div class="tm ${lum(col)>.5?'lt':''}">${G.crest(cl,78)}<b style="--fz:${fz(cl.name)}">${esc(cl.name)}</b><span>${sub(cl)}</span></div>`;
  return `<div class="nextb" style="--hc:${hc};--ac:${ac}" aria-label="${t('Next match')}">${tm(H,hc)}
   <div class="md"><div class="vs">${t('vs')}</div><div class="when">${esc(G.fmtDate(f.d,{weekday:'long'}))}<br>${esc(G.fmtDate(f.d,{day:'numeric',month:'long'}))}</div><div class="where">${f.h===s.user?t('Home'):t('Away')}${wx?' · '+esc(wx):''}</div><div class="where">${comp}</div>${derby?`<span class="tg">${t('Derby')}</span>`:''}</div>
   ${tm(A,ac)}</div>`
@@ -475,7 +479,7 @@ function renderNew(){
 function startCareer(){
  const st=UI.newState,PS=UI.preview.S;G.S=PS;
  const club=PS.clubs[st.club];PS.manager.name=st.name.trim()||t('Manager');
- PS.user=club.id;PS.manager.club=club.id;PS.manager.joined=PS.day;PS.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
+ PS.user=club.id;PS.manager.club=club.id;PS.manager.joined=PS.day;if(G.markJoin)G.markJoin(club);PS.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
  PS.inbox=[];G.autoLineup(club);G.boardSetup(club);
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
  const w=G.windowAt(club.country,PS.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});

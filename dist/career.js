@@ -60,6 +60,8 @@ function minSquad(){
 }
 function daily(){
  minSquad();
+ // gamlar fréttir og afrek úreldast: merkt lesin eftir tvær vikur svo bilstöngin festist ekki í gömlu efni
+ {const s=S();for(const m of s.inbox)if(!m.read&&!m.action&&(m.type==='press'||m.type==='news'||m.type==='gossip')&&s.day-m.day>14)m.read=true}
  // æfingameiðsli hjá öðrum félögum (notandinn fær sín hér fyrir neðan með skilaboðum)
  {const s=S();if(!s.net)for(const p of s.players)if(p.c>=0&&p.c!==s.user&&!p.inj&&G.rand()<.0004)G.makeInjury(p)}
  {const s=S(),c=s.clubs[s.user];if(c)for(const p of G.squad(c.id)){if(p.inj)continue;
@@ -165,14 +167,17 @@ G.endOfSeason=(club,rank,n,lg)=>{
 };
 
 // ---- Stjórnin ----
+G.markJoin=club=>{const s=S(),m=s.manager,lg=G.leagueOf(club);if(!lg)return;const rows=G.standings(lg);m.joinSeason=lg.season;m.joinLg=lg.id;m.joinRank=rows.some(r=>r.p>0)?rows.findIndex(r=>r.id===club.id)+1:0};
 G.boardReview=(afterMatch,result)=>{
  const s=S(),club=me();if(!club)return;
  const lg=G.leagueOf(club),rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,row=lg.table[club.id];
- if(afterMatch){club.conf=G.clamp(club.conf+(result>0?2.5:result<0?-2.2:0)*(result<0&&rank>club.expect+3?1.25:1),0,100);return}
- if(row.p>=6){const gap=rank-club.expect;club.conf=G.clamp(club.conf-Math.max(0,gap-2)*2+Math.max(0,-gap)*1.5,0,100)}
+ if(afterMatch){club.conf=G.clamp(club.conf+(result>0?2.5:result<0?-2.2:0)*(result<0&&rank>Math.max(club.expect,(s.manager.joinSeason===lg.season&&s.manager.joinRank)||0)+3?1.25:1),0,100);return}
+ // sá sem tekur við á miðju tímabili er metinn út frá stöðunni þegar hann tók við, ekki væntingum sem voru þegar brostnar
+ const mg=s.manager;let exp=club.expect;if(mg.joinRank&&mg.joinSeason===lg.season&&mg.joinLg===lg.id)exp=Math.max(exp,mg.joinRank);
+ if(row.p>=6){const gap=rank-exp;club.conf=G.clamp(club.conf-Math.max(0,gap-2)*1.6+Math.max(0,-gap)*1.5,0,100)}
  // nýr þjálfari fær tíma: að jafnaði a.m.k. hálft tímabil nema allt sé í rúst
  const games=(lg.clubs.length-1)*2,inCharge=s.day-s.manager.joined;
- if((club.conf<12&&row.p>=Math.ceil(games*.45)&&inCharge>150)||(club.conf<4&&inCharge>90&&row.p>=8))G.sack();
+ if((club.conf<12&&row.p>=Math.ceil(games*.45)&&inCharge>150)||(club.conf<4&&inCharge>120&&row.p>=8))G.sack();
  else if(club.conf<25&&!club.warned){club.warned=true;G.inbox({type:'board',title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
  if(club.conf>40)club.warned=false
 };
@@ -224,7 +229,7 @@ G.acceptJob=offerId=>{
  const club=s.clubs[o.club];
  if(G.mediaEvent)G.mediaEvent(G.lang==='is'?`${m.name||'Nýr þjálfari'} tekur við ${club.name}`:`${m.name||'New manager'} takes charge of ${club.name}`,G.lang==='is'?'„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“':'"An exciting appointment. Now we find out if he can handle a bigger stage."');
  if(m.club>=0){m.seasons.unshift({club:s.clubs[m.club].name,left:true,season:G.fmtDate(s.day,{year:'numeric'})})}
- s.user=club.id;m.club=club.id;m.joined=s.day;m.trophiesAtJoin=(m.trophies||[]).length;m.sacked=false;club.vacant=false;m.offers=[];
+ s.user=club.id;m.club=club.id;m.joined=s.day;G.markJoin&&G.markJoin(club);m.trophiesAtJoin=(m.trophies||[]).length;m.sacked=false;club.vacant=false;m.offers=[];
  G.setBudgets(club);G.boardSetup(club);G.autoLineup(club);
  for(const b of s.bids)if(['pending','countered','accepted'].includes(b.status))b.status='withdrawn';s.talks=[];
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})});

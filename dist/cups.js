@@ -16,7 +16,7 @@ function leagueBusy(id,d){const s=S(),c=s.clubs[id],lg=G.leagueOf(c);return lg&&
 function cupBusy(id,d,skip){for(const c of S().cups||[])for(const r of c.rounds)for(const t of r.ties||[])if(t!==skip&&t.d===d&&(t.h===id||t.a===id))return true;return false}
 const busy=(id,d,skip)=>leagueBusy(id,d)||cupBusy(id,d,skip);
 function weekdayOn(d,wd){return d+((wd-G.weekday(d)+7)%7)}
-function roundDates(start,end,n,wd){const out=[];for(let i=0;i<n;i++){let d=Math.round(start+(end-start)*(n===1?1:i/(n-1)));d=weekdayOn(d,wd);while(out.includes(d))d+=7;out.push(d)}return out}
+function roundDates(start,end,n,wd){const out=[];for(let i=0;i<n;i++){let d=Math.round(start+(end-start)*(n===1?1:i/(n-1)));d=weekdayOn(d,wd);while(out.includes(d)||(G.inBreak&&G.inBreak(d)))d+=7;out.push(d)}return out}
 
 function makeComp(o){ // o: {kind,country,name,eid,clubs,start,end,wd}
  const s=S(),n=o.clubs.length;let N=1;while(N*2<=n)N*=2;
@@ -129,8 +129,20 @@ function domestic(country,startDay,endDay){
  const s=S(),ids=s.leagues.filter(l=>l.country===country).flatMap(l=>l.clubs);
  return makeComp({kind:'cup',country,name:CUPNAME[country]||'Cup',clubs:ids,start:startDay,end:endDay,wd:3});
 }
+// raunveruleg Evrópulið tímabilið 2025/26 (deildarkeppnin); notað fyrsta árið svo upphafsstaðan sé rétt
+const REAL_EURO={
+ ucl:{eng:['Liverpool','Arsenal','Manchester City','Chelsea','Newcastle United','Tottenham Hotspur'],esp:['Barcelona','Real Madrid','Atlético Madrid','Athletic Club','Villarreal'],ger:['Bayern München','Bayer Leverkusen','Eintracht Frankfurt','Borussia Dortmund'],ita:['Napoli','Inter','Atalanta','Juventus'],fra:['Paris Saint-Germain','Marseille','Monaco'],den:['FC København'],nor:['Bodø/Glimt']},
+ uel:{eng:['Aston Villa','Nottingham Forest'],esp:['Real Betis','Celta Vigo'],ger:['VfB Stuttgart','SC Freiburg'],ita:['Roma','Bologna'],fra:['Lille','Lyon','Nice'],den:['FC Midtjylland'],nor:['Brann'],swe:['Malmö FF']},
+ uecl:{eng:['Crystal Palace'],esp:['Rayo Vallecano'],ger:['Mainz 05'],ita:['Fiorentina'],fra:['Strasbourg'],isl:['Breiðablik']}};
+const REAL_FULL=['eng','esp','ger','ita','fra'];
 function euroEntrants(){
  const s=S(),taken=new Set(),out={};
+ if(!s.euroReal&&s.day<G.day(2026,7,1)){s.euroReal=true;const byName=new Map(s.clubs.map(c=>[c.name,c.id]));
+  for(const e of EURO)for(const [cc,names] of Object.entries(REAL_EURO[e.id]))for(const n of names){const id=byName.get(n);if(id!=null)taken.add(id)}
+  for(const e of EURO){out[e.id]=[];for(const [cc,n] of Object.entries(e.alloc)){const real=(REAL_EURO[e.id][cc]||[]).map(x=>byName.get(x)).filter(x=>x!=null);out[e.id].push(...real);
+   if(REAL_FULL.includes(cc))continue;const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);if(!lg)continue;
+   const rows=G.standings(lg),list=(rows.some(r=>r.p>3)?rows.map(r=>r.id):lg.clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str)).filter(id=>!taken.has(id)).slice(0,Math.max(0,n-real.length));list.forEach(id=>taken.add(id));out[e.id].push(...list)}}
+  return out}
  const order=lg=>{const rows=G.standings(lg);const played=rows.some(r=>r.p>3);return lg.lastTable&&!played?lg.lastTable.slice():played?rows.map(r=>r.id):lg.clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str)};
  for(const e of EURO){out[e.id]=[];for(const [cc,n] of Object.entries(e.alloc)){const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);if(!lg)continue;
   const list=order(lg).filter(id=>!taken.has(id)).slice(0,n);list.forEach(id=>taken.add(id));out[e.id].push(...list)}}

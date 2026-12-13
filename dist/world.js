@@ -133,17 +133,26 @@ G.makeFixtures=(league,startYear)=>{
  }
  const second=rounds.map(g=>g.map(([a,b])=>[b,a])),all=[...rounds,...G.shuffle(second)];
  const {start,end}=G.seasonDates(league.country,startYear),span=end-start,step=span/(all.length-1);
+ // landsleikjahlé tekin frá: umferðum dreift á lausa daga
+ let nb=0;if(G.inBreak)for(let d=start;d<=end;d++)if(G.inBreak(d))nb++;const stepF=(span-nb)/(all.length-1);
+ const posOf=r=>{let k=Math.round(r*stepF),d=start;if(!G.inBreak)return start+Math.round(r*step);while(true){if(!G.inBreak(d)){if(k<=0)return d;k--}d++}};
  const used=new Set();
  league.fixtures=[];league.season=startYear;league.table={};
  for(const id of league.clubs)league.table[id]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:''};
  all.forEach((games,r)=>{
-  let d=Math.round(start+r*step);
+  let d=posOf(r);
   // laugardagur ef bil er nóg, annars þriðjudagur
   const wd=G.weekday(d),toSat=(6-wd+7)%7,toTue=(2-wd+7)%7;
   d+=step>=6?(toSat<=3?toSat:toSat-7):(toTue<=3?toTue:toSat);
-  while(used.has(d))d++;used.add(d);
+  const brk=d=>G.inBreak&&G.inBreak(d);let g=0;while(brk(d)&&g++<12)d++; // ekki í landsleikjahléi
+  while(used.has(d)||brk(d))d+=used.has(d)&&!brk(d+3)&&!used.has(d+3)?3:1;used.add(d);
   for(const [h,a] of games)league.fixtures.push({d,r:r+1,h,a,hg:null,ag:null})
  });
+ // fyrsta tímabilið: jafn margar umferðir búnar við upphaf leiks og í raunverulegu töflunni (stundum þarf miðvikuumferð um jólin)
+ const RT=league.tier===0&&G.REAL_TABLES&&G.REAL_TABLES[league.country];
+ if(RT&&RT[0]){const need=Math.max(...RT.map(r=>r[1]+r[2]+r[3])),jan=G.day(2026,1,1);
+  for(let g=0;g<3;g++){const rd=[...new Set(league.fixtures.map(f=>f.d))].sort((a,b)=>a-b),before=rd.filter(d=>d<jan);if(before.length>=need||!before.length||before.length===rd.length)break;
+   const last=before[before.length-1],nx=rd[before.length],nd=Math.min(jan-1,last+Math.max(2,Math.ceil((jan-last)/2)));if(nd<=last)break;for(const f of league.fixtures)if(f.d===nx)f.d=nd}}
  league.fixtures.sort((x,y)=>x.d-y.d)
 };
 
@@ -280,7 +289,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  }
  const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
  S.user=lg.clubs[clubIndex??0];
- S.manager.club=S.user;S.manager.joined=S.day;
+ S.manager.club=S.user;S.manager.joined=S.day;if(G.markJoin)G.markJoin(S.clubs[S.user]);
  S.manager.rep=G.clamp(Math.round(S.clubs[S.user].rep*.55),8,60);
  const me=S.clubs[S.user];me.lineup=null;
  G.autoLineup(me);
@@ -345,7 +354,10 @@ G.autoLineup=club=>{
  const bench=[],take=p=>{if(p&&!bench.includes(p.id)&&bench.length<7)bench.push(p.id)};
  take(rest.find(p=>p.pos==='GK'));for(const g of ['DF','MF','FW'])take(rest.find(p=>G.POS_GROUP[p.pos]===g&&!bench.includes(p.id)));
  for(const p of rest)if(p.pos!=='GK'||!bench.some(id=>G.S.players.find(x=>x.id===id).pos==='GK'))take(p);
- club.lineup={xi:chosen,bench};return club.lineup
+ club.lineup={xi:chosen,bench};
+ // of fáir heilir (landsleikir, meiðsli): fyllt upp með þeim sem næst koma svo aldrei vanti mann í liðið
+ if(chosen.some(x=>x==null))G.fillLineup(club);
+ return club.lineup
 };
 // Fyllir aðeins í tómar eða ógildar stöður og heldur vali notandans
 G.fillLineup=club=>{

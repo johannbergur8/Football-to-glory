@@ -2,6 +2,18 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.39 – Lagfæringar eftir heilt tímabil í prufu
+Spilað heilt tímabil og fram á það næsta í gegnum viðmótið eins og venjulegur notandi (kaup, samningar, leikkerfi, horft á leiki í 2D og 3D, blaðamannafundir, samantekt tímabils). Þetta kom í ljós og var lagað:
+- **Leikurinn gat frosið á leikdegi** þegar mótherjinn missti marga leikmenn í landsliðsverkefni (t.d. Manchester City í september): byrjunarliðið varð of fámennt og leikdagsskjárinn birtist ekki. Nú er alltaf fyllt upp í liðið með þeim sem næst koma.
+- **Engir deildarleikir í landsleikjahléum:** umferðum er dreift á lausa daga, eins og í alvörunni. Bikarleikir færast líka út fyrir hléin. Fyrsta tímabilið er jafn mörgum umferðum lokið við upphaf leiks og í raunverulegu töflunni (stundum með umferð milli jóla og nýárs).
+- **Aðstoðarþjálfarinn sér um skiptingar** þegar þú horfir á leik (þreyttir og meiddir út). Hann hættir um leið og þú skiptir sjálfur, og það má slökkva á því í skiptingaglugganum. Áður gerði liðið þitt engar skiptingar nema þú gerðir þær.
+- **Sanngjarnari stjórn:** sá sem tekur við á miðju tímabili er metinn út frá sætinu þegar hann tók við, ekki væntingum sem voru þegar brostnar. Mánaðarlegt mat er aðeins mildara og fljótasta brottrekstur kemur í fyrsta lagi eftir fjóra mánuði. Í prófun var stjóri Newcastle rekinn eftir fjóra mánuði; það gerist ekki lengur.
+- **Raunveruleg Evrópulið fyrsta árið:** í Meistaradeild, Evrópudeild og Sambandsdeild eru liðin sem tóku í raun þátt 2025/26 (t.d. Newcastle og Tottenham í Meistaradeildinni, Crystal Palace í Sambandsdeildinni). Áður gat Everton lent í Sambandsdeildinni gegn Brest.
+- **Markaskorarar sjást í leiknum:** undir nafni liðs stendur nú „Nørgaard 17′“ en ekki bara mínútan; vítaspyrnur merktar.
+- **Bilstöngin festist ekki lengur í gömlu efni:** þín eigin orð á blaðamannafundum fara ekki í pósthólfið, og fréttir og slúður sem eru meira en tveggja vikna gamlar merkjast lesnar sjálfkrafa.
+- **Í sumarfríinu** stendur „Undirbúningstímabil“ efst í stað sætis (áður sýndi það sæti eftir stafrófsröð, t.d. 9. sæti eftir að hafa endað í 8.).
+- **Löng nöfn brotna ekki í miðju orði** á næsta-leik spjaldinu („Mancheste r City“); letrið minnkar í staðinn. Lið með líka liti (Everton og Crystal Palace, báðir bláir) fá skýr litaskil.
+
 ## 2.38 – Hraðari spólun, betra stöðumat og samantekt tímabilsins
 - **Spólun á milli atvika er miklu hraðari:** leikurinn er hermdur eins hratt og tölvan leyfir á meðan myndin stendur kyrr. Heill leikur með helstu atvikum tók um 1,5 mínútu í prófun, þar af um 9 sekúndur í spólun. Skjámyndin er þó sýnd í minnst 0,7 sek. svo ekki verði hratt flökt.
 - **Nálægar stöður metnar rétt:** leikmaður sem er skráður aftarlegur miðjumaður nýtist nær jafnvel á miðjunni (96%) og framliggjandi miðjumaður líka (94%); kantar sín á milli og kantur/sókn eru líka nálægt. Szoboszlai fær t.d. 86 á miðjunni í stað 77.
