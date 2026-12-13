@@ -7,7 +7,7 @@ const S=()=>G.S,me=()=>S().user>=0?S().clubs[S().user]:null;
 const player=id=>S().players.find(p=>p.id===id);
 
 // ---- Smáhlutir ----
-G.crest=(club,size=34)=>{if(!club)return '';const [a,b]=club.col;return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 7 V19 C36 29 29 35 20 38 C11 35 4 29 4 19 V7 Z" fill="${a}" stroke="${b}" stroke-opacity=".5" stroke-width="1.5"/><text x="20" y="24" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="${club.short.length>2?10:13}" fill="${b}">${esc(club.short)}</text></svg>`};
+G.crest=(club,size=34)=>{if(!club)return '';const [a,b]=club.col;return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 7 V19 C36 29 29 35 20 38 C11 35 4 29 4 19 V7 Z" fill="${a}" stroke="${b}" stroke-opacity=".5" stroke-width="1.5"/><text x="20" y="24" text-anchor="middle" font-family="BSD,Barlow,sans-serif" font-weight="900" font-size="${club.short.length>2?12:15}" fill="${b}">${esc(club.short)}</text></svg>`};
 const posTag=p=>`<span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span>`;
 const rt=(n,hi=70,lo=45)=>`<span class="rt ${n>=hi?'hi':n<lo?'lo':''}">${n}</span>`;
 const clubName=id=>id>=0?esc(S().clubs[id].name):t('Free agent');
@@ -18,9 +18,21 @@ const contractLeft=p=>{const d=p.ce-S().day;return d<0?'—':d<365?Math.round(d/
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),3200)}
 G.toast=toast;
 
+// ---- Litir félagsins: leikurinn tekur lit þíns félags ----
+const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+G.lum=lum;
+G.clubColors=()=>{
+ const root=document.documentElement,c=G.S&&G.S.user>=0?G.S.clubs[G.S.user]:null,dark=root.classList.contains('dark');
+ // veljum lit félagsins sem sést vel á bakgrunninum (annars varalitinn, annars grænan)
+ const ok=h=>{const L=lum(h);return dark?L>.07&&L<.9:L<.45&&L>.015};
+ // hvítur litur verður krít (t.d. KR), annars aðallitur, svo varalitur
+ const chalk=h=>dark&&lum(h)>.85?'#E6ECE8':h;
+ let col=c?(ok(c.col[0])?c.col[0]:dark&&lum(c.col[0])>.85?chalk(c.col[0]):ok(c.col[1])?c.col[1]:dark&&lum(c.col[1])>.85?chalk(c.col[1]):null):null;col=col||(dark?'#3FC28A':'#1F8A57');
+ root.style.setProperty('--club',col);root.style.setProperty('--clubt',lum(col)>.45?'#13231C':'#fff');root.style.setProperty('--clubs',col+(dark?'40':'26'))
+};
 // ---- Rammi ----
 function frame(){
- const c=me(),s=S();
+ const c=me(),s=S();G.clubColors();
  $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${G.standings(G.leagueOf(c)).findIndex(r=>r.id===c.id)+1}. ${t('place')}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
  $('#topDate').textContent=G.fmtDate(s.day);
  $('#topMoney').textContent=c?t('Balance')+' '+G.money(c.bal):'';
@@ -42,7 +54,7 @@ G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touc
  document.documentElement.lang=G.lang;
  document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
  frame();
- const v=UI.view,main=$('#main');
+ const v=UI.view,main=$('#main');document.body.dataset.view=v;
  const lv=G.liveMatch&&G.liveMatch();if(lv&&v!=='match'){lv.away=true;lv.paused=true}
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
@@ -52,23 +64,53 @@ G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touc
  if(v==='tactics')bindTactics();
 };
 
+
+// næsti leikur: stórt spjald skipt á ská í litum liðanna
+function nextBoard(f){
+ const s=S(),H=s.clubs[f.h],A=s.clubs[f.a],c=me();
+ let hc=H.col[0],ac=A.col[0];if(Math.abs(lum(hc)-lum(ac))<.04&&hc.toLowerCase()===ac.toLowerCase())ac=A.col[1];
+ const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg?`${k+1}. ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
+ const W=G.weatherFor?G.weatherFor(f,c.country):null,wx=W&&G.weatherText?G.weatherText(W):'';
+ const comp=f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round')+' '+f.r;
+ const derby=G.isRival&&G.isRival(f.h,f.a);
+ const tm=(cl,col)=>`<div class="tm ${lum(col)>.5?'lt':''}">${G.crest(cl,78)}<b>${esc(cl.name)}</b><span>${sub(cl)}</span></div>`;
+ return `<div class="nextb" style="--hc:${hc};--ac:${ac}" aria-label="${t('Next match')}">${tm(H,hc)}
+  <div class="md"><div class="vs">${t('vs')}</div><div class="when">${esc(G.fmtDate(f.d,{weekday:'long'}))}<br>${esc(G.fmtDate(f.d,{day:'numeric',month:'long'}))}</div><div class="where">${f.h===s.user?t('Home'):t('Away')}${wx?' · '+esc(wx):''}</div><div class="where">${comp}</div>${derby?`<span class="tg">${t('Derby')}</span>`:''}</div>
+  ${tm(A,ac)}</div>`
+}
+// staðan í deildinni umferð fyrir umferð og síðustu fimm leikir
+function posHistory(lg,id){
+ const tb={};for(const k of lg.clubs)tb[k]={pts:0,gd:0,gf:0};
+ const played=lg.fixtures.filter(f=>f.hg!=null).sort((a,b)=>a.r-b.r||a.d-b.d),out=[];let r=null;
+ const rank=()=>{const arr=lg.clubs.map(k=>[k,tb[k]]).sort((a,b)=>b[1].pts-a[1].pts||b[1].gd-a[1].gd||b[1].gf-a[1].gf);return arr.findIndex(x=>x[0]===id)+1};
+ for(const f of played){if(r!==null&&f.r!==r)out.push(rank());r=f.r;const H=tb[f.h],A=tb[f.a];if(!H||!A)continue;H.gf+=f.hg;A.gf+=f.ag;H.gd+=f.hg-f.ag;A.gd+=f.ag-f.hg;if(f.hg>f.ag)H.pts+=3;else if(f.hg<f.ag)A.pts+=3;else{H.pts++;A.pts++}}
+ if(r!==null)out.push(rank());return out
+}
+function seasonBox(lg,rows,i){
+ const n=lg.clubs.length,h=posHistory(lg,S().user).slice(-20),W=240,Hh=78;
+ const pts=h.map((p,k)=>[h.length<2?W:k*W/(h.length-1),4+(p-1)*(Hh-8)/Math.max(1,n-1)]);
+ const form=(rows[i].form||'').split('').map(x=>`<i class="${x}">${(G.lang==='is'?{W:'S',D:'J',L:'T'}:{W:'W',D:'D',L:'L'})[x]}</i>`).join('');
+ return `<div class="card season"><div class="big">${i+1}.<small>${t('place after {n} games',{n:rows[i].p})}</small></div><div>
+  ${h.length>1?`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="${t('League position over the season')}"><g stroke="var(--line)"><line x1="0" y1="4" x2="${W}" y2="4"/><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}"/><line x1="0" y1="${Hh-4}" x2="${W}" y2="${Hh-4}"/></g><polyline fill="none" stroke="var(--club)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/></svg>`:''}
+  <div class="formrow">${form}</div></div></div>`
+}
+
 // ---- Pósthólf ----
 function home(){
  const s=S(),c=me();
  const msgs=s.inbox.slice(0,60);if(!UI.msg&&msgs[0])UI.msg=msgs[0].id;
  const sel=s.inbox.find(m=>m.id===UI.msg);if(sel)sel.read=true;
  const f=G.userFixture();
- const next=f&&c?`<div class="card"><div class="k">${t('Next match')} · ${G.fmtDate(f.d,{weekday:'long',day:'numeric',month:'long'})}</div>
-  <div class="row sp"><div class="row">${G.crest(s.clubs[f.h],40)}<b>${esc(s.clubs[f.h].name)}</b></div><span class="hd mut">${t('vs')}</span><div class="row"><b>${esc(s.clubs[f.a].name)}</b>${G.crest(s.clubs[f.a],40)}</div></div>
-  <div class="small mut">${f.h===s.user?t('Home'):t('Away')} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(G.leagueOf(c).name)+' · '+t('Round')+' '+f.r}</div></div>`:'';
+ const next=f&&c?nextBoard(f):'';
  const lg=c?G.leagueOf(c):null,rows=lg?G.standings(lg):[],i=rows.findIndex(r=>r.id===s.user);
+ const seasonCard=lg&&rows[i]&&rows[i].p>0?seasonBox(lg,rows,i):'';
  const mini=lg?`<div class="card"><div class="row sp"><h3>${esc(lg.name)}</h3><button class="ghost small" data-act="nav:league">${t('Full table')}</button></div><table>${rows.slice(Math.max(0,i-3),Math.max(0,i-3)+7).map((r)=>`<tr class="${r.id===s.user?'me':''}"><td class="n">${rows.indexOf(r)+1}</td><td>${esc(s.clubs[r.id].name)}</td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table></div>`:'';
  const med=(s.media||[]).slice(0,4).map(mediaCard).join('');
  const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(n.text)}</li>`).join('');
- return `<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
+ return `${next||seasonCard?`<div class="grid homeTop">${next}${seasonCard}</div>`:''}<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div>${sel?msgView(sel):''}</div></div></div>
-  <div style="display:flex;flex-direction:column;gap:16px">${next}${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
+  <div style="display:flex;flex-direction:column;gap:16px">${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
 }
 function msgView(m){
  const s=S();let act='';
@@ -469,7 +511,7 @@ function bindSettings(){
  $('#setLang').onchange=e=>{G.lang=e.target.value;try{localStorage.vs2lang=G.lang}catch{}G.render();bindSettings()};
  $('#setCur').onchange=e=>{G.currency=e.target.value;try{localStorage.vs2cur=G.currency}catch{}G.render();bindSettings()};
 }
-G.setTheme=mode=>{document.documentElement.classList.toggle('dark',mode==='dark');try{localStorage.vs2theme=mode}catch{};document.querySelectorAll('[data-act^="theme"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act==='theme:'+mode))};
+G.setTheme=mode=>{document.documentElement.classList.toggle('dark',mode==='dark');try{localStorage.vs2look=mode}catch{};G.clubColors&&G.clubColors();document.querySelectorAll('[data-act^="theme"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act==='theme:'+mode))};
 
 // ---- Continue ----
 G.onContinue=()=>{closeModal();

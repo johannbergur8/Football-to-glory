@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Á hliðarlínunni</title>
-<meta name="claude:search" content="A football manager game in the browser. You take over a club in January 2026, pick your team and tactics, watch every match simulated live, trade players in realistic transfer windows and climb from small leagues to the biggest clubs. Clean light and dark design with a green pitch. Similar to Football Manager.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap">
+<meta name="claude:search" content="A football manager game in the browser. You take over a club in January 2026, pick your team and tactics, watch every match simulated live, trade players in realistic transfer windows and climb from small leagues to the biggest clubs. Floodlit night-pitch design that takes on your club's colours, with a daylight mode. Similar to Football Manager.">
+<link rel="preload" href="fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
-<script>try{if(localStorage.vs2theme==='dark'||(!localStorage.vs2theme&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}</script>
+<script>/* Flóðljós: dökkt (kvöldleikur) er sjálfgefið nema þú hafir valið ljóst í nýja útlitinu */try{if(localStorage.vs2look!=='light')document.documentElement.classList.add('dark')}catch{document.documentElement.classList.add('dark')}</script>
 </head>
 <body>
 <header class="top" hidden>

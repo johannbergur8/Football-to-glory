@@ -111,7 +111,7 @@ G.media=item=>{const s=S();s.media=s.media||[];s.media.unshift({id:G.uid(),day:s
   const rel=txt.includes(c.name)||G.squad(c.id).some(p=>txt.includes(p.n))||(s.manager&&s.manager.name&&item.author===s.manager.name);if(!rel)return;
   if((s.inbox||[]).slice(0,8).some(m=>m.day===s.day&&(m.title||'').includes(item.title||'~~')))return;
   s.relay=(s.relay||[]).filter(d=>s.day-d<7);if(s.relay.length>=2)return;s.relay.push(s.day);
-  G.inbox({type:'press',pic:item.pic,title:(item.outlet?item.outlet+': ':'')+item.title,body:(item.body||'')+(item.author?' — '+item.author:'')})}catch(e){}
+  G.inbox({type:'press',pic:item.pic,title:item.title,body:(item.body||'')+(item.author||item.outlet?' — '+[item.author,item.outlet].filter(Boolean).join(', '):'')})}catch(e){}
 };
 
 function bestPlayer(m,t){const r=m.ratings(t).sort((a,b)=>b.r-a.r)[0];return r?r.name:''}

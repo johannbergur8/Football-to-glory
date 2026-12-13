@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.33 – Nýtt útlit: Flóðljós
+- **Nýtt útlit.** Dökkgrænn bakgrunnur eins og völlur að kvöldi með flóðljósabjarma (sjálfgefið). Ljósa útgáfan (dagleikur) er áfram í boði með sólartakkanum.
+- **Leikurinn tekur lit félagsins þíns:** takkar, merkingar, röðin þín í töflum og valmyndin fylgja litum félagsins. Hvít félög eins og KR fá krítarhvítan lit.
+- **Valmyndin er hliðarlínan:** krítuð lína með merkjum, og punktur í lit félagsins sýnir hvar þú ert.
+- **Forsíðan:** næsti leikur efst sem stórt spjald, skipt á ská í litum liðanna (með veðri, keppni og grannaslag), og staðan í deildinni sem lína umferð fyrir umferð ásamt síðustu leikjum.
+- **Nýtt letur:** Big Shoulders Display fyrir fyrirsagnir og tölur (eins og skilti á leikvöngum) og Barlow fyrir texta. Letrið fylgir leiknum (engar Google-tengingar), svo hann virkar án nets.
+- **Í síma:** flipaslá neðst með krítarlínu og „Áfram“ takkinn alltaf neðst innan seilingar (falinn á meðan leikur er í gangi).
+- Fyrirsagnir frétta í pósthólfinu eru ekki lengur tvöfaldar („Slúðurhornið: Slúður: …“).
+
 ## 2.32 – Markaður, leikvél og smáatriði
 - **Mikilvæg villa:** í byrjun nýs leiks voru leikmenn tölvuliða með aðeins 70% þrek og sumir meiddir, vegna leikjanna sem eru reiknaðir áður en ferillinn byrjar. Þetta kom inn í 2.30 og er nú lagað.
 - **Leikvélin fylgir getu liðanna betur:** fylgni milli styrks og frammistöðu fór úr 0,82 í 0,89. Raunveruleg lið eru jöfn afritum með sömu getu.
