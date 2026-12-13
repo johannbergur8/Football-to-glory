@@ -154,7 +154,7 @@ G.cupsInit=()=>{
  for(const cc of new Set(s.leagues.map(l=>l.country))){const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);const {start,end}=G.seasonDates(cc,lg.season);s.cups.push(domestic(cc,start+20,end-10))}
  // Evrópa: útsláttarhlutinn sem er eftir af tímabilinu (16 lið, feb–maí)
  s.cups.push(...euroComps(y,false));
- G._quietCups=true;try{for(const c of s.cups)catchUp(c)}finally{G._quietCups=false}
+ G._quietCups=G._catchup=true;try{for(const c of s.cups)catchUp(c)}finally{G._quietCups=G._catchup=false}
 };
 // nýtt tímabil í landi: nýr bikar
 G.cupsNewSeason=(country,startYear)=>{

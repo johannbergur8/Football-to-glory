@@ -2,6 +2,20 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.32 – Markaður, leikvél og smáatriði
+- **Mikilvæg villa:** í byrjun nýs leiks voru leikmenn tölvuliða með aðeins 70% þrek og sumir meiddir, vegna leikjanna sem eru reiknaðir áður en ferillinn byrjar. Þetta kom inn í 2.30 og er nú lagað.
+- **Leikvélin fylgir getu liðanna betur:** fylgni milli styrks og frammistöðu fór úr 0,82 í 0,89. Raunveruleg lið eru jöfn afritum með sömu getu.
+- **Tölvuliðin velja leikkerfi sem hentar hópnum** (áður var það valið af handahófi, t.d. 4-4-2 hjá liði án kantmanna).
+- **Heimavöllurinn er í lagi:** 200 leikir milli eins liða gáfu 41% heimasigra, 25% jafntefli og 34% útisigra.
+- **Sterkir samningslausir leikmenn finna sér félag** (líka utan glugga), sem hentar getu þeirra.
+- **Skuldsett félög** hætta að kaupa og selja dýrustu leikmennina sína.
+- **Tölvulið lána unga leikmenn** sem fá ekki að spila til félaga í neðri deildum.
+- **Tölvulið grisja of stóra hópa** á sumrin, svo vistunin stækki ekki með árunum (helst um 1,85 MB).
+- **Neðri deildir á Íslandi** styrkjast mun hægar: ungir leikmenn í áhugamannadeildum þróast hægar og útlendingar fara ekki í neðri deildir.
+- **Lægri laun í neðri deildum** eru í 10 evru skrefum, svo ekki fá allir sömu lágmarkslaunin.
+- **Landsleikjahlé** senda nú aðeins ein skilaboð. Skilaboð við heimkomu koma aðeins ef einhver meiddist eða skoraði.
+- **Noregur:** réttar dagsetningar félagaskiptaglugga (30. jan.–31. mars og 14. júlí–2. sept.) og tímabils (14. mars–6. des.).
+
 ## 2.31 – Leikkerfi, vistun og laun
 - **Leikkerfin eru jafnari.** Prófað með tveimur eins hópum, 60 leikir fyrir hvert kerfi: 4-3-3 skapaði helmingi færri skot en önnur kerfi og 5-3-2 nánast engin. Miðjumenn í 4-3-3 eru nú framar og kantmennirnir nær, og vængbakverðir í þriggja hafsenta kerfum sækja upp kantinn. Öll kerfin skapa nú svipað mörg færi (5-3-2 er enn aðeins varnarsinnaðra, eins og það á að vera).
 - **Vistunin er um 40% minni** (um 1,8 MB í stað 3 MB). Eldri vistanir hlaðast inn eins og áður. Ef vafrinn nær samt ekki að vista birtist viðvörun.
@@ -244,6 +258,5 @@ England (3 deildir), Spánn, Þýskaland, Frakkland, Ítalía, Noregur, Svíþj�
 - Vistun: localStorage lykill `vs2save` (gamlar v1-vistanir eru ekki fluttar yfir).
 
 ## Ekki komið enn
-- Bikarkeppnir innanlands eru útsláttur með einum leik.
-- Gluggadagsetningar í Noregi eru enn nálgun.
-- Tölvulið lána ekki leikmenn sín á milli.
+- Bikarkeppnir innanlands eru útsláttur með einum leik (eins og í raunveruleikanum í flestum löndunum).
+- Frammistaða 3D á tölvum með skjákorti hefur ekki verið mæld.

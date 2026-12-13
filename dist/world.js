@@ -43,7 +43,9 @@ G.value=(p,league)=>{
 };
 G.fairWage=(p,clubRep=50,club)=>{
  const v=G.value(p),lg=club?G.leagueOf(club):p.c>=0&&G.S?G.leagueOf(G.S.clubs[p.c]):null,wf=lg&&lg.wf||1;
- return Math.max(50,Math.round((300+v*.0017)*(.75+clubRep/200)*wf/50)*50)
+ const raw=(300+v*.0017)*(.75+clubRep/200)*wf;
+ // lág laun (áhugamenn í neðri deildum) í 10 evru skrefum svo ekki fái allir sömu lágmarkslaun
+ return raw<1000?Math.max(10,Math.round(raw/10)*10):Math.round(raw/50)*50
 };
 // launastig deildar þannig að laun séu um 60% af tekjum
 // hlutfallsleg laun eftir löndum (íslensk félög greiða mun minna en tekjurnar einar segja til um)
@@ -172,7 +174,7 @@ G.creditGoals=(clubId,goals,conc)=>{
   if(conc!=null&&(grp==='GK'||grp==='DF'))r+=conc===0?.4:-Math.min(3,conc)*.12;
   p.st.apps++;p.st.rt+=G.clamp(Math.round(r*10)/10,4.5,9.6);
   // tölvulið meiðast líka og þreytast (sama tíðni og í leikvélinni)
-  if(G.S.user!==clubId){if(G.rand()<.008&&G.makeInjury)G.makeInjury(p);else p.cond=Math.min(p.cond??100,G.ri(70,88))}
+  if(G.S.user!==clubId&&!G._catchup){if(G.rand()<.008&&G.makeInjury)G.makeInjury(p);else p.cond=Math.min(p.cond??100,G.ri(70,88))}
  }
 };
 G.applyResult=(league,f,hg,ag)=>{
@@ -187,6 +189,17 @@ G.standings=league=>league.clubs.map(id=>({id,...league.table[id]})).sort((x,y)=
 // ---- Samningar og fjárhagsáætlun ----
 G.setContract=(p,years,wage,day)=>{p.ce=(day??G.S.day)+Math.round(years*365);p.wage=wage};
 G.clubWages=clubId=>G.sum(G.squad(clubId).map(p=>p.wage));
+// Tölvulið velja leikkerfi sem hentar hópnum (gráðug pörun bestu manna í stöður)
+G.bestFormation=club=>{
+ const sq=G.squad(club.id).filter(p=>!p.inj&&!p.ban);if(sq.length<11)return club.formation;
+ let best=club.formation,bv=-1;const sc={};
+ for(const f of ['4-4-2','4-3-3','4-2-3-1','3-5-2','4-1-4-1','5-3-2']){const sh=G.FORMATIONS[f];if(!sh)continue;
+  const used=new Set();let sum=0;
+  for(const [pos] of sh){let bp=null,br=-1;for(const p of sq){if(used.has(p.id))continue;const r=G.ratingIn({...p,cond:100},pos);if(r>br){br=r;bp=p}}if(bp){used.add(bp.id);sum+=br}}
+  sc[f]=sum;if(sum>bv){bv=sum;best=f}}
+ // núverandi kerfi haldið ef það er nær jafngott (fjölbreytni milli liða)
+ return sc[club.formation]!=null&&sc[club.formation]>=bv*.985?club.formation:best
+};
 G.setBudgets=club=>{
  const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
  // launasvigrúm: grunnur eftir tekjum; félög í góðum málum fá svigrúm ofan á núverandi laun, skuldsett félög ekki
@@ -219,12 +232,12 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  // samningar og laun
  for(const lg of S.leagues)G.calibrateWages(lg);
  for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025,7,1)+G.ri(-400,0))}
- for(const club of S.clubs)G.setBudgets(club);
+ for(const club of S.clubs){G.setBudgets(club);club.formation=G.bestFormation(club);club.roles=null}
  // tímabil og liðnir leikir
  for(const lg of S.leagues){
   const c=G.country(lg.country),startYear=c.season.cross?2025:2026;
   G.makeFixtures(lg,startYear);
-  for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}
+  G._catchup=true;for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}G._catchup=false;
  }
  const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
  S.user=lg.clubs[clubIndex??0];

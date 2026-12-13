@@ -79,7 +79,7 @@ function monthly(){
   const club=p.c>=0?s.clubs[p.c]:null,fac=club?club.fac:1,ca=G.caOf(p);
   let delta=0;
   // ungir vaxa hægt og jafnt í átt að getunni (um 4-8 stig á ári), eldri dala smám saman
-  if(p.age<=23)delta=Math.max(0,p.pot-ca)*(.013+fac*.003)*(p.c===s.user?(p.st.apps>0?1.15:.8):1)*(p.c===s.user&&G.staffMul?G.staffMul('assistant'):1);
+  if(p.age<=23)delta=Math.max(0,p.pot-ca)*(.013+fac*.003)*(p.c>=0?[1,.82,.68,.55,.45,.4][s.clubs[p.c].tier]||.4:.6)*(p.c===s.user?(p.st.apps>0?1.15:.8):1)*(p.c===s.user&&G.staffMul?G.staffMul('assistant'):1);
   else if(p.age<=27)delta=G.rf(-.4,.42);
   else if(p.age<=30)delta=G.rf(-.55,.3);
   else if(p.age<=32)delta=G.rf(-.8,.15);
@@ -106,7 +106,7 @@ function youthIntake(){
   for(let i=0;i<n;i++){
    const pos=G.pick(['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST','ST','MC']);
    const p=G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-22+G.gauss(0,4)),18,70),G.ri(16,17),club.id);
-   p.pot=G.clamp(Math.round(G.caOf(p)+11+club.youth*3+Math.abs(G.gauss(0,6))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
+   p.pot=G.clamp(Math.round(G.caOf(p)+8+club.youth*2+Math.abs(G.gauss(0,5))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
    G.setContract(p,3,Math.max(50,Math.round(G.fairWage(p,club.rep,club)*.5/50)*50));
    s.players.push(p);list.push(p)
   }
@@ -141,7 +141,8 @@ function promotions(country){
  for(const lg of lgs){
   lg.done=false;
   for(const id of lg.clubs){const club=s.clubs[id];club.str=Math.round(G.clubStrength(id));club.rep=G.clamp(Math.round(club.rep*.85+(club.str-30)*1.4*.15),3,99)}
-  G.calibrateWages(lg);G.makeFixtures(lg,startYear)
+  G.calibrateWages(lg);G.makeFixtures(lg,startYear);
+  for(const id of lg.clubs)if(id!==s.user){const c=s.clubs[id];const f=G.bestFormation(c);if(f!==c.formation){c.formation=f;c.roles=null;c.lineup=null}}
  }
  if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);
  for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];G.setBudgets(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}

@@ -39,9 +39,23 @@ G.loanIn=pid=>{
  G.inbox({type:'news',title:is()?`${p.n} kemur að láni frá ${owner.name}`:`${p.n} joins on loan from ${owner.name}`,body:is()?`Lánsgjald ${G.money(fee)}. Þú greiðir ${Math.round(share*100)}% launa hans út tímabilið.`:`Loan fee ${G.money(fee)}. You pay ${Math.round(share*100)}% of his wages until the end of the season.`});
  return {ok:true,msg:is()?`${p.n} er kominn að láni.`:`${p.n} has joined on loan.`}
 };
+// tölvulið lána unga leikmenn sem fá ekki að spila til félaga í neðri deildum (einu sinni í viku í glugga)
+function aiLoans(){
+ const s=S();if(G.weekday(s.day)!==2)return;
+ for(const c of s.clubs){
+  if(c.id===s.user||c.tier>=3||!G.windowAt(c.country,s.day)||G.rand()>.35)continue;
+  const sq=G.squad(c.id);if(sq.length<20)continue;
+  const ranked=sq.map(p=>[p,G.caOf(p)]).sort((a,b)=>b[1]-a[1]);
+  const cand=ranked.slice(16).map(x=>x[0]).filter(p=>p.age<=21&&!p.loan&&p.pos!=='GK');if(!cand.length)continue;
+  const p=G.pick(cand),ca=G.caOf(p);
+  const to=s.clubs.filter(t=>t.id!==s.user&&t!==c&&t.country===c.country&&t.tier>c.tier&&!t.vacant&&G.squad(t.id).length<26&&t.str>=ca-10&&t.str<=ca+2);
+  if(!to.length)continue;const t=G.pick(to);move(p,t.id,G.rf(.5,1));
+  s.news.unshift({day:s.day,text:is()?`${p.n} fer að láni frá ${c.name} til ${t.name}`:`${p.n} joins ${t.name} on loan from ${c.name}`})
+ }
+}
 // daglegt: lánum lýkur
 G.loansDay=()=>{
- const s=S();
+ const s=S();aiLoans();
  for(const p of s.players){if(!p.loan||s.day<p.loan.until)continue;
   const back=p.loan.from,cur=s.clubs[p.c];unlist(cur,p);p.wage=p.loan.wage;const wasMine=p.c===s.user||back===s.user;
   p.c=back;delete p.loan;G.touch();

@@ -185,13 +185,13 @@ function aiTransfers(){
   if(!G.windowAt(lg.country,s.day))continue;
   for(let tries=0;tries<2;tries++){
    if(G.rand()>.5)continue;
-   const buyer=s.clubs[G.pick(lg.clubs)];if(buyer.id===s.user)continue;
+   const buyer=s.clubs[G.pick(lg.clubs)];if(buyer.id===s.user||buyer.bal<0)continue;
    const sq=G.squad(buyer.id);if(sq.length>=27)continue;
    const groups=['GK','DF','MF','FW'],need=groups.map(g=>[g,G.avg(sq.filter(p=>G.POS_GROUP[p.pos]===g).map(p=>G.caOf(p)).sort((a,b)=>b-a).slice(0,g==='GK'?1:3))]).sort((a,b)=>a[1]-b[1])[0];
    let best=null,bv=-1e9;
    for(let k=0;k<400;k++){
     const p=pool[Math.floor(G.rand()*pool.length)];
-    if(p.loan||p.c===buyer.id||p.c===s.user||G.POS_GROUP[p.pos]!==need[0]||p.age>31)continue;
+    if(p.loan||p.c===buyer.id||p.c===s.user||G.POS_GROUP[p.pos]!==need[0]||p.age>31||!reachable(p,buyer))continue;
     const ca=G.caOf(p);if(ca<need[1]-1||ca>need[1]+10)continue;
     const fee=p.c<0?0:G.asking(p,buyer)*.85;if(fee>buyer.tbud)continue;
     if(p.c>=0&&(G.notForSale(p,buyer)||G.interest(p,buyer)<.35))continue;
@@ -211,6 +211,11 @@ G.expireContracts=(summer)=>{
   const keep=G.squadRank(p)<=18&&p.age<34&&G.rand()<.75;
   if(keep)G.setContract(p,G.ri(1,3),G.fairWage(p,s.clubs[p.c].rep));else{p.c=-1;p.wage=0;G.touch()}
  }
+ // tölvulið grisja of stóra hópa á sumrin (annars stækka hóparnir endalaust með unglingum)
+ if(summer)for(const c of s.clubs){if(c.id===s.user)continue;const sq=G.squad(c.id).filter(p=>!p.loan);if(sq.length<=27)continue;
+  const gk=sq.filter(p=>p.pos==='GK').length;
+  const cut=sq.map(p=>[p,G.caOf(p)-(p.age<=21?Math.max(0,p.pot-G.caOf(p))*.4:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(p=>!(p.pos==='GK'&&gk<=3)).slice(0,sq.length-26);
+  for(const p of cut){p.c=-1;p.wage=0;if(c.lineup){c.lineup.xi=c.lineup.xi.map(x=>x===p.id?null:x);c.lineup.bench=c.lineup.bench.filter(x=>x!==p.id)}}G.touch()}
  // gamlir leikmenn leggja skóna á hilluna
  for(const p of s.players){
   if(summer&&p.age>=35&&G.rand()<(p.age-34)*.25||p.c<0&&p.age>=33&&G.rand()<.4){
@@ -231,7 +236,7 @@ G.refillSquads=()=>{
   let n=sq.length;
   while(n<22||(gks<2&&n<30)){
    const pos=gks<2&&!sq.some(p=>p._new&&p.pos==='GK')?'GK':G.pick(['DC','DL','DR','MC','DM','ML','MR','AM','ST','DC','MC','ST']);
-   const free=s.players.filter(p=>p.c<0&&p.pos===pos&&G.caOf(p)<=club.str+3&&G.caOf(p)>=club.str-12).sort((a,b)=>G.caOf(b)-G.caOf(a))[0];
+   const free=s.players.filter(p=>p.c<0&&p.pos===pos&&G.caOf(p)<=club.str+1&&G.caOf(p)>=club.str-12&&reachable(p,club)).sort((a,b)=>G.caOf(b)-G.caOf(a))[0];
    const p=free||Object.assign(G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-8+G.gauss(0,4)),20,90),G.ri(18,30),club.id),{_new:true});
    if(!free)p.pot=Math.min(p.pot,Math.max(G.caOf(p),Math.round(club.str+G.gauss(0,4))));
    if(!free)s.players.push(p);p.c=club.id;G.touch();G.setContract(p,G.ri(1,3),G.fairWage(p,club.rep));
@@ -240,6 +245,44 @@ G.refillSquads=()=>{
  }
 };
 
+// Neðri deildir (3. efsta og neðar) fá aðeins leikmenn úr sama landi; útlendingar fara ekki í áhugamannadeildir
+const reachable=(p,c)=>c.tier<=1||p.nat===c.country||(p.c>=0&&G.S.clubs[p.c].country===c.country);
+G.reachable=reachable;
+// Sterkir samningslausir leikmenn finna sér félag (má semja við þá utan glugga)
+function aiFreeAgents(){
+ const s=S();if(G.weekday(s.day)!==3)return;
+ const fa=s.players.filter(p=>p.c<0&&!p.retired&&p.age<=34).map(p=>[p,G.caOf(p)]).sort((a,b)=>b[1]-a[1]).slice(0,40);
+ for(const [p,ca] of fa){
+  if(G.rand()>.45)continue;
+  let best=null,bv=-1e9;
+  for(let k=0;k<120;k++){const c=s.clubs[Math.floor(G.rand()*s.clubs.length)];if(!c||c.id===s.user||c.vacant)continue;
+   const str=G.clubStrength(c.id);if(ca<str-10||ca>str+3||!reachable(p,c))continue;
+   const sq=G.squad(c.id);if(sq.length>=28)continue;
+   const wage=G.fairWage(p,c.rep,c);if(c.bal<wage*30)continue;
+   const same=sq.filter(x=>x.pos===p.pos).map(G.caOf);const gain=ca-(same.length?Math.max(...same):0);
+   const sc=-Math.abs(ca-str-1)+(c.country===p.nat?2:0)+Math.min(6,gain)*.5+G.rand();if(sc>bv){bv=sc;best=c}}
+  if(!best)continue;
+  G.completeTransfer(p,best.id,0,G.fairWage(p,best.rep,best),G.ri(1,3));
+  s.news.unshift({day:s.day,text:G.t('{player} joins {club}',{player:p.n,club:best.name})+' · '+G.t('free transfer')})
+ }
+}
+// Félög í miklum skuldum selja dýrustu mennina sína og kaupa ekki
+function aiDebt(){
+ const s=S();if(G.weekday(s.day)!==1)return;
+ for(const c of s.clubs){
+  if(c.id===s.user)continue;const eco=G.tierEconomy(c.country,c.tier);
+  if(c.bal>=-eco.tv*.15){continue}
+  c.tbud=0;if(!G.windowAt(c.country,s.day))continue;
+  const sq=G.squad(c.id).filter(p=>!p.loan&&!(p.pos==='GK'&&G.squad(c.id).filter(x=>x.pos==='GK').length<=2)).sort((a,b)=>b.wage-a.wage);
+  const p=sq[0];if(!p)continue;const ca=G.caOf(p),fee=Math.round(G.value(p)*.75/1e4)*1e4;
+  let buyer=null;
+  for(let k=0;k<150;k++){const b=s.clubs[Math.floor(G.rand()*s.clubs.length)];if(!b||b===c||b.id===s.user||b.vacant)continue;
+   const str=G.clubStrength(b.id);if(ca<str-8||ca>str+8||b.tbud<fee||b.bal<fee*1.3||G.squad(b.id).length>=28)continue;buyer=b;break}
+  if(!buyer)continue;
+  G.completeTransfer(p,buyer.id,fee,G.fairWage(p,buyer.rep,buyer),G.ri(2,4));
+  s.news.unshift({day:s.day,text:G.t('{club} sell {player} to ease their debts',{club:c.name,player:p.n})+' · '+G.money(fee)})
+ }
+}
 // ---- Daglegt ----
 G.marketDay=()=>{
  const s=S();
@@ -247,7 +290,7 @@ G.marketDay=()=>{
   if(b.dir==='out'&&b.status==='pending'&&s.day>=b.due)respondToUserBid(b);
   if(b.dir==='in'&&b.status==='pending'&&s.day>=b.due){b.status='expired'}
  }
- aiBidsForUser();aiTransfers();
+ aiBidsForUser();aiTransfers();aiFreeAgents();aiDebt();
  if(s.bids.length>200)s.bids=s.bids.filter(b=>['pending','countered','accepted'].includes(b.status)||s.day-b.day<60)
 };
 
