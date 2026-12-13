@@ -213,7 +213,7 @@ class Match{
   const sp=K.passSpeed*(cross?1.05:L>30?1.15:.9),T=L/sp;
   b.state=cross?'cross':'pass';b.owner=-1;b.passer=this.p.indexOf(o);b.lastTouch=o.t;b.target={x:tx,y:ty};b.arrive=this.t+T;
   b.vx=(tx-b.x)/T;b.vy=(ty-b.y)/T;b.vz=cross||L>32?Math.min(12,4.9*T):0;b.z=0;
-  this.st[o.t].passes++;o.pa++;o.drib=null
+  this.st[o.t].passes++;o.pa++;o.drib=null;this.emit('pass',{by:o.pl.id,t:o.t,cross:!!cross,long:L>28})
  }
  shoot(o,xg){
   const b=this.ball,t=o.t,gx=t?0:PW;

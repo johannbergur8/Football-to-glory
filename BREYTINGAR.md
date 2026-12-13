@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.47 – Engin spörk út í loftið og minni bið
+- **Leikmenn sparka aðeins þegar þeir senda, skjóta eða hreinsa.** Áður túlkaði 3D-útlitið hverja hraðabreytingu boltans sem spark, svo leikmenn sem tóku á sprett með boltann „spörkuðu“ út í loftið og stundum margir í einu.
+- **Beðið hraðar eftir föstum leikatriðum:** þegar boltinn er dauður (hornspyrna, aukaspyrna, útspark) spólar leikurinn fjórfalt hraðar yfir biðina, svo hlutirnir virðast ekki stoppa. Vítaspyrnur eru undanskildar.
+- **Treyjunúmerin** eru nú lítið spjald á bakinu í stað heillar áferðar fyrir hvert númer. Það léttir á minninu og styttir biðina þegar leikur byrjar í Hágæða 3D. Númerin eru hvít á dökkum treyjum og dökk á ljósum.
+
 ## 2.46 – Fleiri leiðir til að skora
 - **Fyrirgjafir í hæð** enda nú í skalla, viðstöðulausu skoti eða (sjaldan) **hjólhestaspyrnu**. Sóknarmaðurinn þarf að vinna varnarmanninn í loftinu, svo ekki verður allt að skalla.
 - **Vippur:** þegar markvörðurinn er kominn út úr markinu getur skotmaðurinn lyft boltanum yfir hann.

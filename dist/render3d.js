@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=246').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=247').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -74,7 +74,17 @@ function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.j
  const hairTex=HC.map(col=>{if(!hsrc)return null;const c=canvas(hsrc.width,hsrc.height),x=c.getContext('2d');x.drawImage(hsrc,0,0);const im=x.getImageData(0,0,c.width,c.height),d=im.data,tc=new T.Color(col);
   for(let i=0;i<d.length;i+=4){const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,k=.85+l*1.3;d[i]=Math.min(255,tc.r*255*k);d[i+1]=Math.min(255,tc.g*255*k);d[i+2]=Math.min(255,tc.b*255*k)}
   x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.flipY=hairM.material.map.flipY;return t});
- HQ={tpl,A,hgt,SU:ad.SkeletonUtils,face,number,HC,hairTex};
+ // númer á bakinu: lítið spjald fest við efri hrygginn (í stað heillar áferðar fyrir hvert númer)
+ const blank=number('');
+ { const sp=sk.bones.find(b=>/Spine2$/.test(b.name))||sk.bones.find(b=>/Spine1$/.test(b.name));
+   if(sp&&shirtM){const spW=sp.getWorldPosition(new T.Vector3()),gS=shirtM.geometry,P2=gS.attributes.position,v2=new T.Vector3();let back=0,n=0;
+    for(let k=0;k<P2.count;k+=3){v2.fromBufferAttribute(P2,k).applyMatrix4(shirtM.bindMatrix).applyMatrix4(shirtM.matrixWorld);if(Math.abs(v2.y-spW.y)<.08&&Math.abs(v2.x-spW.x)<.08){back=Math.min(back,v2.z-spW.z);n++}}
+    if(n){const pl=new T.Mesh(new T.PlaneGeometry(.26,.26),new T.MeshStandardMaterial({transparent:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false}));pl.name='hqNum';
+     const ws=sp.getWorldScale(new T.Vector3());pl.scale.set(1/ws.x,1/ws.y,1/ws.z);pl.position.copy(sp.worldToLocal(spW.clone().add(new T.Vector3(0,-.02,back-.012))));
+     pl.quaternion.copy(sp.getWorldQuaternion(new T.Quaternion()).invert().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI)));sp.add(pl)}}}
+ const numCache={};const numTex=(n,col)=>{const k=n+col;if(numCache[k])return numCache[k];const c=canvas(128,128),x=c.getContext('2d');x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.font='800 96px Arial';
+  const sn=String(n);if(sn.length>1){x.save();x.translate(64,70);x.scale(.78,1);x.fillText(sn,0,0);x.restore()}else x.fillText(sn,64,70);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return numCache[k]=t};
+ HQ={tpl,A,hgt,SU:ad.SkeletonUtils,face,number,blank,numTex,HC,hairTex};
 });return hqLoading}
 
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -204,8 +214,9 @@ function build(host,opt){
   const o=HQ.SU.clone(HQ.tpl),gk=!!gkCol,shirtC=gk?hex(gkCol):hex(kit.main),shortsC=gk?0x161616:hex(kit.shortsCol||kit.trim),sockC=gk?hex(gkCol):hex(kit.sockCol||kit.main);
   const skin=SKT[Math.floor(hh(id,1)*SKT.length)],hc=Math.floor(hh(id,2)*HQ.HC.length),buzz=hh(id,3)<.35,br=hh(id,4),beard=br<.2?2:br<.5?1:0;
   o.traverse(m=>{if(!m.isMesh)return;m.castShadow=hq;m.receiveShadow=hq;m.frustumCulled=false;const mat=m.material.clone();m.material=mat;const n=m.name||'';
-   if(/Shirt/.test(n)){mat.color.set(shirtC);mat.map=HQ.number(num)}else if(/Shorts/.test(n))mat.color.set(shortsC);else if(/Socks/.test(n))mat.color.set(sockC);
+   if(/Shirt/.test(n)){mat.color.set(shirtC);mat.map=HQ.blank}else if(/Shorts/.test(n))mat.color.set(shortsC);else if(/Socks/.test(n))mat.color.set(sockC);
    else if(/Body/.test(n)){mat.color.set(skin);mat.map=HQ.face(HQ.HC[hc],beard,buzz)}else if(/Hair/.test(n)){m.visible=!buzz;if(HQ.hairTex[hc])mat.map=HQ.hairTex[hc]}});
+  {const nm=o.getObjectByName('hqNum');if(nm){const lum=new T.Color(shirtC),l=lum.r*.3+lum.g*.59+lum.b*.11;nm.material=nm.material.clone();if(num!==''&&num!=null){nm.material.map=HQ.numTex(num,l>.55?'#1f2937':'#f8fafc');nm.visible=true}else nm.visible=false}}
   const sc=(1.8+(hh(id,5)-.4)*.13)/HQ.hgt;o.scale.setScalar(sc);
   const g=new T.Group();g.add(o);S.add(g);
   const mx=new T.AnimationMixer(o),act={};for(const k of Object.keys(HQ.A))act[k]=mx.clipAction(HQ.A[k]);
@@ -296,11 +307,7 @@ function build(host,opt){
    animate(p,it.x,it.y,dt,{ball:st.ball,cel,scorer:cel&&o.pl.id===st.celeb.by,jump:cel&&o.pl.id===st.celeb.by?Math.abs(Math.sin(now/110))*.45:cel?Math.abs(Math.sin(now/160+o.pl.id))*.15:0})}
   for(const [o,p] of players)if(!seen.has(o))p.g.visible=false;
   const b=st.ball;ball.position.copy(P(b.x,b.y,.13+(b.z||0)));
-  // alvöru leikmenn: spyrna, skalli eða markvarsla þegar boltinn tekur snögga stefnu- eða hraðabreytingu
-  if(HQ&&dt>0){const bv=prevB?Math.hypot(b.x-prevB.x,b.y-prevB.y)/dt:0,pv=prevBV;
-   if(bv>pv+4.5&&bv>7){let best=null,bd=2.2;for(const it of st.list){const d=Math.hypot(it.x-prevB.x,it.y-prevB.y);if(d<bd){bd=d;best=it}}
-    if(best){const pp=players.get(best.o);if(pp&&pp.hq)oneShot(pp,pp.gk&&Math.abs((best.o.t?PW:0)-best.x)<20&&(b.z||0)>.3?'dive':(b.z||0)>1.25?'header':['kick','kick2','kick3','kick3'][Math.floor(Math.random()*4)],pp.gk?1.3:1.6)}}
-   prevBV=bv;prevB={x:b.x,y:b.y}}
+  // spyrnur koma nú frá atburðum leiksins (sending, skot, hreinsun), ekki frá hraðabreytingum boltans
   // dómarar
   const rx=G.clamp(b.x+(b.y<34?-8:8)*0,15,90),ry=G.clamp(b.y+(b.y<34?10:-10),8,60);animate(ref,ref.x+(rx-ref.x)*.02,ref.y+(ry-ref.y)*.02,dt,{ball:b});
   animate(lin1,lin1.x+(G.clamp(b.x,52.5,104)-lin1.x)*.04,-1.2,dt,{ball:b});animate(lin2,lin2.x+(G.clamp(b.x,1,52.5)-lin2.x)*.04,PH+1.2,dt,{ball:b});
@@ -328,7 +335,7 @@ function build(host,opt){
  function action(pid,kind,extra){if(!HQ)return;let p=null,oo=null;for(const [o,q] of players)if(o.pl&&o.pl.id===pid){p=q;oo=o;break}if(!p||!p.hq)return;
   const pick=a=>a.filter(n=>p.act[n])[Math.floor(Math.random()*a.length)]||a[0];
   const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block','block2']:['dive','dive2'],1.25,.08],
-   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],skill:[['receive2','receive'],1.4,.05]}[kind];
+   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
   if(M){p.cd=0;oneShot(p,pick(M[0]),M[1],M[2])}}
  return {render,resize,project,dispose,el,action};
 }

@@ -168,7 +168,7 @@ function onEvent(e){
  if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A=live.r3.action;try{
   if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
   else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
-  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill')}catch(err){}}
+  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill');else if(e.type==='pass')A(e.by,'pass',{long:e.long||e.cross});else if(e.type==='clear')A(e.by,'clear')}catch(err){}}
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
  const TECH={bicycle:t('bicycle kick'),volley:t('volley'),header:t('header'),chip:t('chip'),solo:t('solo goal')};
@@ -369,7 +369,7 @@ function hud(){
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n);m.p.forEach((o,i)=>{P[i*2]=o.x;P[i*2+1]=o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
  if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
- live.fr.push({t:m.t,h:m.half,n,P,f,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
+ live.fr.push({t:m.t,h:m.half,n,P,f,dead:m.pauseFor>1.5?1:0,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
  if(m.fun&&view!=='full')for(const x of m.fun)if(!x.hl&&m.t>=(x.min-1)*60){x.hl=1;const k=live.fr.length-1;live.hit=live.hit<0?k:Math.min(live.hit,k)}
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}
 function simStep(){if(live.m.over)return false;live.m.step();record();return true}
@@ -387,7 +387,9 @@ function loop(now){
  if(live.replay&&!live.paused){const r=live.replay;r.pos+=dt*r.rate/DT;if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){live.replay=null;live.snap=true;live.repOut=now}}
  if(!live.paused&&!live.gag&&!(live.celeb&&live.celeb.hold)&&!live.replay){
   const slow=live.slow&&live.pos<live.slow.until?live.slow.rate:1;if(live.slow&&live.pos>=live.slow.until)live.slow=null;
-  if(live.phase==='play'){live.pos+=dt*RATE.full[speed]*slow/DT;simTo(Math.ceil(live.pos)+1);live.pos=Math.min(live.pos,last())}
+  // dauður bolti (beðið eftir hornspyrnu, aukaspyrnu, útsparki): spólað hratt yfir biðina
+  const deadF=live.fr[Math.floor(live.pos)],dead=deadF&&deadF.dead&&!(live.penUntil&&live.pos<live.penUntil)?4:1;
+  if(live.phase==='play'){live.pos+=dt*RATE.full[speed]*slow*dead/DT;simTo(Math.ceil(live.pos)+1);live.pos=Math.min(live.pos,last())}
   else if(live.phase==='ff'){
    // myndin stendur kyrr á meðan, svo hermt er eins hratt og tölvan leyfir (~14 ms á ramma);
    // skjámyndin er þó sýnd í minnst 0,7 sek svo ekki verði hratt flökt milli dökks og ljóss
@@ -398,7 +400,7 @@ function loop(now){
     live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=Math.max(live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1
    }else live.pos=live.ffHit!=null?Math.max(live.floor,Math.min(last(),live.ffHit-Math.round(9/DT))):last()
   }else{ // clip
-   live.pos+=dt*RATE[view][speed]*slow/DT;simTo(Math.ceil(live.pos)+1);
+   live.pos+=dt*RATE[view][speed]*slow*dead/DT;simTo(Math.ceil(live.pos)+1);
    if(live.hit>=0){live.clipEnd=Math.max(live.clipEnd,live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1}
    live.pos=Math.min(live.pos,last());
    if(live.pos>=live.clipEnd||m.over&&live.pos>=last()){live.floor=Math.ceil(live.pos);live.phase=view==='full'?'play':'ff'}
