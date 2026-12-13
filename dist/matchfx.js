@@ -46,9 +46,15 @@ G.weatherFor=(f,country)=>{
  let kind='clear';const x=r();
  if(x<cl[1])kind='snow';else if(x<cl[1]+cl[0])kind=(cl[1]>0&&r()<.35)?'sleet':'rain';else if(x<cl[1]+cl[0]+cl[3])kind='fog';
  const wind=r()<cl[2]?G.clamp(.5+r()*.5,0,1):r()*.3;
- const winter=mo<=2||mo>=11,night=winter?r()<.75:r()<.35;
+ // upphafstími og sólsetur: flóðljós þegar seinni hálfleikur endar eftir sólsetur (bjartar sumarnætur á Norðurlöndum)
+ const wd=G.weekday(f.d),wkend=wd===0||wd===6,nord=['isl','nor','swe','den'].includes(country);
+ const KO=wkend?(country==='isl'?[14,16,17,19.25]:nord?[13,15,17,19]:country==='esp'||country==='ita'?[14,16.25,18.5,21]:[12.5,15,15,17.5,20]):(country==='isl'?[18,19.25]:country==='esp'||country==='ita'?[19,21]:[18.5,19.75,20]);
+ const ko=KO[Math.floor(r()*KO.length)];
+ const SUN={isl:[16,17.5,19.3,21,22.6,24,24,22.3,20.2,18.4,16.5,15.6],nor:[15.8,17.2,18.6,20.4,21.8,22.8,22.6,21.2,19.4,17.7,15.9,15.2],swe:[15.6,17,18.4,20,21.4,22.1,22,20.8,19.1,17.4,15.6,15],den:[16.2,17.2,18.4,20.1,21.2,21.9,21.8,20.8,19.3,17.8,16.3,15.8],eng:[16.4,17.3,18.2,19.9,20.7,21.3,21.2,20.5,19.3,18.1,16.4,15.9],ger:[16.7,17.6,18.4,20.1,20.9,21.4,21.3,20.6,19.4,18.2,16.6,16.2],fra:[17.3,18.1,18.9,20.5,21.2,21.8,21.7,21,19.9,18.8,17.3,16.9],ita:[17,17.7,18.3,19.8,20.4,20.9,20.8,20.2,19.3,18.3,16.9,16.6],esp:[18.2,18.8,19.3,20.8,21.4,21.9,21.8,21.2,20.4,19.4,18.1,17.8]};
+ const sun=(SUN[country]||SUN.eng)[mo-1],night=ko+1.9>sun-.3;
+ const kickoff=String(Math.floor(ko)).padStart(2,'0')+':'+String(Math.round((ko%1)*60)).padStart(2,'0');
  const temp=Math.round(({isl:[0,0,1,3,7,10,12,11,8,4,1,0],nor:[-3,-3,0,5,10,14,16,15,11,6,1,-2],swe:[-2,-2,1,6,11,15,18,17,12,7,3,0],den:[1,1,3,8,12,15,18,18,14,10,5,2],eng:[5,5,7,10,13,16,18,18,15,12,8,6],ger:[1,2,5,10,14,17,19,19,15,10,5,2],fra:[5,6,9,12,16,19,22,21,18,13,8,6],ita:[7,8,11,15,19,24,27,27,22,17,12,8],esp:[9,10,13,15,19,24,27,27,23,18,13,10]}[country]||[10,10,10,10,10,10,10,10,10,10,10,10])[mo-1]+r()*6-3);
- return {kind,wind,night,temp,dir:r()<.5?1:-1};
+ return {kind,wind,night,temp,kickoff,dir:r()<.5?1:-1};
 };
 G.weatherFx=w=>{
  const e={pass:1,shot:0,slip:0};if(!w)return e;
@@ -59,7 +65,7 @@ G.weatherFx=w=>{
 };
 G.weatherText=w=>{
  if(!w)return '';const K={clear:is()?'Heiðskírt':'Clear',rain:is()?'Rigning':'Rain',sleet:is()?'Slydda':'Sleet',snow:is()?'Snjókoma':'Snow',fog:is()?'Þoka':'Fog'};
- return `${K[w.kind]}${w.wind>.5?(is()?', rok':', windy'):''}${w.night?(is()?', flóðljós':', floodlights'):''} · ${w.temp}°C`;
+ return `${w.kickoff?(is()?'kl. ':'')+w.kickoff+' · ':''}${K[w.kind]}${w.wind>.5?(is()?', rok':', windy'):''}${w.night?(is()?', flóðljós':', floodlights'):''} · ${w.temp}°C`;
 };
 // agnir fyrir veður (fastar, hreyfðar eftir tíma)
 const DROPS=Array.from({length:260},(_,i)=>[((i*7919)%1000)/1000,((i*104729)%1000)/1000,((i*1299709)%1000)/1000]);

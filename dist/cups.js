@@ -8,8 +8,8 @@ const EURO=[
  {id:'uel',is:'Evrópudeildin',en:'Europa League',wd:4,alloc:{eng:4,esp:4,ger:4,ita:4,fra:4,den:3,nor:3,swe:4,isl:2},prize:[9e5,6e5]},
  {id:'uecl',is:'Sambandsdeildin',en:'Conference League',wd:4,alloc:{eng:3,esp:3,ger:3,ita:3,fra:3,den:5,nor:5,swe:4,isl:3},prize:[4e5,3e5]}
 ];
-G.cupName=c=>c.kind==='euro'?(is()?EURO.find(e=>e.id===c.eid).is:EURO.find(e=>e.id===c.eid).en):c.name;
-G.roundName=(c,ri)=>{const r=c.rounds[ri];if(r&&r.type==='group')return is()?'Riðlakeppni':'Group stage';const left=r&&r.left?r.left:c.size>>ri;if(left===2)return is()?'Úrslitaleikur':'Final';if(left===4)return is()?'Undanúrslit':'Semi-finals';if(left===8)return is()?'8-liða úrslit':'Quarter-finals';if(left===16)return is()?'16-liða úrslit':'Round of 16';
+G.cupName=c=>c.kind==='playoff'&&c.nm?(is()?c.nm[0]:c.nm[1]):c.kind==='euro'?(is()?EURO.find(e=>e.id===c.eid).is:EURO.find(e=>e.id===c.eid).en):c.name;
+G.roundName=(c,ri)=>{const r=c.rounds[ri];if(r&&r.lab)return is()?r.lab[0]:r.lab[1];if(r&&r.type==='group')return is()?'Riðlakeppni':'Group stage';const left=r&&r.left?r.left:c.size>>ri;if(left===2)return is()?'Úrslitaleikur':'Final';if(left===4)return is()?'Undanúrslit':'Semi-finals';if(left===8)return is()?'8-liða úrslit':'Quarter-finals';if(left===16)return is()?'16-liða úrslit':'Round of 16';
  if(c.pre&&ri===0)return is()?'Forkeppni':'Preliminary round';return is()?`${ri+1-(c.pre?1:0)}. umferð`:`Round ${ri+1-(c.pre?1:0)}`};
 
 function leagueBusy(id,d){const s=S(),c=s.clubs[id],lg=G.leagueOf(c);return lg&&lg.fixtures.some(f=>f.d===d&&(f.h===id||f.a===id))}
@@ -96,7 +96,7 @@ G.cupResult=(t,hg,ag)=>{
  prize(c,t,w);
  if((t.h===s.user||t.a===s.user)&&!G._quietCups){
   if(t.pen)G.inbox({type:'news',title:is()?'Vítaspyrnukeppni':'Penalty shoot-out',body:(is()?`${s.clubs[w].name} vann vítaspyrnukeppnina ${Math.max(...t.pen)}–${Math.min(...t.pen)}.`:`${s.clubs[w].name} won the shoot-out ${Math.max(...t.pen)}–${Math.min(...t.pen)}.`)});
-  if(w!==s.user)G.inbox({type:'news',title:(is()?'Úr leik í ':'Knocked out of the ')+G.cupName(c),body:is()?`${s.clubs[w].name} sló ykkur út í ${G.roundName(c,t.ri).toLowerCase()}.`:`${s.clubs[w].name} knocked you out in the ${G.roundName(c,t.ri).toLowerCase()}.`});
+  if(w!==s.user&&!(c.kind==='playoff'&&t.ri===c.rounds.length-1))G.inbox({type:'news',title:c.kind==='playoff'?(is()?'Úr leik í umspilinu':'Out of the play-offs'):(is()?'Úr leik í ':'Knocked out of the ')+G.cupName(c),body:is()?`${s.clubs[w].name} sló ykkur út í ${G.roundName(c,t.ri).toLowerCase()}.`:`${s.clubs[w].name} knocked you out in the ${G.roundName(c,t.ri).toLowerCase()}.`});
  }
 };
 function advance(c){
@@ -104,13 +104,30 @@ function advance(c){
  if(r.type==='group'){c.qual=r.groups.map((g,gi)=>G.groupTable(c,r,gi).slice(0,2).map(x=>x.id));c.alive=c.qual.flat();
   const u=s.user;if(c.entrants.includes(u)&&!G._quietCups)G.inbox({type:'news',title:G.cupName(c),body:c.alive.includes(u)?(is()?'Þið eruð komin áfram úr riðlinum!':'You are through from the group!'):(is()?'Þið eruð úr leik eftir riðlakeppnina.':'You are out after the group stage.')})}
  if(c.ri===c.rounds.length-1){c.done=true;c.winner=c.alive[0];const wc=s.clubs[c.winner];
-  s.news.unshift({day:s.day,text:(is()?`${wc.name} vann ${G.cupName(c)}`:`${wc.name} win the ${G.cupName(c)}`)});
-  if(c.winner===s.user){if(G.achTrophy)G.achTrophy(c);const t=G.cupName(c)+' '+(c.kind==='euro'||!c.country?c.season+'/'+String(c.season+1).slice(2):G.seasonLabel(c.country,c.season));s.manager.trophies.push(t);s.manager.rep=G.clamp(s.manager.rep+(c.kind==='euro'?(c.eid==='ucl'?12:c.eid==='uel'?7:4):3),1,99);wc.conf=Math.min(100,(wc.conf||50)+(c.kind==='euro'?25:12));
+  s.news.unshift({day:s.day,text:c.kind==='playoff'?(is()?`${wc.name} vann ${G.cupName(c).toLowerCase()}`:`${wc.name} win the ${G.cupName(c)}`):(is()?`${wc.name} vann ${G.cupName(c)}`:`${wc.name} win the ${G.cupName(c)}`)});
+  if(c.kind==='playoff'&&c.rounds[c.ri].ties.some(t=>t.h===s.user||t.a===s.user)&&!G._quietCups)G.inbox({type:'news',important:true,title:c.winner===s.user?(is()?'Umspilið unnið!':'Play-off won!'):(is()?'Tap í umspilinu':'Play-off defeat'),body:c.winner===s.user?(is()?'Leikmennirnir fagna inni í klefa, einhver hefur fundið kampavín og stjórnarformaðurinn grætur.':'The players are celebrating in the dressing room, somebody has found champagne and the chairman is in tears.'):(is()?`${wc.name} hafði betur. Undirbúningstímabilið verður langt og þungt.`:`${wc.name} came out on top. It will be a long pre-season.`)});
+  if(c.winner===s.user&&c.kind!=='playoff'){if(G.achTrophy)G.achTrophy(c);const t=G.cupName(c)+' '+(c.kind==='euro'||!c.country?c.season+'/'+String(c.season+1).slice(2):G.seasonLabel(c.country,c.season));s.manager.trophies.push(t);s.manager.rep=G.clamp(s.manager.rep+(c.kind==='euro'?(c.eid==='ucl'?12:c.eid==='uel'?7:4):3),1,99);wc.conf=Math.min(100,(wc.conf||50)+(c.kind==='euro'?25:12));
    G.inbox({type:'board',important:true,title:is()?`MEISTARAR! ${G.cupName(c)}`:`CHAMPIONS! ${G.cupName(c)}`,body:is()?'Bikarinn er ykkar! Stjórnin og stuðningsmennirnir eru í skýjunum.':'The trophy is yours! The board and the fans are over the moon.'});
    if(G.mediaEvent)G.mediaEvent(is()?`${wc.name} vinnur ${G.cupName(c)}!`:`${wc.name} win the ${G.cupName(c)}!`,is()?'Ótrúlegur dagur fyrir félagið. Bjössi Blástur segist hafa spáð þessu allan tímann.':'An incredible day for the club. Bjössi Blástur says he predicted it all along.')}
   return}
  c.ri++;draw(c);
 }
+// Umspil um sæti í efstu deild (sjá PO_RULES í career.js)
+G.makePlayoff=(country,kind,teams,day0,lgs)=>{
+ const s=S();s.cups=s.cups||[];const id=G.uid(),L=lgs[0].name;
+ const tie=(h,a,d,leg,pair)=>({d,h,a,hg:null,ag:null,cup:id,ri:0,leg,pair});
+ let rounds;
+ if(kind==='promo'){const [a,b,c2,d4]=teams;
+  rounds=[{type:'ko2',left:4,dates:[day0,day0+4],d:day0,lab:['Undanúrslit umspils','Play-off semi-finals'],ties:[tie(d4,a,day0,1,0),tie(a,d4,day0+4,2,0),tie(c2,b,day0,1,1),tie(b,c2,day0+4,2,1)]},
+   {type:'ko1',left:2,dates:[day0+9],d:day0+9,lab:['Úrslitaleikur umspils','Play-off final'],ties:null}]}
+ else{const [upper,lower]=teams;
+  rounds=[{type:'ko2',left:2,dates:[day0,day0+4],d:day0,lab:['Umspil um sæti','Relegation play-off'],ties:[tie(lower,upper,day0,1,0),tie(upper,lower,day0+4,2,0)]}]}
+ const c={id,kind:'playoff',country,name:'',nm:[`Umspil um sæti í ${L}`,`${L} play-off`],eid:null,size:teams.length,pre:false,entrants:teams.slice(),alive:teams.slice(),rounds,ri:0,done:false,winner:null,season:G.ymd(day0)[0],po:kind};
+ s.cups.push(c);
+ const u=s.user;if(teams.includes(u)&&!G._quietCups){const mine=rounds[0].ties.find(t=>t.h===u||t.a===u);
+  G.inbox({type:'news',important:true,title:is()?'Umspil framundan!':'Play-offs ahead!',body:(is()?`Tímabilinu er ekki lokið: ${G.cupName(c)}. ${G.roundName(c,0)}: ${s.clubs[mine.h].name} – ${s.clubs[mine.a].name}, ${G.fmtDate(mine.d,{weekday:'long',day:'numeric',month:'long'})} (fyrri leikur).`:`The season is not over: ${G.cupName(c)}. ${G.roundName(c,0)}: ${s.clubs[mine.h].name} v ${s.clubs[mine.a].name}, ${G.fmtDate(mine.d,{weekday:'long',day:'numeric',month:'long'})} (first leg).`)})}
+ return c;
+};
 // dagleg keyrsla: tölvuleikir í bikurum dagsins
 G.cupsDay=day=>{
  const s=S();if(!s.cups||s.net)return;
@@ -170,7 +187,7 @@ G.cupsInit=()=>{
 };
 // nýtt tímabil í landi: nýr bikar
 G.cupsNewSeason=(country,startYear)=>{
- const s=S();if(s.net||!s.cups)return;s.cups=s.cups.filter(c=>!(c.kind==='cup'&&c.country===country&&c.done));
+ const s=S();if(s.net||!s.cups)return;s.cups=s.cups.filter(c=>!((c.kind==='cup'||c.kind==='playoff')&&c.country===country&&c.done));
  const {start,end}=G.seasonDates(country,startYear);const c=domestic(country,start+20,end-10);s.cups.push(c);draw(c);
 };
 // Evrópukeppnir hefjast 1. ágúst ár hvert

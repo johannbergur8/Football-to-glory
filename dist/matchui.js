@@ -45,11 +45,31 @@ G.prematch=()=>{
  let better=0;if(!mine.autoXI){const keep=JSON.parse(JSON.stringify(mine.lineup)),cur=xiSum(mine);G.autoLineup(mine);better=xiSum(mine)-cur;mine.lineup=keep}
  const list=c=>c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);if(!p)return `<tr><td><span class="pos">${G.shapeOf(c)[i][0]}</span></td><td class="mut">—</td><td></td></tr>`;return `<tr><td><span class="pos ${G.POS_GROUP[G.shapeOf(c)[i][0]]}">${G.shapeOf(c)[i][0]}</span></td><td>${esc(p.n)}</td><td class="n">${G.ratingIn(p,G.shapeOf(c)[i][0])}</td></tr>`}).join('');
  const lg=G.leagueOf(mine),pos=id=>{const l=G.leagueOf(s.clubs[id]);return l?G.standings(l).findIndex(r=>r.id===id)+1:''};
- return `<div class="card"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)}${G.weatherFor?' · '+esc(G.weatherText(G.weatherFor(f,H.country))):''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}</div>
- <div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><span class="small mut">${pos(H.id)}. ${t('place')} · ${Math.round(G.clubStrength(H.id))}</span></div></div><div class="mvScore">${t('vs')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><span class="small mut">${pos(A.id)}. ${t('place')} · ${Math.round(G.clubStrength(A.id))}</span></div>${G.crest(A,46)}</div></div>
- <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation}</h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation}</h3><table>${list(A)}</table></div></div>
+ // staðreyndir fyrir leik: gengi, stuðlar, lykilmenn og fjarverandi
+ const formOf=id=>{const l=G.leagueOf(s.clubs[id]);const r=l&&l.table[id];return (r&&r.form||'').slice(-5)};
+ const pill=ch=>`<span class="fpill ${ch}">${t(ch==='W'?'W':ch==='L'?'L':'D')}</span>`;
+ const sH=G.clubStrength(H.id),sA=G.clubStrength(A.id),dd=(sH-sA)/6+(f.neutral?0:.32);
+ const pD=G.clamp(.29-Math.abs(dd)*.045,.14,.3),pH=(1-pD)/(1+Math.exp(-dd*1.1)),pA=1-pD-pH,nrm=1,odd=x=>(1/(x/nrm)*.93).toFixed(2).replace('.',G.lang==='is'?',':'.');
+ const key=c=>{const ps=c.lineup.xi.map(id=>s.players.find(x=>x.id===id)).filter(Boolean);return ps.sort((a,b)=>((b.st&&b.st.apps>2?b.st.rt/b.st.apps:6.5)*8+G.caOf(b))-((a.st&&a.st.apps>2?a.st.rt/a.st.apps:6.5)*8+G.caOf(a)))[0]};
+ const keyTxt=c=>{const p=key(c);if(!p)return '';const st=p.st||{};return `<b>${esc(p.n)}</b> <span class="small mut">${p.pos}${st.apps?' · '+st.g+' '+t('goals')+' · '+(st.rt/st.apps).toFixed(2):''}</span>`};
+ const out=c=>G.squad(c.id).filter(p=>p.inj||p.ban||(p.intl>s.day)).sort((a,b)=>G.caOf(b)-G.caOf(a)).slice(0,4).map(p=>`${esc(p.n.split(' ').slice(-1)[0])} <span class="small mut">(${p.inj?t('injured'):p.ban?t('suspended'):t('national team')})</span>`).join(', ')||`<span class="mut">${t('None')}</span>`;
+ const meet=[...(G.leagueOf(H)?G.leagueOf(H).fixtures:[]),...(s.cups||[]).flatMap(c=>c.rounds.flatMap(r=>r.ties||[]))].filter(x=>x.hg!=null&&((x.h===H.id&&x.a===A.id)||(x.h===A.id&&x.a===H.id))).slice(-3);
+ const wx=G.weatherFor?G.weatherFor(f,H.country):null;
+ const info=`${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round {n}',{n:f.r})}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}`;
+ const facts=`<div class="pmFacts">
+  <div class="pmF"><span class="k">${t('Form')}</span><div class="row sp"><span>${esc(H.name)}</span><span>${[...formOf(H.id)].map(pill).join('')||'—'}</span></div><div class="row sp"><span>${esc(A.name)}</span><span>${[...formOf(A.id)].map(pill).join('')||'—'}</span></div></div>
+  <div class="pmF"><span class="k">${t('Odds')} · ${t('Valli\'s Betting Shed')}</span><div class="odds"><div><small>1</small><b>${odd(pH)}</b></div><div><small>X</small><b>${odd(pD)}</b></div><div><small>2</small><b>${odd(pA)}</b></div></div><div class="small mut">${pH>pA+.12?t('{club} are favourites.',{club:H.name}):pA>pH+.12?t('{club} are favourites.',{club:A.name}):t('Too close to call.')}</div></div>
+  <div class="pmF"><span class="k">${t('Key players')}</span><div>${keyTxt(H)}</div><div>${keyTxt(A)}</div></div>
+  <div class="pmF"><span class="k">${t('Missing')}</span><div class="small">${esc(H.name)}: ${out(H)}</div><div class="small">${esc(A.name)}: ${out(A)}</div>${meet.length?`<div class="small mut" style="margin-top:4px">${t('Earlier this season')}: ${meet.map(x=>esc(s.clubs[x.h].name.split(' ')[0])+' '+x.hg+'–'+x.ag+' '+esc(s.clubs[x.a].name.split(' ')[0])).join(', ')}</div>`:''}</div>
+ </div>`;
+ const acts=`<div class="row pmActs"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div>`;
+ return `<div class="card pm"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${info}</div>
+ ${G.nextBoardHtml?G.nextBoardHtml(f):''}
+ ${acts}
+ ${facts}
  ${better>=12?`<div class="banner warn">${t('Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick "Assistant picks the team" under Tactics.',{n:Math.round(better)})} <button class="small" data-act="bestxi">${t('Best XI')}</button></div>`:''}
- ${pressCard(f)}<div class="row"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div></div>`
+ <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation} <span class="small mut">${t('Strength')} ${Math.round(sH)}</span></h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation} <span class="small mut">${t('Strength')} ${Math.round(sA)}</span></h3><table>${list(A)}</table></div></div>
+ ${pressCard(f)}${acts}</div>`
 };
 
 // ---- Í beinni ----
@@ -79,6 +99,7 @@ function startMatch(watch){
  record();
  m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty')live.penUntil=k+Math.round(18/DT);if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
+ if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(`<li class="card">1′ ${esc(t('Kick-off'))}<i class="com">${esc(c0)}</i></li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}
  {const b=$('#lSnd');if(b)b.onclick=()=>{const on=G.sfx.toggle();b.setAttribute('aria-pressed',on);if(on)G.sfx.start(m.att?m.att.fill:.6)}}
@@ -157,15 +178,20 @@ function onEvent(e){
  else if(e.type==='save'){txt=e.pen?`${e.min}′ ${t('Penalty saved by')} ${name(e.by)}!`:`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx)G.sfx.swell(.16,1.3,620)}
  else if(e.type==='miss'){txt=e.pen?`${e.min}′ ${t('Penalty missed!')} · ${name(e.by)}`:`${e.min}′ ${t('Shot wide')} · ${name(e.by)}`;if(e.pen)cls='card'}
  else if(e.type==='injury'){txt=`${e.min}′ ${t('Injury')} · ${name(e.by)}`;cls='red';if(e.t===live.uT){live.paused=true;live.injPause=true;$('#lPause').textContent=t('Resume');subsPanel();G.toast(t('{player} is injured. Make a substitution.',{player:name(e.by)}))}}
- else if(e.type==='sub'){txt=`${e.min}′ ${t('Substitution')}: ${name(e.in)} ${t('for')} ${name(e.out)} · ${club(e.t)}`}
+ else if(e.type==='sub'){txt=`${e.min}′ ${t('Substitution')} · ${club(e.t)}: ${t('on')} ${name(e.in)}, ${t('off')} ${name(e.out)}`}
  else if(e.type==='penalty'){txt=`${e.min}′ ${t('Penalty!')} · ${club(e.t)}`;cls='card';live.flash={text:t('Penalty!'),sub:club(e.t),col:'#eab308',until:performance.now()+1800};live.penFocus={x:e.t?11:PW-11,y:PH/2};if(G.sfx)G.sfx.swell(.22,2.2,700)}
  else if(e.type==='half'){if(G.sfx){G.sfx.whistle(2);if(live.m.score[0]<live.m.score[1])setTimeout(()=>G.sfx.boo(2.4),900)}txt=t('Half time');cls='card';live.paused=true;live.halfBreak=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}
  else if(e.type==='corner'){txt=`${e.min}′ ${t('Corner')} · ${club(e.t)}`}
  else if(e.type==='end'){txt=t('Full time');cls='card';if(G.sfx){G.sfx.whistle(3);const [a,b]=live.m.score;setTimeout(()=>a<b?G.sfx.boo(3):G.sfx.swell(a>b?.4:.15,3),1400)}}
  if(e.type==='shot')live.momentum[Math.min(18,Math.floor(e.min/5))]+=(e.t?-1:1)*(e.xg*10+1);
  if(e.type==='shot'&&e.pen&&live.phase!=='ff'){live.slow={until:(e.k||live.pos)+Math.round(2.4/DT),rate:.35};setTimeout(()=>{if(live)live.penFocus=null},2500)}
+ if(e.type==='offside'){txt=`${e.min}′ ${t('Offside')} · ${name(e.by)}`}
  if(!txt)return;
- live.feed.unshift(`<li class="${cls}">${esc(txt)}</li>`);if(live.feed.length>60)live.feed.length=60;
+ // lýsandinn skýtur inn línu öðru hvoru
+ let com='';if(G.commentary){const v={player:name(e.by),club:club(e.t),min:e.min};
+  const k=e.type==='goal'?(live.drama&&live.drama.until>performance.now()?'late':'goal'):e.type==='card'?(e.card==='red'?'red':'yellow'):e.type==='miss'?(e.pen?'penmiss':'miss'):e.type;
+  if(!(live.phase==='ff'&&!['goal','late','red','penalty','penmiss','half','end'].includes(k)))com=G.commentary(k,v)}
+ live.feed.unshift(`<li class="${cls}">${esc(txt)}${com?`<i class="com">${esc(com)}</i>`:''}</li>`);if(live.feed.length>60)live.feed.length=60;
  const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')
 }
 // ---- Teikning ----

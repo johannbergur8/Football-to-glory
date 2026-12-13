@@ -42,7 +42,7 @@ function weekly(){
   club.bal+=tv+spons-wages-ops;
   // tölvulið nota umframfé (aðstaða, laun, unglingastarf) í stað þess að safna því
   if(club.id!==s.user){const cap=eco.tv*.9;if(club.bal>cap)club.bal-=Math.round((club.bal-cap)*.035)}
-  if(club.id===s.user){club.fin=club.fin||[];club.fin.unshift({day:s.day,tv,spons,wages,ops,gate:club._weekGate||0});club._weekGate=0;if(club.fin.length>26)club.fin.length=26}
+  if(club.id===s.user){club.fin=club.fin||[];club.fin.unshift({day:s.day,tv,spons,wages,ops,gate:club._weekGate||0,bal:Math.round(club.bal)});club._weekGate=0;if(club.fin.length>26)club.fin.length=26}
  }
  // ástand leikmanna og meiðsli; liðsandinn leitar hægt aftur í eðlilegt horf
  for(const p of s.players){if(p.inj>0)p.inj=Math.max(0,p.inj-7);if(p.c===s.user&&p.morale!=null&&!(p.sulk>s.day))p.morale=Math.round(p.morale+(70-p.morale)*.15)}
@@ -126,15 +126,48 @@ function seasonRollover(lg){
  lg.champion=rows[0].id;
  lg.done=true
 }
+// Upp- og niðurfærsla eins og í alvörunni: umspil í flestum löndum (sjá PO_RULES)
+// promo: liðin í sætum p[0]..p[1] í næstefstu deild leika umspil um eitt laust sæti (undanúrslit heima og heiman, úrslitaleikur á hlutlausum velli)
+// releg: lið í efstu deild rétt fyrir ofan fallsætin mætir liðinu í sæti d+1 í næstefstu deild heima og heiman
+const PO_RULES={eng:{d:2,kind:'promo',p:[3,6]},esp:{d:2,kind:'promo',p:[3,6]},ita:{d:2,kind:'promo',p:[3,6]},ger:{d:2,kind:'releg'},fra:{d:2,kind:'releg'},nor:{d:2,kind:'releg'},swe:{d:2,kind:'releg'},isl:{d:1,kind:'promo',p:[2,5],down:2}};
+G.PO_RULES=PO_RULES;
+// litir í töflu: up, po (umspil upp), rpo (umspil um að halda sæti), down
+G.leagueZones=lg=>{
+ const s=S(),lgs=s.leagues.filter(l=>l.country===lg.country).sort((a,b)=>a.tier-b.tier),n=lg.clubs.length,z=Array(n).fill('');
+ const def=Math.max(2,Math.round(lgs[0].clubs.length/8)),rule=PO_RULES[lg.country];
+ const upper=lgs.find(l=>l.tier===lg.tier-1),lower=lgs.find(l=>l.tier===lg.tier+1);
+ if(upper){const r=lg.tier===1?rule:null;if(r){for(let i=0;i<r.d;i++)z[i]='up';if(r.kind==='promo')for(let i=r.p[0]-1;i<r.p[1];i++)z[i]='po';else z[r.d]='po'}else for(let i=0;i<def;i++)z[i]='up'}
+ if(lower){const r=lg.tier===0?rule:null;if(r){
+   if(r.kind==='promo'){const k=r.down||r.d+1;for(let i=n-k;i<n;i++)z[i]='down'}else{for(let i=n-r.d;i<n;i++)z[i]='down';z[n-r.d-1]='rpo'}}
+  else for(let i=n-def;i<n;i++)z[i]='down'}
+ if(lg.tier===0&&!z[0])z[0]='champ';
+ return z;
+};
 function promotions(country){
  const s=S(),lgs=s.leagues.filter(l=>l.country===country).sort((a,b)=>a.tier-b.tier);
  if(!lgs.every(l=>l.done))return;
- // verðlaun reiknuð áður en lið færast milli deilda
- if(G.seasonAwards)G.seasonAwards(lgs);
- if(s.review&&!s.review.seen&&s.awards&&s.awards[0]&&s.awards[0].season===s.review.season)s.review.awards=s.awards[0];
- const moves=Math.max(2,Math.round(lgs[0].clubs.length/8));
+ const rule=lgs.length>1&&!s.net?PO_RULES[country]:null,season=lgs[0].season;
+ s.po=s.po||{};let po=s.po[country];
+ if(!po||po.season!==season){
+  // verðlaun reiknuð áður en lið færast milli deilda
+  if(G.seasonAwards)G.seasonAwards(lgs);
+  if(s.review&&!s.review.seen&&s.awards&&s.awards[0]&&s.awards[0].season===s.review.season)s.review.awards=s.awards[0];
+  po=s.po[country]={season};
+  if(rule&&G.makePlayoff){
+   const top=lgs[0].lastTable,low=lgs[1].lastTable;
+   const teams=rule.kind==='promo'?low.slice(rule.p[0]-1,rule.p[1]):[top[top.length-rule.d-1],low[rule.d]];
+   const c=G.makePlayoff(country,rule.kind,teams,s.day+2,lgs);po.cup=c.id;po.teams=teams;return}
+ }else if(po.cup){const c=(s.cups||[]).find(x=>x.id===po.cup);if(c&&!c.done)return;po.winner=c?c.winner:null;po.cup=null}
+ else if(po.moved)return;
+ po.moved=true;
  for(let t=0;t<lgs.length-1;t++){
-  const up=lgs[t+1].lastTable.slice(0,moves),down=lgs[t].lastTable.slice(-moves);
+  const def=Math.max(2,Math.round(lgs[0].clubs.length/8));
+  let up=lgs[t+1].lastTable.slice(0,def),down=lgs[t].lastTable.slice(-def);
+  if(t===0&&rule){const top=lgs[0].lastTable,low=lgs[1].lastTable;
+   if(rule.kind==='promo'){up=low.slice(0,rule.d).concat(po.winner!=null?[po.winner]:[low[rule.d]]);down=top.slice(-(rule.down||rule.d+1))}
+   else{up=low.slice(0,rule.d);down=top.slice(-rule.d);const pu=top[top.length-rule.d-1],pl=low[rule.d];if(po.winner===pl){up.push(pl);down.unshift(pu)}}
+   // jafnvægi: jafn mörg upp og niður
+   while(up.length>down.length)down.unshift(top[top.length-down.length-1]);while(down.length>up.length)up.push(low.find(id=>!up.includes(id)))}
   lgs[t].clubs=lgs[t].clubs.filter(id=>!down.includes(id)).concat(up);
   lgs[t+1].clubs=lgs[t+1].clubs.filter(id=>!up.includes(id)).concat(down);
   for(const id of up){s.clubs[id].tier=t;if(id===s.user){s._promo=true;if(s.review)s.review.move='up'}if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
@@ -150,7 +183,11 @@ function promotions(country){
  }
  if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);
  for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];G.setBudgets(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}
- for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c)))p.st={apps:0,g:0,as:0,rt:0}
+ // ferilskrá: leikmenn sem hafa verið hjá þér fá tímabilið skráð (aðrir ekki, til að halda vistuninni lítilli)
+ const lab=G.seasonLabel(country,lgs[0].season-(G.country(country).season.cross?1:1));
+ for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c))){
+  if((p.c===s.user||p.hx)&&p.st&&p.st.apps>0){p.hx=(p.hx||[]).concat([[lab,s.clubs[p.c].name,p.st.apps,p.st.g,p.st.as,+(p.st.rt/p.st.apps).toFixed(2)]]).slice(-8)}
+  p.st={apps:0,g:0,as:0,rt:0}}
 }
 G.endOfSeason=(club,rank,n,lg)=>{
  const s=S(),m=s.manager,exp=club.expect||Math.ceil(n/2);
@@ -259,7 +296,7 @@ G.dayTick=()=>{
  // samningar að renna út hjá notandanum
  if(s.user>=0&&d===1)for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
  // tímabil búin
- for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>lg.fixtures[lg.fixtures.length-1].d)seasonRollover(lg)}
+ for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>Math.max(...lg.fixtures.map(f=>f.d))){if(G.leagueSplit&&G.leagueSplit(lg))continue;seasonRollover(lg)}}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);
  G.marketDay();if(G.squadRelDay)G.squadRelDay();if(G.staffDay)G.staffDay();if(G.intlDay)G.intlDay();if(G.loansDay)G.loansDay();
  if(wd===3)vacancies();

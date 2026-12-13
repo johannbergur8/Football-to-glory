@@ -2,6 +2,35 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.40 – Raunverulegri deildir, lýsandi í leikjum og flottari skjáir
+Farið yfir alla skjái (dökkt og ljóst útlit, tölva og sími), horft á leiki í 2D og 3D og spilað heilt tímabil með Fram í Bestu deildinni.
+
+**Raunverulegri fótbolti**
+- **Umspil um sæti í efstu deild**, eins og í alvörunni. England, Spánn og Ítalía: 3.–6. sæti í næstefstu deild leika umspil um eitt sæti (undanúrslit heima og heiman, úrslitaleikur á hlutlausum velli). Þýskaland, Frakkland, Noregur og Svíþjóð: liðið rétt fyrir ofan fallsætin mætir 3. sæti næstefstu deildar heima og heiman. Ísland: efsta lið Lengjudeildarinnar fer beint upp og 2.–5. sæti leika um annað sætið. Taflan sýnir með litum hvaða sæti gefa titil, sæti upp um deild, umspil eða fall.
+- **Bestu deildinni skipt í tvennt eftir 22 umferðir** (efri og neðri hluti, fimm umferðir til viðbótar, stigin fylgja með) og dönsku Superligaen líka (tíu umferðir). Tímabilið byrjar á sama tíma, en 22 fyrstu umferðirnar eru þéttari.
+- **Raunhæfari tölfræði í leikjum:** færri skot á markið hlutfallslega, fleiri hornspyrnur (um 5 á lið), rangstöður (um 1,5 á lið, áður nær engar), færri brot, aðeins fleiri gul spjöld og fleiri jafntefli (um 22%). Um 2,8 mörk í leik.
+- **Varnarmenn eru ekki lengur límdir við sóknarmennina:** þeir standa þétt við teiginn en halda svæði sínu úti á velli, svo leikurinn lítur eðlilegar út.
+- **Upphafstími og flóðljós:** hver leikur hefur upphafstíma (t.d. kl. 19:15 í Bestu deildinni) og flóðljós kvikna aðeins ef dimmt er orðið. Bjartar sumarnætur á Norðurlöndum: engin flóðljós í júní.
+- Samningar sem voru útrunnir við upphaf leiks eru framlengdir. Áður misstirðu nokkra leikmenn strax 2. janúar.
+- Á litlum völlum í 3D eru nú stæði bak við mörkin.
+
+**Skemmtilegra**
+- **Lýsandi í beinni:** Geiri Gjallarhorn og sérfræðingurinn Siggi Súpa (báðir skáldaðir) skjóta inn línum við mörk, klúður, vörslur, spjöld, rangstöður, víti, hálfleik og leikslok.
+- **Leikdagsskjárinn endurhannaður:** stórt spjald með litum liðanna, gengi beggja liða, stuðlar frá Veðmálaskúrnum hans Valla, lykilmenn, fjarverandi leikmenn og fyrri viðureignir tímabilsins. Hnapparnir eru efst svo ekki þarf að skruna.
+- **Fjölmiðlasíðan eins og fréttaveita:** aðalfrétt efst, hver miðill með sinn lit, og „EINKARÉTT“ aðeins á slúðri.
+
+**Flottara og skýrara**
+- **Fjármálasíðan:** línurit yfir stöðuna, tekjur og gjöld síðustu 4 og 26 vikna, launahæstu menn, félagaskipti tímabilsins og mælir á launasjóði.
+- **Leikkerfið á alvöru velli** með teigum, miðhring og vítapunktum.
+- **Ferill leikmanna:** leikmenn sem hafa verið hjá þér fá tímabilin sín skráð (leikir, mörk, stoðsendingar, meðaleinkunn).
+- Leikjalistinn sýnir umferð eða bikarumferð og sæti mótherjans. „H“/„Ú“ í stað „H“/„A“.
+- Íslensk talnasnið: 1,1 m. í stað 1.1 m.
+- Getuvísir (+/++/+++) aðeins fyrir leikmenn yngri en 25 ára. Áður var 36 ára leikmaður með „++“.
+- Tilkynningar staflast í stað þess að lenda hver ofan á annarri.
+- Engar beygingavillur í nöfnum: „Markvarsla · Jökull Andrésson“ í stað „Varið af Jökull“, „Tilboð frá KR: Jón Jónsson“ og „Skipting · inn X, út Y“.
+- Gátreitir eru ekki lengur í laginu eins og textareitir, og tóma ræman undir vellinum í leik er horfin.
+- „Áfram í vetrarfrí“ á Íslandi og Norðurlöndum þegar tímabilinu lýkur að hausti.
+
 ## 2.39 – Lagfæringar eftir heilt tímabil í prufu
 Spilað heilt tímabil og fram á það næsta í gegnum viðmótið eins og venjulegur notandi (kaup, samningar, leikkerfi, horft á leiki í 2D og 3D, blaðamannafundir, samantekt tímabils). Þetta kom í ljós og var lagað:
 - **Leikurinn gat frosið á leikdegi** þegar mótherjinn missti marga leikmenn í landsliðsverkefni (t.d. Manchester City í september): byrjunarliðið varð of fámennt og leikdagsskjárinn birtist ekki. Nú er alltaf fyllt upp í liðið með þeim sem næst koma.

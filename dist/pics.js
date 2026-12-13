@@ -76,7 +76,7 @@ SC.misc=r=>{const r0=r();return [SC.club,SC.hotdog,SC.date,SC.phone,SC.game,SC.b
 G.pressPic=(kind,key,ctx)=>{
  CTX=ctx||null;const f=SC[kind]||SC.misc,r=rng(hash(key||kind)),id='pp'+(seq++);
  const hh=String(Math.floor(r()*5)).padStart(2,'0'),mm=String(Math.floor(r()*60)).padStart(2,'0');
- const tilt=(r()-.5)*4,fx=60+r()*200,fy=30+r()*80,excl=r()<.4;
+ const tilt=(r()-.5)*4,fx=60+r()*200,fy=30+r()*80,excl=r()<.55&&!!(ctx&&(ctx.kind==='gossip'||ctx.kind==='rumour'||ctx.kind==='funny'));
  return `<svg viewBox="0 0 320 200" class="pp" role="img" aria-label="Paparazzi photo" xmlns="http://www.w3.org/2000/svg">
  <defs><filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${Math.floor(r()*99)}"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
  <radialGradient id="${id}v" cx="50%" cy="50%" r="70%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".75"/></radialGradient>

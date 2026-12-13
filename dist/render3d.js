@@ -92,6 +92,8 @@ function build(host,opt){
  else if(mid){const t=tier(PW+20,20,1.2,1,-PH/2-5);const roof=new T.Mesh(new T.BoxGeometry(PW+22,.6,16),new T.MeshStandardMaterial({color:0x4b5563,metalness:.3,roughness:.6}));roof.position.set(0,t.h+4,-PH/2-5-t.d+6);S.add(roof);
   tier(PH,12,1,1,0,Math.PI/2,-PW/2-6,fill*.8);tier(PH,12,1,1,0,-Math.PI/2,PW/2+6,fill*.8)}
  else{const t=tier(66,12,1.1,1,-PH/2-6,0,0,Math.min(1,fill*.9));const roof=new T.Mesh(new T.BoxGeometry(68,.5,12),new T.MeshStandardMaterial({color:0x5b6573,metalness:.3,roughness:.6}));roof.position.set(0,t.h+4,-PH/2-6-t.d+4);S.add(roof);
+  // litlir vellir: lág stæði bak við mörkin, eins og á mörgum völlum á Norðurlöndum
+  tier(PH-24,4,.35,3,0,Math.PI/2,-PW/2-7,Math.min(.8,fill*.55));tier(PH-24,4,.35,3,0,-Math.PI/2,PW/2+7,Math.min(.8,fill*.45));
   const field=new T.Mesh(new T.PlaneGeometry(1600,900),new T.MeshStandardMaterial({color:night?0x26331f:0x52653a,roughness:1}));field.rotation.x=-Math.PI/2;field.position.set(0,-.06,-420);S.add(field);
   if(opt.country==='isl'||opt.country==='nor'){const mt=new T.MeshStandardMaterial({color:night?0x1e2530:0x56606a,roughness:1,flatShading:true}),sn=new T.MeshStandardMaterial({color:night?0x8a96a6:0xe6ebf0,roughness:1,flatShading:true});
    for(const [x,z,r,h] of [[-300,-520,260,190],[-40,-580,300,240],[240,-540,250,170],[480,-600,280,210]]){const geo=new T.ConeGeometry(r,h,9,4),pos=geo.attributes.position;for(let i=0;i<pos.count;i++)if(pos.getY(i)>-h/2+1)pos.setX(i,pos.getX(i)+(rnd()-.5)*r*.18);geo.computeVertexNormals();

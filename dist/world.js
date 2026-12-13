@@ -122,7 +122,29 @@ G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.i
 // ---- Leikjaplan ----
 G.seasonDates=(country,startYear)=>{const s=G.country(country).season;return {start:G.day(startYear,...s.start),end:G.day(startYear+(s.cross?1:0),...s.end)}};
 G.seasonLabel=(country,y)=>G.country(country).season.cross?y+'/'+String(y+1).slice(2):String(y);
+// Deildinni skipt í tvennt eftir hefðbundnar umferðir (Besta deildin og danska Superligaen)
+const SPLIT={isl:{top:6,double:false,days:42},den:{top:6,double:true,days:77}};
+G.SPLIT=SPLIT;
+function rrRounds(ids,double){const arr=[...ids];if(arr.length%2)arr.push(-1);const m=arr.length,out=[];
+ for(let r=0;r<m-1;r++){const g=[];for(let i=0;i<m/2;i++){const a=arr[i],b=arr[m-1-i];if(a<0||b<0)continue;g.push(r%2?[b,a]:[a,b])}out.push(g);arr.splice(1,0,arr.pop())}
+ return double?out.concat(out.map(g=>g.map(([a,b])=>[b,a]))):out}
+G.leagueSplit=lg=>{
+ const sp=lg.tier===0&&SPLIT[lg.country];if(!sp||lg.split||G.S.net)return false;
+ const last=Math.max(...lg.fixtures.map(f=>f.d)),r0=Math.max(...lg.fixtures.map(f=>f.r));
+ // eldri vistanir: dagskráin var ekki stytt fyrir skiptinguna, svo henni er sleppt það tímabilið
+ if(last>G.seasonDates(lg.country,lg.season).end-sp.days+10){lg.split={top:[],bot:[],none:1};return false}
+ const rows=G.standings(lg),top=rows.slice(0,sp.top).map(r=>r.id),bot=rows.slice(sp.top).map(r=>r.id);
+ // heimaleikir: liðin sem enduðu ofar fá oftar heimaleik
+ const R1=rrRounds(top,sp.double).map(g=>g.map(([a,b])=>sp.double||top.indexOf(a)<top.indexOf(b)?[a,b]:[b,a]));
+ const R2=rrRounds(bot,sp.double).map(g=>g.map(([a,b])=>sp.double||bot.indexOf(a)<bot.indexOf(b)?[a,b]:[b,a]));
+ let d=last+7;
+ for(let k=0;k<R1.length;k++){while(G.inBreak&&G.inBreak(d))d+=7;for(const [h,a] of R1[k].concat(R2[k]||[]))lg.fixtures.push({d,r:r0+k+1,h,a,hg:null,ag:null});d+=7}
+ lg.split={top,bot};
+ const u=G.S.user;if(lg.clubs.includes(u))G.inbox({type:'news',important:true,title:G.t('The league splits in two'),body:G.t(top.includes(u)?'{club} are in the top six and play for the title. Points carry over; {n} matches left.':'{club} are in the bottom six and fight to stay up. Points carry over; {n} matches left.',{club:G.S.clubs[u].name,n:R1.length})});
+ return true;
+};
 G.makeFixtures=(league,startYear)=>{
+ league.split=null;
  const ids=G.shuffle([...league.clubs]),n=ids.length,rounds=[];
  const arr=[...ids];if(n%2)arr.push(-1);
  const m=arr.length;
@@ -132,7 +154,7 @@ G.makeFixtures=(league,startYear)=>{
   rounds.push(games);arr.splice(1,0,arr.pop())
  }
  const second=rounds.map(g=>g.map(([a,b])=>[b,a])),all=[...rounds,...G.shuffle(second)];
- const {start,end}=G.seasonDates(league.country,startYear),span=end-start,step=span/(all.length-1);
+ const {start,end:end0}=G.seasonDates(league.country,startYear),end=end0-(league.tier===0&&SPLIT[league.country]?SPLIT[league.country].days:0),span=end-start,step=span/(all.length-1);
  // landsleikjahlé tekin frá: umferðum dreift á lausa daga
  let nb=0;if(G.inBreak)for(let d=start;d<=end;d++)if(G.inBreak(d))nb++;const stepF=(span-nb)/(all.length-1);
  const posOf=r=>{let k=Math.round(r*stepF),d=start;if(!G.inBreak)return start+Math.round(r*step);while(true){if(!G.inBreak(d)){if(k<=0)return d;k--}d++}};
@@ -193,7 +215,7 @@ G.applyResult=(league,f,hg,ag)=>{
  else if(hg<ag){Aw.w++;H.l++;Aw.pts+=3;H.form=(H.form+'L').slice(-5);Aw.form=(Aw.form+'W').slice(-5)}
  else{H.d++;Aw.d++;H.pts++;Aw.pts++;H.form=(H.form+'D').slice(-5);Aw.form=(Aw.form+'D').slice(-5)}
 };
-G.standings=league=>league.clubs.map(id=>({id,...league.table[id]})).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||G.S.clubs[x.id].name.localeCompare(G.S.clubs[y.id].name));
+G.standings=league=>{const sp=league.split&&!league.split.none?league.split:null,g=id=>sp?(sp.top.includes(id)?0:1):0;return league.clubs.map(id=>({id,...league.table[id]})).sort((x,y)=>g(x.id)-g(y.id)||y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||G.S.clubs[x.id].name.localeCompare(G.S.clubs[y.id].name))};
 
 // ---- Samningar og fjárhagsáætlun ----
 G.setContract=(p,years,wage,day)=>{p.ce=(day??G.S.day)+Math.round(years*365);p.wage=wage};
@@ -289,6 +311,8 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  }
  const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
  S.user=lg.clubs[clubIndex??0];
+ // samningar sem væru þegar útrunnir við upphaf leiks eru framlengdir (annars hyrfu leikmenn daginn eftir)
+ for(const p of S.players)if(p.c>=0&&!p.loan&&p.ce<=S.day+10)p.ce=S.day+Math.round((G.rand()<.5?1:2)*365*(.6+G.rand()*.5));
  S.manager.club=S.user;S.manager.joined=S.day;if(G.markJoin)G.markJoin(S.clubs[S.user]);
  S.manager.rep=G.clamp(Math.round(S.clubs[S.user].rep*.55),8,60);
  const me=S.clubs[S.user];me.lineup=null;
