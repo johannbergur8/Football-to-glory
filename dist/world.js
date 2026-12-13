@@ -189,6 +189,39 @@ G.standings=league=>league.clubs.map(id=>({id,...league.table[id]})).sort((x,y)=
 // ---- Samningar og fjárhagsáætlun ----
 G.setContract=(p,years,wage,day)=>{p.ce=(day??G.S.day)+Math.round(years*365);p.wage=wage};
 G.clubWages=clubId=>G.sum(G.squad(clubId).map(p=>p.wage));
+
+// Úrslit fyrri hluta tímabilsins valin svo staðan nálgist raunverulega stöðu um áramótin 2025/26
+// (sigrar/jafntefli/töp og mörk skalað að fjölda leikja í leiknum; hverjum leik úthlutað gráðugt)
+function realPlan(lg,past,rows){
+ const S=G.S,byName={};for(const id of lg.clubs)byName[S.clubs[id].name]=id;
+ const pg={};for(const f of past){pg[f.h]=(pg[f.h]||0)+1;pg[f.a]=(pg[f.a]||0)+1}
+ const T={};
+ for(const [name,w,d,l,gf,ga] of rows){const id=byName[name];if(id==null)continue;const n=pg[id]||0,P=w+d+l,k=n/P;
+  let W=Math.round(w*k),D=Math.round(d*k),L=n-W-D;if(L<0){D+=L;L=0}if(D<0){W+=D;D=0}
+  T[id]={W,D,L,gf:gf*k,ga:ga*k,cw:0,cd:0,cl:0,cgf:0,cga:0,n}}
+ if(Object.keys(T).length<lg.clubs.length*.8)return null;
+ // 1) úrslit (sigur/jafntefli/tap) valin svo hvert lið fái nákvæmlega réttan fjölda: gráðugt og svo staðbundin leit
+ const fx=past.slice().sort((a,b)=>a.d-b.d).filter(f=>T[f.h]&&T[f.a]),oc=new Array(fx.length).fill(1);
+ const C={};for(const id in T)C[id]=[0,0,0];
+ const add=(k,o,v)=>{const f=fx[k];if(o===0){C[f.h][0]+=v;C[f.a][2]+=v}else if(o===2){C[f.h][2]+=v;C[f.a][0]+=v}else{C[f.h][1]+=v;C[f.a][1]+=v}};
+ const err=id=>{const t=T[id],c=C[id];return Math.abs(c[0]-t.W)+Math.abs(c[1]-t.D)+Math.abs(c[2]-t.L)};
+ for(let k=0;k<fx.length;k++){const h=T[fx[k].h],a=T[fx[k].a],ch=C[fx[k].h],ca=C[fx[k].a];
+  const sc=[(h.W-ch[0])+(a.L-ca[2]),(h.D-ch[1])+(a.D-ca[1]),(h.L-ch[2])+(a.W-ca[0])].map(v=>v+G.rand()*.3);oc[k]=sc.indexOf(Math.max(...sc));add(k,oc[k],1)}
+ for(let it=0;it<fx.length*60;it++){const k=Math.floor(G.rand()*fx.length),f=fx[k],o=oc[k],n=Math.floor(G.rand()*3);if(n===o)continue;
+  const before=err(f.h)+err(f.a);add(k,o,-1);add(k,n,1);const after=err(f.h)+err(f.a);
+  if(after<=before)oc[k]=n;else{add(k,n,-1);add(k,o,1)}}
+ // 2) markatala í tímaröð í átt að raunverulegum mörkum
+ const out=new Map();
+ for(const f of past)if(!T[f.h]||!T[f.a])out.set(f,G.quickResult(f.h,f.a));
+ fx.forEach((f,k)=>{const h=T[f.h],a=T[f.a],o=oc[k];
+  const left=t=>Math.max(1,t.n-(t.cw+t.cd+t.cl));
+  const rh=Math.max(0,(h.gf-h.cgf)/left(h)+(a.ga-a.cga)/left(a))/2,ra=Math.max(0,(a.gf-a.cgf)/left(a)+(h.ga-h.cga)/left(h))/2;
+  let hg=Math.round(rh+G.rf(-.4,.4)),ag=Math.round(ra+G.rf(-.4,.4));hg=Math.max(0,Math.min(6,hg));ag=Math.max(0,Math.min(6,ag));
+  if(o===0){if(hg<=ag)hg=ag+1}else if(o===2){if(ag<=hg)ag=hg+1}else{const m=Math.round((hg+ag)/2);hg=ag=m}
+  if(o===0){h.cw++;a.cl++}else if(o===2){h.cl++;a.cw++}else{h.cd++;a.cd++}
+  h.cgf+=hg;h.cga+=ag;a.cgf+=ag;a.cga+=hg;out.set(f,[hg,ag])});
+ return out
+}
 // Tölvulið velja leikkerfi sem hentar hópnum (gráðug pörun bestu manna í stöður)
 G.bestFormation=club=>{
  const sq=G.squad(club.id).filter(p=>!p.inj&&!p.ban);if(sq.length<11)return club.formation;
@@ -209,6 +242,8 @@ G.setBudgets=club=>{
 };
 
 // ---- Nýr leikur ----
+// United aðeins veikari (gengið hrundi 2026/27), Villa sterkara (3. sæti um áramótin 2025/26), Fylkir aðeins betri
+const CLUB_ADJ={'Manchester United':-1.5,'Aston Villa':2.5,'Fylkir':3};
 G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G.seedRng(seed||(Date.now()%2147483647));pid=1;
  G._userCountry=country;
@@ -221,6 +256,8 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
   const tiers=c.id===country?c.tiers.map((x,i)=>i):[0,1];
   for(const t of tiers)S.leagues.push(G.buildLeague(c.id,t,S.clubs,S.players,used))
  }
+ // handstilltur styrkur nokkurra hópa (meðaltal getu breytist um u.þ.b. CLUB_ADJ stig)
+ for(const c of S.clubs){const d=CLUB_ADJ[c.name];if(!d)continue;for(const p of S.players)if(p.c===c.id)for(const k of A)p.a[k]=G.clamp(Math.round((p.a[k]+d/5)*10)/10,1,20)}
  // styrkur, orðspor, fjárhagur og völlur fylgja raunverulegum styrk hópsins
  for(const lg of S.leagues){
   const eco=G.tierEconomy(lg.country,lg.tier),cl=lg.clubs.map(id=>S.clubs[id]);
@@ -237,7 +274,9 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  for(const lg of S.leagues){
   const c=G.country(lg.country),startYear=c.season.cross?2025:2026;
   G.makeFixtures(lg,startYear);
-  G._catchup=true;for(const f of lg.fixtures)if(f.d<S.day){const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}G._catchup=false;
+  G._catchup=true;const past=lg.fixtures.filter(f=>f.d<S.day),real=lg.tier===0&&G.REAL_TABLES&&G.REAL_TABLES[lg.country];
+  const plan=real?realPlan(lg,past,real):null;
+  for(const f of past){const [hg,ag]=plan?plan.get(f):G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}G._catchup=false;
  }
  const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
  S.user=lg.clubs[clubIndex??0];
@@ -274,8 +313,9 @@ G.boardTarget=club=>{
  const lg=G.leagueOf(club),n=lg.clubs.length,rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,played=(lg.table[club.id]||{}).p||0;
  const pre=[...lg.clubs].sort((a,b)=>G.clubStrength(b)-G.clubStrength(a)).indexOf(club.id)+1;
  const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
- const top=club.tier>0?'Promotion or a top finish':'Finish in the top three';
- const target=expect<=1?'Win the league':expect<=Math.max(2,Math.round(n*.25))?top:expect<=Math.ceil(n/2)?'Finish in the top half':expect<=n-3?'Finish mid-table':'Avoid relegation';
+ const top='Promotion or a top finish';
+ // markmiðið passar við væntingar: topp þrír aðeins fyrir lið sem búist er við að endi þar, annars topp sex (Evrópusæti)
+ const target=expect<=1?'Win the league':club.tier>0&&expect<=Math.max(2,Math.round(n*.25))?top:expect<=3?'Finish in the top three':expect<=Math.max(4,Math.round(n*.3))?'Finish in the top six':expect<=Math.ceil(n/2)?'Finish in the top half':expect<=n-3?'Finish mid-table':'Avoid relegation';
  return {expect,target,pre}
 };
 G.boardSetup=club=>{const b=G.boardTarget(club);club.expect=b.expect;club.target=b.target;club.conf=60};

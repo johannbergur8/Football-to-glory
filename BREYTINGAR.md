@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.35 – Raunveruleg staða í byrjun, sanngjarnari markmið
+- **Staðan í byrjun leiks er raunveruleg** í efstu deildum Englands, Spánar, Þýskalands, Ítalíu og Frakklands (staðan um áramótin 2025/26). Úrslit fyrri hluta tímabilsins eru valin svo hvert lið fái nákvæmlega réttan fjölda sigra, jafntefla og tapa; t.d. Arsenal 42 stig, City 40, Villa 39 og Liverpool 32. Heimildir: DFB Datencenter og kicker.de.
+- **Markmið stjórnarinnar passa betur við styrk:** „topp þrír“ aðeins fyrir lið sem búist er við að endi þar; nýtt markmið „Enda í topp sex“ fyrir næstu lið.
+- **Manchester United** aðeins veikara (um 1,5 stig), **Aston Villa** sterkara (um 2,5 stig, voru í 3. sæti um áramótin) og **Fylkir** aðeins betri (um 3 stig, nú sterkasta lið Lengjudeildarinnar).
+
 ## 2.34 – Upphafsskjárinn breytist ekki lengur við endurhleðslu
 - Heimurinn á upphafsskjánum (þar sem þú velur fyrsta starfið) var búinn til upp á nýtt í hvert skipti sem síðan var endurhlaðin, svo sæti, geta og kaupfé liðanna breyttust. Nú helst hann sá sami þar til þú byrjar nýjan feril. Vistaður leikur breyttist aldrei, það var bara upphafsskjárinn.
 
