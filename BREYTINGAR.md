@@ -2,6 +2,9 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.34 – Upphafsskjárinn breytist ekki lengur við endurhleðslu
+- Heimurinn á upphafsskjánum (þar sem þú velur fyrsta starfið) var búinn til upp á nýtt í hvert skipti sem síðan var endurhlaðin, svo sæti, geta og kaupfé liðanna breyttust. Nú helst hann sá sami þar til þú byrjar nýjan feril. Vistaður leikur breyttist aldrei, það var bara upphafsskjárinn.
+
 ## 2.33 – Nýtt útlit: Flóðljós
 - **Nýtt útlit.** Dökkgrænn bakgrunnur eins og völlur að kvöldi með flóðljósabjarma (sjálfgefið). Ljósa útgáfan (dagleikur) er áfram í boði með sólartakkanum.
 - **Leikurinn tekur lit félagsins þíns:** takkar, merkingar, röðin þín í töflum og valmyndin fylgja litum félagsins. Hvít félög eins og KR fá krítarhvítan lit.

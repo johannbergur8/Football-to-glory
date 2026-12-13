@@ -30,6 +30,8 @@ G.clubColors=()=>{
  let col=c?(ok(c.col[0])?c.col[0]:dark&&lum(c.col[0])>.85?chalk(c.col[0]):ok(c.col[1])?c.col[1]:dark&&lum(c.col[1])>.85?chalk(c.col[1]):null):null;col=col||(dark?'#3FC28A':'#1F8A57');
  root.style.setProperty('--club',col);root.style.setProperty('--clubt',lum(col)>.45?'#13231C':'#fff');root.style.setProperty('--clubs',col+(dark?'40':'26'))
 };
+// Heimurinn á upphafsskjánum er alltaf sá sami þar til þú byrjar nýjan feril (áður breyttust lið og peningar við hverja endurhleðslu)
+function worldSeed(){try{let v=+localStorage.getItem('vs2seed');if(!v){v=Math.floor(Math.random()*1e9)+1;localStorage.setItem('vs2seed',String(v))}return v}catch{return 20260101}}
 // ---- Rammi ----
 function frame(){
  const c=me(),s=S();G.clubColors();
@@ -422,7 +424,7 @@ function renderNew(){
  $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
  const st=UI.newState=UI.newState||{country:'eng',tier:0,club:null,name:''};
  const c=G.country(st.country);
- if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=Math.floor(Math.random()*1e9))});UI.preview.S=G.S;G.S=null}
+ if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=worldSeed())});UI.preview.S=G.S;G.S=null}
  const PS=UI.preview.S,lg=PS.leagues.find(l=>l.country===st.country&&l.tier===st.tier);
  const prev=G.S;G.S=PS;
  const clubs=lg.clubs.map(id=>PS.clubs[id]).sort((a,b)=>G.clubStrength(b.id)-G.clubStrength(a.id));const started=lg.clubs.some(id=>(lg.table[id]||{}).p>0);
@@ -499,7 +501,7 @@ document.addEventListener('click',e=>{
  if(a==='upgrade'){const c=me(),cost=upCost(c,x);if(c.bal<cost)return toast(t('Not enough money.'));if(x!=='cap'&&c[x]>=5)return toast(t('Already at the highest level.'));c.bal-=cost;if(x==='cap')c.cap=Math.round(c.cap*1.15/100)*100;else c[x]++;toast(t('Upgrade complete.'));G.save();G.render();return}
  if(a==='buy'){buy(x);return}
  if(a==='newgame'){modal(`<h2>${t('Start a new career? Your current save will be replaced.')}</h2><div class="row"><button class="dang" data-act="newyes">${t('Yes, start over')}</button><button data-act="close">${t('Cancel')}</button></div>`);return}
- if(a==='newyes'){closeModal();G.clearSave();G.S=null;UI.newState=null;UI.preview=null;G.render();return}
+ if(a==='newyes'){closeModal();G.clearSave();G.S=null;UI.newState=null;UI.preview=null;try{localStorage.removeItem('vs2seed')}catch{};UI.seed=null;G.render();return}
  if(a==='nclub'){UI.newState.club=+x;renderNew();return}
  if(a==='nstart'){startCareer();return}
  if(a==='theme'){G.setTheme(x);return}
