@@ -40,6 +40,7 @@ G.prematch=()=>{
  if(live&&live.f===f){setTimeout(G.returnToMatch);return ''}
  const H=s.clubs[f.h],A=s.clubs[f.a],mine=s.clubs[s.user],opp=f.h===s.user?A:H;
  G.prepareOpponent(opp);G.autoLineupIfNeeded();
+ if(is3d&&G.R3)setTimeout(()=>G.R3.load(),50); // 3D og leikmannalíkön hlaðin á meðan þú lest fyrir leik
  // er betra lið í boði? (t.d. leikmaður kominn úr meiðslum sem situr enn utan hóps)
  const xiSum=c=>{const sh=G.shapeOf(c);return G.sum(c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id);return p?G.ratingIn(p,sh[i][0]):0}))};
  let better=0;if(!mine.autoXI){const keep=JSON.parse(JSON.stringify(mine.lineup)),cur=xiSum(mine);G.autoLineup(mine);better=xiSum(mine)-cur;mine.lineup=keep}

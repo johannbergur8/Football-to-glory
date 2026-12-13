@@ -221,6 +221,7 @@ G.dict={
 "Substitutes": "Varamenn",
 "Substitution": "Skipting",
 "Substitution made.": "Skipting gerð.",
+"Ultra (real players, about 5 MB extra)": "Hágæða (alvöru leikmenn, um 5 MB aukalega)",
 "The season is not over yet!": "Tímabilinu er ekki lokið!",
 "first match on {date}.": "fyrsti leikur {date}.",
 "Assists": "Stoðsendingar",

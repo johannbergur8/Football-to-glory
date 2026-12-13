@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.42 – Alvöru leikmenn í 3D (Hágæða)
+- **Ný gæðastilling „Hágæða (alvöru leikmenn)“**, sjálfgefin í tölvum. Í stað handgerðra leikmanna koma raunverulegir leikmenn með andliti, hári, fellingum í búningi, sokkum og takkaskóm (líkan og hreyfingar frá Mixamo sem eigandi leiksins sendi inn).
+- **Búningarnir í liðslitum** og **númer á bakinu** hjá hverjum og einum. Markverðir og dómarar í sínum litum.
+- **Hver leikmaður lítur öðruvísi út:** sex húðlitir, átta hárlitir (svart, dökkbrúnt, brúnt, ljósbrúnt, ljóst, platínuljóst, rautt og grátt), sítt eða snoðað hár, og alskegg, skeggbroddar eða ekkert skegg. Mismunandi hæð.
+- **Hreyfingar úr hreyfiföngun:** standa, skokka og spretta eftir hraða, og alvöru spyrnur, skallar og markmannsköfun þegar boltinn er sleginn.
+- Líkanið hleðst á meðan þú ert á leikdagsskjánum (um 5 MB). Í símum eru venjuleg gæði sjálfgefin; hægt er að velja Hágæða undir Stillingum.
+
 ## 2.41 – Flottari leikmenn í 3D
 - **Ný leikmannalíkön:** breiðari axlir, háls, hendur, eyru og nef, þykkari og lagaðri fótleggir með kálfum, sokkar með rönd efst og takkaskór með sóla.
 - **Hver leikmaður lítur öðruvísi út:** sex hárgreiðslur (venjulegt, snoðað, úfið að ofan, afró, snúður og skalli), skegg á sumum, fleiri húð- og hárlitir, mismunandi hæð og litríkir takkaskór (svartir, hvítir, bleikir, gulir, appelsínugulir…).
