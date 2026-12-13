@@ -18,9 +18,29 @@ const CACHE={};
 // ---- alvöru leikmenn: líkan með andliti og búningi, fótboltahreyfingar úr hreyfiföngun ----
 let HQ=null,hqLoading=null;
 const hh=(id,x)=>((Math.imul(id+1,2654435761)^Math.imul(x+7,40503))>>>0)%1000/1000; // stöðug tala fyrir hvern leikmann
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./vendor/three-addons.js'),import('./hq/players.js')]).then(async([ad,as])=>{
- const L=new ad.GLTFLoader(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,load=s=>new Promise((ok,no)=>L.parse(b64(s),'',ok,no));
- const gl=await load(as.PLAYER),A={};for(const [k,v] of Object.entries(as.ANIM)){const g=await load(v);A[k]=g.animations[0]}
+// Líkanið er geymt í einföldu sniði (rúmfræði, beinagrind og hreyfibrautir) og smíðað hér beint með three.js
+const dec=(s,C)=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new C(b.buffer)};
+function buildModel(D,tex){
+ const san=n=>T.PropertyBinding.sanitizeNodeName(n||'');
+ const jointSet=new Set(D.skins.flatMap(k=>k.j)),objs=D.nodes.map((n,i)=>{const o=jointSet.has(i)?new T.Bone():new T.Group();o.name=san(n.n);o.position.fromArray(n.t);o.quaternion.fromArray(n.r);o.scale.fromArray(n.s);return o});
+ D.nodes.forEach((n,i)=>n.c.forEach(c=>objs[i].add(objs[c])));
+ const root=new T.Group();D.roots.forEach(r=>root.add(objs[r]));root.updateMatrixWorld(true);
+ const mats=D.mats.map(m=>{const mt=new T.MeshStandardMaterial({map:tex[m.map]||null,normalMap:tex[m.nrm]||null,roughnessMap:tex[m.mr]||null,metalnessMap:tex[m.mr]||null,roughness:m.mr?1:m.rough,metalness:m.mr?1:m.metal,transparent:m.blend,side:m.ds?T.DoubleSide:T.FrontSide});mt.name=m.n;if(m.blend)mt.depthWrite=false;return mt});
+ D.nodes.forEach((n,i)=>{if(n.m<0)return;const M=D.meshes[n.m],g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(dec(M.pos,Float32Array),3));g.setAttribute('normal',new T.BufferAttribute(dec(M.nrm,Float32Array),3));g.setAttribute('uv',new T.BufferAttribute(dec(M.uv,Float32Array),2));
+  g.setAttribute('skinIndex',new T.BufferAttribute(dec(M.ji,Uint16Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(dec(M.jw,Float32Array),4));g.setIndex(new T.BufferAttribute(dec(M.idx,Uint32Array),1));
+  const sk=D.skins[n.sk],m=new T.SkinnedMesh(g,mats[M.mat]);m.name=san(M.n);objs[i].add(m);root.updateMatrixWorld(true);
+  const ibm=dec(sk.ibm,Float32Array),bones=sk.j.map(j=>objs[j]),inv=bones.map((b,k)=>new T.Matrix4().fromArray(ibm,k*16));m.bind(new T.Skeleton(bones,inv),m.matrixWorld)});
+ const A={};for(const [k,tr] of Object.entries(D.anim)){A[k]=new T.AnimationClip(k,-1,tr.map(x=>{const nm=san(x.n)+'.'+(x.p==='translation'?'position':x.p==='rotation'?'quaternion':'scale'),t=dec(x.t,Float32Array),v=dec(x.v,Float32Array);
+  return x.p==='rotation'?new T.QuaternionKeyframeTrack(nm,t,v):new T.VectorKeyframeTrack(nm,t,v)}))}
+ return {scene:root,A}}
+// afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
+function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
+ src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js').then(async(as)=>{
+ const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
+ await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
+ const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
  for(const c of Object.values(A))for(const tr of c.tracks)if(/Hips\.position$/.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2]}} // engin rótarhreyfing
  const tpl=gl.scene;tpl.updateMatrixWorld(true);const box=new T.Box3().setFromObject(tpl),hgt=box.max.y-box.min.y;
  const meshes=[];tpl.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
