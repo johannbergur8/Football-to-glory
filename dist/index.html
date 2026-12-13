@@ -66,7 +66,9 @@
   if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
   if(document.querySelector('.modal, dialog[open]'))return;
   e.preventDefault();
+  if(G.UI&&G.UI.view==='match'&&G.matchSkip&&G.matchSkip())return; // sleppa fögnuði/endursýningu
   const lp=document.getElementById('lPause');if(G.UI&&G.UI.view==='match'&&lp){lp.click();return}
+  if(G.nextUnread&&G.nextUnread())return; // fyrst ólesin skilaboð, svo áfram
   const c=document.getElementById('continue');if(c&&!c.disabled&&c.offsetParent!==null)c.click();
  });
  if(!G.load())G.S=null;

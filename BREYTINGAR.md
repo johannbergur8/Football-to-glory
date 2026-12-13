@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.37 – Endursýningar, dramatík og alvöru vítaspyrnur
+- **Bilstöngin í pósthólfinu:** opnar næstu ólesnu skilaboð (elstu fyrst). Þegar allt er lesið heldur hún áfram eins og áður.
+- **Vítaspyrnur sjást:** allir taka sér stöðu eins og í alvöru (bolti á punktinum, skyttan fyrir aftan, markvörður á línunni, aðrir utan teigs), biðin er styttri (9–12 sek. í stað 16–24), myndavélin beinist að punktinum og spyrnan sjálf er sýnd í hægagangi.
+- **Endursýning eftir hvert mark:** eftir fögnuðinn kemur endursýning í hægagangi með kvikmyndaröndum, nafni markaskorara og (í 3D) myndavél á ská aftan við markið. Bilstöngin sleppir fögnuði eða endursýningu.
+- **Dramatík á lokamínútunum:** jöfnunar- eða sigurmark frá 80. mínútu fær „JÖFNUNARMARK!“ eða „KOMNIR YFIR!“ með mínútunni, lengri fögnuð, hærri fagnaðarlæti og hægari, lengri endursýningu.
+- Fögnuður sést nú líka þegar horft er á helstu atvik (áður aðeins í heilum leik).
+
 ## 2.36 – Róleg hraðspólun (betra fyrir augun og fólk með flogaveiki)
 - Þegar horft er á helstu atvik spólaði leikurinn áfram með því að sýna hvern ramma á ógnarhraða, svo leikmenn og myndavélin hoppuðu og allt hristist. Nú stendur myndin kyrr, skjárinn dökknar mjúklega og birtir „Spólar að næsta atviki“ með klukku og mjórri línu sem sýnir hvar í leiknum spólunin er. Þegar atvikið hefst lýsist skjárinn mjúklega aftur.
 - Myndavélin (bæði 2D og 3D) stekkur beint á réttan stað þegar atvik hefst í stað þess að sveiflast yfir völlinn.

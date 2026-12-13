@@ -173,6 +173,10 @@ function build(host,opt){
   const wantFov=26-off*5;if(st.snap)camS.fov=wantFov;camS.fov+=(wantFov-camS.fov)*.05;
   const far=new T.Vector3(0,23,PH/2+42),tgt=P(camS.x,Math.min(34,f.y)*.5+20*.5,0);
   let pos=far,look=tgt,fov=camS.fov;
+  // endursýning: lág myndavél á ská aftan við markið sem fylgir boltanum
+  if(st.rep&&st.rep.gx!=null){const gx=st.rep.gx,sx=gx>52?gx+9:gx-9;const want=P(sx,PH/2+(b.y>PH/2?-16:16),6.5);
+   if(!camS.rp||st.snap)camS.rp=want.clone();camS.rp.lerp(want,.08);pos=camS.rp;look=P(b.x+(gx>52?-6:6),b.y,1);fov=34}
+  else camS.rp=null;
   if(camS.close>.01&&st.celeb){const sc=st.list.find(i=>i.o.pl.id===st.celeb.by)||{x:f.x,y:f.y};const near=P(sc.x+(sc.x>52?-14:14),sc.y+12,3.5),lk=P(sc.x,sc.y,1.1);
    pos=far.clone().lerp(near,camS.close);look=tgt.clone().lerp(lk,camS.close);fov=camS.fov+(28-camS.fov)*camS.close}
   cam.position.copy(pos);cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(look);

@@ -97,6 +97,8 @@ function seasonBox(lg,rows,i){
   <div class="formrow">${form}</div></div></div>`
 }
 
+// bilstöngin: næstu ólesnu skilaboð (elstu fyrst) áður en haldið er áfram
+G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read);if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
 // ---- Pósthólf ----
 function home(){
  const s=S(),c=me();

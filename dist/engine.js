@@ -319,7 +319,15 @@ class Match{
   if(card)this.emit('card',{by:q.pl.id,t:q.t,card});
   if(R()<.0035*(this.at(q,'def')<10?2:1)){o.injured=true;this.emit('injury',{by:o.pl.id,t})}
   const inBox=this.nx(o)>PW-16.5&&Math.abs(o.y-PH/2)<20.16;
-  if(inBox){const pk=this.team(t).filter(z=>z.pos!=='GK').sort((a,b)=>b.pl.a.sho-a.pl.a.sho)[0];this.emit('penalty',{t});const px=t?11:PW-11;this.ball.state='dead';this.pauseFor=G.rf(16,24);this.afterPause=()=>{pk.x=px-this.dirOf(t)*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this._pen=true;this.shoot(pk,.76)};return}
+  if(inBox){const pk=this.team(t).filter(z=>z.pos!=='GK').sort((a,b)=>b.pl.a.sho-a.pl.a.sho)[0];this.emit('penalty',{t});const px=t?11:PW-11,d=this.dirOf(t);
+   // allir taka sér stöðu eins og í alvöru víti: bolti á punktinum, skyttan fyrir aftan, markvörður á línunni, aðrir utan teigs
+   this.ball.state='dead';this.ball.x=px;this.ball.y=PH/2;this.ball.z=0;
+   const edge=t?16.5:PW-16.5,gx=t?.6:PW-.6;let k=0;
+   for(const z of this.p){if(z.off)continue;
+    if(z===pk)z.sp={x:px-d*2.2,y:PH/2+.8};
+    else if(z.pos==='GK')z.sp=z.t===t?null:{x:gx,y:PH/2};
+    else{const side=k++%2?1:-1,row=Math.floor(k/2);z.sp={x:edge-d*(1+((k*7)%5)*.9),y:PH/2+side*(9+row*2.6)}}}
+   this.pauseFor=G.rf(9,12);this.afterPause=()=>{pk.x=px-d*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this.ball.y=PH/2;this._pen=true;this.shoot(pk,.76)};return}
   this.setPiece(o,o.x,o.y,'free')
  }
  // ---- Hreyfing leikmanna ----
