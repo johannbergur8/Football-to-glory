@@ -168,10 +168,11 @@ function onEvent(e){
  if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A=live.r3.action;try{
   if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
   else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
-  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:Math.random()<.04})}catch(err){}}
+  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill')}catch(err){}}
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
- if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')}${e.pen?' ('+t('penalty')+')':''} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200};
+ const TECH={bicycle:t('bicycle kick'),volley:t('volley'),header:t('header'),chip:t('chip'),solo:t('solo goal')};
+ if(e.type==='goal'){txt=`${e.min}′ ${t('GOAL!')}${e.pen?' ('+t('penalty')+')':e.tech&&TECH[e.tech]?' ('+TECH[e.tech]+')':''} ${name(e.by)}${e.assist?' ('+t('assist')+' '+name(e.assist)+')':''} · ${club(e.t)}`;cls='goal';live.flash={text:e.tech==='bicycle'?t('Bicycle kick!'):t('GOAL!'),sub:name(e.by)+' · '+club(e.t),col:live.kits[e.t].main,until:performance.now()+2200};
   // dramatík: jöfnunar- eða sigurmark á lokamínútunum fær stærri senu
   const sc=e.score||live.m.score,mine=sc[e.t],their=sc[1-e.t],late=e.min>=80,eq=mine===their,ahead=mine===their+1;
   const drama=late&&(eq||ahead)?(eq?t('Equaliser!'):t('In front!')):null;
@@ -192,10 +193,13 @@ function onEvent(e){
  if(e.type==='shot')live.momentum[Math.min(18,Math.floor(e.min/5))]+=(e.t?-1:1)*(e.xg*10+1);
  if(e.type==='shot'&&e.pen&&live.phase!=='ff'){live.slow={until:(e.k||live.pos)+Math.round(2.4/DT),rate:.35};setTimeout(()=>{if(live)live.penFocus=null},2500)}
  if(e.type==='offside'){txt=`${e.min}′ ${t('Offside')} · ${name(e.by)}`}
+ if(e.type==='skill'){txt=`${e.min}′ ${t('Skill')} · ${name(e.by)} ${t('goes past a defender')}`}
+ if(e.type==='bicycle'){txt=`${e.min}′ ${t('Bicycle kick!')} · ${name(e.by)}`;cls='card'}
+ if(e.type==='volley'){txt=`${e.min}′ ${t('Volley')} · ${name(e.by)}`}
  if(!txt)return;
  // lýsandinn skýtur inn línu öðru hvoru
  let com='';if(G.commentary){const v={player:name(e.by),club:club(e.t),min:e.min};
-  const k=e.type==='goal'?(live.drama&&live.drama.until>performance.now()?'late':'goal'):e.type==='card'?(e.card==='red'?'red':'yellow'):e.type==='miss'?(e.pen?'penmiss':'miss'):e.type;
+  const k=e.type==='goal'?(live.drama&&live.drama.until>performance.now()?'late':e.tech==='bicycle'?'bicycleGoal':e.tech==='chip'?'chipGoal':e.tech==='solo'?'soloGoal':'goal'):e.type==='card'?(e.card==='red'?'red':'yellow'):e.type==='miss'?(e.pen?'penmiss':'miss'):e.type;
   if(!(live.phase==='ff'&&!['goal','late','red','penalty','penmiss','half','end'].includes(k)))com=G.commentary(k,v)}
  live.feed.unshift(`<li class="${cls}">${esc(txt)}${com?`<i class="com">${esc(com)}</i>`:''}</li>`);if(live.feed.length>60)live.feed.length=60;
  const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')

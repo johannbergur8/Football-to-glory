@@ -13,6 +13,26 @@ const L={
   {is:'„{player} fagnar eins og hann hafi unnið lottóið. Sem er rétt, á knattspyrnumáli.“',en:'"{player} celebrates like he has won the lottery. Which, in football terms, he has."'},
   {is:'„Varnarmennirnir horfa hver á annan. Enginn vill taka þetta á sig.“',en:'"The defenders are looking at each other. Nobody wants to own that one."'}
  ],
+ bicycleGoal:[
+  {is:'„HJÓLHESTASPYRNA! Ég hef séð þetta einu sinni áður og það var í draumi!“',en:'"BICYCLE KICK! I have seen this once before and it was in a dream!"'},
+  {is:'„{player} fer á hvolf og boltinn í netið! Siggi Súpa er staðinn upp í fyrsta sinn í tíu ár.“',en:'"{player} goes upside down and it is in! Siggi Soup is on his feet for the first time in ten years."'}
+ ],
+ chipGoal:[
+  {is:'„Vippa! Markvörðurinn horfir á boltann svífa yfir sig eins og fugl sem hann nær ekki.“',en:'"A chip! The keeper watches it float over him like a bird he cannot catch."'},
+  {is:'„Þvílík ró. {player} lyftir honum yfir markvörðinn eins og hann sé á æfingu.“',en:'"Such calm. {player} lifts it over the keeper as if it were training."'}
+ ],
+ soloGoal:[
+  {is:'„{player} fer framhjá varnarmanninum, lítur upp og klárar! Varnarmaðurinn er enn að leita að boltanum.“',en:'"{player} goes past the defender, looks up and finishes! The defender is still looking for the ball."'},
+  {is:'„Einleikur! Varnarmennirnir stóðu eins og keilur á bílastæði.“',en:'"A solo goal! The defenders stood there like cones in a car park."'}
+ ],
+ skill:[
+  {is:'„Hælspyrna, snúningur og varnarmaðurinn situr á rassinum. Áhorfendur elska þetta.“',en:'"A flick, a turn and the defender is on his backside. The crowd love it."'},
+  {is:'„Hann sólar hann! Siggi Súpa segir að þetta hafi verið óþarfi. Siggi Súpa brosir samt.“',en:'"He skins him! Siggi Soup says that was unnecessary. Siggi Soup is smiling, though."'},
+  {is:'„Boltinn límdur við fótinn. Varnarmaðurinn fékk ekki einu sinni að snerta treyjuna.“',en:'"The ball glued to his foot. The defender did not even get to touch his shirt."'}
+ ],
+ bicycle:[
+  {is:'„Hann reynir hjólhestaspyrnu! Djarft, Siggi. Djarft.“',en:'"He tries a bicycle kick! Bold, Siggi. Bold."'}
+ ],
  late:[
   {is:'„Á {min}. MÍNÚTU! Ég er búinn að missa röddina og heyrnartólin!“',en:'"IN MINUTE {min}! I have lost my voice and my headphones!"'},
   {is:'„Þið sem fóruð snemma heim til að losna við umferðina: þið misstuð af þessu.“',en:'"Those of you who left early to beat the traffic: you missed this."'},
@@ -83,7 +103,7 @@ const L={
   {is:'„Leikurinn er hafinn. Siggi Súpa spáir 2–1. Hann spáir alltaf 2–1.“',en:'"We are off. Siggi Soup predicts 2–1. He always predicts 2–1."'}
  ]
 };
-const RATE={goal:1,late:1,own:1,save:.35,miss:.3,yellow:.45,red:1,corner:.08,offside:.35,half:1,end:1,injury:1,sub:.18,penalty:1,penmiss:1,kickoff:1};
+const RATE={bicycleGoal:1,chipGoal:1,soloGoal:1,skill:.5,bicycle:1,goal:1,late:1,own:1,save:.35,miss:.3,yellow:.45,red:1,corner:.08,offside:.35,half:1,end:1,injury:1,sub:.18,penalty:1,penmiss:1,kickoff:1};
 const recent=[];
 G.commentary=(kind,vars,rand)=>{
  const list=L[kind];if(!list)return '';const r=rand||Math.random;if(r()>(RATE[kind]??.3))return '';

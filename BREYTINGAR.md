@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.46 – Fleiri leiðir til að skora
+- **Fyrirgjafir í hæð** enda nú í skalla, viðstöðulausu skoti eða (sjaldan) **hjólhestaspyrnu**. Sóknarmaðurinn þarf að vinna varnarmanninn í loftinu, svo ekki verður allt að skalla.
+- **Vippur:** þegar markvörðurinn er kominn út úr markinu getur skotmaðurinn lyft boltanum yfir hann.
+- **Einleikur:** leikmenn sóla varnarmenn („Tilþrif · X fer framhjá varnarmanni“) og geta skorað strax á eftir.
+- Mörkin eru merkt með gerðinni (skalli, viðstöðulaust, hjólhestaspyrna, vippa, einleikur), og lýsendurnir hafa sérstakar línur fyrir hjólhestaspyrnur, vippur og einleik.
+- Í Hágæða 3D fylgir rétt hreyfing: hjólhestaspyrna, snögg spyrna í vippu og móttaka þegar leikmaður sólar.
+- Um 20% marka eru skallamörk og hjólhestaspyrna í um það bil öðrum hverjum 20 leikjum.
+
 ## 2.45 – Heljarstökk og fleiri spyrnur
 - **Tvö ný fögn:** heljarstökk aftur á bak og hlaup með heljarstökki. Markaskorarar velja nú úr sjö fögnum.
 - **Snögg sending** bætist við spyrnurnar, svo sendingar líta fjölbreyttari út.
