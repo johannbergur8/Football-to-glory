@@ -79,7 +79,9 @@ function frame(){
  $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
-G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}catch(e){}
+// ef eitthvað bilar við teikningu: skýr skilaboð í stað þess að festast á „Loading…“
+G.render=()=>{try{renderInner()}catch(e){console.error(e);const m=document.getElementById('main');if(m)m.innerHTML=`<div class="card"><h2>${G.lang==='is'?'Villa kom upp':'Something went wrong'}</h2><p>${G.lang==='is'?'Leikurinn gat ekki sýnt þessa síðu. Prófaðu að endurhlaða (Ctrl+Shift+R eða Cmd+Shift+R). Vistunin þín er óhreyfð.':'The game could not show this page. Try a hard reload (Ctrl+Shift+R or Cmd+Shift+R). Your save is untouched.'}</p><pre class="small mut" style="white-space:pre-wrap">${String(e&&e.message||e).replace(/</g,'&lt;')}\n${String(e&&e.stack||'').split('\n').slice(1,4).join('\n').replace(/</g,'&lt;')}</pre><div class="row"><button class="pri" onclick="location.reload()">${G.lang==='is'?'Endurhlaða':'Reload'}</button><button data-act="nav:home">${G.lang==='is'?'Pósthólf':'Inbox'}</button></div></div>`}};
+function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}catch(e){}
  if(!G.S&&UI.view==='saves'&&G.savesView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.savesView();return}
  if(!G.S){if(UI.view==='net'&&G.netView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.netView();return}renderNew();return}
  document.documentElement.lang=G.lang;
@@ -93,7 +95,7 @@ G.render=()=>{try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touc
  const fn={home,squad,tactics,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
-};
+}
 
 
 // næsti leikur: stórt spjald skipt á ská í litum liðanna
