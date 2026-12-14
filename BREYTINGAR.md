@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.59 – Raunhæfari úrslit í minni deildum
+
+Í Bestu deildinni (og öðrum veikari deildum) urðu úrslitin allt of stór, t.d. 9-0 og 12-0 milli liða sem eru ekki svo ólík, og sterku liðin gengu í gegnum deildina. Ástæðan: í veikari deildum er hlutfallslegur getumunur leikmanna stærri, svo lítill munur á liðum varð að stórum mun á vellinum. Nú er sá munur jafnaður út svo hann verði eins og í stóru deildunum. Leikir milli ólíkra getustiga (t.d. KR gegn Inter) halda fullum mun.
+
+Í prófunum: um 3 mörk í leik í Bestu deildinni og stórsigrar (4+ marka munur) í um 7% leikja í stað 23%. KR (næststerkasta liðið) endaði í 1.–4. sæti með venjulegri uppstillingu, og lið með eintóma sóknarmenn féll.
+
 ## 2.58 – Stjórnin segir ekki alltaf já
 
 Þegar þú biður stjórnina um meira fé metur hún nú hvernig gengur: traust hennar á þér, stöðuna í deildinni miðað við væntingar og síðustu fimm leiki.

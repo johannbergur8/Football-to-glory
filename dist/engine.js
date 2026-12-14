@@ -30,10 +30,14 @@ class Match{
   });
   // Stór getumunur (t.d. íslenskt lið gegn ensku úrvalsdeildarliði): veikara liðið berst meira og munurinn minnkar aðeins,
   // svo óvænt úrslit eru möguleg en sjaldgæf. Innan deildar hefur þetta nær engin áhrif.
-  this.lvMul=Math.max(1,16.5/G.avg(this.p.map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
+  this.lvAvg=G.avg(this.p.map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6));this.lvMul=Math.max(1,16.5/this.lvAvg);
+  // í veikari deildum er hlutfallslegur getumunur stærri (11 á móti 12 er meira en 17 á móti 18), sem gaf allt of stór úrslit (9-0):
+  // munurinn er þjappaður saman svo úrslitin verði eins og í raunverulegum minni deildum
+  this.lvCmp=Math.pow(1/this.lvMul,1.2);
   const lvl=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
   const wk=lvl[0]<lvl[1]?0:1,gap=lvl[1-wk]/Math.max(1,lvl[wk])-1;
   if(gap>.06)this.boost[wk]*=1+(gap-.06)*(opts.gapClose??.82);
+  if(Math.abs((home.str||0)-(away.str||0))>15)this.lvCmp=1; // leikir milli getustiga (t.d. KR gegn Inter) halda fullum mun
   this.ball={x:PW/2,y:PH/2,z:0,vx:0,vy:0,vz:0,owner:-1,state:'dead',from:-1,lastTouch:-1,target:null,passer:-1,shotBy:-1};
   this.kickoff(0)
  }
@@ -53,7 +57,8 @@ class Match{
    if(this.t-b.t>20){b.t=this.t;let att=0,hold=0;for(const q of this.p)if(q.t===o.t&&!q.off){att+=q.pos==='ST'||q.pos==='AM'?1:q.pos==='ML'||q.pos==='MR'?.5:0;hold+=q.pos==='DM'?1:q.pos==='MC'?.6:0}
     b.v=G.clamp(1-Math.max(0,att-3.2)*.09-Math.max(0,1-hold)*.08,.72,1)}
    sm*=b.v}
-  return o.pl.a[k]*sm*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
+  const raw=o.pl.a[k],av=this.lvAvg||raw,val=this.lvCmp&&this.lvCmp<1?av+(raw-av)*this.lvCmp:raw;
+  return val*sm*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
  homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
  dirOf(t){return t?-1:1}
  nx(o,x=o.x){return o.t?PW-x:x} // x séð frá liði o (0 eigið mark .. 105 mark mótherja)
