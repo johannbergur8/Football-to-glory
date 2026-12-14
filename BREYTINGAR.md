@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.51 – Lagfæring: hægt að breyta stöðu aftur
+
+Ef framherjastöðu var breytt í sóknartengilið (AM) í leikkerfinu var ekki hægt að breyta henni aftur í framherja (ST). Valkostirnir miðast nú alltaf við upphaflegu stöðuna í leikkerfinu, svo það er alltaf hægt að breyta til baka.
+
 ## 2.50 – Nýtt tímabil frá byrjun, meiri peningar og flottari 3D
 
 **Leikurinn byrjar þegar deildin byrjar í alvöru.** Í stað 1. janúar hefst nýr leikur tæpum tveimur vikum fyrir fyrstu umferð deildarinnar sem þú velur: í byrjun ágúst 2025 í Englandi og stóru deildunum, í lok mars 2026 á Íslandi og svo framvegis. Allar umferðir eru eftir, félagaskiptaglugginn er opinn og Evrópukeppnirnar byrja á riðlakeppninni.

@@ -247,7 +247,9 @@ function openTalks(pid,renew){
 
 // ---- Leikaðferð ----
 function roleBar(c,shape){
- const i=UI.sel;if(i===null||i===undefined||!shape[i])return '';const cur=shape[i][0],opts=G.ROLE_OPTS[cur]||G.ROLE_OPTS[G.FORMATIONS[c.formation][i][0]];if(!opts)return '';
+ const i=UI.sel;if(i===null||i===undefined||!shape[i])return '';const cur=shape[i][0],base=G.FORMATIONS[c.formation][i][0],o0=G.ROLE_OPTS[base]||G.ROLE_OPTS[cur];if(!o0)return '';
+ // valkostir miðast við upphaflegu stöðuna í leikkerfinu, svo alltaf sé hægt að breyta til baka (t.d. AM → ST)
+ const opts=[...new Set([base,...o0])];
  return `<div class="row" style="margin:8px 0"><span class="small mut">${t('Change this position')}:</span>${opts.map(o=>`<button data-act="role:${i}:${o}" aria-pressed="${o===cur}">${o}</button>`).join('')}</div>`
 }
 function tactics(){
