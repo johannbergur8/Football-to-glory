@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.55 – Raunhæfari félagaskipti
+
+Áður var hægt að fá góða leikmenn úr stóru deildunum (t.d. Tagliafico frá Lyon) til KR á nánast engum launum. Nú:
+- **Góðir leikmenn vilja ekki fara í mun veikara lið.** Því meiri sem munurinn á getu leikmannsins og styrk liðsins er, því minni áhuga hefur hann. Eldri leikmenn eru aðeins sveigjanlegri.
+- **Leikmenn sem fara niður um deild vilja samt markaðslaun**, það er nálægt því sem lið á þeirra getustigi myndi borga.
+- **Laun fara líka eftir getu**, ekki bara markaðsvirði. Reyndir, góðir leikmenn sem eru lítils virði vegna aldurs voru á allt of lágum launum (Tagliafico var með um €4 þús. á viku hjá Lyon, núna um €42 þús.). Heildarlaun hverrar deildar eru þau sömu og áður.
+
 ## 2.54 – Of auðvelt að vinna lagað
 
 Leikstíllinn „Sókn“ var nánast ókeypis: liðið skoraði miklu meira án þess að fá á sig fleiri mörk, og ef öllum miðjumönnum var breytt í sóknartengiliði (AM) vann liðið nær alla leiki stórt. Nú kostar allt sitt:

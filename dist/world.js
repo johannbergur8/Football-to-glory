@@ -47,7 +47,8 @@ G.value=(p,league)=>{
 };
 G.fairWage=(p,clubRep=50,club)=>{
  const v=G.value(p),lg=club?G.leagueOf(club):p.c>=0&&G.S?G.leagueOf(G.S.clubs[p.c]):null,wf=lg&&lg.wf||1;
- const raw=(300+v*.0017)*(.75+clubRep/200)*wf;
+ // laun ráðast af markaðsvirði, en reyndir góðir leikmenn (lágt markaðsvirði vegna aldurs) fá samt laun eftir getu
+ const raw=(300+Math.max(v*.0017,150000*Math.exp((G.caOf(p)-86)/8.5)))*(.75+clubRep/200)*wf;
  // lág laun (áhugamenn í neðri deildum) í 10 evru skrefum svo ekki fái allir sömu lágmarkslaun
  return raw<1000?Math.max(10,Math.round(raw/10)*10):Math.round(raw/50)*50
 };
