@@ -157,7 +157,7 @@ function euroEntrants(){
  if(!s.euroReal&&s.day<G.day(2026,7,1)){s.euroReal=true;const byName=new Map(s.clubs.map(c=>[c.name,c.id]));
   for(const e of EURO)for(const [cc,names] of Object.entries(REAL_EURO[e.id]))for(const n of names){const id=byName.get(n);if(id!=null)taken.add(id)}
   for(const e of EURO){out[e.id]=[];for(const [cc,n] of Object.entries(e.alloc)){const real=(REAL_EURO[e.id][cc]||[]).map(x=>byName.get(x)).filter(x=>x!=null);out[e.id].push(...real);
-   if(REAL_FULL.includes(cc))continue;const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);if(!lg)continue;
+   if(REAL_FULL.includes(cc)&&real.length>=n)continue;const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);if(!lg)continue;
    const rows=G.standings(lg),list=(rows.some(r=>r.p>3)?rows.map(r=>r.id):lg.clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str)).filter(id=>!taken.has(id)).slice(0,Math.max(0,n-real.length));list.forEach(id=>taken.add(id));out[e.id].push(...list)}}
   return out}
  const order=lg=>{const rows=G.standings(lg);const played=rows.some(r=>r.p>3);return lg.lastTable&&!played?lg.lastTable.slice():played?rows.map(r=>r.id):lg.clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str)};
@@ -182,7 +182,7 @@ G.cupsInit=()=>{
  const y=G.ymd(s.day)[0];
  for(const cc of new Set(s.leagues.map(l=>l.country))){const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);const {start,end}=G.seasonDates(cc,lg.season);s.cups.push(domestic(cc,start+20,end-10))}
  // Evrópa: útsláttarhlutinn sem er eftir af tímabilinu (16 lið, feb–maí)
- s.cups.push(...euroComps(y,false));
+ s.cups.push(...euroComps(y,G.ymd(s.day)[1]>=6)); // byrji leikurinn að hausti: heil keppni með riðlum
  G._quietCups=G._catchup=true;try{for(const c of s.cups)catchUp(c)}finally{G._quietCups=G._catchup=false}
 };
 // nýtt tímabil í landi: nýr bikar

@@ -98,7 +98,7 @@ function startMatch(watch){
  live={m,f,kits,gk:gkCol(kits),last:performance.now(),paused:false,feed:[],flash:null,momentum:Array(19).fill(0),uT:f.h===s.user?0:1,
   fr:[],pos:0,q:[],phase:view==='full'?'play':'ff',clipEnd:0,floor:0,hit:-1};
  record();
- m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty')live.penUntil=k+Math.round(18/DT);if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
+ m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty'){live.penAt=k;live.penUntil=k+Math.round(18/DT)}if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
  if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(`<li class="card">1′ ${esc(t('Kick-off'))}<i class="com">${esc(c0)}</i></li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
@@ -170,7 +170,7 @@ function onEvent(e){
   const A=(pid,kind,extra)=>{extra={...(extra||{}),seed:kk};(live.actLog=live.actLog||[]).push({k:kk,pid,kind,extra});if(live.actLog.length>400)live.actLog.shift();A0(pid,kind,extra)};try{
   if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
   else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
-  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill');else if(e.type==='pass')A(e.by,'pass',{long:e.long||e.cross});else if(e.type==='clear')A(e.by,'clear')}catch(err){}}
+  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill');else if(e.type==='pass')A(e.by,'pass',{long:e.long||e.cross});else if(e.type==='clear')A(e.by,'clear');else if(e.type==='place')A(e.by,'place')}catch(err){}}
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
  const TECH={bicycle:t('bicycle kick'),volley:t('volley'),header:t('header'),chip:t('chip'),solo:t('solo goal')};
@@ -292,7 +292,7 @@ function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
  if(G.R3&&G.R3.ok()&&!live.r3fail){
   if(!live.r3){const s=S(),Hc=s.clubs[live.f.h];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,homeCol:live.kits[0].main,country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true}
-  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num,snap:live.snap,rep:live.replay,ts:live.replay?live.replay.rate:1});live.snap=false;live.P3=live.r3.project;
+  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num,snap:live.snap,rep:live.replay,ts:live.replay?live.replay.rate:1,pen:live.penAt!=null&&live.pos>=live.penAt&&live.pos<live.penUntil});live.snap=false;live.P3=live.r3.project;
    if(own){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
    return}
  }
@@ -371,6 +371,9 @@ function hud(){
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n);m.p.forEach((o,i)=>{P[i*2]=o.x;P[i*2+1]=o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
  if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
+ // sá sem tekur útspark/aukaspyrnu/horn leggur boltann niður rétt áður en hann tekur spyrnuna
+ if(m.spTaker&&m.pauseFor>1.4&&m.pauseFor<2.4&&m.spKind&&m.spKind!=='throw'&&live.placed!==m.spTaker){live.placed=m.spTaker;live.q.push({e:{type:'place',by:m.spTaker.pl.id,t:m.spTaker.t},k:live.fr.length})}
+ if(!(m.pauseFor>0))live.placed=null;
  live.fr.push({t:m.t,h:m.half,n,P,f,dead:m.pauseFor>1.5?1:0,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
  if(m.fun&&view!=='full')for(const x of m.fun)if(!x.hl&&m.t>=(x.min-1)*60){x.hl=1;const k=live.fr.length-1;live.hit=live.hit<0?k:Math.min(live.hit,k)}
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}

@@ -301,7 +301,14 @@ class Match{
   const b=this.ball;b.state="dead";b.owner=-1;b.vx=b.vy=b.vz=0;b.z=0;b.x=x;b.y=y;
   // raunhæfur tími þar til boltinn fer aftur í leik (boltinn er úr leik um þriðjung leiktímans í alvöru)
   this.pauseFor=kind==='free'?(this.nx(o,x)>70?G.rf(20,32):G.rf(10,18)):kind==='corner'?G.rf(18,28):kind==='goalkick'?G.rf(12,20):kind==='throw'?G.rf(6,12):2;
-  this.spTaker=o;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
+  this.spTaker=o;this.spKind=kind;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
+  // aukaspyrna nálægt marki: varnarveggur 9,15 m frá boltanum, hinir raða sér í teiginn
+  if(kind==='free'){const d=this.dirOf(o.t),gx=d>0?PW:0,dist=Math.hypot(gx-x,PH/2-y);
+   if(dist<36){const ux=(gx-x)/dist,uy=(PH/2-y)/dist,cx=x+ux*9.15,cy=y+uy*9.15,n=dist<22?5:dist<29?4:3;
+    const opp=this.p.filter(q=>!q.off&&q.t!==o.t&&q.pos!=='GK').sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy)),wall=opp.slice(0,n);
+    wall.forEach((q,i)=>{const k=(i-(n-1)/2)*.62;q.sp={x:cx-uy*k,y:cy+ux*k}});
+    for(const q of opp.slice(n))q.sp={x:gx-d*G.rf(4,13),y:PH/2+G.rf(-11,11)};
+    for(const q of this.team(o.t))if(q!==o&&q.pos!=='GK'&&(G.POS_GROUP[q.pos]!=='DF'||q.pos==='DC'))q.sp={x:gx-d*G.rf(7,16),y:PH/2+G.rf(-10,10)}}}
   this.afterPause=()=>{o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);
    if(kind==='corner'){const targets=this.team(o.t).filter(q=>q!==o&&this.nx(q)>85);if(targets.length)this.pass(o,G.pick(targets),true)}
    if(kind==='free'&&this.nx(o)>72&&xgAt(x,y,o.t)>.02&&R()<.45)this.shoot(o,xgAt(x,y,o.t)*.6)

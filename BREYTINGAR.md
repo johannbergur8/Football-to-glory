@@ -2,6 +2,20 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.50 – Nýtt tímabil frá byrjun, meiri peningar og flottari 3D
+
+**Leikurinn byrjar þegar deildin byrjar í alvöru.** Í stað 1. janúar hefst nýr leikur tæpum tveimur vikum fyrir fyrstu umferð deildarinnar sem þú velur: í byrjun ágúst 2025 í Englandi og stóru deildunum, í lok mars 2026 á Íslandi og svo framvegis. Allar umferðir eru eftir, félagaskiptaglugginn er opinn og Evrópukeppnirnar byrja á riðlakeppninni.
+
+**Meira fé til leikmannakaupa í stóru deildunum.** Kaupgeta miðast nú líka við verðmæti hópsins, svo ensku liðin (og spænsk, þýsk, ítölsk og frönsk) geti keypt leikmenn á markaðsverði. Toppliðin hafa um €130–210 m. og minnstu liðin um €45 m. Launasvigrúmið er líka aðeins rýmra. Minni deildir eins og sú íslenska eru nánast óbreyttar.
+
+**3D:**
+- **Röndóttir, köflóttir og hálfir búningar** sjást nú líka á alvöru leikmönnunum (áður voru þeir einlitir). Rendur, gjarðir, helmingar og borði.
+- **Tæklingar og markmannsstökk færast úr stað.** Leikmaðurinn rennir sér fram í tæklingu og markmaðurinn skutlar sér í átt að boltanum, en ekki á sama punkti.
+- **Varnarveggur í aukaspyrnum** nálægt marki (3–5 menn, 9,15 m frá boltanum) og hinir raða sér í teiginn.
+- **Boltinn lagður niður.** Markmaðurinn leggur boltann niður fyrir útspark, og sá sem tekur aukaspyrnu eða horn gerir það sama.
+- **Vítaspyrnumyndavél** aftan við skyttuna sem horfir á markið.
+- **Endursýningar til skiptis** frá hliðarlínunni (sjónvarpshorn) og á ská aftan við markið.
+
 ## 2.49 – Skrýtnir hlutir í 3D lagaðir
 
 Horft var á nokkra leiki í 3D og það sem leit undarlega út lagað:

@@ -267,10 +267,16 @@ G.bestFormation=club=>{
 G.setBudgets=club=>{
  const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
  // launasvigrúm: grunnur eftir tekjum; félög í góðum málum fá svigrúm ofan á núverandi laun, skuldsett félög ekki
- const base=eco.tv/52*.62*(.8+club.rep/250)*(WAGE_C[club.country]||1)*1.1,rich=club.bal>eco.tv*.4,head=club.bal<0?1.0:rich?1.15:1.08;
+ const base=eco.tv/52*.62*(.8+club.rep/250)*(WAGE_C[club.country]||1)*1.1,rich=club.bal>eco.tv*.4,head=club.bal<0?1.0:rich?1.22:1.1;
  club.wbud=Math.round(Math.max(wages*head,base*(rich?1.15:1))/100)*100;
- club.tbud=Math.max(0,Math.round(Math.min(club.bal*.55,Math.max(eco.tv*(.2+club.rep/250),club.bal*.25))/1e4)*1e4)
+ const old=Math.min(club.bal*.55,Math.max(eco.tv*(.2+club.rep/250),club.bal*.25));
+ // kaupgeta miðast líka við verðmæti hópsins, svo stór félög (t.d. í ensku deildinni) geti keypt leikmenn á markaðsverði
+ const sv=G.squad(club.id).reduce((a,p)=>a+G.value(p),0),byValue=sv*(.07+club.rep/900)*bigLg(club);
+ club.tbud=Math.max(0,Math.round(Math.min(Math.max(old,byValue),Math.max(club.bal*.8,old))/1e4)*1e4)
 };
+// upphafsstaða: félög eiga nóg í sjóði fyrir kaupgetunni sem hópurinn þeirra gefur
+const bigLg=club=>Math.max(0,(G.country(club.country).strength-.5)/.5)**1.5*(club.tier?.55:1); // stóru deildirnar eiga mest
+G.seedFunds=club=>{const sv=G.squad(club.id).reduce((a,p)=>a+G.value(p),0),need=sv*(.07+club.rep/900)*bigLg(club)/.8;if(club.bal<need)club.bal=Math.round(need*G.rf(1,1.15))};
 
 // ---- Nýr leikur ----
 // United aðeins veikari (gengið hrundi 2026/27), Villa sterkara (3. sæti um áramótin 2025/26), Fylkir aðeins betri
@@ -278,7 +284,9 @@ const CLUB_ADJ={'Manchester United':-1.5,'Aston Villa':2.5,'Fylkir':3};
 G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G.seedRng(seed||(Date.now()%2147483647));pid=1;
  G._userCountry=country;
- const S={v:2,seed0:G.rngState(),day:G.day(2026,1,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
+ // leikurinn hefst rétt fyrir raunverulega byrjun deildarinnar sem notandinn velur (ágúst 2025 í Englandi, apríl 2026 á Íslandi…)
+ const uc=G.country(country),day0=G.seasonDates(country,uc.season.cross?2025:2026).start-12;
+ const S={v:2,seed0:G.rngState(),day:day0,clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
   manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
   user:-1,nextMsg:1,shop:{},settings:{},wfix:1};
  if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
@@ -300,12 +308,13 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  // samningar og laun
  for(const lg of S.leagues)G.calibrateWages(lg);
  for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025,7,1)+G.ri(-400,0))}
- for(const club of S.clubs){G.setBudgets(club);club.formation=G.bestFormation(club);club.roles=null}
+ for(const club of S.clubs){G.seedFunds(club);G.setBudgets(club);club.formation=G.bestFormation(club);club.roles=null}
  // tímabil og liðnir leikir
  for(const lg of S.leagues){
-  const c=G.country(lg.country),startYear=c.season.cross?2025:2026;
+  // tímabil hverrar deildar sem er í gangi (eða hefst næst) á upphafsdegi
+  const startYear=G.seasonDates(lg.country,2025).end>S.day?2025:2026;
   G.makeFixtures(lg,startYear);
-  G._catchup=true;const past=lg.fixtures.filter(f=>f.d<S.day),real=lg.tier===0&&G.REAL_TABLES&&G.REAL_TABLES[lg.country];
+  G._catchup=true;const past=lg.fixtures.filter(f=>f.d<S.day),real=S.day===G.day(2026,1,1)&&lg.tier===0&&G.REAL_TABLES&&G.REAL_TABLES[lg.country];
   const plan=real?realPlan(lg,past,real):null;
   for(const f of past){const [hg,ag]=plan?plan.get(f):G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}G._catchup=false;
  }

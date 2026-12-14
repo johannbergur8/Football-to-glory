@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=249').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=250').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -210,11 +210,27 @@ function build(host,opt){
  const limb=(geo,mat,len)=>{const g=new T.Group(),m=new T.Mesh(geo,mat);m.position.y=-len/2;m.castShadow=hq;g.add(m);return g};
  const SKT=[0xffffff,0xf6e2d2,0xe2bd9c,0xb58466,0x8a6048,0x5f4232];
  const hex=c=>typeof c==='number'?c:new T.Color(c||'#ffffff').getHex();
+ // búningamynstur (rendur, gjarðir, helmingar, borði) teiknað í skyggingunni út frá líkamsstöðu
+ // treyjunnar í grunnstöðu – óháð UV-korti líkansins
+ const PATS={stripes:1,pinstripes:2,hoops:3,halves:4,sash:5};
+ function kitPattern(mat,kit){const id=PATS[kit.pat]||0;if(!id)return;const trim=new T.Color(hex(kit.trim||'#ffffff'));
+  mat.customProgramCacheKey=()=>'kitpat';
+  mat.onBeforeCompile=sh=>{sh.uniforms.uPat={value:id};sh.uniforms.uTrim={value:trim};
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vKB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKB=position;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vKB;uniform int uPat;uniform vec3 uTrim;').replace('#include <map_fragment>',`#include <map_fragment>
+    float km=0.;vec3 q=vKB;
+    if(uPat==1)km=step(.5,fract(q.x*10.+.25));
+    else if(uPat==2)km=step(.86,fract(q.x*18.+.43));
+    else if(uPat==3)km=step(.5,fract(q.y*9.));
+    else if(uPat==4)km=step(0.,q.x);
+    else if(uPat==5)km=1.-smoothstep(.035,.05,abs(q.y-1.2-1.25*q.x)/1.6);
+    km*=smoothstep(.05,.07,1.53-q.y);
+    diffuseColor.rgb=mix(diffuseColor.rgb,sampledDiffuseColor.rgb*uTrim,km);`)}}
  function makeHQ(kit,num,gkCol,skinHex,hairHex,id){
   const o=HQ.SU.clone(HQ.tpl),gk=!!gkCol,shirtC=gk?hex(gkCol):hex(kit.main),shortsC=gk?0x161616:hex(kit.shortsCol||kit.trim),sockC=gk?hex(gkCol):hex(kit.sockCol||kit.main);
   const skin=SKT[Math.floor(hh(id,1)*SKT.length)],hc=Math.floor(hh(id,2)*HQ.HC.length),buzz=hh(id,3)<.35,br=hh(id,4),beard=br<.2?2:br<.5?1:0;
   o.traverse(m=>{if(!m.isMesh)return;m.castShadow=hq;m.receiveShadow=hq;m.frustumCulled=false;const mat=m.material.clone();m.material=mat;const n=m.name||'';
-   if(/Shirt/.test(n)){mat.color.set(shirtC);mat.map=HQ.blank}else if(/Shorts/.test(n))mat.color.set(shortsC);else if(/Socks/.test(n))mat.color.set(sockC);
+   if(/Shirt/.test(n)){mat.color.set(shirtC);mat.map=HQ.blank;if(!gk&&kit.pat&&kit.pat!=='plain')kitPattern(mat,kit)}else if(/Shorts/.test(n))mat.color.set(shortsC);else if(/Socks/.test(n))mat.color.set(sockC);
    else if(/Body/.test(n)){mat.color.set(skin);mat.map=HQ.face(HQ.HC[hc],beard,buzz)}else if(/Hair/.test(n)){m.visible=!buzz;if(HQ.hairTex[hc])mat.map=HQ.hairTex[hc]}});
   {const nm=o.getObjectByName('hqNum');if(nm){const lum=new T.Color(shirtC),l=lum.r*.3+lum.g*.59+lum.b*.11;nm.material=nm.material.clone();if(num!==''&&num!=null){nm.material.map=HQ.numTex(num,l>.55?'#1f2937':'#f8fafc');nm.visible=true}else nm.visible=false}}
   const sc=(1.8+(hh(id,5)-.4)*.13)/HQ.hgt;o.scale.setScalar(sc);
@@ -244,7 +260,9 @@ function build(host,opt){
   p.mx.update(dt*((o&&o.ts)||1));
   // fögnuður: hendur upp og hopp (ofan á hreyfinguna)
   if(o&&o.cel&&p.celName==='none'&&p.armL&&p.armR){p.armL.rotation.set(0,0,-.2);p.armR.rotation.set(0,0,.2);p.armL.rotateX(-2.4);p.armR.rotateX(-2.4)}
-  const v3=P(x,y);p.g.position.set(v3.x,o&&o.cel&&p.celName==='none'?(o.jump||0):0,v3.z);p.g.rotation.set(0,p.face,0)}
+  // tæklingar og markmannsstökk: líkaminn skýst fram/til hliðar og nær svo aftur í stöðu sína
+  let lx=x,ly=y;if(p.lunge){const L=p.lunge,f=(now-L.t0)/Math.max(1,L.dur);if(f>=1||!p.one)p.lunge=null;else{const off=L.dist*G.clamp(f/.35,0,1)**.7*(1-G.clamp((f-.68)/.32,0,1)**2);lx+=Math.sin(L.ang)*off;ly+=Math.cos(L.ang)*off}}
+  const v3=P(lx,ly);p.g.position.set(v3.x,o&&o.cel&&p.celName==='none'?(o.jump||0):0,v3.z);p.g.rotation.set(0,p.face,0)}
  function oneShot(p,name,rate=1.5,start=.18,ts=1){if(!p||!p.hq||p.one||!p.act[name]||performance.now()<p.cd)return;const a=p.act[name],d=HQ.A[name].duration;
   a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=rate;a.time=d*start;a.fadeIn(.08).play();if(p.cur)p.act[p.cur].fadeOut(.08);
   p.one={name,until:performance.now()+(d*(1-start)/rate-.15)/ts*1000};p.cd=performance.now()+900}
@@ -327,7 +345,14 @@ function build(host,opt){
   const far=new T.Vector3(0,23,PH/2+42),tgt=P(camS.x,Math.min(34,f.y)*.5+20*.5,0);
   let pos=far,look=tgt,fov=camS.fov;
   // endursýning: lág myndavél á ská aftan við markið sem fylgir boltanum
-  if(st.rep&&st.rep.gx!=null){const gx=st.rep.gx,sx=gx>52?gx+9:gx-9;const want=P(sx,PH/2+(b.y>PH/2?-16:16),6.5);
+  // vítaspyrna: myndavélin fer aftur fyrir skyttuna og horfir á markið
+  if(st.pen&&!st.rep&&!(st.celeb&&st.celeb.hold)){if(!camS.pp)camS.pgx=b.x>52.5?PW:0;const gx=camS.pgx,d=gx?-1:1,want=P(gx+d*25,PH/2+3.5,3.2);
+   if(!camS.pp||st.snap)camS.pp=want.clone();camS.pp.lerp(want,.07);pos=camS.pp;look=P(gx,PH/2,1.3);fov=30}else camS.pp=null;
+  if(st.rep&&st.rep.gx!=null&&!camS.rp)camS.alt=!camS.alt;
+  // endursýning til skiptis: sjónvarpshorn frá hliðarlínunni (lágt, nálægt) eða á ská aftan við markið
+  if(st.rep&&st.rep.gx!=null&&camS.alt){const want=P(b.x+(st.rep.gx>52?-5:5),-9,5.5);
+   if(!camS.rp||st.snap)camS.rp=want.clone();camS.rp.lerp(want,.1);pos=camS.rp;look=P(b.x,b.y,1);fov=30}
+  else if(st.rep&&st.rep.gx!=null){const gx=st.rep.gx,sx=gx>52?gx+9:gx-9;const want=P(sx,PH/2+(b.y>PH/2?-16:16),6.5);
    if(!camS.rp||st.snap)camS.rp=want.clone();camS.rp.lerp(want,.08);pos=camS.rp;look=P(b.x+(gx>52?-6:6),b.y,1);fov=34}
   else camS.rp=null;
   if(camS.close>.01&&st.celeb){const sc=st.list.find(i=>i.o.pl.id===st.celeb.by)||{x:f.x,y:f.y};const near=P(sc.x+(sc.x>52?-14:14),sc.y+12,3.5),lk=P(sc.x,sc.y,1.1);
@@ -343,11 +368,14 @@ function build(host,opt){
  function action(pid,kind,extra){if(!HQ)return;let p=null,oo=null;for(const [o,q] of players)if(o.pl&&o.pl.id===pid){p=q;oo=o;break}if(!p||!p.hq)return;
   const pick=a=>{const b=a.filter(n=>p.act[n]);return b.length?b[(extra&&extra.seed!=null?extra.seed+pid:Math.floor(Math.random()*997))%b.length]:a[0]};
   const M={tackle:[['tackle','tackle2','tackle3'],1.35,.05],trip:[['trip'],1.2,.05],header:[['header','header2'],1.5,.15],save:[extra&&extra.easy?['catch','block','block2']:['dive','dive2'],1.25,.08],
-   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:(p.v||0)>3?['sprint']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
+   shot:[extra&&extra.high?['scissor']:extra&&extra.pen?['penalty']:extra&&extra.tech==='chip'?['kick3']:extra&&extra.tech==='volley'?['kick2']:(p.v||0)>3?['sprint']:['kick','kick2'],1.55,.2],throw:[['throw'],1.3,.1],place:[['place'],1.15,.12],pass:[extra&&extra.long?['kick','kick2']:['kick3','kick3','kick'],1.6,.22],clear:[['kick','kick2'],1.6,.2],skill:[['receive2','receive'],1.4,.05]}[kind];
   if(M){p.cd=0;if(p.one){p.act[p.one.name].fadeOut(.05);p.one=null}
    // markmaður kastar sér í átt að boltanum: speglum hreyfinguna ef boltinn er hinum megin
    p.g.scale.x=1;if(kind==='save'&&lastBall&&p.x!=null){const fx=Math.sin(p.face),fy=Math.cos(p.face),side=(lastBall.x-p.x)*fy-(lastBall.y-p.y)*fx;if(side*DIVE_SIDE<0)p.g.scale.x=-1}
-   oneShot(p,pick(M[0]),M[1],M[2],(extra&&extra.ts)||1)}}
+   oneShot(p,pick(M[0]),M[1],M[2],(extra&&extra.ts)||1);
+   if(p.one&&p.x!=null){const now=performance.now(),dur=p.one.until-now;
+    if(kind==='tackle'||kind==='trip')p.lunge={t0:now,dur,dist:kind==='trip'?.7:1.5,ang:p.face};
+    else if(kind==='save'&&!(extra&&extra.easy)&&lastBall)p.lunge={t0:now,dur,dist:G.clamp(Math.hypot(lastBall.x-p.x,lastBall.y-p.y)*.5,.6,2),ang:Math.atan2(lastBall.x-p.x,lastBall.y-p.y)}}}}
  return {render,resize,project,dispose,el,action};
 }
 })(globalThis.G);
