@@ -33,7 +33,7 @@ class Match{
   this.lvAvg=G.avg(this.p.map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6));this.lvMul=Math.max(1,16.5/this.lvAvg);
   // í veikari deildum er hlutfallslegur getumunur stærri (11 á móti 12 er meira en 17 á móti 18), sem gaf allt of stór úrslit (9-0):
   // munurinn er þjappaður saman svo úrslitin verði eins og í raunverulegum minni deildum
-  this.lvCmp=Math.pow(1/this.lvMul,1.2);
+  this.lvCmp=Math.pow(1/this.lvMul,.85);
   const lvl=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
   const wk=lvl[0]<lvl[1]?0:1,gap=lvl[1-wk]/Math.max(1,lvl[wk])-1;
   if(gap>.06)this.boost[wk]*=1+(gap-.06)*(opts.gapClose??.82);
@@ -51,7 +51,7 @@ class Match{
  // getustig leiksins er jafnað að viðmiðinu (16.5) svo lægri deildir fái jafn mörg færi og mörk; munur milli liða helst
  at(o,k){const fit=k==='gk'?1:G.posFit(o.pl,o.pos);
   // leikstíll kostar: sókn opnar vörnina (varnarmenn í færri tölu og úr stöðu), vörn þéttir hana
-  const st=this.style[o.t];let sm=k==='def'?(st>0?.9:st<0?1.07:1):1;
+  const st=this.style[o.t];let sm=k==="def"?(st>0?.94:st<0?1.09:1):1;
   // jafnvægi liðsins: of margir sóknarmenn og enginn til að verjast miðjuna = opin vörn
   if(k==='def'){const c=this._bal||(this._bal=[{t:-99,v:1},{t:-99,v:1}]),b=c[o.t];
    if(this.t-b.t>20){b.t=this.t;let att=0,hold=0;for(const q of this.p)if(q.t===o.t&&!q.off){att+=q.pos==='ST'||q.pos==='AM'?1:q.pos==='ML'||q.pos==='MR'?.5:0;hold+=q.pos==='DM'?1:q.pos==='MC'?.6:0}
@@ -164,7 +164,7 @@ class Match{
   // skot?
   if(nx>70&&o.pos!=='GK'){
    const xg=xgAt(o.x,o.y,t)*(pd<1.5?.6:pd<3?.8:1);
-   const want=xg*(1.1+style*.05)*K.shootBias*(.7+this.at(o,'sho')/40);
+   const want=xg*(1.1+Math.max(0,style)*.05)*K.shootBias*(.7+this.at(o,'sho')/40);
    if(want>.08||(xg>.03&&R()<want*2))return this.shoot(o,xg)
   }
   // fyrirgjöf af kanti
