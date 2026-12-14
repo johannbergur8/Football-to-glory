@@ -42,7 +42,7 @@ class Match{
   this.kickoff(0)
  }
  addPlayer(pl,t,slot,idx){
-  const o={pl,t,pos:slot[0],bx:slot[1],by:slot[2],x:0,y:0,vx:0,vy:0,e:Math.max(55,pl.cond??100),dec:0,run:null,yc:0,off:false,rating:6.5,touches:0,g:0,as:0,sh:0,tk:0,pc:0,pa:0,sv:0,mins:0,in:this.t};
+  const o={pl,t,pos:slot[0],bx:slot[1],by:slot[2],fwd:G.POS_GROUP[slot[0]]==='FW'||slot[1]>=.58&&/^(ML|MR|AM)$/.test(slot[0]),x:0,y:0,vx:0,vy:0,e:Math.max(55,pl.cond??100),dec:0,run:null,yc:0,off:false,rating:6.5,touches:0,g:0,as:0,sh:0,tk:0,pc:0,pa:0,sv:0,mins:0,in:this.t};
   o.x=this.homeX(o);o.y=o.by*PH;
   if(idx===undefined)this.p.push(o);else this.p[idx]=o;
   return o
@@ -182,7 +182,7 @@ class Match{
    const [,space]=this.nearestOpp(q,tx,ty);
    const risk=this.laneRisk(o,tx,ty);
    const offside=this.offside(q,tx);
-   let sc=prog*(.03+style*.003)+Math.min(space,8)*.13-risk*2.6-dd*.01-(dd>28?(dd-28)*.06:0)+(q.run?.35:0)+(G.POS_GROUP[q.pos]==='FW'&&this.nx(q)>78?.2:0);
+   let sc=prog*(.03+style*.003)+Math.min(space,8)*.13-risk*2.6-dd*.01-(dd>28?(dd-28)*.06:0)+(q.run?.35:0)+(q.fwd&&this.nx(q)>78?.2:0);
    if(offside)sc-=3;if(q.pos==='GK')sc-=nx<30?.5:3;
    sc+=G.gauss(0,.55*(1.3-this.at(o,'pas')/20));
    if(sc>bs){bs=sc;best=q}
@@ -373,7 +373,8 @@ class Match{
   for(const o of this.p){
    if(o.off)continue;
    const t=o.t,d=this.dirOf(t),poss=pt===t,bx=bnx[t]/PW,st=this.style[t];
-   let tx=(poss?o.bx*.8+.1+st*.015+bx*.26:o.bx*.62+.03+st*.015+bx*.32)*PW,ty=o.by*PH+(b.y-o.by*PH)*(poss?.18:.32);
+   const dbx=(o.pos==='ML'||o.pos==='MR')&&o.bx>.58?.47:o.bx; // framliggjandi kantmenn (4-3-3) falla aftur án bolta eins og kantmenn í öðrum kerfum
+   let tx=(poss?o.bx*.8+.1+st*.015+bx*.26:dbx*.62+.03+st*.015+bx*.32)*PW,ty=o.by*PH+(b.y-o.by*PH)*(poss?.18:.32);
    if(poss&&!o.run&&o.pos!=='GK'){const line=offLine[t];if(tx>line-.6)tx=line-.6}
    if(o.pos==='GK'){tx=Math.min(15,2+bx*15);ty=PH/2+(b.y-PH/2)*.3}
    tx=G.clamp(tx,1,PW-1);if(t)tx=PW-tx;

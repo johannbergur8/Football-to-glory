@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.61 – Leikkerfin jafnari
+
+Munurinn á leikkerfunum var allt of mikill, aðallega vegna þess að **4-3-3** var gallað: kantmennirnir stóðu hátt uppi án bolta og skildu kantana eftir opna, svo liðið fékk næstum tvöfalt fleiri mörk á sig. Nú falla kantmennirnir í 4-3-3 aftur án bolta eins og í öðrum kerfum, og þeir fá sama færi og framherjar þegar þeir eru komnir upp að teig.
+
+Í prófunum (hvert kerfi gegn 4-4-2, 90 leikir) eru öll fimm kerfin nú innan um ±0,2–0,4 marka munar í leik, í stað þess að 4-3-3 tapaði með 1,3 marki að meðaltali. Leikkerfið skiptir enn máli, sérstaklega eftir því hvaða leikmenn þú átt, en ekkert kerfi er lengur ónothæft.
+
 ## 2.60 – Jafnvægi: of erfitt eftir síðustu breytingu
 
 Síðasta breyting gekk of langt: besta liðið í Bestu deildinni vann varla leiki. Nú:
