@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.58 – Stjórnin segir ekki alltaf já
+
+Þegar þú biður stjórnina um meira fé metur hún nú hvernig gengur: traust hennar á þér, stöðuna í deildinni miðað við væntingar og síðustu fimm leiki.
+- Í byrjun tímabils eða fyrstu vikurnar í nýju starfi vill hún sjá úrslit fyrst (og þá má spyrja aftur seinna).
+- Ef gengur vel eru góðar líkur á já (um 60% með mikið traust) og upphæðin er hærri. Ef gengur illa eða traustið er lítið neitar hún nær alltaf.
+- Neitun lækkar traustið aðeins og aðeins má spyrja einu sinni á tímabili.
+
 ## 2.57 – Skipting fjárheimilda
 
 Á Fjármálasíðunni er nú **Skipting fjárheimilda**: sleði sem færir fé á milli kaupfjár og launasvigrúms (€1 á viku í laun jafngildir €52 í kaupfé, þ.e. launum í eitt ár). Launasvigrúmið fer aldrei niður fyrir launin sem þú greiðir nú þegar.

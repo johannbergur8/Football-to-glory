@@ -418,8 +418,15 @@ G.applyUserBudget=c=>{if(c.budExtra)c.tbud+=Math.min(c.budExtra,Math.max(0,c.bal
  if(c.userW){const wages=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(c.userW,Math.ceil(wages/50)*50,Math.floor(pool/52));c.wbud=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3)}};
 G.askBudget=()=>{const s=S(),c=me(),lg=G.leagueOf(c),key=lg?lg.id+':'+lg.season:'';if(c.budAsk===key)return {ok:false,msg:t('Already asked this season')};c.budAsk=key;
  const wages=G.clubWages(c.id),spare=c.bal*.75-c.tbud-Math.max(0,c.wbud-wages)*26;
- if(spare<Math.max(c.tbud*.08,G.tierEconomy(c.country,c.tier).tv*.02)||c.conf<35){c.conf=Math.max(0,c.conf-1);return {ok:false,msg:c.conf<35?t('The board refuses: they do not trust you enough right now.'):t('The board refuses: the club cannot afford more right now.')}}
- const grant=Math.round(spare*G.rf(.45,.7)/1e4)*1e4;c.tbud+=grant;c.budExtra=(c.budExtra||0)+grant;return {ok:true,msg:t('The board gives you an extra {m} for transfers.',{m:G.money(grant)})}};
+ if(spare<Math.max(c.tbud*.08,G.tierEconomy(c.country,c.tier).tv*.02)){c.conf=Math.max(0,c.conf-1);return {ok:false,msg:t('The board refuses: the club cannot afford more right now.')}}
+ // stjórnin metur hvernig gengur: traust, staða miðað við væntingar og síðustu leikir. Þarf að vera á góðri leið.
+ const rows=G.standings(lg),rank=rows.findIndex(r=>r.id===c.id)+1,row=lg.table[c.id]||{p:0},n=lg.clubs.length,inCharge=s.day-s.manager.joined;
+ if(row.p<5||inCharge<45){c.budAsk=null;return {ok:false,msg:t('The board wants to see some results first. Ask again in a few weeks.')}}
+ const last=lg.fixtures.filter(f=>f.hg!==null&&(f.h===c.id||f.a===c.id)).slice(-5),form=G.sum(last.map(f=>{const gf=f.h===c.id?f.hg:f.ag,ga=f.h===c.id?f.ag:f.hg;return gf>ga?1:gf<ga?-1:0}))/Math.max(1,last.length);
+ const score=(c.conf-50)/30+(c.expect-rank)/Math.max(3,n*.2)+form*.5,chance=G.clamp(.12+score*.35,0,.85);
+ if(c.conf<35||G.rand()>chance){c.conf=Math.max(0,c.conf-2);
+  return {ok:false,msg:c.conf<35||score<0?t('The board refuses: results are not good enough to justify more spending.'):t('The board says no this time. Keep winning and they may change their mind next season.')}}
+ const grant=Math.round(spare*(.3+.4*Math.min(1,chance/.85))/1e4)*1e4;c.tbud+=grant;c.budExtra=(c.budExtra||0)+grant;return {ok:true,msg:t('The board is pleased with how things are going and gives you an extra {m} for transfers.',{m:G.money(grant)})}};
 function staffCard(){
  if(!G.staff)return '';const st=G.staff();
  return `<div class="card"><h3>${t('Staff')}</h3><table>${Object.entries(G.STAFF_ROLES).map(([k,r])=>{const l=st[k];return `<tr><td><b>${esc(G.lang==='is'?r.is:r.en)}</b><div class="small mut">${esc(G.lang==='is'?r.desc.is:r.desc.en)}</div></td><td class="n">${'★'.repeat(l)}${'☆'.repeat(5-l)}<div class="small mut">${G.money(G.staffWage(l))}/${t('wk')}</div></td><td class="n">${l<5?`<button data-act="staff:${k}">${t('Hire better')} · ${G.money(G.staffFee(l+1))}</button>`:''}</td></tr>`}).join('')}</table></div>`
