@@ -20,6 +20,10 @@ function makeAttrs(target,pos){
  return a
 }
 let pid=1;
+// raunverulegir leikmenn fá alltaf sömu getu og eiginleika, sama hvenær nýr leikur er byrjaður
+// (slembitölurnar fyrir hvern leikmann eru dregnar af nafni hans og félagi; restin af heiminum er áfram slembin)
+function fixedRng(key,fn){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ const keep=G.rngState();G.seedRng(h%2147483645+1);try{return fn()}finally{G.seedRng(keep)}}
 G.newPlayer=(country,pos,target,age,clubId)=>{
  const c=G.country(country),a=makeAttrs(target,pos);
  const p={id:pid++,n:G.pick(c.first.split(' '))+' '+G.pick(c.last.split(' ')),nat:country,pos,pos2:null,age,a,
@@ -71,7 +75,7 @@ function shortName(n){const w=n.replace(/^(FC|CF|CD|UD|SD|AC|AS|US|SV|VfB|TSV|SC
 G.buildLeague=(country,tier,clubsOut,players,used)=>{
  const c=G.country(country),eco=G.tierEconomy(country,tier),t=c.tiers[tier],ids=[];
  for(let i=0;i<t.teams;i++){
-  let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+G.ri(-2,2);
+  const fx0=t.clubs&&t.clubs[i];let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+(fx0?fixedRng('club|'+fx0[0],()=>G.ri(-2,2)):G.ri(-2,2));
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
   if(country==='isl'&&tier>0)strength-=[0,6,11,14,16][tier]||16;
   // tilbúin lið í neðri deildum erlendis: miðað við raunverulega getu deildanna fyrir ofan
@@ -89,7 +93,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   if(real2){
    for(const row of real2.split('|')){
     const [n,pos,pos2,ag,nat,ca]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
-    const p=G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id);p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
     players.push(p)
    }
    continue
@@ -100,8 +104,8 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
    // frammistöðubónus úr raunverulegri tölfræði; leikmenn án tölfræði eru að jafnaði varamenn
    for(const [n,pos,pos2,age,nat,bonus] of real){
     const gkPen=pos==='GK'&&!bonus?(gks++>0?6:2):0;
-    const oth=nat.startsWith('oth'),off=(strength-eco.caMean)*.7,tgt=G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91);
-    const p=G.newPlayer(oth?country:nat,pos,tgt,age,id);p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    const oth=nat.startsWith('oth'),off=(strength-eco.caMean)*.7;
+    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
     players.push(p)
    }
    continue

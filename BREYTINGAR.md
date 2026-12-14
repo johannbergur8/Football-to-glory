@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.52 – Sömu getur í hvert skipti
+
+Áður fengu leikmennirnir aðeins mismunandi getu (og liðin þar með mismunandi styrk) í hvert skipti sem nýr leikur var byrjaður, því smá slembni var notuð þegar getan var áætluð. Nú fær hver raunverulegur leikmaður alltaf sömu getu, eiginleika og möguleika, og raunveruleg félög sama styrk. Tilbúnu liðin í neðri deildum erlendis eru áfram ný í hverjum leik.
+
 ## 2.51 – Lagfæring: hægt að breyta stöðu aftur
 
 Ef framherjastöðu var breytt í sóknartengilið (AM) í leikkerfinu var ekki hægt að breyta henni aftur í framherja (ST). Valkostirnir miðast nú alltaf við upphaflegu stöðuna í leikkerfinu, svo það er alltaf hægt að breyta til baka.
