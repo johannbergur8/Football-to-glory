@@ -397,12 +397,29 @@ function finances(){
  const big=G.squad(c.id).slice().sort((x,y)=>(y.wage||0)-(x.wage||0)).slice(0,5);
  const wb=G.clubWages(c.id),pct=Math.round(wb/Math.max(1,c.wbud)*100);
  return `<div class="grid g3"><div class="card"><span class="k">${t('Balance')}</span><h1 style="${c.bal<0?'color:var(--red)':''}">${G.money(c.bal)}</h1><div class="small mut">${b.net>=0?t('Running at a profit'):t('Running at a loss')} · ${G.money(Math.abs(b.net/Math.max(1,wk)))}/${t('wk')}</div></div><div class="card"><span class="k">${t('Transfer budget')}</span><h1>${G.money(c.tbud)}</h1><div class="small mut">${t('This season')}: ${t('spent')} ${G.money(spent)} · ${t('received')} ${G.money(got)}</div></div><div class="card"><span class="k">${t('Wage budget')}</span><h1>${G.money(c.wbud)}<span class="small mut">/${t('wk')}</span></h1><div class="meter"><i style="width:${Math.min(100,pct)}%;${pct>100?'background:var(--red)':''}"></i></div><div class="small mut">${t('Current wages')} ${G.money(wb)} (${pct}%)</div></div></div>
+ ${budgetCard(c,wb)}
  ${chart?`<div class="card"><h2>${t('Balance over time')}</h2>${chart}</div>`:''}
  <div class="grid g2"><div class="card"><h2>${t('Income and costs')}</h2><table><tr><th></th><th class="n">${t('Last 4 weeks')}</th><th class="n">${t('Last {n} weeks',{n:wk||26})}</th></tr>${line('TV money','tv')}${line('Sponsors','spons')}${line('Ticket sales','gate')}${line('Wages','wages',1)}${line('Running costs','ops',1)}<tr><td><b>${t('Total')}</b></td><td class="n"><b style="color:${a.net<0?'var(--red)':'inherit'}">${G.money(a.net)}</b></td><td class="n"><b style="color:${b.net<0?'var(--red)':'inherit'}">${G.money(b.net)}</b></td></tr></table>
  <div class="small mut" style="margin-top:8px">${t('Board confidence')}: ${Math.round(c.conf)}/100 · ${t('Target')}: ${t(c.target)}</div></div>
  <div class="card"><h2>${t('Highest earners')}</h2><table>${big.map(p=>`<tr class="click" data-act="player:${p.id}"><td><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span></td><td>${esc(p.n)}</td><td class="n">${G.money(p.wage||0)}/${t('wk')}</td><td class="n small mut">${p.ce?G.fmtDate(p.ce,{month:'short',year:'numeric'}):''}</td></tr>`).join('')}</table>
  ${hist.length?`<h3 style="margin-top:14px">${t('Transfers this season')}</h3><table>${hist.slice(0,8).map(h=>`<tr><td>${h.to===c.id?'<b style="color:var(--acct)">'+t('IN')+'</b>':'<b style="color:var(--red)">'+t('OUT')+'</b>'}</td><td>${esc(h.name)}</td><td class="small mut">${esc(h.to===c.id?(s.clubs[h.from]||{}).name||t('Free agent'):(s.clubs[h.to]||{}).name||t('Free agent'))}</td><td class="n">${h.fee?G.money(h.fee):t('Free')}</td></tr>`).join('')}</table>`:''}</div></div>`
 }
+// skipting fjárheimilda: færa á milli kaupfjár og launasvigrúms (1 á viku í laun = 52 í kaupfé), og biðja stjórnina um meira
+function budgetCard(c,wb){
+ const pool=c.tbud+c.wbud*52,minW=Math.ceil(wb/50)*50,maxW=Math.max(minW,Math.floor(pool/52/50)*50),cur=G.clamp(c.wbud,minW,maxW);
+ const lg=G.leagueOf(c),asked=c.budAsk===(lg?lg.id+':'+lg.season:'');
+ return `<div class="card"><h2>${t('Budget split')}</h2><div class="small mut">${t('Move money between the transfer budget and the wage budget. The wage budget can never go below the wages you already pay.')}</div>
+ <input type="range" id="budSplit" min="${minW}" max="${maxW}" step="50" value="${cur}" style="width:100%;margin:12px 0" ${maxW<=minW?'disabled':''} oninput="(function(v){document.getElementById('budW').textContent=G.money(v)+'/'+G.t('wk');document.getElementById('budT').textContent=G.money(Math.max(0,${pool}-v*52))})(+this.value)">
+ <div class="row sp"><div><span class="k">${t('Transfer budget')}</span><h3 id="budT">${G.money(Math.max(0,pool-cur*52))}</h3></div><div style="text-align:right"><span class="k">${t('Wage budget')}</span><h3 id="budW">${G.money(cur)}/${t('wk')}</h3></div></div>
+ <div class="row" style="margin-top:8px"><button class="pri" data-act="budapply">${t('Apply')}</button><button data-act="budask" ${asked?'disabled':''}>${asked?t('Already asked this season'):t('Ask the board for more money')}</button></div></div>`
+}
+// mánaðarlegt endurmat stjórnarinnar heldur skiptingu notandans og aukafénu frá stjórninni
+G.applyUserBudget=c=>{if(c.budExtra)c.tbud+=Math.min(c.budExtra,Math.max(0,c.bal*.9-c.tbud));
+ if(c.userW){const wages=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(c.userW,Math.ceil(wages/50)*50,Math.floor(pool/52));c.wbud=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3)}};
+G.askBudget=()=>{const s=S(),c=me(),lg=G.leagueOf(c),key=lg?lg.id+':'+lg.season:'';if(c.budAsk===key)return {ok:false,msg:t('Already asked this season')};c.budAsk=key;
+ const wages=G.clubWages(c.id),spare=c.bal*.75-c.tbud-Math.max(0,c.wbud-wages)*26;
+ if(spare<Math.max(c.tbud*.08,G.tierEconomy(c.country,c.tier).tv*.02)||c.conf<35){c.conf=Math.max(0,c.conf-1);return {ok:false,msg:c.conf<35?t('The board refuses: they do not trust you enough right now.'):t('The board refuses: the club cannot afford more right now.')}}
+ const grant=Math.round(spare*G.rf(.45,.7)/1e4)*1e4;c.tbud+=grant;c.budExtra=(c.budExtra||0)+grant;return {ok:true,msg:t('The board gives you an extra {m} for transfers.',{m:G.money(grant)})}};
 function staffCard(){
  if(!G.staff)return '';const st=G.staff();
  return `<div class="card"><h3>${t('Staff')}</h3><table>${Object.entries(G.STAFF_ROLES).map(([k,r])=>{const l=st[k];return `<tr><td><b>${esc(G.lang==='is'?r.is:r.en)}</b><div class="small mut">${esc(G.lang==='is'?r.desc.is:r.desc.en)}</div></td><td class="n">${'★'.repeat(l)}${'☆'.repeat(5-l)}<div class="small mut">${G.money(G.staffWage(l))}/${t('wk')}</div></td><td class="n">${l<5?`<button data-act="staff:${k}">${t('Hire better')} · ${G.money(G.staffFee(l+1))}</button>`:''}</td></tr>`}).join('')}</table></div>`
@@ -550,6 +567,8 @@ document.addEventListener('click',e=>{
  if(a==='job'){const r=G.acceptJob(x);toast(r.msg);UI.view='home';UI.msg=null;G.save();G.render();return}
  if(a==='jobno'){s.manager.offers=(s.manager.offers||[]).filter(o=>o.id!==x);toast(t('You declined the offer.'));G.render();return}
  if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
+ if(a==='budapply'){const c=me(),el=$('#budSplit');if(!el)return;const wb=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(+el.value,Math.ceil(wb/50)*50,Math.floor(pool/52));c.wbud=w;c.userW=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3);G.save();G.toast(t('Budgets updated.'));G.render();return}
+ if(a==='budask'){const r=G.askBudget();G.save();G.toast(r.msg);if(r.ok)G.inbox({type:'board',title:t('Extra transfer money'),body:r.msg});G.render();return}
  if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;G.save();G.render();return}
  if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}

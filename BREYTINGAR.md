@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.57 – Skipting fjárheimilda
+
+Á Fjármálasíðunni er nú **Skipting fjárheimilda**: sleði sem færir fé á milli kaupfjár og launasvigrúms (€1 á viku í laun jafngildir €52 í kaupfé, þ.e. launum í eitt ár). Launasvigrúmið fer aldrei niður fyrir launin sem þú greiðir nú þegar.
+
+Ef félagið á mikið fé geturðu líka **beðið stjórnina um meira** einu sinni á tímabili. Stjórnin lætur þig fá hluta af því sem félagið á aukalega, en neitar ef félagið hefur ekki efni á því eða ef hún treystir þér ekki (traust undir 35). Skiptingin og aukaféð haldast þegar stjórnin endurmetur fjárhagsáætlunina í hverjum mánuði.
+
 ## 2.56 – Undankeppni Meistaradeildarinnar
 
 Lið úr minni deildunum (Ísland, Danmörk, Noregur, Svíþjóð) fóru beint í riðlakeppni Meistaradeildarinnar. Nú þurfa þau að komast í gegnum **undankeppni** í ágúst: tveggja leikja einvígi gegn öðrum meisturum af Norðurlöndunum. Sigurvegararnir fara í riðlakeppnina en tapliðin í riðlakeppni Evrópudeildarinnar. Dregið er í riðla í lok ágúst, eftir undankeppnina.

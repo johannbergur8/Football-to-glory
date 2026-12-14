@@ -90,7 +90,7 @@ function monthly(){
   if(Math.abs(delta)>=.5)nudge(p,Math.round(delta))
  }
  // stjórnin metur stöðuna og endurskoðar fjárhagsáætlun (lækkar aldrei launaþakið niður fyrir núverandi laun)
- const c=me();if(c){G.boardReview(false);const w=c.wbud,tb=c.tbud;G.setBudgets(c);c.wbud=Math.max(c.wbud,Math.min(w,G.clubWages(c.id)*1.05));}
+ const c=me();if(c){G.boardReview(false);const w=c.wbud,tb=c.tbud;G.setBudgets(c);c.wbud=Math.max(c.wbud,Math.min(w,G.clubWages(c.id)*1.05));G.applyUserBudget&&G.applyUserBudget(c)}
 }
 function nudge(p,steps){
  const w=G.WEIGHTS[G.POS_GROUP[p.pos]],keys=Object.keys(w).sort((a,b)=>w[b]-w[a]);
@@ -182,7 +182,7 @@ function promotions(country){
   for(const id of lg.clubs)if(id!==s.user){const c=s.clubs[id];const f=G.bestFormation(c);if(f!==c.formation){c.formation=f;c.roles=null;c.lineup=null}}
  }
  if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);
- for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];G.setBudgets(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}
+ for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];club.budExtra=0;G.setBudgets(club);if(id===s.user&&G.applyUserBudget)G.applyUserBudget(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}
  // ferilskrá: leikmenn sem hafa verið hjá þér fá tímabilið skráð (aðrir ekki, til að halda vistuninni lítilli)
  const lab=G.seasonLabel(country,lgs[0].season-(G.country(country).season.cross?1:1));
  for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c))){
