@@ -45,7 +45,15 @@ class Match{
  }
  // eiginleiki með þreytu og stöðuaðlögun
  // getustig leiksins er jafnað að viðmiðinu (16.5) svo lægri deildir fái jafn mörg færi og mörk; munur milli liða helst
- at(o,k){const fit=k==='gk'?1:G.posFit(o.pl,o.pos);return o.pl.a[k]*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
+ at(o,k){const fit=k==='gk'?1:G.posFit(o.pl,o.pos);
+  // leikstíll kostar: sókn opnar vörnina (varnarmenn í færri tölu og úr stöðu), vörn þéttir hana
+  const st=this.style[o.t];let sm=k==='def'?(st>0?.9:st<0?1.07:1):1;
+  // jafnvægi liðsins: of margir sóknarmenn og enginn til að verjast miðjuna = opin vörn
+  if(k==='def'){const c=this._bal||(this._bal=[{t:-99,v:1},{t:-99,v:1}]),b=c[o.t];
+   if(this.t-b.t>20){b.t=this.t;let att=0,hold=0;for(const q of this.p)if(q.t===o.t&&!q.off){att+=q.pos==='ST'||q.pos==='AM'?1:q.pos==='ML'||q.pos==='MR'?.5:0;hold+=q.pos==='DM'?1:q.pos==='MC'?.6:0}
+    b.v=G.clamp(1-Math.max(0,att-3.2)*.09-Math.max(0,1-hold)*.08,.72,1)}
+   sm*=b.v}
+  return o.pl.a[k]*sm*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
  homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
  dirOf(t){return t?-1:1}
  nx(o,x=o.x){return o.t?PW-x:x} // x séð frá liði o (0 eigið mark .. 105 mark mótherja)
@@ -151,7 +159,7 @@ class Match{
   // skot?
   if(nx>70&&o.pos!=='GK'){
    const xg=xgAt(o.x,o.y,t)*(pd<1.5?.6:pd<3?.8:1);
-   const want=xg*(1.1+style*.2)*K.shootBias*(.7+this.at(o,'sho')/40);
+   const want=xg*(1.1+style*.05)*K.shootBias*(.7+this.at(o,'sho')/40);
    if(want>.08||(xg>.03&&R()<want*2))return this.shoot(o,xg)
   }
   // fyrirgjöf af kanti
@@ -169,7 +177,7 @@ class Match{
    const [,space]=this.nearestOpp(q,tx,ty);
    const risk=this.laneRisk(o,tx,ty);
    const offside=this.offside(q,tx);
-   let sc=prog*(.03+style*.008)+Math.min(space,8)*.13-risk*2.6-dd*.01-(dd>28?(dd-28)*.06:0)+(q.run?.35:0)+(G.POS_GROUP[q.pos]==='FW'&&this.nx(q)>78?.2:0);
+   let sc=prog*(.03+style*.003)+Math.min(space,8)*.13-risk*2.6-dd*.01-(dd>28?(dd-28)*.06:0)+(q.run?.35:0)+(G.POS_GROUP[q.pos]==='FW'&&this.nx(q)>78?.2:0);
    if(offside)sc-=3;if(q.pos==='GK')sc-=nx<30?.5:3;
    sc+=G.gauss(0,.55*(1.3-this.at(o,'pas')/20));
    if(sc>bs){bs=sc;best=q}
@@ -356,11 +364,11 @@ class Match{
   if(this.pauseFor>0){this.pauseFor-=DT;if(this.pauseFor<=0){const f=this.afterPause;this.afterPause=null;for(const o of this.p)o.sp=null;f&&f()}}
   const bnx=[b.x,PW-b.x];
   const offLine=[0,1].map(t=>{const xs=this.opp(t).map(q=>t?PW-q.x:q.x).sort((a,c)=>c-a);return Math.max(PW/2,xs[1]??PW/2,t?PW-b.x:b.x)});
-  const pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose')return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==='loose'?2:1+(this.style[t]>0?1:0)).map(x=>x[0])});
+  const pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose')return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==="loose"?2:1).map(x=>x[0])});
   for(const o of this.p){
    if(o.off)continue;
    const t=o.t,d=this.dirOf(t),poss=pt===t,bx=bnx[t]/PW,st=this.style[t];
-   let tx=(poss?o.bx*.8+.1+st*.03+bx*.26:o.bx*.62+.03+st*.03+bx*.32)*PW,ty=o.by*PH+(b.y-o.by*PH)*(poss?.18:.32);
+   let tx=(poss?o.bx*.8+.1+st*.015+bx*.26:o.bx*.62+.03+st*.015+bx*.32)*PW,ty=o.by*PH+(b.y-o.by*PH)*(poss?.18:.32);
    if(poss&&!o.run&&o.pos!=='GK'){const line=offLine[t];if(tx>line-.6)tx=line-.6}
    if(o.pos==='GK'){tx=Math.min(15,2+bx*15);ty=PH/2+(b.y-PH/2)*.3}
    tx=G.clamp(tx,1,PW-1);if(t)tx=PW-tx;

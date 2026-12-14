@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.54 – Of auðvelt að vinna lagað
+
+Leikstíllinn „Sókn“ var nánast ókeypis: liðið skoraði miklu meira án þess að fá á sig fleiri mörk, og ef öllum miðjumönnum var breytt í sóknartengiliði (AM) vann liðið nær alla leiki stórt. Nú kostar allt sitt:
+- **Sókn** gefur fleiri færi en opnar vörnina, svo þú færð líka fleiri mörk á þig. **Vörn** þéttir vörnina en gefur færri færi og er nú raunhæfur kostur.
+- **Jafnvægi í liðinu skiptir máli.** Of margir sóknarmenn (framherjar, sóknartengiliðir og kantmenn) eða enginn varnartengiliður/miðjumaður til að verjast miðjunni gerir vörnina opna.
+- Sóknarliðið pressar ekki lengur með auka manni án kostnaðar.
+
+Í prófunum (KR gegn hinum liðunum í Bestu deildinni) vann venjuleg uppstilling um 60% leikja, „Sókn“ um 50% og „Vörn“ um 45%. Lið með eintóma sóknarmenn skorar mikið en fær líka um þrjú mörk á sig í leik.
+
 ## 2.53 – Markaborðinn efst
 
 Borðinn „MARK!“ var yfir miðjum vellinum og skyggði á fagnið. Nú er hann þynnri og efst á skjánum, svo fagnið sést allt.
