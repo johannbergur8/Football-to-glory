@@ -30,11 +30,13 @@ function makeComp(o){ // o: {kind,country,name,eid,clubs,start,end,wd}
 function makeEuro(o){ // o:{eid,clubs,y,groups}
  const y=o.y,wd=o.wd,D=(yy,m,d)=>weekdayOn(G.day(yy,m,d),wd);
  const rounds=[];
+ // undankeppni: meistarar minni deilda þurfa að komast í gegnum tveggja leikja einvígi í ágúst
+ if(o.groups&&o.qual&&o.qual.length>=2)rounds.push({type:'qual',lab:['Undankeppni','Qualifying round'],dates:[D(y,8,5),D(y,8,12)]});
  if(o.groups)rounds.push({type:'group',dates:[[9,16],[9,30],[10,21],[11,4],[11,25],[12,9]].map(([m,d])=>D(y,m,d))});
  const k=o.groups?y+1:y;
  rounds.push({type:'ko2',left:16,dates:[D(k,2,17),D(k,3,10)]},{type:'ko2',left:8,dates:[D(k,4,7),D(k,4,14)]},{type:'ko2',left:4,dates:[D(k,4,28),D(k,5,5)]},{type:'ko1',left:2,dates:[D(k,5,26)]});
  for(const r of rounds){r.d=r.dates[0];r.ties=null}
- return {id:G.uid(),kind:'euro',eid:o.eid,country:null,name:'',size:o.groups?32:16,pre:false,entrants:o.clubs.slice(),alive:o.clubs.slice(),rounds,ri:0,done:false,winner:null,season:y};
+ return {id:G.uid(),kind:'euro',eid:o.eid,country:null,name:'',size:o.groups?32:16,pre:false,entrants:o.clubs.slice(),alive:o.clubs.slice(),rounds,ri:0,done:false,winner:null,season:y,qTeams:o.groups&&o.qual&&o.qual.length>=2?o.qual.slice():null};
 }
 function place(c,h,a,d0){let d=d0,k=0;while((busy(h,d)||busy(a,d))&&k<6){d++;k++}return d}
 function drawGroups(c,r){
@@ -59,7 +61,9 @@ G.groupTable=(c,r,gi)=>{
  return rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
 };
 function draw(c){
- {const r0=c.rounds[c.ri];if(r0.type==='group'){drawGroups(c,r0);notifyDraw(c,r0);return}if(r0.type==='ko2'||r0.type==='ko1'){drawKO(c,r0);notifyDraw(c,r0);return}}
+ {const r0=c.rounds[c.ri];if(r0.type==='qual'){const pool=G.shuffle(c.qTeams.slice());r0.ties=[];for(let i=0,k=0;i+1<pool.length;i+=2,k++){const x=pool[i],y=pool[i+1];r0.ties.push({d:place(c,x,y,r0.dates[0]),h:x,a:y,hg:null,ag:null,cup:c.id,ri:c.ri,leg:1,pair:k},{d:place(c,y,x,r0.dates[1]),h:y,a:x,hg:null,ag:null,cup:c.id,ri:c.ri,leg:2,pair:k})}notifyDraw(c,r0);return}
+  if(r0.type==='group'){if(S().day<r0.dates[0]-21)return; // dregið í riðla eftir undankeppnina (í lok ágúst)
+   drawGroups(c,r0);notifyDraw(c,r0);return}if(r0.type==='ko2'||r0.type==='ko1'){drawKO(c,r0);notifyDraw(c,r0);return}}
  const s=S(),r=c.rounds[c.ri];let pool;
  if(c.ri===0&&c.pre)pool=G.shuffle(c.preTeams.slice());else pool=G.shuffle(c.alive.slice());
  const ties=[];
@@ -103,6 +107,13 @@ function advance(c){
  const s=S(),r=c.rounds[c.ri];if(!r.ties||r.ties.some(t=>t.hg===null))return;
  if(r.type==='group'){c.qual=r.groups.map((g,gi)=>G.groupTable(c,r,gi).slice(0,2).map(x=>x.id));c.alive=c.qual.flat();
   const u=s.user;if(c.entrants.includes(u)&&!G._quietCups)G.inbox({type:'news',title:G.cupName(c),body:c.alive.includes(u)?(is()?'Þið eruð komin áfram úr riðlinum!':'You are through from the group!'):(is()?'Þið eruð úr leik eftir riðlakeppnina.':'You are out after the group stage.')})}
+ if(r.type==='qual'){ // tapliðin fara í Evrópudeildina; fyllt upp í 32 lið með sterkustu liðunum þaðan
+  const losers=r.ties.filter(t=>t.leg===2).map(t=>t.w===t.h?t.a:t.h),uel=(s.cups||[]).find(x=>x.kind==='euro'&&x.eid==='uel'&&x.season===c.season&&!x.done);
+  if(uel){for(const id of losers){if(!uel.alive.includes(id)){uel.alive.push(id);uel.entrants.push(id)}}
+   while(c.alive.length<32){const pick=uel.alive.filter(id=>!losers.includes(id)&&id!==s.user).sort((a,b)=>s.clubs[b].str-s.clubs[a].str)[0];if(pick==null)break;uel.alive=uel.alive.filter(x=>x!==pick);uel.entrants=uel.entrants.filter(x=>x!==pick);c.alive.push(pick);c.entrants.push(pick)}
+   while(uel.alive.length>32){const drop=uel.alive.filter(id=>id!==s.user).sort((a,b)=>s.clubs[a].str-s.clubs[b].str)[0];uel.alive=uel.alive.filter(x=>x!==drop);uel.entrants=uel.entrants.filter(x=>x!==drop)}}
+  if(losers.includes(s.user)&&uel&&!G._quietCups)G.inbox({type:'news',important:true,title:is()?'Áfram í Evrópudeildinni':'Into the Europa League',body:is()?'Þið komust ekki í gegnum undankeppni Meistaradeildarinnar en spilið í riðlakeppni Evrópudeildarinnar.':'You did not get through Champions League qualifying, but you will play in the Europa League group stage.'});
+ }
  if(c.ri===c.rounds.length-1){c.done=true;c.winner=c.alive[0];const wc=s.clubs[c.winner];
   s.news.unshift({day:s.day,text:c.kind==='playoff'?(is()?`${wc.name} vann ${G.cupName(c).toLowerCase()}`:`${wc.name} win the ${G.cupName(c)}`):(is()?`${wc.name} vann ${G.cupName(c)}`:`${wc.name} win the ${G.cupName(c)}`)});
   if(c.kind==='playoff'&&c.rounds[c.ri].ties.some(t=>t.h===s.user||t.a===s.user)&&!G._quietCups)G.inbox({type:'news',important:true,title:c.winner===s.user?(is()?'Umspilið unnið!':'Play-off won!'):(is()?'Tap í umspilinu':'Play-off defeat'),body:c.winner===s.user?(is()?'Leikmennirnir fagna inni í klefa, einhver hefur fundið kampavín og stjórnarformaðurinn grætur.':'The players are celebrating in the dressing room, somebody has found champagne and the chairman is in tears.'):(is()?`${wc.name} hafði betur. Undirbúningstímabilið verður langt og þungt.`:`${wc.name} came out on top. It will be a long pre-season.`)});
@@ -131,7 +142,7 @@ G.makePlayoff=(country,kind,teams,day0,lgs)=>{
 // dagleg keyrsla: tölvuleikir í bikurum dagsins
 G.cupsDay=day=>{
  const s=S();if(!s.cups||s.net)return;
- for(const c of s.cups){if(c.done)continue;const r=c.rounds[c.ri];if(!r||!r.ties)continue;
+ for(const c of s.cups){if(c.done)continue;const r=c.rounds[c.ri];if(r&&!r.ties&&r.type==='group'&&day>=r.dates[0]-21)draw(c);if(!r||!r.ties)continue;
   for(const t of r.ties){if(t.d!==day||t.hg!==null)continue;if(t.h===s.user||t.a===s.user)continue;
    const [hg,ag]=G.quickResult(t.h,t.a);G.cupResult(t,hg,ag);G.creditGoals(t.h,hg,ag);G.creditGoals(t.a,ag,hg)}
   advance(c)}
@@ -166,9 +177,15 @@ function euroEntrants(){
  return out;
 }
 function euroComps(y,groups){
- const ent=euroEntrants();const comps=[];
- for(const e of EURO){let clubs=ent[e.id];const size=groups?32:16;if(size<clubs.length){const s=S();clubs=clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str).slice(0,size)}
-  comps.push(makeEuro({eid:e.id,clubs,y,groups,wd:e.wd}))}
+ const ent=euroEntrants();const comps=[],s=S();
+ // Meistaradeildin: lið úr minni deildum (Norðurlöndin) fara í undankeppni; ef fjöldinn stendur á stöku kemur sterkasta Norðurlandaliðið úr Evrópudeildinni inn
+ let qual=null;
+ if(groups){qual=ent.ucl.filter(id=>!REAL_FULL.includes(s.clubs[id].country));
+  if(qual.length%2){const extra=ent.uel.filter(id=>!REAL_FULL.includes(s.clubs[id].country)).sort((a,b)=>s.clubs[b].str-s.clubs[a].str)[0];if(extra!=null){ent.uel=ent.uel.filter(x=>x!==extra);ent.ucl.push(extra);qual.push(extra)}else qual.pop()}}
+ if(groups){const used=new Set(Object.values(ent).flat());for(const e of EURO){if(e.id==='ucl')continue;while(ent[e.id].length<32){
+   const c2=s.leagues.filter(l=>l.tier===0).flatMap(l=>l.clubs).filter(id=>!used.has(id)).sort((a,b)=>s.clubs[b].str-s.clubs[a].str)[0];if(c2==null)break;used.add(c2);ent[e.id].push(c2)}}}
+ for(const e of EURO){let clubs=ent[e.id];const size=groups?32:16;if(size<clubs.length&&!(groups&&e.id==='ucl')){clubs=clubs.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str).slice(0,size)}
+  comps.push(makeEuro({eid:e.id,clubs,y,groups,wd:e.wd,qual:e.id==='ucl'?qual:null}))}
  return comps;
 }
 function catchUp(c){ // umferðir sem eru þegar liðnar (við upphaf leiks)

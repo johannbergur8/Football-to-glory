@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.56 – Undankeppni Meistaradeildarinnar
+
+Lið úr minni deildunum (Ísland, Danmörk, Noregur, Svíþjóð) fóru beint í riðlakeppni Meistaradeildarinnar. Nú þurfa þau að komast í gegnum **undankeppni** í ágúst: tveggja leikja einvígi gegn öðrum meisturum af Norðurlöndunum. Sigurvegararnir fara í riðlakeppnina en tapliðin í riðlakeppni Evrópudeildarinnar. Dregið er í riðla í lok ágúst, eftir undankeppnina.
+
 ## 2.55 – Raunhæfari félagaskipti
 
 Áður var hægt að fá góða leikmenn úr stóru deildunum (t.d. Tagliafico frá Lyon) til KR á nánast engum launum. Nú:
