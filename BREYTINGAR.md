@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.53 – Markaborðinn efst
+
+Borðinn „MARK!“ var yfir miðjum vellinum og skyggði á fagnið. Nú er hann þynnri og efst á skjánum, svo fagnið sést allt.
+
 ## 2.52 – Sömu getur í hvert skipti
 
 Áður fengu leikmennirnir aðeins mismunandi getu (og liðin þar með mismunandi styrk) í hvert skipti sem nýr leikur var byrjaður, því smá slembni var notuð þegar getan var áætluð. Nú fær hver raunverulegur leikmaður alltaf sömu getu, eiginleika og möguleika, og raunveruleg félög sama styrk. Tilbúnu liðin í neðri deildum erlendis eru áfram ný í hverjum leik.
