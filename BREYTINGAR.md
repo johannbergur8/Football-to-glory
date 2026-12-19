@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.65 – Aðstoðarþjálfarinn greinir leikinn og hálfleiksræða
+
+Úr rannsókninni á öðrum leikjum: leikmenn vilja skilja af hverju þeir vinna eða tapa og hafa áhrif á leikinn.
+- **Leikgreining eftir leik:** aðstoðarþjálfarinn segir hvort úrslitin voru sanngjörn miðað við xG, hvar leikurinn tapaðist (of mikið pláss, föst leikatriði, léleg nýting, leikmaður sem átti erfiðan dag) og gefur eina tillögu, t.d. að þétta miðjuna eða prófa Jafnvægi.
+- **Í hálfleik** fer aðstoðarþjálfarinn yfir fyrri hálfleikinn á sama hátt.
+- **Hálfleiksræða:** Hvetja, Krefjast meira eða Halda ró. Áhrifin fara eftir stöðunni: að krefjast meira þegar liðið er undir getur kveikt í mönnum en líka farið illa í hópinn, og að halda ró virkar best þegar liðið er yfir.
+
 ## 2.64 – Útlit, sérstaklega í síma
 
 Lagfæringar úr útlitsrýninni:

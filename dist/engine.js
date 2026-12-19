@@ -292,7 +292,7 @@ class Match{
   this.score[t]++;
   const pass=scorer&&scorer.lastPasser>=0&&this.t-scorer.lastPassT<12?this.p[scorer.lastPasser]:null;
   if(scorer)scorer.g++;if(pass&&pass.t===t&&pass!==scorer)pass.as++;
-  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen,tech:this.ball.tech||null});
+  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen,tech:this.ball.tech||null,sp:!this.ball.pen&&this._spTeam===t&&(this.spKind==='corner'||this.spKind==='free')&&this.t-(this._spT??-99)<25?this.spKind:null});
   this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
   for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
   this.afterPause=()=>this.kickoff(1-t)
@@ -326,7 +326,7 @@ class Match{
   const b=this.ball;b.state="dead";b.owner=-1;b.vx=b.vy=b.vz=0;b.z=0;b.x=x;b.y=y;
   // raunhæfur tími þar til boltinn fer aftur í leik (boltinn er úr leik um þriðjung leiktímans í alvöru)
   this.pauseFor=kind==='free'?(this.nx(o,x)>70?G.rf(20,32):G.rf(10,18)):kind==='corner'?G.rf(18,28):kind==='goalkick'?G.rf(12,20):kind==='throw'?G.rf(6,12):2;
-  this.spTaker=o;this.spKind=kind;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
+  this.spTaker=o;this.spKind=kind;this._spT=this.t;this._spTeam=o.t;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
   // aukaspyrna nálægt marki: varnarveggur 9,15 m frá boltanum, hinir raða sér í teiginn
   if(kind==='free'){const d=this.dirOf(o.t),gx=d>0?PW:0,dist=Math.hypot(gx-x,PH/2-y);
    if(dist<36){const ux=(gx-x)/dist,uy=(PH/2-y)/dist,cx=x+ux*9.15,cy=y+uy*9.15,n=dist<22?5:dist<29?4:3;

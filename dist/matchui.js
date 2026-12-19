@@ -136,6 +136,12 @@ const REF_LINES={
  yellow:[['The referee walks over and shows YOU a yellow card.','Dómarinn gengur að þér og gefur ÞÉR gult spjald.'],['Yellow card for the manager! The fourth official had enough.','Gult spjald á stjórann! Fjórði dómarinn fékk nóg.']],
  red:[['RED CARD! You are sent to the stands. Your assistant takes over.','RAUTT SPJALD! Þú ert sendur upp í stúku og aðstoðarþjálfarinn tekur við.']]
 };
+// hálfleiksræða: áhrifin fara eftir stöðunni og hvernig skilaboðin falla í hópinn
+const TALK_LBL={encourage:'Encourage',demand:'Demand more',calm:'Keep calm'};
+function teamTalk(k){const m=live.m,u=live.uT;if(live.talk)return;const d=m.score[u]-m.score[1-u],v=Math.sin(((live.f.d||7)+(live.f.h||0)*3)*91.7+d*13+k.length*7)*43758.5,r=v-Math.floor(v);
+ const T={encourage:d<0?[.015,.01]:d===0?[.01,.01]:[.005,.005],demand:d<0?(r<.6?[.025,.025]:[-.01,-.01]):d===0?(r<.5?[.012,.012]:[-.005,-.005]):[-.01,-.01],calm:d>0?[.015,.015]:d===0?[.005,.005]:[-.005,-.005]}[k][0];
+ m.boost[u]*=1+T;const good=T>0;
+ live.talk=good?(T>=.015?t('The players respond well. They look sharper.'):t('The message gets through.')):t('That did not land well. Some players look frustrated.')}
 function argueRef(){
  const m=live.m,u=live.uT,s=S(),now=live.fr.length?live.fr[Math.floor(live.pos)].t:0;
  if(live.mgrCards>=2)return;if(live.lastArgue!=null&&now-live.lastArgue<600){G.toast(t('Give it a few minutes before you go again.'));return}
@@ -162,10 +168,14 @@ function subsPanel(){
  if(!live.paused){el.hidden=true;return}
  const on=m.team(u),bench=m['bench'+u];
  el.hidden=false;
- const hb=live.halfBreak?`<div class="row sp" style="margin-bottom:8px"><b>${t('Half time')}: ${t('make changes, then start the second half.')}</b><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>`:'';
+ const hb=live.halfBreak?(()=>{const L=G.matchAnalysis(m.st,m.events,u,m.score,null,m.style[u],true);
+  return `<div class="row sp" style="margin-bottom:8px"><b>${t('Half time')}: ${t('make changes, then start the second half.')}</b><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>
+  <div class="banner" style="margin-bottom:8px"><b>${t('Assistant manager')}:</b><ul style="margin:6px 0 0 18px;padding:0">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
+  <div class="row" style="margin-bottom:10px;flex-wrap:wrap"><b class="small">${t('Team talk')}:</b>${live.talk?`<span class="small">${esc(live.talk)}</span>`:['encourage','demand','calm'].map(k=>`<button data-talk="${k}">${t(TALK_LBL[k])}</button>`).join('')}</div>`})():'';
  el.innerHTML=hb+`<h3>${t('Substitutions')} (${m.subs[u]}/5)</h3><div class="row"><select id="subOut">${on.filter(o=>!o.sentOff).map(o=>`<option value="${m.p.indexOf(o)}">${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select><span>→</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}">${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div><label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${t('Assistant handles substitutions')}</label>`;
  const sa=$('#subAssist');if(sa)sa.onchange=()=>{m.assist=sa.checked;if(sa.checked)m.userSubbed=false;try{localStorage.vs2assist=sa.checked?'1':'0'}catch(e){}};
  const hg=$('#lHalfGo');if(hg)hg.onclick=()=>resumeLive();
+ for(const b of el.querySelectorAll('[data-talk]'))b.onclick=()=>{teamTalk(b.dataset.talk);subsPanel()};
  const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){m.userSubbed=true;G.toast(t('Substitution made.'));subsPanel()}}
 }
 function onEvent(e){
@@ -429,6 +439,27 @@ function loop(now){
 G.matchSkip=()=>{if(!live)return false;if(live.replay){live.replay=null;live.snap=true;live.repOut=performance.now();return true}if(live.celeb&&live.celeb.hold){live.celeb.dur=0;return true}return false};
 function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
 
+// ---- Leikgreining aðstoðarþjálfarans: af hverju fór leikurinn svona, og ein tillaga ----
+G.matchAnalysis=(st,ev,u,score,ratings,style,half)=>{const o=1-u,gf=score[u],ga=score[o],L=[],x=st.map(z=>z.xg||0),f2=v=>v.toFixed(1).replace('.',G.lang==='is'?',':'.');
+ const conc=ev.filter(e=>e.type==='goal'&&e.t===o),spC=conc.filter(e=>e.sp).length,hdC=conc.filter(e=>e.tech==='header').length,tot=st[0].poss+st[1].poss||1,poss=Math.round(st[u].poss/tot*100);
+ const xg=t('xG {a}–{b}',{a:f2(x[u]),b:f2(x[o])});
+ if(half)L.push(gf>ga?t('We lead, and {xg}.',{xg}):gf<ga?t('We are behind, {xg}.',{xg}):t('All square at the break, {xg}.',{xg}));
+ else if(gf>ga)L.push(x[u]<x[o]-.4?t('We won, but we were lucky: they created more ({xg}).',{xg}):t('A deserved win ({xg}).',{xg}));
+ else if(gf<ga)L.push(x[u]>x[o]+.4?t('Unlucky: we created more ({xg}) but did not take our chances.',{xg}):t('They were the better side ({xg}).',{xg}));
+ else L.push(Math.abs(x[u]-x[o])<.4?t('A fair draw ({xg}).',{xg}):x[u]>x[o]?t('We should have won this ({xg}).',{xg}):t('A point we can be happy with ({xg}).',{xg}));
+ if(st[o].shots>=Math.max(6,st[u].shots*1.6))L.push(t('They got too much space: {a} shots against our {b}.',{a:st[o].shots,b:st[u].shots}));
+ if(spC)L.push(t('{n} of the goals we conceded came from set pieces.',{n:spC}));
+ if(st[u].shots>=10&&st[u].ot<=Math.round(st[u].shots*.28))L.push(t('Poor finishing: only {a} of {b} shots on target.',{a:st[u].ot,b:st[u].shots}));
+ if(ratings){const low=ratings[u].filter(r=>r.mins>=45).sort((a,b)=>a.r-b.r)[0];if(low&&low.r<6)L.push(t('{name} had a difficult day ({r}).',{name:low.name.split(' ').slice(-1)[0],r:f2(low.r)}))}
+ let tip;
+ if(style>0&&ga>=(half?2:3))tip=t('Try Balanced: going all out left us open at the back.');
+ else if(st[o].shots>=Math.max(6,st[u].shots*1.6))tip=t('Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.');
+ else if(poss<40&&st[u].shots<(half?4:8))tip=t('We could not keep the ball. More players in midfield would help.');
+ else if(spC>=2||hdC>=2)tip=t('We need stronger players in the air at the back.');
+ else if(gf<=ga&&x[u]>x[o])tip=t('Keep doing the same things: the goals will come.');
+ else if(gf>ga)tip=t('Keep the same setup.');
+ if(tip)L.push('→ '+tip);
+ return L};
 // ---- Eftir leik ----
 G.postmatch=()=>{
  const s=S(),r=s.lastMatch;if(!r)return '';
@@ -441,6 +472,7 @@ G.postmatch=()=>{
  const lg=G.leagueOf(s.clubs[s.user]),rank=G.standings(lg).findIndex(x=>x.id===s.user)+1;
  return `<div class="card"><div class="k">${t('Full time')}</div><div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><small class="mut">${goals.filter(e=>e.t===0).map(e=>e.min+'′ '+esc(name(e.by).split(' ').slice(-1)[0])).join(', ')}</small></div></div><div class="mvScore">${r.score.join(' – ')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><small class="mut">${goals.filter(e=>e.t===1).map(e=>e.min+'′ '+esc(name(e.by).split(' ').slice(-1)[0])).join(', ')}</small></div>${G.crest(A,46)}</div></div>
  <div class="row sp"><span>${t('Player of the match')}: <b>${esc(motm?motm.name:'')}</b> (${motm?motm.r.toFixed(1):''})</span><span class="mut small">${t('You are now {rank}. in {league}',{rank,league:lg.name})}</span></div>
+ ${(()=>{const u=r.home===s.user?0:1,L=G.matchAnalysis(r.stats,r.events,u,r.score,r.ratings,s.clubs[s.user].style||0,false);return `<div class="banner" style="margin:10px 0"><b>${t('Assistant manager')}:</b><ul style="margin:6px 0 0 18px;padding:0">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`})()}
  <div class="grid g3"><div><h3>${t('Statistics')}</h3><table>${rowsS.map(([n,a,b])=>`<tr><td class="n"><b>${a}</b></td><td style="text-align:center" class="small mut">${t(n)}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</table></div><div><h3>${esc(H.name)}</h3>${rat(r.ratings[0])}</div><div><h3>${esc(A.name)}</h3>${rat(r.ratings[1])}</div></div>
  <div class="row"><span style="flex:1"></span><button class="pri" data-act="nav:home">${t('Continue')}</button></div></div>`
 };

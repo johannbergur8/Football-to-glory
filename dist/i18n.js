@@ -513,3 +513,15 @@ Object.assign(G.dict,{"Summer":"Sumar","Winter":"Vetrar","Preseason":"Undirbúni
 "Your words came back to bite you":"Orðin bitu þig í rassinn","After the digs at the press conference, the loss hits harder. Morale and board trust drop.":"Eftir skotin á blaðamannafundinum er tapið sárara. Mórallinn og traust stjórnarinnar lækka.",
 "New season, new job":"Nýtt tímabil, nýtt starf","You take over just before the season starts: in August in most countries, in spring in the Nordic countries and Iceland. The transfer window is open.":"Þú tekur við rétt áður en tímabilið hefst: í ágúst í flestum löndum, á vorin á Norðurlöndunum og Íslandi. Félagaskiptaglugginn er opinn.",
 "Low":"Lítill","None":"Enginn","Morale":"Mórall"});
+// leikgreining og hálfleiksræða (2.65)
+Object.assign(G.dict,{"Assistant manager":"Aðstoðarþjálfarinn","Team talk":"Hálfleiksræða","Encourage":"Hvetja","Demand more":"Krefjast meira","Keep calm":"Halda ró",
+"The players respond well. They look sharper.":"Leikmennirnir taka vel í þetta og virðast skarpari.","The message gets through.":"Skilaboðin komast til skila.","That did not land well. Some players look frustrated.":"Þetta féll ekki vel í hópinn. Sumir virðast pirraðir.",
+"xG {a}–{b}":"xG {a}–{b}","We lead, and {xg}.":"Við erum yfir, {xg}.","We are behind, {xg}.":"Við erum undir, {xg}.","All square at the break, {xg}.":"Jafnt í hálfleik, {xg}.",
+"We won, but we were lucky: they created more ({xg}).":"Sigur, en heppnin var með okkur: þeir sköpuðu meira ({xg}).","A deserved win ({xg}).":"Sanngjarn sigur ({xg}).",
+"Unlucky: we created more ({xg}) but did not take our chances.":"Óheppni: við sköpuðum meira ({xg}) en nýttum ekki færin.","They were the better side ({xg}).":"Þeir voru betri í dag ({xg}).",
+"A fair draw ({xg}).":"Sanngjarnt jafntefli ({xg}).","We should have won this ({xg}).":"Við hefðum átt að vinna þennan ({xg}).","A point we can be happy with ({xg}).":"Stig sem við getum verið sáttir við ({xg}).",
+"They got too much space: {a} shots against our {b}.":"Þeir fengu of mikið pláss: {a} skot gegn {b} hjá okkur.","{n} of the goals we conceded came from set pieces.":"Mörk sem við fengum á okkur eftir föst leikatriði: {n}.",
+"Poor finishing: only {a} of {b} shots on target.":"Léleg nýting: aðeins {a} af {b} skotum á markið.","{name} had a difficult day ({r}).":"{name} átti erfiðan dag ({r}).",
+"Try Balanced: going all out left us open at the back.":"Prófaðu Jafnvægi: Sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengilið eða 4-4-2 / 5-3-2.",
+"We could not keep the ball. More players in midfield would help.":"Við héldum boltanum illa. Fleiri miðjumenn myndu hjálpa.","We need stronger players in the air at the back.":"Okkur vantar sterkari skallamenn í vörnina.",
+"Keep doing the same things: the goals will come.":"Haltu áfram á sömu braut: mörkin koma.","Keep the same setup.":"Haltu sama skipulagi."});
