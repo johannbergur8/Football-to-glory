@@ -14,7 +14,7 @@ const clubName=id=>id>=0?esc(S().clubs[id].name):t('Free agent');
 const rtp=(p,hi,lo)=>{const r=G.rtRange&&G.rtRange(p);if(!r)return rt(G.caOf(p),hi,lo);const c=(r[0]+r[1])/2;return `<span class="rt ${c>=hi?'hi':c<lo?'lo':''}" title="${t('Estimate. Send a scout to know more.')}">${r[0]}–${r[1]}</span>`};
 const potText=p=>{if(G.knows&&G.knows(p)<60)return '?';const c=G.caOf(p),gap=p.pot-c;if(p.age>=25)return '—';return gap<3?'—':gap<8?'+':gap<16?'++':'+++'};
 const statusTag=p=>p.intl>S().day?`<span class="pos MF">${t('INTL')}</span>`:p.inj?`<span class="pos FW" title="${esc(G.injName(p))}">${t('INJ')} ${Math.ceil(p.inj)}${t('d')}</span>`:p.ban?`<span class="pos FW">${t('BAN')} ${p.ban}</span>`:p.listed?`<span class="pos GK">${t('LIST')}</span>`:'';
-const contractLeft=p=>{const d=p.ce-S().day;return d<0?t('At season end'):d<365?Math.round(d/30)+' '+t('mo'):(d/365).toFixed(1)+' '+t('yrs')};
+const contractLeft=p=>{const d=p.ce-S().day;return d<0?t('At season end'):d<365?Math.round(d/30)+' '+t('mo'):(G.lang==='is'?(d/365).toFixed(1).replace('.',','):(d/365).toFixed(1))+' '+t('yrs')};
 function toast(msg){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.append(box)}const el=document.createElement('div');el.className='toast';el.textContent=msg;box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3600)}
 G.toast=toast;
 
@@ -216,9 +216,9 @@ G.openPlayer=id=>{
   const bid=s.bids.find(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','accepted'].includes(b.status));
   if(p.c<0)actions=`<button class="pri" data-act="talks:${p.id}">${t('Offer contract')}</button>`;
   else if(bid)actions=`<div class="banner ok">${t('Offer status')}: ${t(bid.status)}${bid.status==='accepted'?` · <button class="pri" data-act="talks:${p.id}">${t('Agree personal terms')}</button>`:''}</div>`;
-  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',G.value(p),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button>${G.knows&&G.knows(p)<100?`<button data-act="scout:${p.id}">${t('Send scout')}</button>`:''}<button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
+  else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',Math.max(0,Math.min(G.value(p),Math.floor(me().tbud/1e4)*1e4)),t('Your offer'))}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button>${G.knows&&G.knows(p)<100?`<button data-act="scout:${p.id}">${t('Send scout')}</button>`:''}<button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
  }
- modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years')} · ${esc(p.natName||t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
+ modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years old')} · ${esc(p.natName?t(p.natName):t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
  <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${(()=>{const r=G.rtRange&&G.rtRange(p);return r?r[0]+'–'+r[1]:G.caOf(p)})()}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
  <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${attrs}</div><div class="small" style="display:flex;flex-direction:column;gap:6px">
  <div class="row sp"><span class="mut">${t('Potential')}</span><b>${potText(p)}</b></div><div class="row sp"><span class="mut">${t('Contract until')}</span><b>${p.c>=0?G.fmtDate(p.ce,{month:'short',year:'numeric'}):'—'}</b></div>
@@ -409,23 +409,29 @@ function budgetCard(c,wb){
  const pool=c.tbud+c.wbud*52,minW=Math.ceil(wb/50)*50,maxW=Math.max(minW,Math.floor(pool/52/50)*50),cur=G.clamp(c.wbud,minW,maxW);
  const lg=G.leagueOf(c),asked=c.budAsk===(lg?lg.id+':'+lg.season:'');
  return `<div class="card"><h2>${t('Budget split')}</h2><div class="small mut">${t('Move money between the transfer budget and the wage budget. The wage budget can never go below the wages you already pay.')}</div>
- <input type="range" id="budSplit" min="${minW}" max="${maxW}" step="50" value="${cur}" style="width:100%;margin:12px 0" ${maxW<=minW?'disabled':''} oninput="(function(v){document.getElementById('budW').textContent=G.money(v)+'/'+G.t('wk');document.getElementById('budT').textContent=G.money(Math.max(0,${pool}-v*52))})(+this.value)">
+ <input type="range" id="budSplit" class="slider" min="${minW}" max="${maxW}" step="50" value="${cur}" style="width:100%;margin:12px 0" ${maxW<=minW?'disabled':''} oninput="(function(v){document.getElementById('budW').textContent=G.money(v)+'/'+G.t('wk');document.getElementById('budT').textContent=G.money(Math.max(0,${pool}-v*52))})(+this.value)">
  <div class="row sp"><div><span class="k">${t('Transfer budget')}</span><h3 id="budT">${G.money(Math.max(0,pool-cur*52))}</h3></div><div style="text-align:right"><span class="k">${t('Wage budget')}</span><h3 id="budW">${G.money(cur)}/${t('wk')}</h3></div></div>
  <div class="row" style="margin-top:8px"><button class="pri" data-act="budapply">${t('Apply')}</button><button data-act="budask" ${asked?'disabled':''}>${asked?t('Already asked this season'):t('Ask the board for more money')}</button></div></div>`
 }
-// mánaðarlegt endurmat stjórnarinnar heldur skiptingu notandans og aukafénu frá stjórninni
-G.applyUserBudget=c=>{if(c.budExtra)c.tbud+=Math.min(c.budExtra,Math.max(0,c.bal*.9-c.tbud));
- if(c.userW){const wages=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(c.userW,Math.ceil(wages/50)*50,Math.floor(pool/52));c.wbud=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3)}};
-G.askBudget=()=>{const s=S(),c=me(),lg=G.leagueOf(c),key=lg?lg.id+':'+lg.season:'';if(c.budAsk===key)return {ok:false,msg:t('Already asked this season')};c.budAsk=key;
- const wages=G.clubWages(c.id),spare=c.bal*.75-c.tbud-Math.max(0,c.wbud-wages)*26;
- if(spare<Math.max(c.tbud*.08,G.tierEconomy(c.country,c.tier).tv*.02)){c.conf=Math.max(0,c.conf-1);return {ok:false,msg:t('The board refuses: the club cannot afford more right now.')}}
- // stjórnin metur hvernig gengur: traust, staða miðað við væntingar og síðustu leikir. Þarf að vera á góðri leið.
+// mánaðarlegt endurmat stjórnarinnar heldur skiptingu notandans (sem tilfærslu frá grunni stjórnarinnar, ekki uppsafnaða)
+// og aukafénu frá stjórninni, en kaupféð fer aldrei yfir 90% af því sem félagið á
+G.applyUserBudget=c=>{const wages=G.clubWages(c.id);
+ if(c.budExtra)c.tbud+=c.budExtra;
+ if(c.userShift){const w=G.clamp(c.wbud+c.userShift,Math.ceil(wages/50)*50,Math.floor((c.wbud+c.tbud/52)/50)*50);c.tbud-=(w-c.wbud)*52;c.wbud=w}
+ c.tbud=Math.max(0,Math.round(Math.min(c.tbud,Math.max(0,c.bal*.9))/1e3)*1e3)};
+G.askBudget=()=>{const s=S(),c=me(),lg=G.leagueOf(c),key=lg?lg.id+':'+lg.season:'';if(c.budAsk===key)return {ok:false,msg:t('Already asked this season')};
+ const wages=G.clubWages(c.id),spare=c.bal-c.tbud-wages*13,need=Math.max(c.tbud*.06,G.tierEconomy(c.country,c.tier).tv*.015);
+ // fjárskortur eyðir ekki beiðni tímabilsins
+ if(spare<need)return {ok:false,msg:t('The board refuses: the club cannot afford more right now.')+' '+t('(Money left after budgets and three months of wages: {m})',{m:G.money(Math.max(0,spare))})};
  const rows=G.standings(lg),rank=rows.findIndex(r=>r.id===c.id)+1,row=lg.table[c.id]||{p:0},n=lg.clubs.length,inCharge=s.day-s.manager.joined;
- if(row.p<5||inCharge<45){c.budAsk=null;return {ok:false,msg:t('The board wants to see some results first. Ask again in a few weeks.')}}
+ if(row.p<5||inCharge<45)return {ok:false,msg:t('The board wants to see some results first. Ask again in a few weeks.')};
+ c.budAsk=key;
+ // stjórnin metur hvernig gengur: traust, staða miðað við væntingar og síðustu leikir
  const last=lg.fixtures.filter(f=>f.hg!==null&&(f.h===c.id||f.a===c.id)).slice(-5),form=G.sum(last.map(f=>{const gf=f.h===c.id?f.hg:f.ag,ga=f.h===c.id?f.ag:f.hg;return gf>ga?1:gf<ga?-1:0}))/Math.max(1,last.length);
- const score=(c.conf-50)/30+(c.expect-rank)/Math.max(3,n*.2)+form*.5,chance=G.clamp(.12+score*.35,0,.85);
+ const score=(c.conf-50)/30+(c.expect-rank)/Math.max(3,n*.2)+form*.5,chance=G.clamp(.15+score*.35,0,.85);
+ const why=t('(Board trust {c}/100, {r}. place, expected {e}.)',{c:Math.round(c.conf),r:rank,e:c.expect});
  if(c.conf<35||G.rand()>chance){c.conf=Math.max(0,c.conf-2);
-  return {ok:false,msg:c.conf<35||score<0?t('The board refuses: results are not good enough to justify more spending.'):t('The board says no this time. Keep winning and they may change their mind next season.')}}
+  return {ok:false,msg:(c.conf<35||score<0?t('The board refuses: results are not good enough to justify more spending.'):t('The board says no this time. Keep winning and they may change their mind next season.'))+' '+why}}
  const grant=Math.round(spare*(.3+.4*Math.min(1,chance/.85))/1e4)*1e4;c.tbud+=grant;c.budExtra=(c.budExtra||0)+grant;return {ok:true,msg:t('The board is pleased with how things are going and gives you an extra {m} for transfers.',{m:G.money(grant)})}};
 function staffCard(){
  if(!G.staff)return '';const st=G.staff();
@@ -455,7 +461,7 @@ function avatarEditor(m){
  <div class="small mut">${t('Or pick a ready-made look')}:</div><div class="avpre">${G.AVATAR_PRESETS.map((p,i)=>`<button class="avp" data-act="avpre:${i}">${G.avatarCard(p,56)}</button>`).join('')}</div></div>`
 }
 const AVL={skin:'Skin',hair:'Hair',hairCol:'Hair colour',beard:'Beard',glasses:'Glasses',outfit:'Outfit',outfitCol:'Outfit colour'};
-const AVN={short:'Short',buzz:'Buzz cut',side:'Side parting',curly:'Curly',long:'Long',bun:'Bun',ponytail:'Ponytail',mohawk:'Mohawk',bald:'Bald',none:'None',stubble:'Stubble',full:'Full beard',goatee:'Goatee',moustache:'Moustache',round:'Round',square:'Square',sun:'Sunglasses',suit:'Suit',tracksuit:'Tracksuit',coat:'Coat',hoodie:'Hoodie',polo:'Polo'};
+const AVN={short:'Short',buzz:'Buzz cut',side:'Side parting',curly:'Curly',long:'Long',bun:'Bun',ponytail:'Ponytail',mohawk:'Mohawk',bald:'Bald',none:'None',stubble:'Stubble',full:'Full beard',goatee:'Goatee',moustache:'Moustache',round:'Round glasses',square:'Square',sun:'Sunglasses',suit:'Suit',tracksuit:'Tracksuit',coat:'Coat',hoodie:'Hoodie',polo:'Polo'};
 function achCard(){
  if(!G.ACH)return '';const s=S(),got=s.ach||{},n=Object.keys(got).length;
  const aw=(s.awards||[]).slice(0,6);
@@ -509,8 +515,8 @@ function renderNew(){
  const PS=UI.preview.S,lg=PS.leagues.find(l=>l.country===st.country&&l.tier===st.tier);
  const prev=G.S;G.S=PS;
  const clubs=lg.clubs.map(id=>PS.clubs[id]).sort((a,b)=>G.clubStrength(b.id)-G.clubStrength(a.id));const started=lg.clubs.some(id=>(lg.table[id]||{}).p>0);
- const html=`<div class="card" style="max-width:980px;margin:0 auto;width:100%"><div class="k">${t('New manager career')} · 1 ${t('January')} 2026</div><h1>${t('Choose your first job')}</h1>
- <div class="small mut">${t('You take over in the middle of the season. The January transfer window is open in most countries; in the Nordic countries and Iceland the new season starts in spring.')}</div>
+ const html=`<div class="card" style="max-width:980px;margin:0 auto;width:100%"><div class="k">${t('New manager career')} · ${t('New season, new job')}</div><h1>${t('Choose your first job')}</h1>
+ <div class="small mut">${t('You take over just before the season starts: in August in most countries, in spring in the Nordic countries and Iceland. The transfer window is open.')}</div>
  <div class="grid g3"><label class="small">${t('Your name')}<input id="nName" value="${esc(st.name)}" placeholder="${t('Manager')}"></label>
  <label class="small">${t('Country')}<select id="nCountry">${G.COUNTRIES.map(x=>`<option value="${x.id}" ${x.id===st.country?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label>
  <label class="small">${t('League')}<select id="nTier">${c.tiers.map((x,i)=>`<option value="${i}" ${i===st.tier?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label></div>
@@ -574,9 +580,9 @@ document.addEventListener('click',e=>{
  if(a==='job'){const r=G.acceptJob(x);toast(r.msg);UI.view='home';UI.msg=null;G.save();G.render();return}
  if(a==='jobno'){s.manager.offers=(s.manager.offers||[]).filter(o=>o.id!==x);toast(t('You declined the offer.'));G.render();return}
  if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
- if(a==='budapply'){const c=me(),el=$('#budSplit');if(!el)return;const wb=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(+el.value,Math.ceil(wb/50)*50,Math.floor(pool/52));c.wbud=w;c.userW=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3);G.save();G.toast(t('Budgets updated.'));G.render();return}
+ if(a==='budapply'){const c=me(),el=$('#budSplit');if(!el)return;const wb=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(+el.value,Math.ceil(wb/50)*50,Math.floor(pool/52));c.userShift=(c.userShift||0)+(w-c.wbud);c.wbud=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3);G.save();G.toast(t('Budgets updated.'));G.render();return}
  if(a==='budask'){const r=G.askBudget();G.save();G.toast(r.msg);if(r.ok)G.inbox({type:'board',title:t('Extra transfer money'),body:r.msg});G.render();return}
- if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;G.save();G.render();return}
+ if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;UI.sel=null;G.save();G.render();return}
  if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}
  if(a==='autoxi'){const c=me();c.autoXI=!c.autoXI;if(c.autoXI)G.autoLineup(c);G.save();G.render();toast(c.autoXI?t('The assistant will pick the team before every match.'):t('You pick the team yourself.'));return}

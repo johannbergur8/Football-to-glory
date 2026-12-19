@@ -18,10 +18,11 @@ G.userWindow=()=>S().user<0?null:G.windowAt(S().clubs[S().user].country,S().day)
 // ---- Hvað vill félag fá fyrir leikmann ----
 G.squadRank=p=>{const sq=G.squad(p.c).map(x=>[x.id,G.caOf(x)]).sort((a,b)=>b[1]-a[1]);return sq.findIndex(x=>x[0]===p.id)+1};
 G.asking=(p,buyer)=>{
- const v=G.value(p),rank=G.squadRank(p),seller=S().clubs[p.c];
- let f=rank<=3?1.75:rank<=11?1.35:rank<=16?1.08:.85;
- if(p.age>=31)f*=.85;if(p.listed)f*=.82;
- const yrs=(p.ce-S().day)/365;if(yrs<.6)f*=.75;
+ // miðað við virði án samningsafsláttar (annars mátti kaupa ódýrt og selja strax dýrt eftir nýjan samning)
+ const v=G.value(p,null,true),rank=G.squadRank(p),seller=S().clubs[p.c];
+ let f=rank<=3?1.75:rank<=11?1.35:rank<=16?1.1:.95;
+ if(p.age>=31)f*=.88;if(p.listed)f*=.85;
+ const yrs=(p.ce-S().day)/365;f*=yrs<.5?.62:yrs<1?.8:yrs<2?.92:1;
  if(buyer&&seller&&buyer.country===seller.country&&buyer.tier===seller.tier)f*=1.12;
  return Math.round(v*f/1e4)*1e4||1e4
 };
@@ -57,18 +58,22 @@ G.makeBid=(playerId,fee)=>{
  if(p.c<0)return G.startTalks(p,0);
  if(!G.userWindow())return {ok:false,msg:'The transfer window is closed.'};
  if(fee>me.tbud)return {ok:false,msg:'That is more than your transfer budget.'};
+ if(G.interest(p,me)<.12)return {ok:false,msg:G.t('{player} is not interested in joining {club}.',{player:p.n,club:me.name})};
  if(s.bids.some(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','talks'].includes(b.status)))return {ok:false,msg:'You already have an active offer for this player.'};
  const b={id:G.uid(),pid:p.id,buyer:s.user,seller:p.c,fee,status:'pending',day:s.day,due:s.day+G.ri(1,3),dir:'out'};
  s.bids.push(b);return {ok:true,msg:'Offer sent. You will get an answer within a few days.',bid:b}
 };
+function acceptBid(b,p,seller){const st=G.startTalks(p,b.fee);
+ if(!st.ok){b.status='collapsed';G.inbox({type:'bid',bid:b.id,title:G.t('{player} does not want to join',{player:p.n}),body:G.t('{club} accepted your offer, but {player} is not interested in joining. The deal is off.',{club:seller.name,player:p.n})});return false}
+ b.status='accepted';b.contract=st.talks;return true}
 function respondToUserBid(b){
  const s=S(),p=s.players.find(x=>x.id===b.pid),me=s.clubs[s.user],seller=s.clubs[b.seller];
  if(!p||p.c!==b.seller){b.status='withdrawn';return}
  const ask=G.asking(p,me);
  if(G.notForSale(p,me)&&b.fee<ask*1.6){b.status='rejected';G.inbox({type:'bid',bid:b.id,title:G.t('{club} reject your offer for {player}',{club:seller.name,player:p.n}),body:G.t('{player} is not for sale. He is one of their most important players.',{player:p.n})});return}
- if(b.fee>=ask){b.status='accepted';b.contract=G.startTalks(p,b.fee).talks;G.inbox({type:'bid',bid:b.id,title:G.t('{club} accept your offer for {player}',{club:seller.name,player:p.n}),body:G.t('Agree personal terms with {player} to complete the transfer.',{player:p.n}),action:'talks'});return}
+ if(b.fee>=ask){if(!acceptBid(b,p,seller))return;G.inbox({type:'bid',bid:b.id,title:G.t('{club} accept your offer for {player}',{club:seller.name,player:p.n}),body:G.t('Agree personal terms with {player} to complete the transfer.',{player:p.n}),action:'talks'});return}
  if(b.fee>=ask*.72){b.status='countered';b.counter=ask;G.inbox({type:'bid',bid:b.id,title:G.t('{club} want more for {player}',{club:seller.name,player:p.n}),body:G.t('They would accept {fee}.',{fee:G.money(ask)}),action:'counter'});return}
- b.status='rejected';G.inbox({type:'bid',bid:b.id,title:G.t('{club} reject your offer for {player}',{club:seller.name,player:p.n}),body:G.t('The offer was far below their valuation.')})
+ b.status='rejected';G.inbox({type:'bid',bid:b.id,title:G.t('{club} reject your offer for {player}',{club:seller.name,player:p.n}),body:G.t('The offer was far below their valuation.')+' '+G.t('They value him at around {lo}–{hi}.',{lo:G.money(Math.round(ask*.9/1e4)*1e4),hi:G.money(Math.round(ask*1.1/1e4)*1e4)})})
 }
 G.rebid=(bidId,fee)=>{
  const s=S(),b=s.bids.find(x=>x.id===bidId);if(!b||b.status!=='countered')return {ok:false,msg:'This offer is closed.'};
@@ -78,7 +83,7 @@ G.rebid=(bidId,fee)=>{
  if(fee>me.tbud)return {ok:false,msg:'That is more than your transfer budget.'};
  b.min=b.min??Math.round(b.counter*G.rf(.86,.96));b.rounds=(b.rounds||0)+1;b.log=b.log||[];
  const you=G.t('You offered {fee}.',{fee:G.money(fee)});
- if(fee>=b.min){b.fee=fee;b.status='accepted';b.contract=G.startTalks(p,fee).talks;const him=G.t('{club}: "Deal. You can now talk to the player."',{club:seller.name});b.log.push({you,him});
+ if(fee>=b.min){b.fee=fee;if(!acceptBid(b,p,seller))return {ok:true,done:true,msg:G.t('{club} accepted your offer, but {player} is not interested in joining. The deal is off.',{club:seller.name,player:p.n})};const him=G.t('{club}: "Deal. You can now talk to the player."',{club:seller.name});b.log.push({you,him});
   G.inbox({type:'bid',bid:b.id,title:G.t('{club} accept your offer for {player}',{club:seller.name,player:p.n}),body:G.t('Agree personal terms with {player} to complete the transfer.',{player:p.n}),action:'talks'});return {ok:true,done:true,accepted:true,msg:him}}
  if(b.rounds>=4||fee<b.counter*.6){b.status='rejected';const him=G.t('{club} have ended the talks.',{club:seller.name});b.log.push({you,him});return {ok:true,done:true,msg:him}}
  const gap=b.counter-fee,give=fee>=b.min*.9?G.rf(.35,.55):G.rf(.1,.25);
@@ -106,6 +111,7 @@ G.offerContract=(talksId,wage,years,role)=>{
  const R=Object.fromEntries(G.ROLES),roleF=R[role]/R[tk.role];
  const scale=Math.min(1.25,Math.max(.8,1/roleF))*(p.age>=30?(years>=2?.95:1.05):(years>=4?1.03:1));
  const ask=Math.round(tk.demand*scale/50)*50,floor=Math.round(tk.min*scale/50)*50;
+ if(!tk.renew&&p.c>=0&&p.c!==s.user&&!G.userWindow()){tk.status='failed';const b0=s.bids.find(x=>x.pid===p.id&&x.buyer===s.user&&x.status==='accepted');if(b0)b0.status='collapsed';return {ok:false,done:true,msg:G.t('The transfer window is closed. The deal is off.')}}
  const projected=G.clubWages(s.user)+wage-(tk.renew?p.wage:0);
  if(projected>me.wbud*1.0001&&!tk.renew)return {ok:false,msg:G.t('This would take you over your wage budget ({wb}/week).',{wb:G.money(me.wbud)})};
  tk.rounds++;
@@ -137,7 +143,7 @@ G.completeTransfer=(p,toId,fee,wage,years)=>{
  if(G.mediaUnveil&&toId===s.user){G.mediaUnveil(p,to,fee)}
  else if(G.mediaEvent&&p.c===s.user&&fee>0){const buy=false;G.mediaEvent(buy?(G.lang==='is'?`${to.name} kaupa ${p.n}`:`${to.name} sign ${p.n}`):(G.lang==='is'?`${p.n} seldur til ${to.name}`:`${p.n} sold to ${to.name}`),G.lang==='is'?(buy?(fee>0?`Kaupverðið er sagt vera ${G.money(fee)}. „Spennandi leikmaður, en verðið er hátt,“ segir sérfræðingurinn.`:'„Frítt? Þetta gæti orðið kaup ársins.“'):`„${G.money(fee)} fyrir ${p.n}? Það er gott verð fyrir félagið.“`):(buy?(fee>0?`The fee is said to be ${G.money(fee)}. "Exciting player, but that is a big fee."`:'"A free transfer? Could be the signing of the year."'):`"${G.money(fee)} for ${p.n}? That is good business."`),null,'signing')}
  if(from){from.bal+=fee;from.tbud+=Math.round(fee*.5);if(from.lineup){from.lineup.xi=from.lineup.xi.map(x=>x===p.id?null:x);from.lineup.bench=from.lineup.bench.filter(x=>x!==p.id)}}
- to.bal-=fee;to.tbud=Math.max(0,to.tbud-fee);
+ to.bal-=fee;to.tbud=Math.max(0,to.tbud-fee);p.boughtFee=fee;p.boughtDay=s.day;
  p.c=toId;p.listed=false;G.touch();G.setContract(p,years,wage);p.morale=Math.min(100,(p.morale||70)+10);p.st={apps:0,g:0,as:0,rt:0};
  const msg={day:s.day,pid:p.id,name:p.n,from:from?from.id:-1,to:toId,fee};s.history.unshift(msg);if(s.history.length>300)s.history.length=300;
  if(toId===s.user||(from&&from.id===s.user)){
@@ -158,8 +164,10 @@ function aiBidsForUser(){
   if(p.loan||s.bids.some(b=>b.pid===p.id&&b.dir==='in'&&['pending','countered'].includes(b.status)))continue;
   const buyers=s.clubs.filter(c=>c.id!==s.user&&c.tbud>=v*.7&&c.rep>=me.rep-12&&c.str<=G.caOf(p)+6);
   if(!buyers.length)continue;
-  const buyer=G.pick(buyers),fee=Math.round(Math.min(buyer.tbud,v*G.rf(.72,1.12))/1e4)*1e4;
-  const b={id:G.uid(),pid:p.id,buyer:buyer.id,seller:s.user,fee,max:Math.round(Math.min(buyer.tbud,v*G.rf(1.05,1.45))/1e4)*1e4,status:'pending',day:s.day,due:s.day+5,dir:'in'};
+  // nýkeyptur leikmaður: önnur félög vita hvað hann kostaði og bjóða ekki mikið meira fyrstu sex mánuðina
+  const cap=p.boughtDay!=null&&s.day-p.boughtDay<183?Math.max(1e4,(p.boughtFee||0)*1.1):Infinity;
+  const buyer=G.pick(buyers),fee=Math.round(Math.min(buyer.tbud,v*G.rf(.72,1.12),cap)/1e4)*1e4;
+  const b={id:G.uid(),pid:p.id,buyer:buyer.id,seller:s.user,fee,max:Math.round(Math.min(buyer.tbud,v*G.rf(1.05,1.45),cap*1.05)/1e4)*1e4,status:'pending',day:s.day,due:s.day+5,dir:'in'};
   s.bids.push(b);s.lastInBid=s.day;p.suitor=buyer.id;p.suitorDay=s.day;
   G.inbox({type:'offer',bid:b.id,title:G.t('{club} make an offer for {player}',{club:buyer.name,player:p.n}),body:G.t('They offer {fee}. His market value is {value}.',{fee:G.money(fee),value:G.money(v)}),action:'incoming'})
  }
@@ -298,6 +306,10 @@ G.marketDay=()=>{
   if(b.dir==='out'&&b.status==='pending'&&s.day>=b.due)respondToUserBid(b);
   if(b.dir==='in'&&b.status==='pending'&&s.day>=b.due){b.status='expired'}
  }
+ // glugginn lokaður: samþykkt tilboð og opin tilboð notandans falla niður
+ if(s.user>=0&&!G.userWindow())for(const b of s.bids)if(b.buyer===s.user&&['accepted','countered','pending'].includes(b.status)){const p=s.players.find(x=>x.id===b.pid);if(p&&p.c<0)continue;b.status='collapsed';
+  const tk=(s.talks||[]).find(t=>t.pid===b.pid&&t.status==='open'&&!t.renew);if(tk)tk.status='failed';
+  if(p)G.inbox({type:'bid',bid:b.id,title:G.t('Deal for {player} collapsed',{player:p.n}),body:G.t('The transfer window closed before the deal was completed.')})}
  aiBidsForUser();aiTransfers();aiFreeAgents();aiDebt();
  if(s.bids.length>200)s.bids=s.bids.filter(b=>['pending','countered','accepted'].includes(b.status)||s.day-b.day<60)
 };

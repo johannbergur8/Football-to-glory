@@ -294,7 +294,7 @@ G.dayTick=()=>{
   if(w&&!wy)G.inbox({type:'window',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
   if(!w&&wy)G.inbox({type:'window',title:G.t('The transfer window has closed'),body:''})}
  // samningar að renna út hjá notandanum
- if(s.user>=0&&d===1)for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
+ if(s.user>=0&&d===1)for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
  // tímabil búin
  for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>Math.max(...lg.fixtures.map(f=>f.d))){if(G.leagueSplit&&G.leagueSplit(lg))continue;seasonRollover(lg)}}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);
@@ -354,6 +354,8 @@ G.finishUserMatch=(f,m)=>{
  const s=S(),lg=G.leagueOf(me()),[hg,ag]=m.score;
  if(f.cup){G.cupResult(f,hg,ag);G.cupAfterUser()}else G.applyResult(lg,f,hg,ag);
  const uT=f.h===s.user?0:1,res=uT===0?hg-ag:ag-hg;
+ if(f.pcDig&&res<0){const c=me();for(const p of G.squad(s.user))p.morale=Math.max(0,(p.morale||70)-6);c.conf=Math.max(0,(c.conf||50)-2);
+  G.inbox({type:'news',title:G.t('Your words came back to bite you'),body:G.t('After the digs at the press conference, the loss hits harder. Morale and board trust drop.')})}
  // tölfræði leikmanna
  for(const o of m.p){
   const p=o.pl;if(o.mins<1)continue;

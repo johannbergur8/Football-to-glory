@@ -82,7 +82,7 @@ function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
  const wx=G.weatherFor?G.weatherFor(f,H.country):null,att=G.attendanceFor?G.attendanceFor(f):null;
- const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
+ const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;
@@ -131,19 +131,23 @@ const REF_LINES={
  nothing:[['The referee turns his back on you.','Dómarinn snýr bakinu í þig.'],['The fourth official nods politely and ignores everything.','Fjórði dómarinn kinkar kolli kurteislega og hunsar allt.'],['The referee points at his ears: he cannot hear you over the crowd.','Dómarinn bendir á eyrun: hann heyrir ekki í þér fyrir öskrunum.']],
  fire:[['The players saw that. They look fired up.','Leikmennirnir sáu þetta. Þeir eru komnir í gírinn.'],['The crowd roars behind you. Your team lifts.','Stúkan öskrar með þér og liðið rís upp.']],
  even:[['The referee seems a little softer on your players now.','Dómarinn virðist aðeins mildari við þína menn núna.']],
+ backfire:[['The referee is annoyed. Every 50-50 call seems to go against you now.','Dómarinn er pirraður. Nú virðast öll vafaatriði falla gegn ykkur.'],['Your players look distracted by all the shouting.','Leikmennirnir virðast truflaðir af öllum hávaðanum.']],
  yellow:[['The referee walks over and shows YOU a yellow card.','Dómarinn gengur að þér og gefur ÞÉR gult spjald.'],['Yellow card for the manager! The fourth official had enough.','Gult spjald á stjórann! Fjórði dómarinn fékk nóg.']],
  red:[['RED CARD! You are sent to the stands. Your assistant takes over.','RAUTT SPJALD! Þú ert sendur upp í stúku og aðstoðarþjálfarinn tekur við.']]
 };
 function argueRef(){
  const m=live.m,u=live.uT,s=S(),now=live.fr.length?live.fr[Math.floor(live.pos)].t:0;
  if(live.mgrCards>=2)return;if(live.lastArgue!=null&&now-live.lastArgue<600){G.toast(t('Give it a few minutes before you go again.'));return}
- live.lastArgue=now;const r=Math.random(),pick=a=>{const x=a[Math.floor(Math.random()*a.length)];return G.lang==='is'?x[1]:x[0]};
- const yellowP=.18+(live.mgrCards?.12:0);let kind;
- if(r<yellowP)kind=live.mgrCards?'red':'yellow';else if(r<yellowP+.25)kind='fire';else if(r<yellowP+.35)kind='even';else kind='nothing';
+ live.lastArgue=now;
+ // fast slembitala út frá leiknum og mínútunni (sama staða = sama niðurstaða), og rifrildi getur líka snúist gegn þér
+ const hs=x=>{const v=Math.sin(x*12.9898+(m.seed||live.seed||7)*78.233)*43758.5453;return v-Math.floor(v)},r=hs(now+1),pick=a=>{const x=a[Math.floor(hs(now+2)*a.length)];return G.lang==='is'?x[1]:x[0]};
+ const yellowP=.2+(live.mgrCards?.12:0);let kind;
+ if(r<yellowP)kind=live.mgrCards?'red':'yellow';else if(r<yellowP+.2)kind='fire';else if(r<yellowP+.3)kind='even';else if(r<yellowP+.5)kind='backfire';else kind='nothing';
  const min=Math.floor(now/60)+1;let msg=pick(REF_LINES[kind]);
  if(kind==='fire'){m.boost[u]*=1.025;if(G.sfx)G.sfx.swell(.3,2.2,850)}
  if(kind==='even'){m.boost[u]*=1.01}
- if(kind==='yellow'){live.mgrCards=1;if(G.sfx)G.sfx.swell(.2,1.6,700)}
+ if(kind==='backfire'){m.boost[u]*=.985}
+ if(kind==='yellow'){live.mgrCards=1;m.boost[u]*=.99;const club=s.clubs[s.user];club.bal-=Math.round(G.tierEconomy(club.country,club.tier).ticket*120);if(G.sfx)G.sfx.swell(.2,1.6,700)}
  if(kind==='red'){live.mgrCards=2;if(G.sfx)G.sfx.swell(.35,2.5,700);m.boost[u]*=.985;const b=$('#lRef');if(b)b.disabled=true;const st=$('#lStyle');if(st)st.disabled=true;
   const club=s.clubs[s.user];club.bal-=Math.round(G.tierEconomy(club.country,club.tier).ticket*400);club.conf=Math.max(0,(club.conf||50)-3);s.mgrSentOff=(s.mgrSentOff||0)+1;if(G.achUnlock)G.achUnlock('sentoff');
   if(G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?'Stjórinn rekinn upp í stúku':'Manager sent to the stands',body:G.lang==='is'?`${s.manager.name||'Stjórinn'} missti stjórn á skapi sínu og var rekinn upp í stúku. Hann á yfir höfði sér sekt.`:`${s.manager.name||'The manager'} lost his temper and was sent to the stands. A fine is expected.`})}

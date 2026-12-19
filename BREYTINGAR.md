@@ -2,6 +2,33 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.62 – Villur og gloppur sem prófarinn fann
+
+**Fjármál og stjórn**
+- Skipting fjárheimilda bjó til kaupfé í hverjum mánuði (hægt var að eyða meira en félagið átti). Nú er skiptingin ein tilfærsla og kaupféð fer aldrei yfir það sem félagið á.
+- „Biðja stjórnina um meira“: ef félagið á ekki afgang eyðir neitunin ekki beiðni tímabilsins og lækkar ekki traust. Svarið sýnir nú af hverju (traust, sæti, væntingar, afgangur).
+- Félag sem á mikið fé fær hærra launasvigrúm.
+- Evrópufé er minna fyrir félög í litlum deildum (KR fór úr €0,9 m. í €15 m. á einu ári).
+
+**Félagaskipti**
+- Ekki lengur hægt að klára kaup eftir að glugginn lokar; opin og samþykkt tilboð falla niður þegar hann lokar.
+- Ef félagið samþykkir en leikmaðurinn vill ekki koma fellur tilboðið niður (og ekki hægt að bjóða í leikmann sem hefur engan áhuga).
+- Kaupa ódýrt og selja dýrt lokað: uppsett verð miðast við virði án samningsafsláttar, og önnur félög bjóða ekki meira en um 10% yfir kaupverði fyrstu sex mánuðina.
+- Þegar tilboði er hafnað segir félagið hvað það metur leikmanninn á.
+- Sjálfgefið tilboð fer ekki yfir kaupféð.
+
+**Leikir og keppnir**
+- Rifrildi við dómarann getur nú snúist gegn þér og gult spjald kostar; ekki lengur ókeypis styrkur.
+- Skot á mótherjann á blaðamannafundi kveikir líka í mótherjanum, og tap á eftir lækkar móral og traust.
+- Lið frá sama landi lenda ekki saman í Evrópuriðli.
+
+**Þýðingar og texti**
+- Sumarglugginn/Vetrarglugginn, staða tilboða (samþykkt, hafnað…), um 130 þjóðerni á íslensku.
+- Upphafsskjárinn segir ekki lengur „1. janúar, miðju tímabili“.
+- „1.. sæti“ og „€276 þ..“ lagað, „36 ára“, „1,5 ár“, kringlótt gleraugu, „Lítill/Enginn“ áhugi, „Mórall“.
+- Hlutverkaval í Leikkerfi víxlar ekki lengur leikmönnum óvart.
+- Önnur viðvörun um samning sem er að renna út, tveimur mánuðum fyrir lok.
+
 ## 2.61 – Leikkerfin jafnari
 
 Munurinn á leikkerfunum var allt of mikill, aðallega vegna þess að **4-3-3** var gallað: kantmennirnir stóðu hátt uppi án bolta og skildu kantana eftir opna, svo liðið fékk næstum tvöfalt fleiri mörk á sig. Nú falla kantmennirnir í 4-3-3 aftur án bolta eins og í öðrum kerfum, og þeir fá sama færi og framherjar þegar þeir eru komnir upp að teig.

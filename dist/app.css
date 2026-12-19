@@ -268,3 +268,5 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:2px;
 
 .lgT td:nth-child(2){white-space:nowrap}
 [hidden]{display:none!important}
+
+input[type=range].slider{accent-color:var(--acc)}

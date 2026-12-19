@@ -105,7 +105,7 @@ G.setCustomName=(orig,name)=>{const m=G.customNames();if(name&&name.trim())m[ori
 G.nameOf=n=>G.customNames()[n]||n;
 G.renameText=txt=>{const m=G.customNames();for(const k in m)txt=String(txt).split(k).join(m[k]);return txt};
 
-G.media=item=>{const s=S();s.media=s.media||[];s.media.unshift({id:G.uid(),day:s.day,...item});if(s.media.length>60)s.media.length=60;
+G.media=item=>{const s=S();s.media=s.media||[];const dd=x=>typeof x==='string'?x.replace(/(þ|m|M|k)\.\./g,'$1.'):x;item={...item,title:dd(item.title),body:dd(item.body)};s.media.unshift({id:G.uid(),day:s.day,...item});if(s.media.length>60)s.media.length=60;
  // fréttir sem tengjast þínu liði eða leikmönnum fara líka í pósthólfið, en í mesta lagi tvær á viku
  try{const c=me();if(!c||item.kind==='match'||s.net)return;const txt=(item.title||'')+' '+(item.body||'');
   if(s.manager&&s.manager.name&&item.author===s.manager.name)return; // þín eigin orð þarf ekki að lesa aftur

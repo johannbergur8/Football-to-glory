@@ -57,7 +57,7 @@ G.pressFor=f=>{
 G.pressAnswer=(f,kind)=>{
  const s=S(),pc=G.pressFor(f);if(!pc)return '';f.pc=kind;
  const said=L(pick(ANS[kind]));s.heat=s.heat||{};
- if(kind==='dig'){s.heat[pc.opp.id]=(s.heat[pc.opp.id]||0)+2;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+3);f.pcBoost=1.012}
+ if(kind==='dig'){s.heat[pc.opp.id]=(s.heat[pc.opp.id]||0)+2;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+3);f.pcBoost=1.012;f.pcOpp=1.012;f.pcDig=1} // mótherjinn fær líka eldmóð, og tap á eftir kostar
  if(kind==='praise'){for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1)}
  const v={boss:pc.boss.n,opp:pc.opp.name};
  if(G.media){

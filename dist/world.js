@@ -35,13 +35,13 @@ G.newPlayer=(country,pos,target,age,clubId)=>{
  return p
 };
 G.ca=p=>G.caOf(p);
-G.value=(p,league)=>{
+G.value=(p,league,noContract)=>{
  const ca=G.caOf(p),c=G.country(p.nat),S=G.S;
  const lg=league||(p.c>=0&&S?G.leagueOf(S.clubs[p.c]):null);
  const lf=lg?G.country(lg.country).strength*[1,.8,.62,.5,.42][lg.tier]:c.strength*.7;
  let v=150e3*Math.exp(.13*(Math.min(ca,85)-40))*(1+Math.max(0,ca-85)*.24)*lf;
  v*=p.age<=19?1.25+(p.pot-ca)*.04:p.age<=22?1.15+(p.pot-ca)*.025:p.age<=27?1:p.age<=29?.82:p.age<=31?.58:p.age<=33?.34:.18;
- if(S&&p.c>=0){const yrs=(p.ce-S.day)/365;v*=yrs<.5?.5:yrs<1?.72:yrs<2?.9:1}
+ if(S&&p.c>=0&&!noContract){const yrs=(p.ce-S.day)/365;v*=yrs<.5?.5:yrs<1?.72:yrs<2?.9:1}
  v=Math.max(10e3,v);
  const r=v<1e5?5e3:v<1e6?25e3:v<1e7?1e5:5e5;return Math.round(v/r)*r
 };
@@ -273,11 +273,12 @@ G.setBudgets=club=>{
  const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
  // launasvigrúm: grunnur eftir tekjum; félög í góðum málum fá svigrúm ofan á núverandi laun, skuldsett félög ekki
  const base=eco.tv/52*.62*(.8+club.rep/250)*(WAGE_C[club.country]||1)*1.1,rich=club.bal>eco.tv*.4,head=club.bal<0?1.0:rich?1.22:1.1;
- club.wbud=Math.round(Math.max(wages*head,base*(rich?1.15:1))/100)*100;
+ // félag sem á mikið fé getur borgað hærri laun (hluti af sjóðnum dreifist á árið)
+ club.wbud=Math.round(Math.max(wages*head,base*(rich?1.15:1),club.bal>0?wages+club.bal*.1/52:0)/100)*100;
  const old=Math.min(club.bal*.55,Math.max(eco.tv*(.2+club.rep/250),club.bal*.25));
  // kaupgeta miðast líka við verðmæti hópsins, svo stór félög (t.d. í ensku deildinni) geti keypt leikmenn á markaðsverði
  const sv=G.squad(club.id).reduce((a,p)=>a+G.value(p),0),byValue=sv*(.07+club.rep/900)*bigLg(club);
- club.tbud=Math.max(0,Math.round(Math.min(Math.max(old,byValue),Math.max(club.bal*.8,old))/1e4)*1e4)
+ club.tbud=Math.max(0,Math.round(Math.min(Math.max(old,byValue),club.bal*.85)/1e4)*1e4) // aldrei meira en félagið á
 };
 // upphafsstaða: félög eiga nóg í sjóði fyrir kaupgetunni sem hópurinn þeirra gefur
 const bigLg=club=>Math.max(0,(G.country(club.country).strength-.5)/.5)**1.5*(club.tier?.55:1); // stóru deildirnar eiga mest
@@ -416,7 +417,8 @@ G.validLineup=club=>{
 };
 
 // ---- Pósthólf ----
-G.inbox=msg=>{const S=G.S;S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
+const dd=x=>typeof x==='string'?x.replace(/(þ|m|M|k)\.\./g,'$1.'):x; // „€276 þ..“ → „€276 þ.“
+G.inbox=msg=>{const S=G.S;msg={...msg,title:dd(msg.title),body:dd(msg.body)};S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
 
 // ---- Vistun ----
 const KEY='vs2save';

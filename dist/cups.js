@@ -41,7 +41,12 @@ function makeEuro(o){ // o:{eid,clubs,y,groups}
 function place(c,h,a,d0){let d=d0,k=0;while((busy(h,d)||busy(a,d))&&k<6){d++;k++}return d}
 function drawGroups(c,r){
  const s=S(),sorted=c.alive.slice().sort((a,b)=>s.clubs[b].str-s.clubs[a].str),pots=[0,1,2,3].map(i=>G.shuffle(sorted.slice(i*8,i*8+8)));
- r.groups=Array.from({length:8},(_,g)=>({clubs:pots.map(p=>p[g])}));r.ties=[];
+ // landavernd: lið úr sama landi lenda ekki saman í riðli (reynt að raða, annars eins og áður)
+ const groups=Array.from({length:8},()=>[]),cc=id=>s.clubs[id].country;
+ for(const pot of pots){const order=G.shuffle(pot.slice()),slot=new Array(8).fill(null);
+  const fit=(i)=>{if(i===order.length)return true;const id=order[i];for(const g of G.shuffle([0,1,2,3,4,5,6,7])){if(slot[g]!=null||groups[g].some(x=>cc(x)===cc(id)))continue;slot[g]=id;if(fit(i+1))return true;slot[g]=null}return false};
+  if(!fit(0)){slot.fill(null);order.forEach((id,g)=>slot[g]=id)}slot.forEach((id,g)=>groups[g].push(id))}
+ r.groups=groups.map(clubs=>({clubs}));r.ties=[];
  const MD=[[0,1,2,3],[0,2,1,3],[3,0,1,2],[1,0,3,2],[2,0,3,1],[0,3,2,1]];
  r.groups.forEach((gr,gi)=>MD.forEach((m,md)=>{for(const [x,y] of [[m[0],m[1]],[m[2],m[3]]]){const h=gr.clubs[x],a=gr.clubs[y];r.ties.push({d:place(c,h,a,r.dates[md]),h,a,hg:null,ag:null,cup:c.id,ri:c.ri,g:gi,md})}}));
 }
@@ -83,15 +88,17 @@ function notifyDraw(c,r){
 }
 function penWinner(t){const s=S(),sh=G.clubStrength(t.h),sa=G.clubStrength(t.a);const pH=G.clamp(.5+(sh-sa)*.01,.3,.7);
  const hw=G.rand()<pH;let a=G.ri(3,5),b=G.ri(2,a-1);if(G.rand()<.35){a=G.ri(5,8);b=a-1}t.pen=hw?[a,b]:[b,a];return hw?t.h:t.a}
+// Evrópufé: fullt fyrir stóru deildirnar, minna fyrir félög í litlum deildum (annars sprakk hagkerfið þar, KR úr €0,9 m. í €15 m. á ári)
+function euroMul(id){const c=S().clubs[id],e=G.tierEconomy(c.country,c.tier),r=G.tierEconomy('fra',0);return G.clamp(Math.sqrt(e.tv/r.tv),.22,1)}
 function prize(c,t,winnerId){
  const s=S();
- if(c.kind==='euro'){const e=EURO.find(x=>x.id===c.eid);for(const id of [t.h,t.a]){const amt=e.prize[0]+(id===winnerId?e.prize[1]:0);s.clubs[id].bal+=amt;if(id===s.user)s.clubs[id].tbud+=Math.round(amt*.3)}}
+ if(c.kind==='euro'){const e=EURO.find(x=>x.id===c.eid);for(const id of [t.h,t.a]){const amt=Math.round((e.prize[0]+(id===winnerId?e.prize[1]:0))*euroMul(id));s.clubs[id].bal+=amt;if(id===s.user)s.clubs[id].tbud+=Math.round(amt*.3)}}
  else{const eco=G.tierEconomy(c.country,0),amt=Math.round(eco.prize*.004*(c.ri+1));s.clubs[winnerId].bal+=amt}
 }
 G.cupResult=(t,hg,ag)=>{
  const s=S(),c=(s.cups||[]).find(x=>x.id===t.cup);if(!c)return;
  t.hg=hg;t.ag=ag;
- if(t.g!=null||t.leg===1){if(c.kind==='euro'){const e=EURO.find(x=>x.id===c.eid);for(const id of [t.h,t.a]){const amt=Math.round(e.prize[0]*.4+((id===t.h&&hg>ag)||(id===t.a&&ag>hg)?e.prize[1]*.4:0));s.clubs[id].bal+=amt;if(id===s.user)s.clubs[id].tbud+=Math.round(amt*.3)}}return}
+ if(t.g!=null||t.leg===1){if(c.kind==='euro'){const e=EURO.find(x=>x.id===c.eid);for(const id of [t.h,t.a]){const amt=Math.round((e.prize[0]*.4+((id===t.h&&hg>ag)||(id===t.a&&ag>hg)?e.prize[1]*.4:0))*euroMul(id));s.clubs[id].bal+=amt;if(id===s.user)s.clubs[id].tbud+=Math.round(amt*.3)}}return}
  let w;
  if(t.leg===2){const r=c.rounds[t.ri],l1=r.ties.find(x=>x.pair===t.pair&&x.leg===1),aH=t.hg+(l1?l1.ag:0),aA=t.ag+(l1?l1.hg:0);t.agg=[aH,aA];w=aH>aA?t.h:aA>aH?t.a:penWinner(t)}
  else w=hg>ag?t.h:ag>hg?t.a:penWinner(t);

@@ -6,7 +6,7 @@ const BREAKS=[[3,23,8],[6,1,8],[9,1,8],[10,5,8],[11,9,8]]; // [mánuður, dagur,
 // leikir eru ekki settir á landsleikjadaga (leikmenn fjarverandi)
 G.inBreak=d=>{const [y,m,dd]=G.ymd(d);return BREAKS.some(b=>{const st=G.day(y,b[0],b[1]);return d>=st&&d<st+b[2]})};
 const BAR={eng:80,esp:80,fra:80,ger:79,ita:78,den:70,nor:68,swe:67,isl:52};
-const natName=p=>p.nat==='oth'?(p.natName||(is()?'Annað':'Other')):G.t(G.country(p.nat)?G.country(p.nat).name:p.nat);
+const natName=p=>p.nat==='oth'?(p.natName?G.t(p.natName):(is()?'Annað':'Other')):G.t(G.country(p.nat)?G.country(p.nat).name:p.nat);
 G.intlDay=()=>{
  const s=S();if(!s||s.net||s.user<0)return;const [y,m,d]=G.ymd(s.day);
  const br=BREAKS.find(b=>b[0]===m&&b[1]===d);
