@@ -112,7 +112,7 @@ function nextBoard(f){
  const fz=n=>{const w=Math.max(...n.split(/\s+/).map(x=>x.length));return w>11?.62:w>8?.74:w>6?.86:n.length>16?.86:1};
  const tm=(cl,col)=>`<div class="tm ${lum(col)>.5?'lt':''}">${G.crest(cl,78)}<b style="--fz:${fz(cl.name)}">${esc(cl.name)}</b><span>${sub(cl)}</span></div>`;
  return `<div class="nextb" style="--hc:${hc};--ac:${ac}" aria-label="${t('Next match')}">${tm(H,hc)}
-  <div class="md"><div class="vs">${t('vs')}</div><div class="when">${esc(G.fmtDate(f.d,{weekday:'long'}))}<br>${esc(G.fmtDate(f.d,{day:'numeric',month:'long'}))}</div><div class="where">${f.h===s.user?t('Home'):t('Away')}${wx?' · '+esc(wx):''}</div><div class="where">${comp}</div>${derby?`<span class="tg">${t('Derby')}</span>`:''}</div>
+  <div class="md"><div class="when">${esc(G.fmtDate(f.d,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="where">${f.h===s.user?t('Home'):t('Away')}${wx?' · '+esc(wx):''}</div><div class="where">${comp}</div>${derby?`<span class="tg">${t('Derby')}</span>`:''}</div>
   ${tm(A,ac)}</div>`
 }
 G.nextBoardHtml=nextBoard;
@@ -148,7 +148,7 @@ function home(){
  const med=(s.media||[]).slice(0,4).map(n=>mediaCard(n)).join('');
  const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(n.text)}</li>`).join('');
  return `${next||seasonCard?`<div class="grid homeTop">${next}${seasonCard}</div>`:''}<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
-  <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
+  <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:min(1100px,80vh);overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div>${sel?msgView(sel):''}</div></div></div>
   <div style="display:flex;flex-direction:column;gap:16px">${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
 }
@@ -358,7 +358,7 @@ function transfers(){
   <select id="sLeague"><option value="">${t('All leagues')}</option>${[...new Set(s.leagues.map(l=>l.country))].map(cc=>`<optgroup label="${esc(t(G.country(cc).name))}"><option value="c:${cc}" ${q.league==='c:'+cc?'selected':''}>${t('All of {country}',{country:t(G.country(cc).name)})}</option>${s.leagues.filter(l=>l.country===cc).map(l=>`<option value="${l.id}" ${q.league===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>`).join('')}</select>
   <select id="sNat" aria-label="${t('Nationality')}"><option value="">${t('Any nationality')}</option>${[...new Set(s.leagues.map(l=>l.country))].map(cc=>`<option value="${cc}" ${q.nat===cc?'selected':''}>${esc(t(G.country(cc).name))}</option>`).join('')}</select>
   <label class="small">${t('Max age')} <input id="sAge" type="number" min="16" max="40" value="${q.maxAge}" style="width:70px"></label>
-  <label class="small">${t('Max value')} <input id="sVal" type="number" step="100000" min="0" value="${q.maxValue}" style="width:130px"></label>
+  <label class="small">${t('Max value')} <input id="sVal" type="number" step="100000" min="0" value="${q.maxValue}" style="width:130px"> <b class="small">${q.maxValue?G.money(+q.maxValue):''}</b></label>
   <label class="small"><input id="sFree" type="checkbox" ${q.free?'checked':''}> ${t('Free agents')}</label>
   </div>
   <div class="scroll"><table><tr>${[['pos','Pos'],['name','Name'],['club','Club'],['age','Age','n'],['ca','Rating','n'],['pot','Pot.','n'],['value','Value','n'],['wage','Wage','n'],['contract','Contract','n']].map(([k,l,c])=>sortHead('tsort',q.sort,q.dir,k,l,c)).join('')}</tr>
@@ -387,9 +387,9 @@ function finances(){
  const line=(lbl,k,neg)=>`<tr><td>${t(lbl)}</td><td class="n" ${neg?'style="color:var(--red)"':''}>${neg?'−':''}${G.money(sum(k,4))}</td><td class="n" ${neg?'style="color:var(--red)"':''}>${neg?'−':''}${G.money(sum(k,26))}</td></tr>`;
  // staðan yfir tíma: geymd vikulega; eldri færslur án stöðu eru reiknaðar aftur á bak
  const pts=[];{let bal=c.bal;for(let i=0;i<wk;i++){const f=fin[i];const v=f.bal!=null?f.bal:bal;pts.push(v);bal=v-((f.tv||0)+(f.spons||0)+(f.gate||0)-(f.wages||0)-(f.ops||0))}pts.reverse()}
- let chart='';if(pts.length>=3){const W=600,H=150,mn=Math.min(0,...pts),mx=Math.max(...pts),rg=(mx-mn)||1,X=i=>i/(pts.length-1)*W,Y=v=>H-8-(v-mn)/rg*(H-16);
+ let chart='';if(pts.length>=3){const W=600,H=150,lo=Math.min(...pts),hi=Math.max(...pts),pad=Math.max((hi-lo)*.12,Math.abs(hi)*.02,1),mn=lo<0?Math.min(0,lo-pad):lo-pad,mx=hi+pad,rg=(mx-mn)||1,X=i=>i/(pts.length-1)*W,Y=v=>H-8-(v-mn)/rg*(H-16);
   const path=pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
-  chart=`<svg class="finChart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${t('Balance over time')}">${mn<0?`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/>`:''}<path d="${path} L${W} ${H} L0 ${H} Z" class="area"/><path d="${path}" class="ln"/></svg><div class="row sp small mut"><span>${G.fmtDate(fin[wk-1].day,{day:'numeric',month:'short'})}</span><span>${t('Lowest')} ${G.money(Math.min(...pts))} · ${t('Highest')} ${G.money(mx)}</span><span>${t('Today')}</span></div>`}
+  chart=`<svg class="finChart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${t('Balance over time')}">${mn<0?`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/>`:''}<path d="${path} L${W} ${H} L0 ${H} Z" class="area"/><path d="${path}" class="ln"/></svg><div class="row sp small mut"><span>${G.fmtDate(fin[wk-1].day,{day:'numeric',month:'short'})}</span><span>${t('Lowest')} ${G.money(Math.min(...pts))} · ${t('Highest')} ${G.money(hi)}</span><span>${t('Today')}</span></div>`}
  // félagaskipti tímabilsins
  const lg=G.leagueOf(c),since=lg&&lg.fixtures.length?Math.min(...lg.fixtures.map(f=>f.d))-60:s.day-365;
  const hist=s.history.filter(h=>h.day>=since&&(h.to===c.id||h.from===c.id));

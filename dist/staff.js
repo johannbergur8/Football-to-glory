@@ -30,7 +30,7 @@ G.knows=p=>{
  return Math.min(100,Math.max(k,base));
 };
 G.caEst=p=>{const k=G.knows(p);if(k>=90)return G.caOf(p);const err=Math.round((100-k)/7);return G.caOf(p)+((hash(p.id)%(2*err+1))-err)};
-G.rtRange=p=>{const k=G.knows(p);if(k>=90)return null;const c=G.caEst(p),w=Math.max(1,Math.round((100-k)/9));return [c-w,c+w]};
+G.rtRange=p=>{const k=G.knows(p);if(k>=90)return null;const c=G.caEst(p),w=Math.max(1,Math.round((100-k)/9));return [Math.max(1,c-w),Math.min(99,c+w)]};
 // njósnir
 G.scoutSlots=()=>G.staff().scout;
 G.scoutPlayer=pid=>{

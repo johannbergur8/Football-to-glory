@@ -235,7 +235,7 @@ input[type=checkbox],input[type=radio]{min-height:0;width:18px;height:18px;paddi
 label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .finChart{width:100%;height:150px;display:block;margin:4px 0 6px}
 .finChart .ln{fill:none;stroke:var(--club,#2563eb);stroke-width:2.5;vector-effect:non-scaling-stroke}
-.finChart .area{fill:var(--club,#2563eb);opacity:.14}
+.finChart .area{fill:var(--acc);opacity:.12}
 .finChart .zero{stroke:var(--red);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .meter{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 6px}.meter i{display:block;height:100%;background:var(--acct,#22c55e);border-radius:99px}
 /* fjölmiðlasíðan eins og fréttaveita: aðalfrétt efst, minni fréttir í dálkum */
@@ -269,4 +269,32 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:2px;
 .lgT td:nth-child(2){white-space:nowrap}
 [hidden]{display:none!important}
 
-input[type=range].slider{accent-color:var(--acc)}
+
+/* === 2.64: lagfæringar úr útlitsrýni === */
+.chip:empty{display:none}
+nav.side:empty{display:none}
+input[type=range]{accent-color:var(--club,var(--acc));background:none;border:0;padding:0;min-height:0}
+.mvTeam small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-view=match] #continue{display:none}
+tr.me td{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
+:root.dark tr.me td{background:color-mix(in srgb,var(--club) 12%,var(--panel))}
+.scroll{-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
+@media (max-width:760px){
+ .lgT td:last-child{white-space:nowrap}
+ .lgT th:nth-child(7),.lgT td:nth-child(7),.lgT th:nth-child(8),.lgT td:nth-child(8),.lgT th:last-child,.lgT td:last-child{display:none}
+ .top .tog{display:none}
+}
+@media (max-width:600px){
+ .mvBoard{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:2px}
+ .mvBoard>div:nth-child(2) .small{display:none}
+ .mvTeam{flex-direction:column;gap:4px;text-align:center}.mvAway{flex-direction:column-reverse}
+ .mvTeam b{font-size:15px}
+ .pitchEd .tok{width:64px}.pitchEd .tok .nm{max-width:64px}
+ .pitchEd{margin-inline:14px}
+}
+@media (pointer:coarse){
+ .thsort{min-height:40px;padding:8px 2px}
+ .avsw .sw{width:36px;height:36px}
+ .tog button{min-height:40px;min-width:44px}
+}
+.nextb .md .when{white-space:nowrap}

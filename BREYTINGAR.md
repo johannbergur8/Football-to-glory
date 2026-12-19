@@ -2,6 +2,20 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.64 – Útlit, sérstaklega í síma
+
+Lagfæringar úr útlitsrýninni:
+- Deildartaflan í síma sýnir stigin og 12 lið í stað 4 (MS, MF og gengi falin í síma).
+- Stigataflan í leik í síma: liðanöfn sjást og nafn markaskorara flæðir ekki út af skjánum.
+- Engir tómir rammar á upphafsskjá; „Leikdagur“-hnappurinn sést ekki meðan leikur er í gangi.
+- Leikkerfisvöllurinn í síma: kantmenn klippast ekki lengur af.
+- Fjármál: sleðinn í lit leiksins, línuritið fylgir raunverulegu bili (ekki flatt) og fyllingin er ekki lengur brún.
+- Línan fyrir þitt lið í töflum án drullulitar.
+- Markverðirnir eru hvor í sínum lit og ekki gulir (eins og gula spjaldið).
+- Einkunnamat fer ekki yfir 99, hámarksvirði í leit sýnir upphæðina, pósthólfið á heimaskjá nýtir plássið.
+- Næsti leikur: dagsetningin í einni línu.
+- Stærri snertisvæði í síma og vísbending um að hægt sé að skruna töflum til hliðar.
+
 ## 2.63 – Raunhæfari leikir (leikvélin kvörðuð)
 
 Leikjagreinandinn hermdi yfir 2.000 leiki og bar saman við raunverulega tölfræði. Breytingarnar voru prófaðar saman:

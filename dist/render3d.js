@@ -37,7 +37,7 @@ function buildModel(D,tex){
 // afrit af leikmanni með eigin beinagrind (eins og SkeletonUtils.clone)
 function cloneRig(src){const c=src.clone(true),map=new Map(),walk=(a,b)=>{map.set(a,b);for(let i=0;i<a.children.length;i++)walk(a.children[i],b.children[i])};walk(src,c);
  src.traverse(o=>{if(!o.isSkinnedMesh)return;const cm=map.get(o),sk=o.skeleton;cm.bind(new T.Skeleton(sk.bones.map(b=>map.get(b)),sk.boneInverses),cm.bindMatrix)});return c}
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=263').then(async(as)=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=import('./hq/players.js?v=264').then(async(as)=>{
  const DATA=as.HQDATA,TL=new T.TextureLoader(),files=[...new Set(DATA.mats.flatMap(m=>[m.map,m.nrm,m.mr]).filter(Boolean))],TX={};
  await Promise.all(files.map(f=>TL.loadAsync(f).then(t=>{t.flipY=false;if(!/normal|mr/.test(f))t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;TX[f]=t})));
  const gl=buildModel(DATA,TX),A=gl.A,ad={SkeletonUtils:{clone:cloneRig}};
@@ -328,7 +328,7 @@ function build(host,opt){
   const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
   const seen=new Set();
   for(const it of st.list){const o=it.o;let p=players.get(o);
-   if(!p){const kit=st.kits[o.t],gk=o.pos==='GK';p=makePlayer(kit,st.num(o),gk?st.gk:null,SKN[(o.pl.id*7)%SKN.length],HAIR[(o.pl.id*3)%HAIR.length],o.pl.id);players.set(o,p)}
+   if(!p){const kit=st.kits[o.t],gk=o.pos==='GK';p=makePlayer(kit,st.num(o),gk?(Array.isArray(st.gk)?st.gk[o.t]:st.gk):null,SKN[(o.pl.id*7)%SKN.length],HAIR[(o.pl.id*3)%HAIR.length],o.pl.id);players.set(o,p)}
    seen.add(o);p.g.visible=true;const cel=st.celeb&&st.celeb.team===o.t;
    animate(p,it.x,it.y,dt,{ball:st.ball,ts:st.ts||1,cel,scorer:cel&&o.pl.id===st.celeb.by,jump:cel&&o.pl.id===st.celeb.by?Math.abs(Math.sin(now/110))*.45:cel?Math.abs(Math.sin(now/160+o.pl.id))*.15:0})}
   for(const [o,p] of players)if(!seen.has(o))p.g.visible=false;
