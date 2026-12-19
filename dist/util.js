@@ -52,3 +52,7 @@ G.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 G.uid=()=>Math.floor(G.rand()*2**31).toString(36)+Date.now().toString(36).slice(-3);
 G.num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?'.':',');
 })(globalThis.G=globalThis.G||{});
+// velur úr lista en forðast það sem var valið nýlega (sami texti endurtók sig of oft í fréttum og á blaðamannafundum)
+(function(G){G.pickNew=a=>{if(!a||!a.length)return undefined;const s=G.S,rec=(s&&(s._recent=s._recent||[]))||[];
+ const key=x=>typeof x==='string'?x.slice(0,40):JSON.stringify(x).slice(0,40);const pool=a.filter(x=>!rec.includes(key(x)));
+ const v=(pool.length?pool:a)[Math.floor(G.rand()*(pool.length||a.length))];rec.push(key(v));if(rec.length>60)rec.splice(0,rec.length-60);return v}})(globalThis.G);

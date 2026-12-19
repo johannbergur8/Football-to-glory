@@ -97,7 +97,7 @@ const T={
   {en:'The {club} kit man claims {mgr} once tried to substitute the mascot.',is:'Búningastjóri {club} heldur því fram að {mgr} hafi eitt sinn reynt að skipta lukkudýrinu inn á.'}
  ]
 };
-const pick=a=>a[Math.floor(G.rand()*a.length)];
+const pick=a=>G.pickNew(a);
 // Eigin nöfn á sérfræðingum og slúðurpennum (vistuð bara í vafra spilarans)
 G.mediaPeople=()=>({pundits:PUNDITS.map(p=>p.n),jokers:JOKERS.slice()});
 G.customNames=()=>{try{return JSON.parse(localStorage.vs2names||'{}')}catch{return {}}};

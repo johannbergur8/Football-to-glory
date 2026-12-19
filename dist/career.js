@@ -45,6 +45,8 @@ function weekly(){
   if(club.id===s.user){club.fin=club.fin||[];club.fin.unshift({day:s.day,tv,spons,wages,ops,gate:club._weekGate||0,bal:Math.round(club.bal)});club._weekGate=0;if(club.fin.length>26)club.fin.length=26}
  }
  // ástand leikmanna og meiðsli; liðsandinn leitar hægt aftur í eðlilegt horf
+ // staða í deildinni fyrir viku (sýnt sem ▲▼ í töflunni)
+ {const ul=me()&&G.leagueOf(me());if(ul){const prev={};G.standings(ul).forEach((r,i)=>prev[r.id]=i+1);ul.rankPrev=prev}}
  for(const p of s.players){if(p.inj>0)p.inj=Math.max(0,p.inj-7);if(p.c===s.user&&p.morale!=null&&!(p.sulk>s.day))p.morale=Math.round(p.morale+(70-p.morale)*.15)}
 }
 // Öryggisnet: ef hópur notandans verður of fámennur koma strákar upp úr 2. flokki
@@ -218,7 +220,7 @@ G.endOfSeason=(club,rank,n,lg)=>{
  m.seasons.unshift({club:club.name,league:lg.name,season:G.seasonLabel(lg.country,lg.season),rank,of:n});
  if(rank===1)m.trophies.push(lg.name+' '+G.seasonLabel(lg.country,lg.season));
  club.conf=G.clamp(club.conf+diff*6+(rank===1?20:0),0,100);
- G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:rank+'.'}),body:G.t('The board expected {exp}. place. Your reputation is now {rep}/100.',{exp,rep:m.rep})});
+ G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:rank+'.'}),body:G.t('The board expected {exp}. place. Your reputation is now {rep}/100.',{exp,rep:m.rep})+(()=>{const z=(G.leagueZones(lg)||[])[rank-1];return z==='up'?' '+G.t('The team is promoted!'):z==='po'?' '+G.t('The team goes into the promotion play-offs.'):z==='down'?' '+G.t('The team is relegated.'):z==='rpo'?' '+G.t('The team must play a relegation play-off.'):''})()});
  // samantekt tímabilsins sem birtist sem sér skjár áður en haldið er áfram (bikar, lokastaða, verðlaun, mat stjórnar)
  const season=G.seasonLabel(lg.country,lg.season),rows=G.standings(lg).map(r=>({id:r.id,pts:r.pts,p:r.p,gd:r.gf-r.ga}));
  s.review={season,league:lg.name,lid:lg.id,club:club.id,rank,of:n,exp,rep:m.rep,rows,

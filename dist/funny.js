@@ -88,7 +88,7 @@ const JOKES=[
 // lítið eigið slembiforrit: snertir ekki slembifræ leikjanna
 function rng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 const pickR=(r,a)=>a[Math.floor(r()*a.length)];
-const pick0=a=>a[Math.floor(G.rand()*a.length)];
+const pick0=a=>G.pickNew(a);
 const is=()=>G.lang==='is';
 
 // Hver leikur fær 0–2 fyndin atvik, fast ákveðin út frá leiknum

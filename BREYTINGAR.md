@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.67 – Smærri bætur úr skýrslunum
+
+- **Að skipta um leikkerfi** heldur sömu ellefu leikmönnum og raðar þeim í stöður nýja kerfisins eftir því hvar þeir passa best (handvalda liðið hvarf áður).
+- **Deildartaflan** sýnir hvernig liðin hafa færst síðustu viku (▲▼).
+- **Tímabilssamantektin** segir strax hvort liðið fer upp, í umspil eða fellur.
+- **Minna um endurtekinn texta** í fréttum og á blaðamannafundum.
+
 ## 2.66 – Æfingar, unglingadagur, lokadagur gluggans og fleira
 
 - **Æfingasíða (nýtt í valmyndinni):** veldu áherslu (Jafnvægi, Sókn, Varnarleikur, Sendingar, Úthald, Unglingar) og álag (Létt, Venjulegt, Erfitt). Áherslan ræður hvaða eiginleikar bætast, unglingaáherslan flýtir fyrir 21 árs og yngri, erfitt álag gefur hraðari þróun en hægari endurheimt og smá meiðslahættu. Taflan sýnir hverjir bættu sig í mánuðinum (▲▼).

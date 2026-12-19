@@ -539,3 +539,5 @@ Object.assign(G.dict,{"a strong year":"sterkur árgangur","a decent year":"ágæ
 "Stars show their potential compared with your squad. Give them minutes and training to grow.":"Stjörnurnar sýna hvað þeir geta orðið miðað við hópinn þinn. Gefðu þeim mínútur og æfingar til að vaxa."});
 Object.assign(G.dict,{"The transfer window closes tomorrow":"Félagaskiptaglugginn lokar á morgun","Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.":"Ganga þarf frá öllum kaupum fyrir lok morgundagsins. Tilboð og viðræður sem eru enn opnar eftir það falla niður."});
 Object.assign(G.dict,{"own goal":"sjálfsmark","o.g.":"sjálfsm."});
+Object.assign(G.dict,{"Last week":"Fyrir viku"});
+Object.assign(G.dict,{"The team is promoted!":"Liðið fer upp um deild!","The team goes into the promotion play-offs.":"Liðið fer í umspil um sæti í efri deild.","The team is relegated.":"Liðið fellur.","The team must play a relegation play-off.":"Liðið þarf að fara í umspil um að halda sætinu."});
