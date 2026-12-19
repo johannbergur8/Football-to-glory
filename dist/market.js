@@ -310,6 +310,11 @@ G.marketDay=()=>{
  if(s.user>=0&&!G.userWindow())for(const b of s.bids)if(b.buyer===s.user&&['accepted','countered','pending'].includes(b.status)){const p=s.players.find(x=>x.id===b.pid);if(p&&p.c<0)continue;b.status='collapsed';
   const tk=(s.talks||[]).find(t=>t.pid===b.pid&&t.status==='open'&&!t.renew);if(tk)tk.status='failed';
   if(p)G.inbox({type:'bid',bid:b.id,title:G.t('Deal for {player} collapsed',{player:p.n}),body:G.t('The transfer window closed before the deal was completed.')})}
+ // lokadagur gluggans: viðvörun daginn áður, og meira líf á markaðnum síðasta daginn
+ {const w=s.user>=0?G.userWindow():null;
+  if(w&&w.cl-s.day===1&&s.dlWarn!==w.cl){s.dlWarn=w.cl;G.inbox({type:'window',important:true,title:G.t('The transfer window closes tomorrow'),body:G.t('Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.')})}
+  if(w&&w.cl===s.day&&s.dlDay!==w.cl){s.dlDay=w.cl;s.lastInBid=null;if(G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?'Lokadagur félagaskiptagluggans!':'Transfer deadline day!',body:G.lang==='is'?'Símarnir hringja stanslaust á skrifstofum félaganna. Allt getur gerst í dag.':'Phones are ringing non-stop at the clubs. Anything can happen today.'});
+   aiBidsForUser();aiTransfers();aiTransfers()}}
  aiBidsForUser();aiTransfers();aiFreeAgents();aiDebt();
  if(s.bids.length>200)s.bids=s.bids.filter(b=>['pending','countered','accepted'].includes(b.status)||s.day-b.day<60)
 };

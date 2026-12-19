@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.66 – Æfingar, unglingadagur, lokadagur gluggans og fleira
+
+- **Æfingasíða (nýtt í valmyndinni):** veldu áherslu (Jafnvægi, Sókn, Varnarleikur, Sendingar, Úthald, Unglingar) og álag (Létt, Venjulegt, Erfitt). Áherslan ræður hvaða eiginleikar bætast, unglingaáherslan flýtir fyrir 21 árs og yngri, erfitt álag gefur hraðari þróun en hægari endurheimt og smá meiðslahættu. Taflan sýnir hverjir bættu sig í mánuðinum (▲▼).
+- **Unglingadagurinn:** viku fyrr segir unglingaþjálfarinn hvernig árgangurinn lítur út. Á deginum sjálfum fær hver unglingur stjörnumat (1–5) miðað við hópinn þinn, og ef „gullmoli“ kemur upp fréttist það.
+- **Lokadagur félagaskiptagluggans:** viðvörun daginn áður, og síðasta daginn er meira líf á markaðnum (fleiri tilboð og kaup).
+- **Leikmannaspjald með radarmynd** af eiginleikunum.
+- **Sjálfsmörk** geta nú gerst (skot sem breytir um stefnu af varnarmanni).
+- **Langskot** eru sjaldgæfari og skora sjaldnar (um 8% marka í stað 14–18%), og leikkerfin voru kvörðuð aftur (öll innan ±0,3 marka munar).
+
 ## 2.65 – Aðstoðarþjálfarinn greinir leikinn og hálfleiksræða
 
 Úr rannsókninni á öðrum leikjum: leikmenn vilja skilja af hverju þeir vinna eða tapa og hafa áhrif á leikinn.

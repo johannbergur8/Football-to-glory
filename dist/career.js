@@ -70,7 +70,7 @@ function daily(){
 
  const s=S();
  for(const p of s.players){
-  if(p.cond<100)p.cond=Math.min(100,p.cond+(p.c===s.user?7:10));
+  if(p.cond<100)p.cond=Math.min(100,p.cond+(p.c===s.user?({light:9,hard:5}[(s.clubs[s.user].training||{}).int]||7):10));
   if(p.inj>0&&p.c===s.user&&p.inj<=1){p.inj=0;p.injName=null;G.inbox({type:'news',title:G.t('{player} is fit again',{player:p.n}),body:''})}
  }
 }
@@ -87,32 +87,54 @@ function monthly(){
   else if(p.age<=32)delta=G.rf(-.8,.15);
   else delta=G.rf(-1.2,0);
   delta+=G.gauss(0,.4);
-  if(Math.abs(delta)>=.5)nudge(p,Math.round(delta))
+  // æfingar hjá liði notandans: áhersla og álag
+  let focusK=null;
+  if(p.c===s.user){const tr=club.training||{};const it=tr.int||'norm',fo=tr.focus||'bal';
+   if(delta>0)delta*=(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1);
+   else delta*=(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1);
+   focusK=TRAIN_FOCUS[fo]||null;p.caPrev=ca;
+   if(it==='hard'&&!p.inj&&G.rand()<.02){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Hard training takes its toll. He will be out for about {days} days.',{days:p.inj})})}}
+  if(Math.abs(delta)>=.5)nudge(p,Math.round(delta),focusK)
  }
  // stjórnin metur stöðuna og endurskoðar fjárhagsáætlun (lækkar aldrei launaþakið niður fyrir núverandi laun)
  const c=me();if(c){G.boardReview(false);const w=c.wbud,tb=c.tbud;G.setBudgets(c);c.wbud=Math.max(c.wbud,Math.min(w,G.clubWages(c.id)*1.05));G.applyUserBudget&&G.applyUserBudget(c)}
 }
-function nudge(p,steps){
+const TRAIN_FOCUS={att:['sho','dri'],def:['def'],pas:['pas'],fitness:['sta','pac']};G.TRAIN_FOCUS=TRAIN_FOCUS;
+function nudge(p,steps,focusK){
  const w=G.WEIGHTS[G.POS_GROUP[p.pos]],keys=Object.keys(w).sort((a,b)=>w[b]-w[a]);
  for(let i=0;i<Math.abs(steps);i++){
-  const k=steps<0&&p.age>29&&G.chance(.5)?'pac':keys[Math.min(keys.length-1,Math.floor(G.rand()*G.rand()*keys.length))];
+  const k=steps>0&&focusK&&p.pos!=='GK'&&G.chance(.6)?G.pick(focusK):steps<0&&p.age>29&&G.chance(.5)?'pac':keys[Math.min(keys.length-1,Math.floor(G.rand()*G.rand()*keys.length))];
   p.a[k]=G.clamp(p.a[k]+Math.sign(steps)*(G.chance(.5)?1:0)+Math.sign(steps)*0,1,20);
   if(G.chance(.5))p.a[k]=G.clamp(p.a[k]+Math.sign(steps),1,20)
  }
 }
 // Unglingar koma upp einu sinni á ári
+function makeYouth(club,n){const s=S(),list=[];
+ for(let i=0;i<n;i++){
+  const pos=G.pick(['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST','ST','MC']);
+  const p=G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-22+G.gauss(0,4)),18,70),G.ri(16,17),club.id);
+  p.pot=G.clamp(Math.round(G.caOf(p)+8+club.youth*2+Math.abs(G.gauss(0,5))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
+  G.setContract(p,3,Math.max(50,Math.round(G.fairWage(p,club.rep,club)*.5/50)*50));list.push(p)}
+ return list}
+// stjörnumat unglings miðað við getustig félagsins (1–5)
+G.youthStars=(p,club)=>G.clamp(Math.round((p.pot-(club.str-10))/6)+1,1,5);
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+// viku fyrir unglingadaginn: unglingaþjálfarinn segir hvernig árgangurinn lítur út
+function youthPreview(){const s=S(),c=me();if(!c)return;
+ const list=makeYouth(c,G.ri(1,3)+(c.youth>=4?1:0));s.youthNext={season:c.id,list};
+ const best=Math.max(...list.map(p=>G.youthStars(p,c))),gem=list.some(p=>p.pot>=c.str+12);
+ const q=best>=4?G.t('a strong year'):best>=3?G.t('a decent year'):G.t('a weak year');
+ G.inbox({type:'youth',title:G.t('Youth day next week'),body:G.t('Your youth coach: "It looks like {q}. {n} players will be ready to join the squad."',{q,n:list.length})+(gem?' '+G.t('"And one of them could be something really special."'):'')})}
 function youthIntake(){
  const s=S();
  for(const club of s.clubs){
-  const n=G.ri(1,club.id===s.user?3:2),list=[];
-  for(let i=0;i<n;i++){
-   const pos=G.pick(['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST','ST','MC']);
-   const p=G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-22+G.gauss(0,4)),18,70),G.ri(16,17),club.id);
-   p.pot=G.clamp(Math.round(G.caOf(p)+8+club.youth*2+Math.abs(G.gauss(0,5))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
-   G.setContract(p,3,Math.max(50,Math.round(G.fairWage(p,club.rep,club)*.5/50)*50));
-   s.players.push(p);list.push(p)
-  }
-  if(club.id===s.user)G.inbox({type:'youth',title:G.t('Youth intake'),body:list.map(p=>p.n+' ('+p.pos+', '+p.age+')').join(' · ')})
+  let list;
+  if(club.id===s.user&&s.youthNext&&s.youthNext.season===club.id){list=s.youthNext.list;s.youthNext=null}else list=makeYouth(club,G.ri(1,club.id===s.user?3:2));
+  for(const p of list)s.players.push(p);
+  if(club.id===s.user){const gem=list.find(p=>p.pot>=club.str+12);
+   G.inbox({type:'youth',important:true,title:gem?G.t('A gem in the youth intake: {player}!',{player:gem.n}):G.t('Youth intake'),
+    body:list.map(p=>`${p.n} (${p.pos}, ${p.age}) ${starStr(G.youthStars(p,club))}`).join('\n')+'\n'+G.t('Stars show their potential compared with your squad. Give them minutes and training to grow.')});
+   if(gem&&G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?`Mikið efni hjá ${club.name}`:`Big talent at ${club.name}`,body:G.lang==='is'?`${gem.n}, ${gem.age} ára, er sagður eitt mesta efni sem komið hefur upp hjá ${club.name} í langan tíma.`:`${gem.n}, ${gem.age}, is said to be one of the biggest talents to come through at ${club.name} in years.`})}
  }
  G.touch()
 }
@@ -287,6 +309,7 @@ G.dayTick=()=>{
  if(d===1)monthly();
  if(mo===7&&d===1){for(const p of s.players)p.age++;G.expireContracts(true);G.refillSquads()}
  if(mo===1&&d===2){G.expireContracts();G.refillSquads()} // samningar sem renna út um áramót (Norðurlönd)
+ if(mo===3&&d===8)youthPreview();
  if(mo===3&&d===15)youthIntake();
  if(mo===8&&d===1&&G.cupsEuroSeason)G.cupsEuroSeason();
  // gluggar opnast og lokast

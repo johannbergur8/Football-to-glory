@@ -525,3 +525,17 @@ Object.assign(G.dict,{"Assistant manager":"Aðstoðarþjálfarinn","Team talk":"
 "Try Balanced: going all out left us open at the back.":"Prófaðu Jafnvægi: Sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengilið eða 4-4-2 / 5-3-2.",
 "We could not keep the ball. More players in midfield would help.":"Við héldum boltanum illa. Fleiri miðjumenn myndu hjálpa.","We need stronger players in the air at the back.":"Okkur vantar sterkari skallamenn í vörnina.",
 "Keep doing the same things: the goals will come.":"Haltu áfram á sömu braut: mörkin koma.","Keep the same setup.":"Haltu sama skipulagi."});
+// æfingar (2.66)
+Object.assign(G.dict,{"Training":"Æfingar","Focus":"Áhersla","Intensity":"Álag","Balanced":"Jafnvægi","Attacking":"Sókn","Passing":"Sendingar","Fitness":"Úthald","Youth":"Unglingar","Light":"Létt","Normal":"Venjulegt","Hard":"Erfitt",
+"Even development across the board.":"Jöfn þróun á öllum sviðum.","Shooting and dribbling.":"Skot og knatttækni.","Tackling, marking and positioning.":"Tæklingar, dekkun og staðsetningar.","Passing and vision.":"Sendingar og yfirsýn.",
+"Stamina and pace. Older players decline more slowly.":"Úthald og hraði. Eldri leikmenn dala hægar.","Players aged 21 and under develop faster; the rest a little slower.":"Leikmenn 21 árs og yngri þróast hraðar, hinir aðeins hægar.",
+"Slower development, faster recovery between matches.":"Hægari þróun en hraðari endurheimt milli leikja.","The usual balance.":"Venjulegt jafnvægi.","Faster development, slower recovery and some injury risk.":"Hraðari þróun, hægari endurheimt og smá meiðslahætta.",
+"Players develop once a month. Young players grow towards their potential, older players slowly decline. Training decides where the progress goes.":"Leikmenn þróast einu sinni í mánuði. Ungir leikmenn vaxa í átt að getu sinni og eldri dala smám saman. Æfingarnar ráða hvert framfarirnar fara.",
+"Progress this month":"Framfarir í mánuðinum","Change":"Breyting","Condition":"Ástand","Injured":"Meiddur","PAC":"HRA","PAS":"SEN","DRI":"KNA","SHO":"SKO","DEF":"VÖR","STA":"ÚTH",
+"Hard training takes its toll. He will be out for about {days} days.":"Erfiðar æfingar taka sinn toll. Hann verður frá í um {days} daga."});
+Object.assign(G.dict,{"a strong year":"sterkur árgangur","a decent year":"ágætur árgangur","a weak year":"slakur árgangur","Youth day next week":"Unglingadagurinn er eftir viku",
+"Your youth coach: \"It looks like {q}. {n} players will be ready to join the squad.\"":"Unglingaþjálfarinn: „Þetta lítur út fyrir að vera {q}. {n} leikmenn verða tilbúnir að koma inn í hópinn.“",
+"\"And one of them could be something really special.\"":"„Og einn þeirra gæti orðið eitthvað alveg sérstakt.“","A gem in the youth intake: {player}!":"Gullmoli í unglingastarfinu: {player}!",
+"Stars show their potential compared with your squad. Give them minutes and training to grow.":"Stjörnurnar sýna hvað þeir geta orðið miðað við hópinn þinn. Gefðu þeim mínútur og æfingar til að vaxa."});
+Object.assign(G.dict,{"The transfer window closes tomorrow":"Félagaskiptaglugginn lokar á morgun","Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.":"Ganga þarf frá öllum kaupum fyrir lok morgundagsins. Tilboð og viðræður sem eru enn opnar eftir það falla niður."});
+Object.assign(G.dict,{"own goal":"sjálfsmark","o.g.":"sjálfsm."});

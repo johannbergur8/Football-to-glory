@@ -10,7 +10,7 @@ const K={passSpeed:19,dribbleSpeed:.78,tackleRate:.13,foulRate:.088,shootBias:1.
 G.ENGINE=K;
 
 // stillingar leikvélarinnar (2.63): kvarðaðar við raunverulega tölfræði; G.EXP má yfirskrifa í prófunum
-const EXD={prog:.046,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.02,boxFoul:2.5,gs:1,xgfix:.75,added:1,fkwall:1,wfb:.52};G.EXD=EXD;
+const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.02,boxFoul:2.5,gs:1,xgfix:.75,added:1,fkwall:1,wfb:.52};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
  const E=G.EXP||{};return Math.min(.75,((E.xgA??.85)*Math.exp(-d/(E.xgD??7.2))+.12*ang)*K.xgScale)
@@ -25,7 +25,7 @@ class Match{
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
   this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1200,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
   // kvörðun leikkerfa: smá leiðrétting svo ekkert kerfi sé almennt miklu betra eða verra (mælt 70+ leikir gegn 4-4-2)
-  {const FA={'4-3-3':1.01,'5-3-2':1.015,'4-2-3-1':.992};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
+  {const FA={'4-3-3':1.012,'5-3-2':1.015,'4-2-3-1':1.012};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
   this.p=[];
   [home,away].forEach((club,t)=>{
    const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.shapeOf(club);
@@ -253,7 +253,7 @@ class Match{
  shotCheck(){
   const b=this.ball,t=b.lastTouch,gx=t?0:PW,shooter=this.p[b.shotBy];
   // blokk frá varnarmanni
-  for(const q of this.opp(t)){if(q.pos==='GK')continue;if(dist(q.x,q.y,b.x,b.y)<1&&R()<(b.fk&&(G.EXP||EXD).fkwall?.06:.35)){q.tk++;if(R()<.55){this.emit('block',{by:q.pl.id,t:q.t});return this.corner(t)}b.state='loose';b.vx*=-.3;b.vy*=.3;this.emit('block',{by:q.pl.id,t:q.t});return}}
+  for(const q of this.opp(t)){if(q.pos==='GK')continue;if(dist(q.x,q.y,b.x,b.y)<1&&R()<(b.fk&&(G.EXP||EXD).fkwall?.06:.35)){q.tk++;if(!b.pen&&R()<.035){b.tech='own';this.emit('block',{by:q.pl.id,t:q.t});return this.goal(t,null,q)}if(R()<.55){this.emit('block',{by:q.pl.id,t:q.t});return this.corner(t)}b.state='loose';b.vx*=-.3;b.vy*=.3;this.emit('block',{by:q.pl.id,t:q.t});return}}
   if((t===0&&b.x<PW-.2)||(t===1&&b.x>.2))return;
   // við marklínu
   if(b.onTarget){
@@ -288,11 +288,11 @@ class Match{
   this.emit('clear',{by:q?.pl.id,t:1-t});if(R()<.58)return this.corner(t);
   this.ball.state='loose';this.ball.vx=this.dirOf(t)*-G.rf(6,14);this.ball.vy=G.rf(-6,6);this.ball.vz=3;this.ball.lastTouch=q?q.t:1-t
  }
- goal(t,scorer){
+ goal(t,scorer,ownBy){
   this.score[t]++;
   const pass=scorer&&scorer.lastPasser>=0&&this.t-scorer.lastPassT<12?this.p[scorer.lastPasser]:null;
   if(scorer)scorer.g++;if(pass&&pass.t===t&&pass!==scorer)pass.as++;
-  this.emit('goal',{t,by:scorer?.pl.id,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen,tech:this.ball.tech||null,sp:!this.ball.pen&&this._spTeam===t&&(this.spKind==='corner'||this.spKind==='free')&&this.t-(this._spT??-99)<25?this.spKind:null});
+  this.emit('goal',{t,by:ownBy?ownBy.pl.id:scorer?.pl.id,own:!!ownBy,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen,tech:this.ball.tech||null,sp:!this.ball.pen&&this._spTeam===t&&(this.spKind==='corner'||this.spKind==='free')&&this.t-(this._spT??-99)<25?this.spKind:null});
   this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
   for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
   this.afterPause=()=>this.kickoff(1-t)

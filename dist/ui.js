@@ -75,7 +75,7 @@ function frame(){
   const A=G.NET&&G.NET.active,mm=A&&(A.members||[]).find(m=>m.uid===G.NET.me);$('#continue').hidden=!(A&&s.user>=0&&A.L.status!=='done');$('#continue').textContent=mm&&mm.ready===A.L.round?t('Ready ✓'):t('Ready →');return
  }
  $('#continue').hidden=false;
- const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
+ const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['training','Training'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
  $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
@@ -92,7 +92,7 @@ function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
  if(UI.view==='saves'){main.innerHTML=G.savesView();return}
- const fn={home,squad,tactics,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
+ const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
 }
@@ -190,6 +190,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(
 function logHtml(log){return (log||[]).length?`<div class="nlog">${log.map(l=>`<div class="nyou">${esc(l.you)}</div><div class="nhim">${esc(l.him)}</div>`).join('')}</div>`:''}
 
 // ---- Hópur ----
+// ---- Æfingar: áhersla og álag, og hverjir eru að bæta sig ----
+const TR_FOCUS=[['bal','Balanced','Even development across the board.'],['att','Attacking','Shooting and dribbling.'],['def','Defending','Tackling, marking and positioning.'],['pas','Passing','Passing and vision.'],['fitness','Fitness','Stamina and pace. Older players decline more slowly.'],['youth','Youth','Players aged 21 and under develop faster; the rest a little slower.']];
+const TR_INT=[['light','Light','Slower development, faster recovery between matches.'],['norm','Normal','The usual balance.'],['hard','Hard','Faster development, slower recovery and some injury risk.']];
+function training(){
+ const s=S(),c=me(),tr=c.training||{focus:'bal',int:'norm'},sq=G.squad(c.id).slice().sort((a,b)=>((G.caOf(b)-(b.caPrev??G.caOf(b)))-(G.caOf(a)-(a.caPrev??G.caOf(a))))||G.caOf(b)-G.caOf(a));
+ const fk=G.TRAIN_FOCUS[tr.focus]||[],AL={pac:'PAC',pas:'PAS',dri:'DRI',sho:'SHO',def:'DEF',sta:'STA',gk:'GK'};
+ const opt=(list,cur,name)=>list.map(([k,l,d])=>`<button class="${cur===k?'pri':''}" data-act="train:${name}:${k}" title="${esc(t(d))}">${t(l)}</button>`).join('');
+ const ch=p=>{const d=G.caOf(p)-(p.caPrev??G.caOf(p));return d>0?`<b style="color:var(--acct)">▲ ${d}</b>`:d<0?`<b style="color:var(--red)">▼ ${-d}</b>`:'<span class="mut">–</span>'};
+ return `<div class="card"><h2>${t('Training')}</h2><div class="small mut">${t('Players develop once a month. Young players grow towards their potential, older players slowly decline. Training decides where the progress goes.')}</div>
+ <h3 style="margin-top:12px">${t('Focus')}</h3><div class="row" style="flex-wrap:wrap">${opt(TR_FOCUS,tr.focus||'bal','focus')}</div><div class="small mut">${esc(t((TR_FOCUS.find(x=>x[0]===(tr.focus||'bal'))||TR_FOCUS[0])[2]))}</div>
+ <h3 style="margin-top:12px">${t('Intensity')}</h3><div class="row" style="flex-wrap:wrap">${opt(TR_INT,tr.int||'norm','int')}</div><div class="small mut">${esc(t((TR_INT.find(x=>x[0]===(tr.int||'norm'))||TR_INT[1])[2]))}</div></div>
+ <div class="card"><h2>${t('Progress this month')}</h2><div class="scroll"><table><tr><th>${t('Pos')}</th><th>${t('Name')}</th><th class="n">${t('Age')}</th><th class="n">${t('Rating')}</th><th class="n">${t('Change')}</th>${['pac','pas','dri','sho','def','sta'].map(k=>`<th class="n" style="${fk.includes(k)?'color:var(--acct)':''}">${t(AL[k])}</th>`).join('')}<th class="n">${t('Condition')}</th></tr>
+ ${sq.map(p=>`<tr><td>${posTag(p)}</td><td><a href="#" data-act="player:${p.id}">${esc(p.n)}</a>${p.inj?` <span class="pos FW">${t('Injured')}</span>`:''}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p),c.str+6,c.str-8)}</td><td class="n">${ch(p)}</td>${['pac','pas','dri','sho','def','sta'].map(k=>`<td class="n" style="${fk.includes(k)?'font-weight:700':''}">${p.a[k]}</td>`).join('')}<td class="n">${Math.round(p.cond??100)}%</td></tr>`).join('')}</table></div></div>`
+}
 function squad(){
  const s=S(),list=G.squad(s.user);const order={GK:0,DC:1,DL:2,DR:3,DM:4,MC:5,ML:6,MR:7,AM:8,ST:9};
  const so=UI.sq;G.sortPlayers(list,so.sort,so.dir);
@@ -206,6 +220,12 @@ G.openPlayer=id=>{
  const names={pac:'Pace',pas:'Passing',dri:'Dribbling',sho:'Shooting',def:'Defending',gk:'Goalkeeping',sta:'Stamina'};
  const kn=G.knows?G.knows(p):100,hid=kn<70;
  const attrs=G.ATTRS.filter(k=>k!=='gk'||p.pos==='GK').map(k=>hid?`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:0%"></i></div><b class="n mut">?</b></div>`:`<div class="attr"><span>${t(names[k])}</span><div class="bar"><i style="width:${p.a[k]*5}%;background:${p.a[k]>=15?'var(--acc)':p.a[k]<8?'var(--red)':'var(--amb)'}"></i></div><b class="n">${p.a[k]}</b></div>`).join('')+(kn<100?`<div class="small mut" style="margin-top:6px">${t('Scouting knowledge')}: ${kn}% ${(S().scouting||[]).includes(p.id)?'· '+t('being scouted'):''}</div>`:'');
+ // radarmynd af eiginleikum (sexhyrningur), leikmenn sem ekki eru þekktir fá enga mynd
+ const RK=p.pos==='GK'?['gk','pas','pac','sta','def','dri']:['pac','sho','pas','dri','def','sta'];
+ const radar=hid?'':(()=>{const R=70,C=90,pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3;return [C+Math.cos(a)*R*v,C+Math.sin(a)*R*v]};
+  const ring=v=>RK.map((_,i)=>pt(i,v).join(',')).join(' '),poly=RK.map((k,i)=>pt(i,p.a[k]/20).join(',')).join(' ');
+  return `<svg viewBox="0 0 180 180" style="width:180px;max-width:100%;display:block;margin:0 auto 6px" role="img" aria-label="${t('Attributes')}">${[.25,.5,.75,1].map(v=>`<polygon points="${ring(v)}" fill="none" stroke="var(--line)"/>`).join('')}
+   <polygon points="${poly}" fill="var(--acc)" fill-opacity=".28" stroke="var(--acc)" stroke-width="2"/>${RK.map((k,i)=>{const [x,y]=pt(i,1.2);return `<text x="${x}" y="${y}" font-size="10" fill="var(--mut)" text-anchor="middle" dominant-baseline="middle">${esc(t(names[k]).slice(0,3).toUpperCase())}</text>`}).join('')}</svg>`})();
  let actions='';
  const w=me()?G.windowAt(me().country,s.day):null;
  const lt=p.loan?`<div class="banner">${p.c===s.user?t('On loan from {club} until {date}.',{club:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})}):t('On loan at {club} from {from} until {date}.',{club:clubName(p.c),from:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})})}</div>`:'';
@@ -220,7 +240,7 @@ G.openPlayer=id=>{
  }
  modal(`<div class="row sp"><div class="row">${club?G.crest(club,46):''}<div><h2>${esc(p.n)}</h2><div class="small mut">${posTag(p)} ${p.pos2?p.pos2+' · ':''}${p.age} ${t('years old')} · ${esc(p.natName?t(p.natName):t(G.country(p.nat).name))} · ${clubName(p.c)}</div></div></div><button data-act="close" aria-label="${t('Close')}">✕</button></div>
  <div class="grid g3"><div class="stat"><span class="k">${t('Rating')}</span><b>${(()=>{const r=G.rtRange&&G.rtRange(p);return r?r[0]+'–'+r[1]:G.caOf(p)})()}</b></div><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b></div></div>
- <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${attrs}</div><div class="small" style="display:flex;flex-direction:column;gap:6px">
+ <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${radar}${attrs}</div><div class="small" style="display:flex;flex-direction:column;gap:6px">
  <div class="row sp"><span class="mut">${t('Potential')}</span><b>${potText(p)}</b></div><div class="row sp"><span class="mut">${t('Contract until')}</span><b>${p.c>=0?G.fmtDate(p.ce,{month:'short',year:'numeric'}):'—'}</b></div>
  <div class="row sp"><span class="mut">${t('This season')}</span><b>${p.st.apps} ${t('apps')} · ${p.st.g} ${t('goals')} · ${p.st.as} ${t('assists')}</b></div><div class="row sp"><span class="mut">${t('Average rating')}</span><b>${avgR}</b></div>
  <div class="row sp"><span class="mut">${t('Fitness')}</span><b>${Math.round(p.cond)}%</b></div>${p.inj?`<div class="banner bad">${t('Injured')}${G.injName(p)?': '+esc(G.injName(p)):''} · ${Math.ceil(p.inj)} ${t('days')}</div>`:''}${p.ban&&p.disc?`<div class="banner warn">${t('Disciplinary ban')} · ${p.ban} ${t('match(es)')}</div>`:''}${p.ban?`<div class="banner bad">${t('Suspended')} · ${p.ban} ${t('match(es)')}</div>`:''}
@@ -582,6 +602,7 @@ document.addEventListener('click',e=>{
  if(a==='apply'){const r=G.applyForJob(+x);toast(r.msg);G.save();G.render();return}
  if(a==='budapply'){const c=me(),el=$('#budSplit');if(!el)return;const wb=G.clubWages(c.id),pool=c.tbud+c.wbud*52,w=G.clamp(+el.value,Math.ceil(wb/50)*50,Math.floor(pool/52));c.userShift=(c.userShift||0)+(w-c.wbud);c.wbud=w;c.tbud=Math.max(0,Math.round((pool-w*52)/1e3)*1e3);G.save();G.toast(t('Budgets updated.'));G.render();return}
  if(a==='budask'){const r=G.askBudget();G.save();G.toast(r.msg);if(r.ok)G.inbox({type:'board',title:t('Extra transfer money'),body:r.msg});G.render();return}
+ if(a==='train'){const c=me();c.training={focus:'bal',int:'norm',...(c.training||{}),[x]:y};G.save();G.render();return}
  if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;UI.sel=null;G.save();G.render();return}
  if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}
