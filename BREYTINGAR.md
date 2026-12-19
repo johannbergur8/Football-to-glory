@@ -2,6 +2,22 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.63 – Raunhæfari leikir (leikvélin kvörðuð)
+
+Leikjagreinandinn hermdi yfir 2.000 leiki og bar saman við raunverulega tölfræði. Breytingarnar voru prófaðar saman:
+- **Hornspyrnur og fyrirgjafir:** áður komu um 43% marka eftir horn (raun 10–15%). Varnarmenn trufla skalla betur, markverðir grípa fyrirgjafir inn í markteiginn og viðstöðulaus skot og hjólhestaspyrnur eru sjaldgæfari. Nú um 20%.
+- **Leikkerfin eru jafnari:** kantmenn í 4-2-3-1 falla aftur án bolta, og leikirnir eru ekki lengur gjörólíkir eftir því hvaða kerfi mætast. Öll kerfin eru nú innan um ±0,3 marka munar gegn 4-4-2.
+- **Fleiri skot og mörk í stóru deildunum:** um 12 skot á lið og um 3 mörk í leik í ensku deildinni (áður 8 skot og 1,9 mörk).
+- **Víti:** um 0,3 í leik (áður 0,04–0,14).
+- **Heimavöllur:** heimalið vinnur um 46–50% leikja (áður nær ekkert forskot).
+- **Endurkomur:** tölvuliðin fara í sókn þegar þau eru undir seint í leik og verjast þegar þau eru yfir, svo fleiri leikir snúast.
+- **xG passar við mörkin** (áður virtust öll lið skora yfir xG).
+- **Beinar aukaspyrnur** geta farið inn (veggurinn stöðvaði nær öll skot).
+- **Uppbótartími** fer eftir því hvað gerðist í seinni hálfleik (3–10 mín.).
+- **Meiddur leikmaður** spilar á minni getu ef honum er ekki skipt út.
+- **Liðin skipta um vallarhelming í hálfleik.**
+- Fljótleg úrslit tölvuliða eru kvörðuð við leikvélina, svo tafla þeirra hagar sér eins og leikir notandans.
+
 ## 2.62 – Villur og gloppur sem prófarinn fann
 
 **Fjármál og stjórn**

@@ -185,7 +185,7 @@ function onEvent(e){
   if(drama){live.flash={text:drama,sub:t('{min}th minute',{min:e.min})+' · '+name(e.by),col:live.kits[e.t].main,until:performance.now()+3800};live.drama={text:drama,until:performance.now()+9000}}
   const kk=e.k??Math.floor(live.pos);
   live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:drama?4300:3000,hold:true,
-   rep:live.phase==='ff'?null:{gx:e.t===0?PW:0,from:Math.max(0,kk-Math.round((drama?7:5.5)/DT)),to:kk+Math.round(.8/DT),rate:drama?.32:.42,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')}};
+   rep:live.phase==='ff'?null:{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((drama?7:5.5)/DT)),to:kk+Math.round(.8/DT),rate:drama?.32:.42,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')}};
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.16,home?(drama?6:4):2.2,home?950:800);if(!home)setTimeout(()=>G.sfx.boo&&G.sfx.boo(1.4),600)}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500};if(G.sfx&&e.t===0)G.sfx.boo(e.card==='red'?2.6:1.6)}
  else if(e.type==='save'){txt=e.pen?`${e.min}′ ${t('Penalty saved by')} ${name(e.by)}!`:`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx)G.sfx.swell(.16,1.3,620)}
@@ -374,12 +374,13 @@ function hud(){
  const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}">${m.rate(o).toFixed(1)}</span></td></tr>`).join('')}</table>`
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
-function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n);m.p.forEach((o,i)=>{P[i*2]=o.x;P[i*2+1]=o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
+// liðin skipta um vallarhelming í hálfleik: vélin heldur sömu stefnu, en það sem sést er speglað í seinni hálfleik
+function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n),mir=m.half===2;m.p.forEach((o,i)=>{P[i*2]=mir?PW-o.x:o.x;P[i*2+1]=mir?PH-o.y:o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
  if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
  // sá sem tekur útspark/aukaspyrnu/horn leggur boltann niður rétt áður en hann tekur spyrnuna
  if(m.spTaker&&m.pauseFor>1.4&&m.pauseFor<2.4&&m.spKind&&m.spKind!=='throw'&&live.placed!==m.spTaker){live.placed=m.spTaker;live.q.push({e:{type:'place',by:m.spTaker.pl.id,t:m.spTaker.t},k:live.fr.length})}
  if(!(m.pauseFor>0))live.placed=null;
- live.fr.push({t:m.t,h:m.half,n,P,f,dead:m.pauseFor>1.5?1:0,b:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
+ live.fr.push({t:m.t,h:m.half,n,P,f,dead:m.pauseFor>1.5?1:0,b:mir?[PW-m.ball.x,PH-m.ball.y,m.ball.z]:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
  if(m.fun&&view!=='full')for(const x of m.fun)if(!x.hl&&m.t>=(x.min-1)*60){x.hl=1;const k=live.fr.length-1;live.hit=live.hit<0?k:Math.min(live.hit,k)}
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}
 function simStep(){if(live.m.over)return false;live.m.step();record();return true}

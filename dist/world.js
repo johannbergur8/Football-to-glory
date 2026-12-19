@@ -187,7 +187,7 @@ G.makeFixtures=(league,startYear)=>{
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=G.rand()}while(p>L);return k-1}
 G.quickResult=(h,a)=>{
  const sh=G.clubStrength(h)+2.5,sa=G.clubStrength(a),d=sh-sa;
- return [poisson(1.38*Math.exp(.045*d)),poisson(1.12*Math.exp(-.045*d))]
+ return [poisson(1.42*Math.exp(.06*d)),poisson(1.12*Math.exp(-.06*d))] // hallinn kvarðaður við leikvélina (2.63)
 };
 // Tölfræði leikmanna í leikjum sem eru reiknaðir fljótt: líklegt byrjunarlið (bestu menn með smá skiptingu),
 // mörk og stoðsendingar eftir stöðu og getu, og einkunn eftir frammistöðu og úrslitum (svo verðlaun dreifist sanngjarnt)
