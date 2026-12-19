@@ -541,3 +541,4 @@ Object.assign(G.dict,{"The transfer window closes tomorrow":"Félagaskiptagluggi
 Object.assign(G.dict,{"own goal":"sjálfsmark","o.g.":"sjálfsm."});
 Object.assign(G.dict,{"Last week":"Fyrir viku"});
 Object.assign(G.dict,{"The team is promoted!":"Liðið fer upp um deild!","The team goes into the promotion play-offs.":"Liðið fer í umspil um sæti í efri deild.","The team is relegated.":"Liðið fellur.","The team must play a relegation play-off.":"Liðið þarf að fara í umspil um að halda sætinu."});
+Object.assign(G.dict,{"Continue: you still have a cup match to play":"Áfram: þú átt enn eftir bikarleik"});

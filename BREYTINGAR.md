@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.68 – Ekki sumarfrí ef leikur er eftir
+
+Eftir síðasta deildarleik stóð „Áfram í sumarfrí“ þótt liðið ætti enn eftir bikar- eða Evrópuúrslitaleik. Nú segir hnappurinn að leikur sé eftir.
+
 ## 2.67 – Smærri bætur úr skýrslunum
 
 - **Að skipta um leikkerfi** heldur sömu ellefu leikmönnum og raðar þeim í stöður nýja kerfisins eftir því hvar þeir passa best (handvalda liðið hvarf áður).

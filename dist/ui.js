@@ -59,7 +59,7 @@ function review(){
     ${aw.top?`<li><span class="k">${t('Golden boot')}</span><b>${esc(aw.top.n)}</b> <span class="mut">${esc(aw.top.club)}, ${aw.top.g} ${t('goals')}</span></li>`:''}
     ${aw.young?`<li><span class="k">${t('Young player of the season')}</span><b>${esc(aw.young.n)}</b> <span class="mut">${esc(aw.young.club)}</span></li>`:''}</ul>`:`<p class="mut">${t('Awards are announced when every league in the country has finished.')}</p>`}</div>
   </div>
-  <div class="row" style="justify-content:flex-end"><button class="pri" data-act="revdone">${(()=>{const mo=G.ymd(S().day)[1];return mo>=9||mo<=2?t('On to the winter break'):t('On to the summer break')})()}</button></div></div>`
+  <div class="row" style="justify-content:flex-end"><button class="pri" data-act="revdone">${(()=>{const mo=G.ymd(S().day)[1];const s0=S(),left=(s0.cups||[]).some(c=>!c.done&&c.rounds.some(r=>(r.ties||[]).some(x=>(x.h===s0.user||x.a===s0.user)&&x.hg==null)));return left?t('Continue: you still have a cup match to play'):mo>=9||mo<=2?t('On to the winter break'):t('On to the summer break')})()}</button></div></div>`
 }
 // ---- Rammi ----
 function frame(){
