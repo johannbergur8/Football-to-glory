@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.71 – Miklu meira af fyndnu efni
+
+Nýtt efni frá húmorhöfundinum (allt frumsamið, allar persónur skáldaðar):
+- **95 nýjar fréttir og slúður** um skáldaða leikmenn, félagslífið, maka og fjölskyldur, ríg og félagaskipti, auk nýrra innslaga í hlaðvarp Bjössa Blásturs.
+- **61 ný lína fyrir Geira Gjallarhorn og Sigga Súpu**, valdar eftir því hvað gerist: skallamörk, langskot, sjálfsmörk, stórsigrar, jöfnunarmörk í lokin, varin víti og lokaflaut. Sjálfsmörk fá ekki lengur venjulegar marklínur.
+- **21 ný spurning á blaðamannafundum** sem tengist stöðunni (toppsæti, fallbarátta, taphrina, vörn sem lekur, meiðsli, óánægð stjórn…).
+- **„Utan dagskrár“:** aðstoðarþjálfarinn bætir oft einni línu aftan við leikgreininguna.
+
 ## 2.70 – Flottara útlit
 
 - **„Leik lokið“ endurhannaður:** stór úrslit í litum liðanna með hálfleiksstöðu og markaskorurum, fyrirsögn sem segir sögu leiksins („Endurkoman! Enginn fór heim í hálfleik.“), línurit sem sýnir hvernig xG safnaðist upp með punkti við hvert mark, spjald fyrir mann leiksins, tillaga aðstoðarþjálfarans í sérreit og tölfræði sem stikur. Vítakeppni sést ef leikur fór þangað.
