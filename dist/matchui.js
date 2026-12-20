@@ -382,7 +382,7 @@ function hud(){
  const rows=[['Possession',pos+'%',(100-pos)+'%',pos,100-pos],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',st[0].xg.toFixed(2),st[1].xg.toFixed(2)],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
  $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('');
  const mc=$('#lMom');if(mc){const w=mc.clientWidth||260;mc.width=w*dpr;mc.height=64*dpr;const g=mc.getContext('2d');g.scale(dpr,dpr);const mx=Math.max(3,...live.momentum.map(Math.abs)),bw=w/19;g.fillStyle='#8884';g.fillRect(0,32,w,1);live.momentum.forEach((v,i)=>{if(!v)return;const h=Math.abs(v)/mx*30;g.fillStyle=v>0?vis(kA):vis(kB);g.fillRect(i*bw+2,v>0?32-h:33,bw-4,h)});g.fillStyle='#16a34a';g.fillRect(Math.min(w-2,m.t/5400*w),0,2,64)}
- const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}">${m.rate(o).toFixed(1)}</span></td></tr>`).join('')}</table>`
+ const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${m.rate(o).toFixed(1)}</span></td></tr>`).join('')}</table>`
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 // liðin skipta um vallarhelming í hálfleik: vélin heldur sömu stefnu, en það sem sést er speglað í seinni hálfleik
@@ -460,21 +460,67 @@ G.matchAnalysis=(st,ev,u,score,ratings,style,half)=>{const o=1-u,gf=score[u],ga=
  else if(gf>ga)tip=t('Keep the same setup.');
  if(tip)L.push('→ '+tip);
  return L};
-// ---- Eftir leik ----
+// ---- Eftir leik: saga leiksins (stór úrslit, mörk, maður leiksins, xG-ferill, tölfræði, einkunnir) ----
+{const D={"Win":"Sigur","Draw":"Jafntefli","Loss":"Tap","Half-time {a}–{b}":"Hálfleikur {a}–{b}","How the match went":"Gangur leiksins","Expected goals (xG) over the match. Dots are goals.":"Vænt mörk (xG) yfir leikinn. Punktarnir eru mörk.","Your best player":"Bestur í þínu liði","goal":"mark","goals":"mörk","assist":"stoðsending","assists":"stoðsendingar","Fireworks!":"Flugeldasýning!","The comeback! Nobody left at half-time.":"Endurkoman! Enginn fór heim í hálfleik.","Winner at the death.":"Sigurmark á elleftu stundu.","Goalless. Extra cake for the goalkeepers.":"Markalaust. Markverðirnir fá aukaköku.","This one stays out of the autobiography.":"Þessi fer ekki í ævisöguna.","The ball just would not go in.":"Boltinn vildi bara ekki inn.","Snatched a point at the end.":"Stigi bjargað í blálokin.","Three points in the bag.":"Þrjú stig í hús.","Points shared.":"Stigunum deilt.","A loss. Onwards.":"Tap. Áfram gakk.","A clean sheet and three points.":"Hreint mark og þrjú stig.","Your team":"Þitt lið","min":"mín."};if(G.dict)for(const k in D)if(!(k in G.dict))G.dict[k]=D[k]}
 G.postmatch=()=>{
  const s=S(),r=s.lastMatch;if(!r)return '';
- const H=s.clubs[r.home],A=s.clubs[r.away],name=id=>{const p=s.players.find(x=>x.id===id);return p?p.n:''};
- const goals=r.events.filter(e=>e.type==='goal');
- const all=[...r.ratings[0],...r.ratings[1]].sort((a,b)=>b.r-a.r),motm=all[0];
- const st=r.stats,tot=st[0].poss+st[1].poss||1;
- const rowsS=[['Possession',Math.round(st[0].poss/tot*100)+'%',Math.round(st[1].poss/tot*100)+'%'],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',st[0].xg.toFixed(2),st[1].xg.toFixed(2)],['Passes',st[0].passes,st[1].passes],['Pass accuracy',Math.round(st[0].passOk/Math.max(1,st[0].passes)*100)+'%',Math.round(st[1].passOk/Math.max(1,st[1].passes)*100)+'%'],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
- const rat=list=>`<table>${list.map(x=>`<tr><td class="small">${x.pos}</td><td>${esc(x.name)}${x.g?` <b>(${x.g})</b>`:''}</td><td class="n small mut">${x.mins}′</td><td class="n"><span class="rt ${x.r>=7.5?'hi':x.r<6?'lo':''}">${x.r.toFixed(1)}</span></td></tr>`).join('')}</table>`;
- const lg=G.leagueOf(s.clubs[s.user]),rank=G.standings(lg).findIndex(x=>x.id===s.user)+1;
- return `<div class="card"><div class="k">${t('Full time')}</div><div class="mvBoard"><div class="mvTeam">${G.crest(H,46)}<div><b>${esc(H.name)}</b><small class="mut">${goals.filter(e=>e.t===0).map(e=>e.min+'′ '+esc(name(e.by).split(' ').slice(-1)[0])+(e.own?' ('+t('o.g.')+')':'')).join(', ')}</small></div></div><div class="mvScore">${r.score.join(' – ')}</div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><small class="mut">${goals.filter(e=>e.t===1).map(e=>e.min+'′ '+esc(name(e.by).split(' ').slice(-1)[0])+(e.own?' ('+t('o.g.')+')':'')).join(', ')}</small></div>${G.crest(A,46)}</div></div>
- <div class="row sp"><span>${t('Player of the match')}: <b>${esc(motm?motm.name:'')}</b> (${motm?motm.r.toFixed(1):''})</span><span class="mut small">${t('You are now {rank}. in {league}',{rank,league:lg.name})}</span></div>
- ${(()=>{const u=r.home===s.user?0:1,L=G.matchAnalysis(r.stats,r.events,u,r.score,r.ratings,s.clubs[s.user].style||0,false);return `<div class="banner" style="margin:10px 0"><b>${t('Assistant manager')}:</b><ul style="margin:6px 0 0 18px;padding:0">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`})()}
- <div class="grid g3"><div><h3>${t('Statistics')}</h3><table>${rowsS.map(([n,a,b])=>`<tr><td class="n"><b>${a}</b></td><td style="text-align:center" class="small mut">${t(n)}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</table></div><div><h3>${esc(H.name)}</h3>${rat(r.ratings[0])}</div><div><h3>${esc(A.name)}</h3>${rat(r.ratings[1])}</div></div>
- <div class="row"><span style="flex:1"></span><button class="pri" data-act="nav:home">${t('Continue')}</button></div></div>`
+ const H=s.clubs[r.home],A=s.clubs[r.away],u=r.home===s.user?0:1,o=1-u,name=id=>{const p=s.players.find(x=>x.id===id);return p?p.n:''},last=n=>esc(String(n||'').split(' ').slice(-1)[0]);
+ const f2=v=>v.toFixed(2).replace('.',G.lang==='is'?',':'.'),f1=v=>v.toFixed(1).replace('.',G.lang==='is'?',':'.');
+ const goals=r.events.filter(e=>e.type==='goal'),reds=r.events.filter(e=>e.type==='card'&&e.card==='red');
+ const all=[...r.ratings[0].map(x=>({...x,tm:0})),...r.ratings[1].map(x=>({...x,tm:1}))].sort((a,b)=>b.r-a.r),motm=all[0],myBest=all.find(x=>x.tm===u);
+ const st=r.stats,tot=st[0].poss+st[1].poss||1,gf=r.score[u],ga=r.score[o],res=gf>ga?'W':gf<ga?'L':'D';
+ const ht=[0,1].map(k=>goals.filter(e=>e.t===k&&e.min<=45).length);
+ let kits;try{kits=kitsFor(H,A)}catch(e){kits=[{main:H.col[0]},{main:A.col[0]}]}
+ const kc=kits.map(k=>/^#[0-9a-f]{6}$/i.test(k.main)?k.main:'#888888');
+ // litir sem sjást á báðum þemum: of ljós litur fær dekkri útgáfu í ljósu, of dökkur ljósari í dökku
+ const L=c=>G.lum?G.lum(c):.5,cL=c=>L(c)>.62?'#7b8a83':c,cD=c=>L(c)<.04?'#9fb3a8':c;
+ // fyrirsögn sem segir sögu leiksins (stutt og létt)
+ const myG=goals.filter(e=>e.t===u),thG=goals.filter(e=>e.t===o);
+ let behind=false;{let a=0,b=0;for(const e of goals.slice().sort((x,y)=>x.min-y.min)){if(e.t===u)a++;else b++;if(b>a)behind=true}}
+ const decider=res==='W'?myG.slice().sort((x,y)=>x.min-y.min)[ga]:null,xu=st[u].xg||0,xo=st[o].xg||0;
+ const head=res==='W'?(behind?t('The comeback! Nobody left at half-time.'):gf-ga>=3?t('Fireworks!'):decider&&decider.min>=85?t('Winner at the death.'):ga===0?t('A clean sheet and three points.'):t('Three points in the bag.'))
+  :res==='D'?(gf===0?t('Goalless. Extra cake for the goalkeepers.'):myG.some(e=>e.min>=85)&&!thG.some(e=>e.min>=85)?t('Snatched a point at the end.'):t('Points shared.'))
+  :(ga-gf>=3?t('This one stays out of the autobiography.'):xu>xo+.4?t('The ball just would not go in.'):t('A loss. Onwards.'));
+ const comp=(()=>{try{const f=r.f;if(f.cup){const c=G.cupOf(f);return esc(G.cupName(c))+(G.roundName?' · '+esc(G.roundName(c,f.ri)):'')}const lg=G.leagueOf(s.clubs[s.user]);return esc(lg.name)+(f.r?' · '+t('Round')+' '+f.r:'')}catch(e){return ''}})();
+ const evList=k=>{const L=[...goals.filter(e=>e.t===k).map(e=>({m:e.min,h:`<i class="ic g" aria-hidden="true"></i><span>${last(name(e.by))}${e.pen?' ('+t('pen.')+')':''}${e.own?' ('+t('o.g.')+')':''}</span><em>${e.min}′</em>`})),...reds.filter(e=>e.t===k).map(e=>({m:e.min,h:`<i class="ic r" aria-hidden="true"></i><span>${last(name(e.by))}</span><em>${e.min}′</em>`}))].sort((a,b)=>a.m-b.m);return L.length?`<ul>${L.map(x=>`<li>${x.h}</li>`).join('')}</ul>`:''};
+ const tm=(c,k)=>`<div class="ftTm">${G.crest(c,72)}<b>${esc(c.name)}</b>${k===u?`<span class="you">${t('Your team')}</span>`:''}</div>`;
+ const hero=`<section class="ftHero" style="--hc:${kc[0]};--ac:${kc[1]}" aria-label="${t('Full time')}">
+  <div class="ftTop"><span class="ftTag">${t('Full time')}</span><span class="ftComp">${comp}</span><span class="ftRes ${res}">${t(res==='W'?'Win':res==='D'?'Draw':'Loss')}${res==='D'&&r.f&&r.f.pen?' · '+t('Penalties')+' '+r.f.pen[u]+'–'+r.f.pen[o]+' ('+(r.f.w===s.user?t('Win'):t('Loss'))+')':''}</span></div>
+  <div class="ftBoard">${tm(H,0)}<div class="ftMid"><div class="ftSc"><span>${r.score[0]}</span><i>–</i><span>${r.score[1]}</span></div><div class="ftHt">${t('Half-time {a}–{b}',{a:ht[0],b:ht[1]})}</div></div>${tm(A,1)}</div>
+  <div class="ftEv"><div>${evList(0)}</div><div class="away">${evList(1)}</div></div>
+  <p class="ftHead">${esc(head)}</p></section>`;
+ // xG-ferill: uppsafnað xG hvors liðs, stigar á mínútu, punktur við hvert mark
+ const chart=(()=>{const sh=r.shots;if(!sh||!sh.length)return '';
+  const end=Math.max(90,...sh.map(x=>x[0]),...goals.map(e=>e.min)),W=(typeof innerWidth==='number'&&innerWidth<600)?380:640,Hh=(typeof innerWidth==='number'&&innerWidth<600)?200:190,pl=30,pr=66,pt=14,pb=24;
+  const raw=[0,1].map(k=>sh.filter(x=>x[1]===k).reduce((a,x)=>a+x[2],0)),sc=[0,1].map(k=>raw[k]>0?(st[k].xg||raw[k])/raw[k]:1);
+  const ser=[0,1].map(k=>{let c=0;const P=[[0,0]];for(const x of sh.filter(x=>x[1]===k).sort((a,b)=>a[0]-b[0])){P.push([x[0],c]);c+=x[2]*sc[k];P.push([x[0],c])}P.push([end,c]);return P});
+  const ymax=Math.max(.5,...ser.map(P=>P[P.length-1][1])),step=ymax>2.5?1:.5,top=Math.ceil(ymax/step)*step;
+  const X=m=>pl+m/end*(W-pl-pr),Y=v=>pt+(1-v/top)*(Hh-pt-pb);
+  const at=(k,m)=>{const P=ser[k];let v=0;for(const p of P)if(p[0]<=m)v=p[1];return v};
+  const grid=[];for(let v=0;v<=top+1e-9;v+=step)grid.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl-6}" y="${Y(v)}" class="ax" text-anchor="end" dominant-baseline="middle">${v%1?f1(v):v}</text>`);
+  const xt=[0,45,90].map(m=>`<text x="${X(m)}" y="${Hh-6}" class="ax" text-anchor="middle">${m}′</text>`).join('');
+  const lines=[0,1].map(k=>`<polyline class="xl s${k}" points="${ser[k].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`).join('');
+  // nafnamerki við enda línanna (ýtt í sundur ef þau skarast)
+  let ly=[0,1].map(k=>Y(ser[k][ser[k].length-1][1]));if(Math.abs(ly[0]-ly[1])<26){const m=(ly[0]+ly[1])/2,d=ly[0]<=ly[1]?-1:1;ly=[m+d*13,m-d*13]}
+  const lab=[0,1].map(k=>`<g class="lab"><circle cx="${W-pr+8}" cy="${ly[k]}" r="4" class="s${k}f"/><text x="${W-pr+16}" y="${ly[k]-5}" dominant-baseline="middle">${esc([H,A][k].short||'')}</text><text x="${W-pr+16}" y="${ly[k]+8}" class="v" dominant-baseline="middle">${f2(ser[k][ser[k].length-1][1])}</text></g>`).join('');
+  const gm=goals.map(e=>{const k=e.t,x=X(e.min),y=Y(at(k,e.min));return `<g class="gm"><circle cx="${x}" cy="${y}" r="6.5" class="s${k}f"/><title>${e.min}′ ${esc(name(e.by))}${e.own?' ('+t('o.g.')+')':''}</title></g>`}).join('');
+  return `<div class="ftCard ftChart" style="--ca:${cL(kc[0])};--cb:${cL(kc[1])};--caD:${cD(kc[0])};--cbD:${cD(kc[1])}"><div class="row sp"><h3>${t('How the match went')}</h3><span class="small mut">xG ${f2(st[0].xg)} – ${f2(st[1].xg)}</span></div>
+   <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${t('Expected goals (xG) over the match. Dots are goals.')} ${esc(H.name)} ${f2(st[0].xg)}, ${esc(A.name)} ${f2(st[1].xg)}"><g class="gr">${grid.join('')}<line x1="${X(45)}" x2="${X(45)}" y1="${pt}" y2="${Hh-pb}" class="ht"/></g>${xt}${lines}${gm}${lab}</svg>
+   <div class="small mut">${t('Expected goals (xG) over the match. Dots are goals.')}</div></div>`})();
+ // maður leiksins
+ const mStat=x=>[x.g?x.g+' '+(x.g>1?t('goals'):t('goal')):'',x.as?x.as+' '+(x.as>1?t('assists'):t('assist')):'',x.mins+' '+t('min')].filter(Boolean).join(' · ');
+ const motmC=motm?`<div class="ftCard ftMotm"><div class="k">★ ${t('Player of the match')}</div><div class="row" style="flex-wrap:nowrap;gap:14px">${G.crest(motm.tm?A:H,44)}<div style="flex:1"><b class="nm">${esc(motm.name)}</b><div class="small mut">${esc(motm.pos)} · ${mStat(motm)}</div></div><span class="rt big" data-t="${G.mrTier(motm.r)}">${f1(motm.r)}</span></div>
+  ${myBest&&myBest!==motm?`<div class="row sp small" style="border-top:1px solid var(--line);padding-top:10px"><span class="mut">${t('Your best player')}</span><span><b>${esc(myBest.name)}</b> <span class="rt" data-t="${G.mrTier(myBest.r)}">${f1(myBest.r)}</span></span></div>`:''}
+  <div class="small mut">${t('You are now {rank}. in {league}',{rank:G.standings(G.leagueOf(s.clubs[s.user])).findIndex(x=>x.id===s.user)+1,league:esc(G.leagueOf(s.clubs[s.user]).name)})}</div></div>`:'';
+ const coach=(()=>{const L=G.matchAnalysis(r.stats,r.events,u,r.score,r.ratings,s.clubs[s.user].style||0,false),tip=L.filter(l=>l.startsWith('→ ')),rest=L.filter(l=>!l.startsWith('→ '));return `<div class="ftCard ftCoach"><div class="k">${t('Assistant manager')}</div><ul>${rest.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${tip.map(l=>`<div class="tip">${esc(l.slice(2))}</div>`).join('')}</div>`})();
+ // tölfræði sem stikur í litum liðanna
+ const rowsS=[['Possession',Math.round(st[0].poss/tot*100),Math.round(st[1].poss/tot*100),'%'],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',st[0].xg,st[1].xg,'x'],['Passes',st[0].passes,st[1].passes],['Pass accuracy',Math.round(st[0].passOk/Math.max(1,st[0].passes)*100),Math.round(st[1].passOk/Math.max(1,st[1].passes)*100),'%'],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
+ const fmt=(v,k)=>k==='x'?f2(v):k==='%'?v+'%':v;
+ const stats=`<div class="ftCard"><h3>${t('Statistics')}</h3><div class="ftStats" style="--ca:${cL(kc[0])};--cb:${cL(kc[1])};--caD:${cD(kc[0])};--cbD:${cD(kc[1])}">${rowsS.map(([n,a,b,k])=>{const T=(+a)+(+b);return `<div class="fs"><b class="${a>b?'lead':''}">${fmt(a,k)}</b><span>${t(n)}</span><b class="${b>a?'lead':''}">${fmt(b,k)}</b><div class="fb"><i class="a" style="width:${T?a/T*100:0}%"></i><i class="b" style="width:${T?b/T*100:0}%"></i></div></div>`}).join('')}</div></div>`;
+ const grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
+ const rat=(list,c)=>`<div class="ftCard"><div class="row" style="gap:10px">${G.crest(c,28)}<h3>${esc(c.name)}</h3></div><table class="ftRat">${list.map(x=>`<tr class="${motm&&x.id===motm.id?'motm':''}"><td><span class="pos ${grp(x.pos)}">${x.pos}</span></td><td><span class="nm">${esc(x.name)}</span>${motm&&x.id===motm.id?' <span class="star" title="'+t('Player of the match')+'">★</span>':''}${x.g?` <span class="gi">${'<i class="ic g"></i>'.repeat(Math.min(4,x.g))}</span>`:''}${x.as?` <span class="small mut">+${x.as}A</span>`:''}</td><td class="n small mut">${x.mins}′</td><td class="n"><span class="rt" data-t="${G.mrTier(x.r)}">${f1(x.r)}</span></td></tr>`).join('')}</table></div>`;
+ return `<div class="ft">${hero}<div class="ftGrid">${chart}<div class="ftSide">${motmC}${coach}</div></div><div class="ftGrid c">${stats}${rat(r.ratings[0],H)}${rat(r.ratings[1],A)}</div>
+ <div class="row"><span style="flex:1"></span><button class="pri ftGo" data-act="nav:home">${t('Continue')} →</button></div></div>`
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
 // Ef farið er af leikskjánum heldur leikurinn sér í hléi og hægt er að fara aftur inn

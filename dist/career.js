@@ -417,7 +417,7 @@ G.finishUserMatch=(f,m)=>{
  s.manager.rep=G.clamp(s.manager.rep+(res>0?.25+Math.max(0,upset)*.3:res<0?-.2:0)*lvl,1,99);
  G.boardReview(true,res);
  if(G.mediaAfterMatch){G.mediaAfterMatch(f,m);G.bribeAfterMatch(m)}if(G.funnyAfterMatch)G.funnyAfterMatch(f,m);if(G.rivalAfterMatch)G.rivalAfterMatch(f,m);if(G.achAfterMatch)G.achAfterMatch(f,m);
- s.lastMatch={f:{...f},score:[hg,ag],stats:m.st,events:m.events.filter(e=>['goal','card','sub','injury'].includes(e.type)).map(e=>({...e})),ratings:[m.ratings(0),m.ratings(1)],home:f.h,away:f.a,xg:[m.st[0].xg,m.st[1].xg]};
+ s.lastMatch={f:{...f},score:[hg,ag],stats:m.st,events:m.events.filter(e=>['goal','card','sub','injury'].includes(e.type)).map(e=>({...e})),ratings:[m.ratings(0),m.ratings(1)],home:f.h,away:f.a,xg:[m.st[0].xg,m.st[1].xg],shots:m.events.filter(e=>e.type==='shot').map(e=>[e.min,e.t,Math.round((e.xg||0)*1000)/1000])};
  G.autoLineupIfNeeded();G.save()
 };
 G.autoLineupIfNeeded=()=>{const c=me();if(!c)return;if(c.autoXI){G.autoLineup(c);return}if(!G.validLineup(c))G.fillLineup(c)};

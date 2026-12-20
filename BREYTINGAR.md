@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.70 – Flottara útlit
+
+- **„Leik lokið“ endurhannaður:** stór úrslit í litum liðanna með hálfleiksstöðu og markaskorurum, fyrirsögn sem segir sögu leiksins („Endurkoman! Enginn fór heim í hálfleik.“), línurit sem sýnir hvernig xG safnaðist upp með punkti við hvert mark, spjald fyrir mann leiksins, tillaga aðstoðarþjálfarans í sérreit og tölfræði sem stikur. Vítakeppni sést ef leikur fór þangað.
+- **Einkunnir á 5 þrepa litakvarða** alls staðar (hópur, leikkerfi, félagaskipti, leikir).
+- **Heimaskjár og hópur:** merki félaga í smátöflunni, úthald sem stika og mórall sem litaður punktur; nöfn klippast ekki í síma.
+- **Leikmannaspjaldið** með haus í félagslit og skýrari upplýsingum.
+- **Smáatriði:** hnappar sem bregðast við smelli, tilkynningar í félagslit, mjúk innkoma á spjöldum (virðir stillingu um minni hreyfingu, ekkert blikk).
+
 ## 2.69 – Keppnistré og áskoranir vikunnar
 
 - **Bikarar sem keppnistré:** frá 16 liða úrslitum sést keppnin sem tré (dálkur fyrir hverja umferð, sigurvegari feitletraður, þitt lið merkt).
