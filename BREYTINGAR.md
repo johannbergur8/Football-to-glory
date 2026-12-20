@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.69 – Keppnistré og áskoranir vikunnar
+
+- **Bikarar sem keppnistré:** frá 16 liða úrslitum sést keppnin sem tré (dálkur fyrir hverja umferð, sigurvegari feitletraður, þitt lið merkt).
+- **Áskoranir vikunnar** á heimaskjánum: þrjú lítil markmið í hverri viku sem þú átt leik (t.d. halda hreinu, skora 3 mörk, gefa ungum leikmanni 45 mínútur, ná stigi eftir að hafa lent undir). Verðlaunin eru betri mórall í hópnum, aldrei raunverulegt fé.
+
 ## 2.68 – Ekki sumarfrí ef leikur er eftir
 
 Eftir síðasta deildarleik stóð „Áfram í sumarfrí“ þótt liðið ætti enn eftir bikar- eða Evrópuúrslitaleik. Nú segir hnappurinn að leikur sé eftir.

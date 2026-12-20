@@ -32,7 +32,24 @@ G.matchIncome=(club,home)=>{
  let fill=G.clamp(.45+club.rep/250+form+G.rf(-.05,.05),.25,1),att=Math.round(club.cap*fill);if(club._attOverride){att=club._attOverride;delete club._attOverride}
  const inc=Math.round(att*eco.ticket);club.bal+=inc;club._lastGate={att,inc};return inc
 };
+// ---- Áskoranir vikunnar: smá markmið með verðlaunum í leiknum (traust stjórnar og mórall, aldrei raunverulegt fé) ----
+const CH={win:['Win a match this week',{morale:2}],clean:['Keep a clean sheet',{morale:2}],score3:['Score 3 or more goals in a match',{morale:2}],youth:['Give a player aged 21 or under at least 45 minutes',{morale:2}],unbeaten:['Do not lose this week',{morale:2}],comeback:['Win or draw after going behind',{morale:3}]};
+function newChallenges(){const s=S(),c=me();if(!c)return;const lg=G.leagueOf(c);
+ const has=(s.cups||[]).some(x=>x.rounds.some(r=>(r.ties||[]).some(t=>(t.h===s.user||t.a===s.user)&&t.d>=s.day&&t.d<s.day+7)))||(lg&&lg.fixtures.some(f=>(f.h===s.user||f.a===s.user)&&f.d>=s.day&&f.d<s.day+7));
+ if(!has){s.challenges=null;return}
+ const keys=G.shuffle(Object.keys(CH)).slice(0,3);s.challenges={start:s.day,list:keys.map(k=>({k,done:false}))}}
+G.challengeText=k=>G.t(CH[k][0]);
+G.checkChallenges=(f,m,uT)=>{const s=S(),ch=s.challenges;if(!ch)return;const gf=m.score[uT],ga=m.score[1-uT],c=me();
+ const ev=m.events||[],first=ev.find(e=>e.type==='goal'),behind=first&&first.t!==uT;
+ const ok={win:gf>ga,clean:ga===0,score3:gf>=3,youth:m.p.some(o=>o.t===uT&&o.pl.age<=21&&(o.mins||0)>=45),unbeaten:gf>=ga,comeback:behind&&gf>=ga};
+ for(const x of ch.list){if(x.done||x.k==='unbeaten'||!ok[x.k])continue;x.done=true;const rw=CH[x.k][1];
+  if(rw.conf)c.conf=Math.min(100,(c.conf||50)+rw.conf);if(rw.morale)for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+rw.morale);
+  if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText(x.k)}))}
+ if(gf<ga){const u=ch.list.find(x=>x.k==='unbeaten');if(u)u.failed=true}};
+function endChallenges(){const s=S(),ch=s.challenges,c=me();if(!ch||!c)return;const u=ch.list.find(x=>x.k==='unbeaten'&&!x.failed&&!x.done);
+ if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+2);if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText('unbeaten')}))}}
 function weekly(){
+ endChallenges();newChallenges();
  const s=S();
  for(const club of s.clubs){
   const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
@@ -379,6 +396,7 @@ G.finishUserMatch=(f,m)=>{
  const s=S(),lg=G.leagueOf(me()),[hg,ag]=m.score;
  if(f.cup){G.cupResult(f,hg,ag);G.cupAfterUser()}else G.applyResult(lg,f,hg,ag);
  const uT=f.h===s.user?0:1,res=uT===0?hg-ag:ag-hg;
+ if(m&&m.p)G.checkChallenges(f,m,uT);
  if(f.pcDig&&res<0){const c=me();for(const p of G.squad(s.user))p.morale=Math.max(0,(p.morale||70)-6);c.conf=Math.max(0,(c.conf||50)-2);
   G.inbox({type:'news',title:G.t('Your words came back to bite you'),body:G.t('After the digs at the press conference, the loss hits harder. Morale and board trust drop.')})}
  // tölfræði leikmanna

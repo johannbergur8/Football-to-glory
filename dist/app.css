@@ -298,3 +298,8 @@ tr.me td{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
  .tog button{min-height:40px;min-width:44px}
 }
 .nextb .md .when{white-space:nowrap}
+.bracket{display:flex;gap:12px;overflow-x:auto;margin:10px 0 6px;padding-bottom:6px}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;min-width:170px;gap:6px}
+.btie{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}
+.btie .bt{display:flex;justify-content:space-between;gap:8px;padding:4px 8px}.btie .bt+.bt{border-top:1px solid var(--line)}
+.btie .bt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btie .bt.lo{opacity:.5}.btie .bt.me{background:color-mix(in srgb,var(--club) 14%,var(--panel))}

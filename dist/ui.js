@@ -146,11 +146,12 @@ function home(){
  const seasonCard=lg&&rows[i]&&rows[i].p>0?seasonBox(lg,rows,i):'';
  const mini=lg?`<div class="card"><div class="row sp"><h3>${esc(lg.name)}</h3><button class="ghost small" data-act="nav:league">${t('Full table')}</button></div><table>${rows.slice(Math.max(0,i-3),Math.max(0,i-3)+7).map((r)=>`<tr class="${r.id===s.user?'me':''}"><td class="n">${rows.indexOf(r)+1}</td><td>${esc(s.clubs[r.id].name)}</td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table></div>`:'';
  const med=(s.media||[]).slice(0,4).map(n=>mediaCard(n)).join('');
+ const chal=s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s challenges')}</h3><ul style="margin:4px 0 0;padding:0;list-style:none">${s.challenges.list.map(x=>`<li class="small" style="padding:4px 0;${x.failed?'opacity:.5;text-decoration:line-through':''}">${x.done?'<b style="color:var(--acct)">✓</b>':'○'} ${esc(G.challengeText(x.k))}</li>`).join('')}</ul></div>`:'';
  const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(n.text)}</li>`).join('');
  return `${next||seasonCard?`<div class="grid homeTop">${next}${seasonCard}</div>`:''}<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:min(1100px,80vh);overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div>${sel?msgView(sel):''}</div></div></div>
-  <div style="display:flex;flex-direction:column;gap:16px">${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
+  <div style="display:flex;flex-direction:column;gap:16px">${chal}${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
 }
 function msgView(m){
  const s=S();let act='';
@@ -356,7 +357,18 @@ function cups(){
    const ties=r.ties.filter(x=>c.kind==='euro'||x.h===s.user||x.a===s.user||(c.size>>ri)<=16);
    const more=r.ties.length-ties.length;
    return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.leg?`<div class="small mut">${x.leg===1?t('1st leg'):t('2nd leg')+(x.agg?' · '+t('agg.')+' '+x.agg[0]+'–'+x.agg[1]:'')}</div>`:''}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
-  return `<div class="card">${head}${rounds}</div>`}).join('');
+  return `<div class="card">${head}${bracket(c)}${rounds}</div>`}).join('');
+}
+// keppnistré: útsláttarumferðir frá 16 liða úrslitum sem dálkar
+function bracket(c){const s=S(),cols=[];
+ c.rounds.forEach((r,ri)=>{if(r.type==='group'||r.type==='qual'||(c.pre&&ri===0)||!r.ties||!r.ties.length)return;const pairs=r.ties.filter(x=>!x.leg||x.leg===2);if(pairs.length>8)return;cols.push({ri,pairs})});
+ if(!cols.length)return '';
+ const nm=id=>id==null?'?':esc(s.clubs[id].name);
+ const sc=x=>x.hg==null?'':x.agg?`${x.agg[0]}–${x.agg[1]}`:`${x.hg}–${x.ag}`;
+ return `<div class="bracket">${cols.map(col=>`<div class="bcol"><div class="k">${esc(G.roundName(c,col.ri))}</div>${col.pairs.map(x=>{const lo=x.w!=null?(x.w===x.h?x.a:x.h):null,h=x.leg===2?x.a:x.h,a=x.leg===2?x.h:x.a,ag=x.agg&&x.leg===2?[x.agg[1],x.agg[0]]:null;
+  const line=(id,g)=>`<div class="bt ${id===s.user?'me':''} ${lo===id?'lo':''}"><span>${nm(id)}</span><b>${g??''}</b></div>`;
+  const g1=x.hg==null?null:ag?ag[0]:x.leg===2?x.ag:x.hg,g2=x.hg==null?null:ag?ag[1]:x.leg===2?x.hg:x.ag;
+  return `<div class="btie">${line(h,g1)}${line(a,g2)}</div>`}).join('')}</div>`).join('')}</div>`
 }
 function league(){
  const s=S();UI.league=UI.league||(me()?G.leagueOf(me()).id:s.leagues[0].id);
