@@ -545,3 +545,4 @@ Object.assign(G.dict,{"Continue: you still have a cup match to play":"Áfram: þ
 Object.assign(G.dict,{"This week's challenges":"Áskoranir vikunnar","Win a match this week":"Vinna leik í vikunni","Keep a clean sheet":"Halda hreinu","Score 3 or more goals in a match":"Skora 3 mörk eða fleiri í leik","Give a player aged 21 or under at least 45 minutes":"Gefa leikmanni 21 árs eða yngri a.m.k. 45 mínútur","Do not lose this week":"Tapa ekki leik í vikunni","Win or draw after going behind":"Ná sigri eða jafntefli eftir að hafa lent undir",
 "Challenge completed: {c}":"Áskorun lokið: {c}","The board notices. Board trust +{n}.":"Stjórnin tekur eftir þessu. Traust stjórnar +{n}.","The players enjoyed that. Morale is up.":"Leikmennirnir nutu þess. Mórallinn hækkar."});
 Object.assign(G.dict,{"Penalties":"Vítakeppni"});
+Object.assign(G.dict,{"Key moment":"Lykilaugnablik"});

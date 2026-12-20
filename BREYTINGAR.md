@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.72 – Líf á milli leikja og í leikjunum
+
+Frá leikjahönnuðinum, sem fann að í heilu tímabili fóru um 30 af 45 „Áfram“ beint úr leik í leik án nokkurrar ákvörðunar:
+- **Lykilaugnablik í leik:** á 72.–78. mínútu í jöfnum leik eða þegar munar einu marki stöðvast leikurinn og þú velur á milli þriggja kosta sem fara eftir stöðunni (t.d. Allt í sókn, Leggja rútunni, Miðvörðurinn fram, Inn með heita varamanninn). Aðstoðarþjálfarinn mælir með einum. Áhrifin eru hófleg og eftir leik sést hvort ákvörðunin borgaði sig.
+- **16 skáldaðir félagsviðburðir með vali,** um einn á 2–3 vikna fresti, líka í fríum: styrktaraðili vill nefna völlinn, leikmaður vill frí í brúðkaup, sláttuvélin „Grasbjörninn 3000“, nýtt stuðningslag, tónleikar á grasinu, lukkudýrið vill launahækkun, miðaverð… Afleiðingar á fé, stemningu, móral og traust, sumar síðar. Ef þú svarar ekki innan 10 daga velur aðstoðarmaðurinn.
+- **Loforð við leikmenn:** leikmaður sem fær lítið að spila biður um fund og þú getur lofað leikjum, sagt honum að berjast fyrir sætinu eða sett hann á sölulista. Loforðið er metið eftir 4–5 leiki („Orðheldni“).
+- **Stemningin í stúkunni** bregst við úrslitum og ákvörðunum og hefur smá áhrif á miðasölu og heimavöll. Sést á heimaskjánum í „Félagslífið“.
+
 ## 2.71 – Miklu meira af fyndnu efni
 
 Nýtt efni frá húmorhöfundinum (allt frumsamið, allar persónur skáldaðar):

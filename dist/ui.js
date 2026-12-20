@@ -154,7 +154,7 @@ function home(){
  return `${next||seasonCard?`<div class="grid homeTop">${next}${seasonCard}</div>`:''}<div class="grid gs"><div class="card" style="gap:6px"><div class="row sp"><h2>${t('Inbox')}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="grid g2" style="gap:12px;align-items:start"><div style="display:flex;flex-direction:column;gap:2px;max-height:min(1100px,80vh);overflow:auto">${msgs.map(m=>`<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" aria-current="${m.id===UI.msg}"><span class="ic"></span><span><b>${esc(m.title)}</b><br><span class="small mut">${G.fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'})}</span></span></button>`).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div>${sel?msgView(sel):''}</div></div></div>
-  <div style="display:flex;flex-direction:column;gap:16px">${chal}${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
+  <div style="display:flex;flex-direction:column;gap:16px">${G.evHomeCard?G.evHomeCard():''}${chal}${mini}${med?`<div class="card"><div class="row sp"><h3>${t('Press & pundits')}</h3><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></div>`:''}${news?`<div class="card"><h3>${t('World news')}</h3><ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px">${news}</ul></div>`:''}</div></div>`
 }
 function msgView(m){
  const s=S();let act='';
@@ -166,6 +166,7 @@ function msgView(m){
  if(m.action==='talks'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='accepted')act=`<button class="pri" data-act="talks:${b.pid}">${t('Agree personal terms')}</button>`}
  if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>`}
  if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
+ if(G.evMsgAct&&(m.action==='ev'||m.action==='evp'))act=G.evMsgAct(m);
  return `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="k">${G.fmtDate(m.day)}</div><h3>${esc(m.title)}</h3>${m.pic&&G.pressPic?`<div class="ppic">${G.pressPic(m.pic,m.id,m)}</div>`:''}<p style="margin:0;white-space:pre-line">${esc(G.renameText?G.renameText(m.body||''):(m.body||''))}</p>${act}</div>`
 }
 
