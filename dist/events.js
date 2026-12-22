@@ -62,7 +62,8 @@ const MOD={
  bond:{k:'bond',mul:1.01,n:2,lbl:{is:'Hópeflið situr enn í mönnum',en:'Team-bonding buzz'}},
  song:{k:'song',home:true,mul:1.008,n:3,lbl:{is:'Nýja lagið ómar í stúkunni',en:'The new song rings round the ground'}},
  priceLow:{k:'price',home:true,gate:.8,n:3,lbl:{is:'Lækkað miðaverð',en:'Cheaper tickets'}},
- priceHigh:{k:'price',home:true,gate:1.15,n:3,lbl:{is:'Hækkað miðaverð',en:'Pricier tickets'}},
+ priceBoycott:{k:'price',home:true,gate:.75,n:3,lbl:{is:'Sniðganga',en:'Boycott'}},
+ priceHigh:{k:'price',home:true,gate:1.1,n:3,lbl:{is:'Hækkað miðaverð',en:'Pricier tickets'}},
  snow:{k:'snow',home:true,mul:.99,n:1,lbl:{is:'Snjóþungur völlur',en:'Snowbound pitch'}},
  leak:{k:'leak',mul:.99,n:1,lbl:{is:'Leikplanið lak út',en:'Game plan leaked'}}
 };
@@ -146,7 +147,7 @@ const EV=[
   v:()=>({mood:moodLbl()}),
   o:[{l:{is:'Lækka verðið (fleiri í stúkuna)',en:'Lower prices (fill the stand)'},go:x=>{fx(x,{fans:7,mod:MOD.priceLow});return {is:'Fjölskyldur flykkjast á völlinn. Tekjurnar lækka aðeins en stúkan syngur.',en:'Families flock to the ground. Income drops a little but the stand sings.'}}},
    {l:{is:'Halda óbreyttu',en:'Keep it as it is'},go:()=>({is:'Allt óbreytt.',en:'Nothing changes.'})},
-   {l:{is:'Hækka verðið',en:'Raise prices'},go:x=>{fx(x,{fans:-8,conf:1,mod:MOD.priceHigh});return {is:'Gjaldkerinn brosir. Stuðningsmenn búa til borða: „Við erum ekki hraðbanki“.',en:'The treasurer smiles. The fans make a banner: "We are not a cash machine".'}}}],def:1},
+   {l:{is:'Hækka verðið',en:'Raise prices'},go:x=>{if(st().fans<50&&G.rand()<.6){fx(x,{fans:-10,conf:-2,mod:MOD.priceBoycott});return {is:'Stuðningsmenn sniðganga völlinn. Stúkan er hálftóm, tekjurnar lækka og stjórnin spyr hver hafi fengið þessa hugmynd.',en:'The fans boycott the ground. The stand is half empty, income drops and the board asks whose idea this was.'}}fx(x,{fans:-9,mod:MOD.priceHigh});return {is:'Gjaldkerinn brosir. Stuðningsmenn búa til borða: „Við erum ekki hraðbanki“.',en:'The treasurer smiles. The fans make a banner: "We are not a cash machine".'}}}],def:1},
  {k:'legend',cond:()=>({}),
   t:{is:'Gamla goðsögnin vill æfa með liðinu',en:'A club legend wants to train with the team'},
   b:{is:'Gunni „Gaddavír“, 61 árs, besti miðvörður í sögu félagsins að eigin sögn, vill „sýna strákunum hvernig á að tækla“.',en:'Gunni "Barbed Wire", 61, the best centre-back in club history by his own account, wants to "show the boys how to tackle".'},
@@ -180,7 +181,7 @@ function openEvent(){
  for(const e of pool){let v=null;try{v=e.cond(c)}catch(err){v=null}if(!v)continue;
   const p=v.pid!=null?s.players.find(q=>q.id===v.pid):null;
   const vv={...v,...(e.v?e.v(c,v):{}),club:c.name,player:p?p.n:''};
-  const id=G.uid();ev.open={id,k:e.k,v:{...vv,pid:v.pid},club:s.user,exp:s.day+10};ev.cd[e.k]=s.day+G.ri(200,320);
+  const id=G.uid();ev.open={id,k:e.k,v:{...vv,pid:v.pid},club:s.user,exp:s.day+10};ev.cd[e.k]=s.day+G.ri(340,560);
   G.inbox({type:'dilemma',action:'ev',evid:id,important:true,title:fill(L(e.t),vv),body:fill(L(e.b),vv)});
   return}
 }
@@ -330,7 +331,7 @@ function kmPanel(L){
  const m=L.m,km=m._km,u=L.uT,opts=KM[km.sit];
  const hot=opts.find(o=>o.k==='hot'),hp=hotPick(m,u,hot.grp);km.hp=hp?{in:hp.inP.id,out:m.p.indexOf(hp.outO)}:null;
  const tired=m.team(u).filter(o=>!o.off&&o.pos!=='GK').reduce((a,o)=>a+o.e,0)/Math.max(1,m.team(u).filter(o=>!o.off&&o.pos!=='GK').length);
- const tip=km.sit==='behind'?(tired<62&&hp?2:0):km.sit==='ahead'?(tired<62&&hp?2:0):(m.st[u].xg>m.st[1-u].xg+.4?0:hp&&tired<65?2:1);
+ const tip=km.sit==='behind'?(km.min>=82?0:tired<64&&hp?2:m.st[u].xg>=m.st[1-u].xg?1:hp?2:0):km.sit==='ahead'?(tired<62&&hp?2:0):(m.st[u].xg>m.st[1-u].xg+.4?0:hp&&tired<65?2:1);
  const hn=hp?(is()?` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`:` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):'';
  return `<div class="card" id="evKM" style="border:2px solid var(--acc)"><div class="k">${G.t('Key moment')} · ${km.min}′</div><h3 style="margin:4px 0 6px">${esc(fill(L_(SIT[km.sit]),{min:km.min,minE:ordEn(km.min)}))}</h3>
  <div class="small" style="margin-bottom:8px"><b>${G.t('Assistant')}:</b> ${esc(is()?`„Ég myndi velja: ${L_(opts[tip].l)}.“`:`"I would go for: ${L_(opts[tip].l)}."`)}</div>
@@ -385,7 +386,7 @@ function evDay(){
  // seinni tíma afleiðingar
  for(const l of ev.later.filter(q=>q.day<=s.day)){ev.later.splice(ev.later.indexOf(l),1);if(l.club!==s.user||!LATER[l.k])continue;const x={v:l.v},r=LATER[l.k](x);if(r)G.inbox({type:'news',title:L(r.t),body:L(r.b)+(x.got?` (${G.money(x.got)})`:'')})}
  // nýr viðburður
- if(!ev.open&&s.day>=ev.next&&G.rand()<.25&&!(G.todayUserFixture&&G.todayUserFixture()))openEvent();
+ if(!ev.open&&s.day>=ev.next&&G.rand()<.25&&!(G.todayUserFixture&&G.todayUserFixture())){const nf=G.userFixture&&G.userFixture();if(nf&&nf.d-s.day<=21)openEvent()} // engir viðburðir í löngu fríi
  if(wd===2)promiseCheck();
  if(wd===1)ev.fans=clampF(ev.fans+(55-ev.fans)*.08);
  if(d===1&&c){if(ev.fans<20){c.conf=G.clamp((c.conf||50)-1,0,100);ev.cf=(ev.cf||0)-1}else if(ev.fans>=85){c.conf=G.clamp((c.conf||50)+1,0,100);ev.cf=(ev.cf||0)+1}}

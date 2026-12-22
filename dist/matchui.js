@@ -180,9 +180,10 @@ const REF_LINES={
 // hálfleiksræða: áhrifin fara eftir stöðunni og hvernig skilaboðin falla í hópinn
 const TALK_LBL={encourage:'Encourage',demand:'Demand more',calm:'Keep calm'};
 function teamTalk(k){const m=live.m,u=live.uT;if(live.talk)return;const d=m.score[u]-m.score[1-u],v=Math.sin(((live.f.d||7)+(live.f.h||0)*3)*91.7+d*13+k.length*7)*43758.5,r=v-Math.floor(v);
- const T={encourage:d<0?[.015,.01]:d===0?[.01,.01]:[.005,.005],demand:d<0?(r<.6?[.025,.025]:[-.01,-.01]):d===0?(r<.5?[.012,.012]:[-.005,-.005]):[-.01,-.01],calm:d>0?[.015,.015]:d===0?[.005,.005]:[-.005,-.005]}[k][0];
+ const sq=G.squad(S().user),mor=sq.length?sq.reduce((a,p)=>a+(p.morale||60),0)/sq.length:60,r2=(r*7.31)%1;
+ const T={encourage:d<0?(mor<45&&r2<.5?[0,0]:[.015,.01]):d===0?(r2<.25?[0,0]:[.01,.01]):[.005,.005],demand:d<0?(r<(mor>=65?.65:.45)?[.025,.025]:[-.01,-.01]):d===0?(r<.5?[.012,.012]:[-.005,-.005]):[-.01,-.01],calm:d>0?(r2<.25?[-.006,-.006]:[.015,.015]):d===0?[.005,.005]:[-.005,-.005]}[k][0];
  m.boost[u]*=1+T;const good=T>0;
- live.talk=good?(T>=.015?t('The players respond well. They look sharper.'):t('The message gets through.')):t('That did not land well. Some players look frustrated.')}
+ live.talk=T===0?t('The players nod politely. Hard to tell if anyone was listening.'):k==='calm'&&!good&&d>0?t('Maybe too calm. The players look like they are already in the shower.'):good?(T>=.015?t('The players respond well. They look sharper.'):t('The message gets through.')):t('That did not land well. Some players look frustrated.')}
 function argueRef(){
  const m=live.m,u=live.uT,s=S(),now=live.fr.length?live.fr[Math.floor(live.pos)].t:0;
  if(live.mgrCards>=2)return;if(live.lastArgue!=null&&now-live.lastArgue<600){G.toast(t('Give it a few minutes before you go again.'));return}

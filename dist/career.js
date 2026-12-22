@@ -37,7 +37,8 @@ const CH={win:['Win a match this week',{morale:2}],clean:['Keep a clean sheet',{
 function newChallenges(){const s=S(),c=me();if(!c)return;const lg=G.leagueOf(c);
  const has=(s.cups||[]).some(x=>x.rounds.some(r=>(r.ties||[]).some(t=>(t.h===s.user||t.a===s.user)&&t.d>=s.day&&t.d<s.day+7)))||(lg&&lg.fixtures.some(f=>(f.h===s.user||f.a===s.user)&&f.d>=s.day&&f.d<s.day+7));
  if(!has){s.challenges=null;return}
- const keys=G.shuffle(Object.keys(CH)).slice(0,3);s.challenges={start:s.day,list:keys.map(k=>({k,done:false}))}}
+ const lm=s.lastMatch,ut=lm?(lm.home===s.user?0:1):0,easyY=lm&&(lm.ratings[ut]||[]).some(r=>{const p=s.players.find(q=>q.id===r.id);return p&&p.age<=21&&(r.mins||0)>=45});
+ const keys=G.shuffle(Object.keys(CH).filter(k=>!(k==='youth'&&easyY))).slice(0,3);s.challenges={start:s.day,list:keys.map(k=>({k,done:false}))}}
 G.challengeText=k=>G.t(CH[k][0]);
 G.checkChallenges=(f,m,uT)=>{const s=S(),ch=s.challenges;if(!ch)return;const gf=m.score[uT],ga=m.score[1-uT],c=me();
  const ev=m.events||[],first=ev.find(e=>e.type==='goal'),behind=first&&first.t!==uT;
@@ -398,7 +399,8 @@ G.finishUserMatch=(f,m)=>{
  const uT=f.h===s.user?0:1,res=uT===0?hg-ag:ag-hg;
  if(m&&m.p)G.checkChallenges(f,m,uT);
  if(f.pcDig&&res<0){const c=me();for(const p of G.squad(s.user))p.morale=Math.max(0,(p.morale||70)-6);c.conf=Math.max(0,(c.conf||50)-2);
-  G.inbox({type:'news',title:G.t('Your words came back to bite you'),body:G.t('After the digs at the press conference, the loss hits harder. Morale and board trust drop.')})}
+  {const V=[['Your words came back to bite you','After the digs at the press conference, the loss hits harder. Morale and board trust drop.'],['The press have a field day','The papers print your pre-match quotes next to the final score. The dressing room is quiet and the board is not amused.'],['Big talk, small result','Your confident words before kick-off are now a meme. The players are sheepish and the chairman sighs.'],['Eating your words','A fan sends you a cake shaped like your press-conference quote. Morale and board trust drop.']],k=G.pickNew?G.pickNew(V):V[G.ri(0,V.length-1)];
+  G.inbox({type:'news',title:G.t(k[0]),body:G.t(k[1])})}}
  // tölfræði leikmanna
  for(const o of m.p){
   const p=o.pl;if(o.mins<1)continue;

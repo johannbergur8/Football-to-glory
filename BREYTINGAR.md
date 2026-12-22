@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.76 – gloppum lokað
+- Hækkað miðaverð er ekki lengur alltaf best: ef stuðningsmenn eru ósáttir geta þeir sniðgengið völlinn og tekjurnar lækka.
+- Agabann gefur ekki lengur sjálfkrafa traust stjórnar. Ef þú setur einn af bestu mönnunum í bann verður stjórnin ósátt og sumir í hópnum fúlir.
+- Hálfleiksræðan getur nú misheppnast eða engu breytt, t.d. ef mórallinn er lélegur eða liðið verður of rólegt með forskot.
+- Aðstoðarþjálfarinn mælir ekki alltaf með „Miðvörðurinn fram“ þegar liðið er undir.
+- Viðburðir endurtaka sig sjaldnar og koma ekki í löngu fríi.
+- Fjórar útgáfur af skilaboðunum eftir stór orð á blaðamannafundi í stað einnar.
+- Unglingaáskorunin birtist ekki ef þú ert þegar að spila ungum leikmanni.
+
 ## 2.75 – villuveiðar prófarans
 - Leikurinn fraus eftir brottrekstur (Áfram gerði ekkert): lagað.
 - Meistarar í vor-haust deildum (t.d. KR) fá nú Meistaradeildarsætið út frá lokastöðu síðasta tímabils.

@@ -191,7 +191,7 @@ function openEvent(){
  for(const e of pool){let v=null;try{v=e.cond(c)}catch(err){v=null}if(!v)continue;
   const p=v.pid!=null?s.players.find(q=>q.id===v.pid):null;
   const vv={...v,...(e.v?e.v(c,v):{}),club:c.name,player:p?p.n:''};
-  const id=G.uid();f.open={id,k:e.k,v:vv,club:s.user,exp:s.day+10};f.cd[e.k]=s.day+G.ri(240,360);
+  const id=G.uid();f.open={id,k:e.k,v:vv,club:s.user,exp:s.day+10};f.cd[e.k]=s.day+G.ri(340,560);
   ev.next=s.day+999; // events.js bíður á meðan
   G.inbox({type:'dilemma',action:'ev',f2:'ev',evid:id,important:true,title:fill(L(e.t),vv),body:fill(L(e.b),vv)});
   return true}
