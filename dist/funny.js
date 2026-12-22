@@ -238,7 +238,7 @@ G.funnyDraw=(c,o)=>{
   const q=at(path);who(q,SK,{bar:1,scarf:team,skinArms:1,armsUp:true});
   for(let i=1;i<=3;i++){if(p>.06*i){const w=at(path,p-.06*i-.03);person(c,w.x+(i-2)*1.2*w.s,w.y+i*.6*w.s,w.s,VEST,ph+i)}}}
  else if(a==='selfie'){const q=at([[-3,60],[40,40],[48,36],[48,36],[48,36],[48,36],[30,60],[-3,70]]);who(q,team);const rf=pt(50,35);who(rf,'#111827');
-   if(!q.mv&&Math.sin(ph*8)>.7){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(rf.x-rf.s,rf.y,2.5*rf.s,0,7);c.fill()}
+   if(!q.mv){c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(rf.x-rf.s,rf.y,2.5*rf.s,0,7);c.fill()}
    const st=at([[-3,62],[-3,62],[30,46],[46,38],[46,38],[46,38],[28,62],[-3,72]]);who(st,VEST)}
  else if(a==='fakegk'){const gx=side?103:2,q=at([[side?108:-3,60],[gx,38],[gx,38],[gx,38],[gx,38],[gx,38],[side?108:-3,62]]);who(q,'#a3e635',{armsUp:!q.mv});
    const st=at([[side?108:-3,64],[side?108:-3,64],[gx,42],[gx,42],[gx,42],[side?108:-3,66]]);who(st,VEST)}
@@ -275,7 +275,7 @@ G.funnyDraw=(c,o)=>{
   else if(a==='hotdog'){const q={x:bx+(W*.5-bx)*p,y:by+(-2*k-by)*p-Math.sin(p*Math.PI)*8*k};c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y,.8*k,0,7);c.fill();if(p>.6)burst(c,W*.5,3*k,k,'#f59e0b','SPLAT')}
   else burst(c,bx,by-2*k,k*(1+Math.sin(ph*10)*.1),'#facc15',a==='ref'?'ÚPS!':'BONK')}
  else if(a==='wind'){const k=o.cs*1.3;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.25*k;c.lineCap='round';for(let i=0;i<14;i++){const yy=H*(.1+.8*((i*37)%68)/68),xx=((ph*40*k+i*97*k)%(W+20*k))-10*k,x2=gag.t?W-xx:xx;c.beginPath();c.moveTo(x2,yy);c.quadraticCurveTo(x2+(gag.t?-4:4)*k,yy-1.5*k,x2+(gag.t?-8:8)*k,yy);c.stroke()}}
- else if(a==='scoreboard'){if(Math.sin(ph*10)>-.3){c.font='900 '+Math.round(9*o.cs)+'px BSD,Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(239,68,68,.9)';c.fillText('7 – 0',W/2,H*.3)}}
+ else if(a==='scoreboard'){{ /* ekkert blikk (flogaveiki): textinn er stöðugur */c.font='900 '+Math.round(9*o.cs)+'px BSD,Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(239,68,68,.9)';c.fillText('7 – 0',W/2,H*.3)}}
  c.restore();
  caption(c,W,H,o.cs,G.funnyText(gag),0);
 };

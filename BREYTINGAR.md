@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.74 – nýr leikjaskjár og betri sími
+- Skorborð í sjónvarpsstíl með búningalitum, markaskorurum og veðri; „Í beinni“-punkturinn blikkar ekki lengur.
+- Stjórnhnapparnir eru alltaf sýnilegir neðst og völlurinn lagar sig að skjánum. Nýr hnappur „Skiptingar“ og einn 2D/3D-rofi.
+- Hálfleikur, skiptingar og lykilaugnablik birtast sem spjöld yfir vellinum. Sjálfgefin skipting tekur þreyttasta útileikmanninn út.
+- Hliðardálkur með smátölfræði efst og flipum: Atvik, Tölfræði, Þínir leikmenn.
+- Sími: skorborð og völlur haldast efst í leik og ný neðri valmynd (Heim, Hópur, Leikkerfi, Deild, Markaður, Meira).
+- Fyrir leik: sigurlíkur sem stika og val um 2D eða 3D.
+- Blikk fjarlægt úr tveimur gríntilvikum (flogaveiki) og betri litaskil á ljósum félagslitum.
+
 ## 2.73 – Lokahóf, njósnari, erkióvinur og saga félagsins
 
 - **Lokahófið:** fyndin verðlaunahátíð í lok hvers tímabils (t.d. Gullna sætið fyrir skot langt yfir, Rangstöðukóngurinn, Gullna sláin, Óskarinn fyrir mesta dramað, Gullni greiðan, Starfsmaður ársins). Þú velur ræðu: tilfinningaríka, stutta eða uppistand sem getur mistekist.

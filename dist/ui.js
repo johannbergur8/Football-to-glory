@@ -31,7 +31,7 @@ G.clubColors=()=>{
  // hvítur litur verður krít (t.d. KR), annars aðallitur, svo varalitur
  const chalk=h=>dark&&lum(h)>.85?'#E6ECE8':h;
  let col=c?(ok(c.col[0])?c.col[0]:dark&&lum(c.col[0])>.85?chalk(c.col[0]):ok(c.col[1])?c.col[1]:dark&&lum(c.col[1])>.85?chalk(c.col[1]):null):null;col=col||(dark?'#3FC28A':'#1F8A57');
- root.style.setProperty('--club',col);root.style.setProperty('--clubt',lum(col)>.45?'#13231C':'#fff');root.style.setProperty('--clubs',col+(dark?'40':'26'))
+ root.style.setProperty('--club',col);root.style.setProperty('--clubt',lum(col)>.33?'#13231C':'#fff');root.style.setProperty('--clubs',col+(dark?'40':'26'))
 };
 // Heimurinn á upphafsskjánum er alltaf sá sami þar til þú byrjar nýjan feril (áður breyttust lið og peningar við hverja endurhleðslu)
 function worldSeed(){try{let v=+localStorage.getItem('vs2seed');if(!v){v=Math.floor(Math.random()*1e9)+1;localStorage.setItem('vs2seed',String(v))}return v}catch{return 20260101}}
@@ -79,9 +79,19 @@ function frame(){
  }
  $('#continue').hidden=false;
  const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['training','Training'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
- $('#nav').innerHTML=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)).map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}${n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+ // í síma: 5 aðalflipar með táknum neðst og „Meira“ sem opnar hin atriðin (í tölvu er listinn óbreyttur)
+ const vis=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)),rest=vis.filter(([v])=>!NAV_PRI.includes(v)),restOn=rest.some(([v])=>v===UI.view),restN=rest.reduce((a,x)=>a+(x[2]||0),0);
+ const navEl=$('#nav');navEl.classList.remove('open');navEl.classList.toggle('hasMore',rest.length>0);
+ navEl.innerHTML=vis.map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}" class="${NAV_PRI.includes(v)?'np':'nr'}">${NAV_ICO[v]?`<i class="ni" aria-hidden="true">${NAV_ICO[v]}</i>`:''}<span class="nl">${t(l)}</span>${NAV_SHORT[v]?`<span class="ns">${G.lang==='is'?NAV_SHORT[v][1]:NAV_SHORT[v][0]}</span>`:''}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')+(rest.length?`<button class="navMore" data-act="navmore" aria-expanded="false" aria-current="${restOn}"><i class="ni" aria-hidden="true">${NAV_ICO.more}</i><span class="ns">${t('More')}</span>${restN?`<span class="badge">${restN}</span>`:''}</button>`:'');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
 }
+const NAV_PRI=['home','squad','tactics','league','transfers'];
+const NAV_SHORT={home:['Home','Heim'],squad:['Squad','Hópur'],tactics:['Tactics','Leikkerfi'],league:['League','Deild'],transfers:['Market','Markaður'],net:['Friends','Vinir']};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const NAV_ICO={home:svg('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),squad:svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.8.2 5 2 5 5"/>'),
+ tactics:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9l2 2m0-2l-2 2M15.5 14.5l2 2m0-2l-2 2"/>'),league:svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>'),
+ transfers:svg('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),net:svg('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.6 10.6l4.8-2.3M9.6 13.4l4.8 2.3"/>'),
+ more:svg('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')};
 // ef eitthvað bilar við teikningu: skýr skilaboð í stað þess að festast á „Loading…“
 G.render=()=>{try{renderInner()}catch(e){console.error(e);const m=document.getElementById('main');if(m)m.innerHTML=`<div class="card"><h2>${G.lang==='is'?'Villa kom upp':'Something went wrong'}</h2><p>${G.lang==='is'?'Leikurinn gat ekki sýnt þessa síðu. Prófaðu að endurhlaða (Ctrl+Shift+R eða Cmd+Shift+R). Vistunin þín er óhreyfð.':'The game could not show this page. Try a hard reload (Ctrl+Shift+R or Cmd+Shift+R). Your save is untouched.'}</p><pre class="small mut" style="white-space:pre-wrap">${String(e&&e.message||e).replace(/</g,'&lt;')}\n${String(e&&e.stack||'').split('\n').slice(1,4).join('\n').replace(/</g,'&lt;')}</pre><div class="row"><button class="pri" onclick="location.reload()">${G.lang==='is'?'Endurhlaða':'Reload'}</button><button data-act="nav:home">${G.lang==='is'?'Pósthólf':'Inbox'}</button></div></div>`}};
 function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}catch(e){}
@@ -584,12 +594,16 @@ function startCareer(){
 }
 
 // ---- Atburðir ----
+// „Meira“-blaðið í síma lokast ef smellt er utan við hnappana
+document.addEventListener('click',e=>{const n=document.getElementById('nav');if(n&&n.classList.contains('open')&&!e.target.closest('#nav button'))n.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const n=document.getElementById('nav');if(n)n.classList.remove('open')}});
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;
  const [a,x,y]=el.dataset.act.split(':'),s=S();
  if(a.startsWith('net')&&G.netAction){G.netAction(a,x,y);return}
  if(a==='svopen'){UI.view='saves';G.render();G.savesOpen();return}
  if(a.startsWith('sv')&&G.savesAction){G.savesAction(...el.dataset.act.split(':'));return}
+ if(a==='navmore'){const n=$('#nav'),o=n.classList.toggle('open');el.setAttribute('aria-expanded',o);return}
  if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
  if(a==='revdone'){const r=S().review;if(r)r.seen=true;UI.view='home';G.save();G.render();return}
  if(a==='msg'){UI.msg=+x;G.render();return}

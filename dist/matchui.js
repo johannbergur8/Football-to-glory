@@ -64,9 +64,11 @@ G.prematch=()=>{
   <div class="pmF"><span class="k">${t('Key players')}</span><div>${keyTxt(H)}</div><div>${keyTxt(A)}</div></div>
   <div class="pmF"><span class="k">${t('Missing')}</span><div class="small">${esc(H.name)}: ${out(H)}</div><div class="small">${esc(A.name)}: ${out(A)}</div>${meet.length?`<div class="small mut" style="margin-top:4px">${t('Earlier this season')}: ${meet.map(x=>esc(s.clubs[x.h].name.split(' ')[0])+' '+x.hg+'–'+x.ag+' '+esc(s.clubs[x.a].name.split(' ')[0])).join(', ')}</div>`:''}</div>
  </div>`;
- const acts=`<div class="row pmActs"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><button class="pri" data-act="mwatch">${t('Watch the match')}</button></div>`;
+ const acts=`<div class="row pmActs"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><span class="pmWatchIn">${t('Watch in')} <span class="tog" role="group" aria-label="${t('Broadcast camera')}"><button data-act="m3d:0" aria-pressed="${!is3d}">2D</button><button data-act="m3d:1" aria-pressed="${is3d}">3D</button></span></span><button class="pri pmWatch" data-act="mwatch">${t('Watch the match')}</button></div>`;
  return `<div class="card pm"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${info}</div>
  ${G.nextBoardHtml?G.nextBoardHtml(f):''}
+ ${(()=>{const [kh,ka]=kitsFor(H,A),vc=c=>cdist(c,G.theme==='light'||!document.documentElement.classList.contains('dark')?'#ffffff':'#0C281F')<9000?'#94a3b8':c,pc=x=>Math.round(x*100);
+  return `<div class="pmProb" aria-label="${t('Win probability')}"><div class="lbl"><span><b>${pc(pH)}%</b>${esc(H.name)}</span><span><b>${pc(pD)}%</b>${t('Draw')}</span><span><b>${pc(pA)}%</b>${esc(A.name)}</span></div><div class="bar3"><i style="width:${pc(pH)}%;background:${vc(kh.main)}"></i><i style="width:${pc(pD)}%;background:var(--mut);opacity:.5"></i><i style="width:${pc(pA)}%;background:${vc(ka.main)}"></i></div></div>`})()}
  ${acts}
  ${facts}
  ${better>=12?`<div class="banner warn">${t('Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick "Assistant picks the team" under Tactics.',{n:Math.round(better)})} <button class="small" data-act="bestxi">${t('Best XI')}</button></div>`:''}
@@ -101,30 +103,69 @@ function startMatch(watch){
  record();
  m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty'){live.penAt=k;live.penUntil=k+Math.round(18/DT)}if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
- if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(`<li class="card">1′ ${esc(t('Kick-off'))}<i class="com">${esc(c0)}</i></li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
+ if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(feedLi('card kick','1′ '+t('Kick-off'),c0));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}
  {const b=$('#lSnd');if(b)b.onclick=()=>{const on=G.sfx.toggle();b.setAttribute('aria-pressed',on);if(on)G.sfx.start(m.att?m.att.fill:.6)}}
 }
 function liveInfo(){const m=live.m,w=m.wxInfo,a=m.att;return [w?G.weatherText(w):'',a?t('Crowd')+': '+a.att.toLocaleString('de-DE'):''].filter(Boolean).join(' · ')}
+// Sjónvarpslegur skorborði, völlurinn sem „svið“ (hálfleikur/skiptingar/lykilaugnablik birtast yfir honum í tölvu),
+// stjórnstika sem sést alltaf og flipar fyrir atvik, tölfræði og liðið.
+const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+ snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ skip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM14 5v14l9-7z"/></svg>',
+ whistle:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="6"/><path d="M12 9h10v4h-7"/></svg>',
+ sub:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v12H4l5 5 5-5h-3V4zM17 20V8h3l-5-5-5 5h3v12z" transform="scale(.9) translate(1.3 1.3)"/></svg>'};
+const tvName=c=>esc(c.short||c.name.replace(/[^A-Za-zÀ-ÿÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö]/g,'').slice(0,3).toUpperCase());
 function liveHtml(H,A){
- return `<div class="mv"><div style="display:flex;flex-direction:column;gap:12px;min-width:0">
- <div class="mvBoard"><div class="mvTeam">${G.crest(H,44)}<div><b>${esc(H.name)}</b><small class="mut" id="lgA"></small></div></div><div><div class="mvScore" id="lScore">0 – 0</div><div class="mvClock live" id="lClock">0′</div><div class="small mut" style="text-align:center">${esc(liveInfo())}</div></div><div class="mvTeam mvAway"><div><b>${esc(A.name)}</b><small class="mut" id="lgB"></small></div>${G.crest(A,44)}</div></div>
- <div class="mvPitch"><canvas id="lPitch" aria-label="${t('Live match')}"></canvas></div>
- <div class="row"><button id="lPause">${t('Pause')}</button><button id="l3d" aria-pressed="${is3d}" title="${t('Broadcast camera')}">3D</button><button id="lSnd" aria-pressed="${G.sfx&&G.sfx.on}">${t('Sound')}</button><label class="small">${t('View')} <select id="lView">${VIEWS.map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${t(n)}</option>`).join('')}</select></label><div class="tog" role="group" aria-label="${t('Match speed')}">${SPEEDS.map(([n,v])=>`<button data-sp="${v}" aria-pressed="${v===speed}">${t(n)}</button>`).join('')}</div>
- <label class="small">${t('Mentality')} <select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label><button id="lRef">${t('Argue with the referee')}</button><span style="flex:1"></span><button id="lSkip">${t('Skip to result')}</button></div>
- <div class="card" id="lSubs" hidden></div></div>
- <aside style="display:flex;flex-direction:column;gap:12px"><div class="card"><h3>${t('Statistics')}</h3><div id="lStats"></div></div><div class="card"><h3>${t('Match momentum')}</h3><canvas id="lMom" height="64" style="width:100%;height:64px"></canvas></div><div class="card"><h3>${t('Events')}</h3><ul class="feed" id="lFeed"></ul></div><div class="card"><h3>${t('Your players')}</h3><div id="lRatings"></div></div></aside></div>`
+ const k=live&&live.kits||kitsFor(H,A),dk=document.documentElement.classList.contains('dark'),col=c=>cdist(c,dk?'#123629':'#ffffff')<(dk?9000:6000)?'#94a3b8':c;
+ return `<div class="mv${live&&live.paused?' isPaused':''}" id="mvRoot" style="--ka:${col(k[0].main)};--kb:${col(k[1].main)}"><div class="mvMain">
+ <div class="mvScreen">
+ <div class="tvBar" role="group" aria-label="${t('Score')}">
+  <div class="tvT">${G.crest(H,26)}<b class="tvFull">${esc(H.name)}</b><b class="tvAb">${tvName(H)}</b></div>
+  <div class="tvSc" id="lScore">0 – 0</div>
+  <div class="tvT tvA"><b class="tvFull">${esc(A.name)}</b><b class="tvAb">${tvName(A)}</b>${G.crest(A,26)}</div>
+  <div class="tvClk"><span class="mvClock live" id="lClock">0′</span></div>
+ </div>
+ <div class="tvSub"><small id="lgA"></small><span class="tvInfo">${esc(liveInfo())}</span><small id="lgB"></small></div>
+ <div class="mvStage"><div class="mvPitch"><canvas id="lPitch" aria-label="${t('Live match')}"></canvas></div><div class="card mvSubs" id="lSubs" hidden></div></div>
+ </div>
+ <div class="mvCtl" role="toolbar" aria-label="${t('Match controls')}">
+  <div class="mvGrp"><button id="lPause" class="mvPlay">${t('Pause')}</button>
+  <div class="tog mvSeg" role="group" aria-label="${t('Broadcast camera')}"><button id="l2d" aria-pressed="${!is3d}">2D</button><button id="l3d" aria-pressed="${is3d}" title="${t('Broadcast camera')}">3D</button></div>
+  <button id="lSnd" class="mvIco" aria-pressed="${G.sfx&&G.sfx.on}" title="${t('Sound')}" aria-label="${t('Sound')}">${ICO.snd}<span class="mvLbl">${t('Sound')}</span></button></div>
+  <div class="tog mvSpd" role="group" aria-label="${t('Match speed')}">${SPEEDS.map(([n,v])=>`<button data-sp="${v}" aria-pressed="${v===speed}" title="${t(n)}"><span class="spL">${t(n)}</span><span class="spS">${'›'.repeat(v+1)}</span></button>`).join('')}</div>
+  <label class="mvSel"><span>${t('View')}</span><select id="lView">${VIEWS.map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${t(n)}</option>`).join('')}</select></label>
+  <label class="mvSel"><span>${t('Mentality')}</span><select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label>
+  <button id="lSubBtn" class="mvIco">${ICO.sub}<span class="mvLbl">${t('Substitutions')}</span></button>
+  <button id="lRef" class="mvIco" title="${t('Argue with the referee')}">${ICO.whistle}<span class="mvLbl">${t('Argue with the referee')}</span></button>
+  <span class="mvFlex"></span><button id="lSkip" class="mvIco ghost" title="${t('Skip to result')}">${ICO.skip}<span class="mvLbl">${t('Skip to result')}</span></button>
+ </div></div>
+ <aside class="mvSide">
+  <div class="card mvMini" id="lMini"></div>
+  <div class="mvTabs" role="tablist">${[['ev','Events'],['st','Statistics'],['pl','Your players']].map(([k,n],i)=>`<button role="tab" data-mt="${k}" aria-selected="${(live&&live.tab||'ev')===k}">${t(n)}</button>`).join('')}</div>
+  <div class="card mvPane" data-pane="ev"><ul class="feed" id="lFeed"></ul></div>
+  <div class="card mvPane" data-pane="st"><div id="lStats"></div><h4 class="mvH">${t('Match momentum')}</h4><canvas id="lMom" height="64" style="width:100%;height:64px"></canvas></div>
+  <div class="card mvPane" data-pane="pl"><div id="lRatings"></div><button class="pri mvSubGo" data-msub="1">${ICO.sub} ${t('Make a substitution')}</button></div>
+ </aside></div>`
 }
+function setTab(k){if(live)live.tab=k;document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mt===k));document.querySelectorAll('.mvPane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));if(live)live._h=0}
+// ein lína í atvikalistanum: mínúta sem merki til vinstri, texti og lýsing
+function feedLi(cls,txt,com){const mm=/^(\d+(?:\+\d+)?′)\s+(?:·\s*)?([\s\S]*)$/.exec(txt);return `<li class="${cls}"><b class="fm">${mm?esc(mm[1]):''}</b><span class="fx">${esc(mm?mm[2]:txt)}</span>${com?`<i class="com">${esc(com)}</i>`:''}</li>`}
+function pauseLive(){if(!live||live.paused)return;live.paused=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}
 function bindLive(){
  const m=live.m;
- $('#lPause').onclick=()=>{if(live.paused)resumeLive();else{live.paused=true;$('#lPause').textContent=t('Resume');subsPanel()}};
+ $('#lPause').onclick=()=>{if(live.paused)resumeLive();else pauseLive()};
  $('#lPause').textContent=live.paused?t('Resume'):t('Pause');
- $('#l3d').onclick=e=>{is3d=!is3d;if(is3d&&G.R3)G.R3.load();if(!is3d&&live.r3){live.r3.dispose();live.r3=null}try{localStorage.vs2three=is3d?'1':'0'}catch{}e.currentTarget.setAttribute('aria-pressed',is3d);live.cam=null};
+ const set3d=v=>{if(v===is3d)return;is3d=v;if(is3d&&G.R3)G.R3.load();if(!is3d&&live.r3){live.r3.dispose();live.r3=null}try{localStorage.vs2three=is3d?'1':'0'}catch{}$('#l3d').setAttribute('aria-pressed',is3d);$('#l2d').setAttribute('aria-pressed',!is3d);live.cam=null};
+ $('#l3d').onclick=()=>set3d(true);$('#l2d').onclick=()=>set3d(false);
+ for(const b of document.querySelectorAll('[data-mt]'))b.onclick=()=>setTab(b.dataset.mt);setTab(live.tab||'ev');
+ const sb=()=>{pauseLive();const el=$('#lSubs');if(el&&!el.hidden&&el.scrollIntoView&&innerWidth<=980)el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ $('#lSubBtn').onclick=sb;for(const b of document.querySelectorAll('[data-msub]'))b.onclick=sb;
  $('#lView').onchange=e=>{view=e.target.value;try{localStorage.vs2view=view}catch{}live.hit=-1;if(view==='full')live.phase='play';else if(live.phase==='play')live.phase='ff'};
  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;try{localStorage.vs2spd=speed}catch{}document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#lStyle').value=String(m.style[live.uT]);$('#lStyle').onchange=e=>{m.style[live.uT]=+e.target.value};
- $('#lRef').onclick=argueRef;if(live.mgrCards>=2)$('#lRef').disabled=true;
+ $('#lRef').onclick=argueRef;if(live.mgrCards>=2){$('#lRef').disabled=true;$('#lStyle').disabled=true}
  $('#lSkip').onclick=()=>{m.autoUser=true;while(!m.over)simStep();live.pos=live.fr.length-1;live.phase='play'};
 }
 // rifrildi við dómarann
@@ -159,22 +200,33 @@ function argueRef(){
   const club=s.clubs[s.user];club.bal-=Math.round(G.tierEconomy(club.country,club.tier).ticket*400);club.conf=Math.max(0,(club.conf||50)-3);s.mgrSentOff=(s.mgrSentOff||0)+1;if(G.achUnlock)G.achUnlock('sentoff');
   if(G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?'Stjórinn rekinn upp í stúku':'Manager sent to the stands',body:G.lang==='is'?`${s.manager.name||'Stjórinn'} missti stjórn á skapi sínu og var rekinn upp í stúku. Hann á yfir höfði sér sekt.`:`${s.manager.name||'The manager'} lost his temper and was sent to the stands. A fine is expected.`})}
  if(kind==='yellow'||kind==='red'){live.flash={text:kind==='red'?t('Red card'):t('Yellow card'),sub:G.lang==='is'?'Á stjórann!':'For the manager!',col:kind==='red'?'#dc2626':'#eab308',until:performance.now()+1800}}
- live.feed.unshift(`<li class="${kind==='red'?'red':kind==='yellow'?'card':'fun'}">${esc(min+'′ '+msg)}</li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('');
+ live.feed.unshift(feedLi(kind==='red'?'red mgr':kind==='yellow'?'card mgr':'fun mgr',min+'′ '+msg));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('');
  G.toast(msg);
 }
 function resumeLive(){live.paused=false;live.halfBreak=false;live.injPause=false;live.last=performance.now();const pb=$('#lPause');if(pb)pb.textContent=t('Pause');subsPanel()}
+const TALK_SUB={encourage:['A pat on the back','Klapp á bakið'],demand:['The hairdryer (risky)','Hárþurrkan (áhætta)'],calm:['Calm and collected','Rólegt og yfirvegað']};
 function subsPanel(){
- const el=$('#lSubs'),m=live.m,u=live.uT;
- if(!live.paused){el.hidden=true;return}
+ const el=$('#lSubs'),m=live.m,u=live.uT,root=$('#mvRoot');
+ if(root)root.classList.toggle('isPaused',!!live.paused);
+ if(!el)return;
+ if(!live.paused){el.hidden=true;el.classList.remove('hb');return}
  const on=m.team(u),bench=m['bench'+u];
- el.hidden=false;
+ el.hidden=false;el.classList.toggle('hb',!!live.halfBreak);
+ const isl=G.lang==='is',sc=m.score;
  const hb=live.halfBreak?(()=>{const L=G.matchAnalysis(m.st,m.events,u,m.score,null,m.style[u],true);
-  return `<div class="row sp" style="margin-bottom:8px"><b>${t('Half time')}: ${t('make changes, then start the second half.')}</b><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>
-  <div class="banner" style="margin-bottom:8px"><b>${t('Assistant manager')}:</b><ul style="margin:6px 0 0 18px;padding:0">${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
-  <div class="row" style="margin-bottom:10px;flex-wrap:wrap"><b class="small">${t('Team talk')}:</b>${live.talk?`<span class="small">${esc(live.talk)}</span>`:['encourage','demand','calm'].map(k=>`<button data-talk="${k}">${t(TALK_LBL[k])}</button>`).join('')}</div>`})():'';
- el.innerHTML=hb+`<h3>${t('Substitutions')} (${m.subs[u]}/5)</h3><div class="row"><select id="subOut">${on.filter(o=>!o.sentOff).map(o=>`<option value="${m.p.indexOf(o)}">${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select><span>→</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}">${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div><label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${t('Assistant handles substitutions')}</label>`;
+  return `<div class="hbHead"><div><div class="k">${t('Half time')} · ${isl?'Búningsklefinn':'The dressing room'}</div><div class="hbSc">${sc[0]} – ${sc[1]}</div><div class="small mut">${t('make changes, then start the second half.')}</div></div><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>
+  <div class="hbGrid"><div class="hbCoach"><b class="small">${t('Assistant manager')}</b><ul>${L.map(l=>`<li class="${l.startsWith('→')?'tip':''}">${esc(l.replace(/^→\s*/,''))}</li>`).join('')}</ul></div>
+  <div class="hbTalk"><b class="small">${t('Team talk')}</b>${live.talk?`<p class="hbSaid">${esc(live.talk)}</p>`:`<div class="hbBtns">${['encourage','demand','calm'].map(k=>`<button data-talk="${k}"><b>${t(TALK_LBL[k])}</b><small>${esc(TALK_SUB[k][isl?1:0])}</small></button>`).join('')}</div>`}</div></div>`})():
+  `<div class="row sp mvSubHead"><b>${live.injPause?t('Injury: make a substitution'):t('Paused')}</b><button class="pri" data-resume="1">${ICO.play} ${t('Resume')}</button></div>`;
+ // sjálfgefið: þreyttasti útileikmaðurinn út og varamaður í sama hluta liðsins inn
+ const outs=on.filter(o=>!o.sentOff),grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
+ const inj=outs.find(o=>o.injured),tired=inj||outs.filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0]||outs[0];
+ const bi=tired?Math.max(0,bench.findIndex(p=>grp(p.pos)===grp(tired.pos))):0;
+ const pips=Array.from({length:5},(_,i)=>`<i class="${i<m.subs[u]?'used':''}"></i>`).join('');
+ el.innerHTML=hb+`<div class="subBox"><h3>${t('Substitutions')} <span class="pips" title="${m.subs[u]}/5">${pips}</span> <span class="small mut">${m.subs[u]}/5</span></h3><div class="row subRow"><label class="subL"><span class="small mut">${t('off')}</span><select id="subOut">${outs.map(o=>`<option value="${m.p.indexOf(o)}" ${o===tired?'selected':''}>${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select></label><span class="subArr" aria-hidden="true">⇄</span><label class="subL"><span class="small mut">${t('on')}</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}" ${i===bi?'selected':''}>${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select></label><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div><label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${t('Assistant handles substitutions')}</label></div>`;
  const sa=$('#subAssist');if(sa)sa.onchange=()=>{m.assist=sa.checked;if(sa.checked)m.userSubbed=false;try{localStorage.vs2assist=sa.checked?'1':'0'}catch(e){}};
  const hg=$('#lHalfGo');if(hg)hg.onclick=()=>resumeLive();
+ for(const b of el.querySelectorAll('[data-resume]'))b.onclick=()=>resumeLive();
  for(const b of el.querySelectorAll('[data-talk]'))b.onclick=()=>{teamTalk(b.dataset.talk);subsPanel()};
  const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){m.userSubbed=true;G.toast(t('Substitution made.'));subsPanel()}}
 }
@@ -218,7 +270,7 @@ function onEvent(e){
  let com='';if(G.commentary){const v={player:name(e.by),club:club(e.t),min:e.min};
   const k=e.type==='goal'?(live.drama&&live.drama.until>performance.now()?'late':e.tech==='bicycle'?'bicycleGoal':e.tech==='chip'?'chipGoal':e.tech==='solo'?'soloGoal':'goal'):e.type==='card'?(e.card==='red'?'red':'yellow'):e.type==='miss'?(e.pen?'penmiss':'miss'):e.type;
   if(!(live.phase==='ff'&&!['goal','late','red','penalty','penmiss','half','end'].includes(k)))com=G.commentary(k,v)}
- live.feed.unshift(`<li class="${cls}">${esc(txt)}${com?`<i class="com">${esc(com)}</i>`:''}</li>`);if(live.feed.length>60)live.feed.length=60;
+ live.feed.unshift(feedLi(cls+' ev-'+e.type+(e.t!=null?' t'+e.t:''),txt,com));if(live.feed.length>60)live.feed.length=60;
  const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')
 }
 // ---- Teikning ----
@@ -270,7 +322,7 @@ function funTick(now){
  if(live.gag||!m.fun||!G.funnyDraw)return;const F=live.fr[Math.floor(live.pos)];if(!F)return;
  const mn=Math.floor(F.t/60)+1,x=m.fun.find(z=>!z.shown&&z.min<=mn);if(!x)return;
  x.shown=1;live.gag={...x,t0:now,dur:G.funnyDur(x.a)};
- live.feed.unshift(`<li class="fun">${esc(x.min+'′ '+G.funnyText(x))}</li>`);const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')
+ live.feed.unshift(feedLi('fun',x.min+'′ '+G.funnyText(x)));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')
 }
 function drawGag(c,cv){
  const g=live.gag;if(!g)return;const now=performance.now(),p=(now-g.t0)/g.dur;
@@ -298,7 +350,10 @@ c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.heig
  else if(live.repOut&&nowT-live.repOut<400){const W=cv.width,H=cv.height,bh=H*.1*(1-(nowT-live.repOut)/400);c.fillStyle='#050d0a';c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
  // borðinn er efst á skjánum (ekki yfir miðjum vellinum) svo hann skyggi ekki á fagnið
  const fl=live.flash;if(fl&&performance.now()<fl.until){const h=8.5*S8,y=Math.round(cv.height*.025);c.globalAlpha=.9;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(4*S8)+'px BSD,Barlow,sans-serif';c.fillText(fl.text,X(52.5),y+h*.5);c.font='600 '+Math.round(1.5*S8)+'px Barlow,sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.84)}
- if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):live.m._km&&live.m._km.state==='open'?t('Key moment'):t('Paused'),sub=t('Press space or Resume to continue');c.font='800 '+Math.round(u*1.5)+'px Barlow,sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px Barlow,sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
+ // í tölvu liggur spjald (hálfleikur, skiptingar, lykilaugnablik) yfir vellinum: þá er völlurinn bara dekktur
+ const ovl=live.paused&&innerWidth>980&&(document.getElementById('evKM')||(document.getElementById('lSubs')&&!document.getElementById('lSubs').hidden));
+ if(ovl){c.fillStyle='rgba(5,12,9,.42)';c.fillRect(0,0,cv.width,cv.height)}
+ else if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):live.m._km&&live.m._km.state==='open'?t('Key moment'):t('Paused'),sub=t('Press space or Resume to continue');c.font='800 '+Math.round(u*1.5)+'px Barlow,sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px Barlow,sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
 }
 
 // ---- 3D: sjónvarpsmyndavél við hliðarlínuna sem eltir boltann ----
@@ -380,8 +435,11 @@ function hud(){
  const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);const gl=t0=>ev.filter(e=>e.t===t0).map(e=>{live.nm=live.nm||{};if(e.by!=null&&!(e.by in live.nm)){const p=S().players.find(x=>x.id===e.by);live.nm[e.by]=p?p.n.split(' ').slice(-1)[0]:''}const n=e.by!=null?live.nm[e.by]:'';return (n?n+' ':'')+e.min+'′'+(e.pen?' ('+t('pen.')+')':'')}).join(', ');$('#lgA').textContent=gl(0);$('#lgB').textContent=gl(1);
  const kA=live.kits[0].main,kB=live.kits[1].main,vis=c=>cdist(c,'#ffffff')<12000?'#94a3b8':c;
  const rows=[['Possession',pos+'%',(100-pos)+'%',pos,100-pos],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',st[0].xg.toFixed(2),st[1].xg.toFixed(2)],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
- $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('');
- const mc=$('#lMom');if(mc){const w=mc.clientWidth||260;mc.width=w*dpr;mc.height=64*dpr;const g=mc.getContext('2d');g.scale(dpr,dpr);const mx=Math.max(3,...live.momentum.map(Math.abs)),bw=w/19;g.fillStyle='#8884';g.fillRect(0,32,w,1);live.momentum.forEach((v,i)=>{if(!v)return;const h=Math.abs(v)/mx*30;g.fillStyle=v>0?vis(kA):vis(kB);g.fillRect(i*bw+2,v>0?32-h:33,bw-4,h)});g.fillStyle='#16a34a';g.fillRect(Math.min(w-2,m.t/5400*w),0,2,64)}
+ {const mi=$('#lMini');if(mi){const r3=[['Shots',st[0].shots+' ('+st[0].ot+')',st[1].shots+' ('+st[1].ot+')'],['xG',st[0].xg.toFixed(2),st[1].xg.toFixed(2)]];
+  mi.innerHTML=`<div class="mmPos"><b>${pos}%</b><span>${t('Possession')}</span><b>${100-pos}%</b></div><div class="mmBar"><i style="width:${pos}%;background:${vis(kA)}"></i><i style="width:${100-pos}%;background:${vis(kB)}"></i></div><div class="mmRow">${r3.map(([n,a,b])=>`<div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div>`).join('')}</div>`}}
+ if(live.tab&&live.tab!=='st'&&live._hs&&performance.now()-live._hs<2000){}else{live._hs=performance.now();
+ $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('')}
+ const mc=$('#lMom');if(mc&&mc.clientWidth){const w=mc.clientWidth||260;mc.width=w*dpr;mc.height=64*dpr;const g=mc.getContext('2d');g.scale(dpr,dpr);const mx=Math.max(3,...live.momentum.map(Math.abs)),bw=w/19;g.fillStyle='#8884';g.fillRect(0,32,w,1);live.momentum.forEach((v,i)=>{if(!v)return;const h=Math.abs(v)/mx*30;g.fillStyle=v>0?vis(kA):vis(kB);g.fillRect(i*bw+2,v>0?32-h:33,bw-4,h)});g.fillStyle='#16a34a';g.fillRect(Math.min(w-2,m.t/5400*w),0,2,64)}
  const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${m.rate(o).toFixed(1)}</span></td></tr>`).join('')}</table>`
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
@@ -430,6 +488,7 @@ function loop(now){
   }
  }
  process();
+ if(live._pz!==!!live.paused){live._pz=!!live.paused;const r=$('#mvRoot');if(r)r.classList.toggle('isPaused',live._pz)}
  funTick(now);
  draw();
  if(!live._h||now-live._h>300){hud();live._h=now}
@@ -439,6 +498,7 @@ function loop(now){
 G.matchSkip=()=>{if(!live)return false;if(live.replay){live.replay=null;live.snap=true;live.repOut=performance.now();return true}if(live.celeb&&live.celeb.hold){live.celeb.dur=0;return true}return false};
 function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
 
+{const D={"Match controls":"Stjórn leiksins","Make a substitution":"Gera skiptingu","Score":"Staðan","Injury: make a substitution":"Meiðsli: gerðu skiptingu","Your players":"Þínir leikmenn","Win probability":"Sigurlíkur","Draw":"Jafntefli","Watch in":"Horfa í","More":"Meira"};if(G.dict)for(const k in D)if(!(k in G.dict))G.dict[k]=D[k]}
 // ---- Leikgreining aðstoðarþjálfarans: af hverju fór leikurinn svona, og ein tillaga ----
 G.matchAnalysis=(st,ev,u,score,ratings,style,half)=>{const o=1-u,gf=score[u],ga=score[o],L=[],x=st.map(z=>z.xg||0),f2=v=>v.toFixed(1).replace('.',G.lang==='is'?',':'.');
  const conc=ev.filter(e=>e.type==='goal'&&e.t===o),spC=conc.filter(e=>e.sp).length,hdC=conc.filter(e=>e.tech==='header').length,tot=st[0].poss+st[1].poss||1,poss=Math.round(st[u].poss/tot*100);
@@ -522,7 +582,7 @@ G.postmatch=()=>{
  return `<div class="ft">${hero}<div class="ftGrid">${chart}<div class="ftSide">${motmC}${coach}</div></div><div class="ftGrid c">${stats}${rat(r.ratings[0],H)}${rat(r.ratings[1],A)}</div>
  <div class="row"><span style="flex:1"></span><button class="pri ftGo" data-act="nav:home">${t('Continue')} →</button></div></div>`
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('m3d:')){is3d=a==='m3d:1';try{localStorage.vs2three=is3d?'1':'0'}catch{}if(is3d&&G.R3)G.R3.load();document.querySelectorAll('[data-act^="m3d:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===a))}if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
 // Ef farið er af leikskjánum heldur leikurinn sér í hléi og hægt er að fara aftur inn
 G.liveMatch=()=>live&&!live.done?live:null;
 G.returnToMatch=()=>{if(live&&live.r3){try{live.r3.dispose()}catch(e){}live.r3=null}
