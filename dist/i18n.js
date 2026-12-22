@@ -390,7 +390,7 @@ G.dict={
 "Yes, start over": "Já, byrja upp á nýtt",
 "You": "Þú",
 "You already have an active offer for this player.": "Þú ert nú þegar með virkt tilboð í þennan leikmann.",
-"You are now {rank}. in {league}": "Þú ert nú í {rank}. sæti í {league}",
+"You are now {rank}. in {league}": "{league}: þú ert nú í {rank}. sæti",
 "You are the new manager of {club}.": "Þú ert nýr þjálfari {club}.",
 "You can buy and sell players until {date}.": "Þú getur keypt og selt leikmenn til {date}.",
 "You declined the offer.": "Þú hafnaðir tilboðinu.",
@@ -463,7 +463,7 @@ G.dict={
 "{player} retires": "{player} leggur skóna á hilluna",
 "{player} signs a new contract": "{player} skrifar undir nýjan samning",
 "{player} wants at least {wage} per week for that role.": "{player} vill minnst {wage} á viku fyrir það hlutverk.",
-"{player}'s contract expires soon": "Samningur {player} rennur brátt út",
+"{player}'s contract expires soon": "Samningurinn við {player} rennur brátt út",
 "{years} years at {wage} per week.": "{years} ár á {wage} á viku."
 };
 Object.assign(G.dict,{"England": "England", "Spain": "Spánn", "Germany": "Þýskaland", "France": "Frakkland", "Italy": "Ítalía", "Norway": "Noregur", "Sweden": "Svíþjóð", "Denmark": "Danmörk", "Iceland": "Ísland"});
@@ -546,3 +546,5 @@ Object.assign(G.dict,{"This week's challenges":"Áskoranir vikunnar","Win a matc
 "Challenge completed: {c}":"Áskorun lokið: {c}","The board notices. Board trust +{n}.":"Stjórnin tekur eftir þessu. Traust stjórnar +{n}.","The players enjoyed that. Morale is up.":"Leikmennirnir nutu þess. Mórallinn hækkar."});
 Object.assign(G.dict,{"Penalties":"Vítakeppni"});
 Object.assign(G.dict,{"Key moment":"Lykilaugnablik"});
+
+Object.assign(G.dict,{"Through to the next round.":"Áfram í næstu umferð.","Provisional: {rank}. in {league} (other games still to play)":"{league}: bráðabirgðastaða {rank}. sæti (aðrir leikir umferðarinnar eftir)","Tap Resume to continue":"Ýttu á Halda áfram"});

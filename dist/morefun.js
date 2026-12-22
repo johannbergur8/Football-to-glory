@@ -376,7 +376,7 @@ const PQ=[
  {tags:['any'],q:{is:'Hvað segirðu um veðurspána fyrir leikinn gegn {opp}?',en:'What do you make of the forecast for the {opp} game?'},a:{
   dig:{is:'„Rokið er okkar maður. {opp} hefur aldrei spilað í alvöru roki. Þeir fá að kynnast því.“',en:'"The wind is on our side. {opp} have never played in a proper gale. They will find out."'},
   praise:{is:'„{opp} spilar vel í öllum veðrum. Það er það sem gerir þá hættulega.“',en:'"{opp} are good in any weather. That is what makes them dangerous."'},
-  calm:{is:'„Spáin segir rigningu, rok og slyddu. Sem sagt venjulegur fimmtudagur.“',en:'"Rain, wind and sleet. So, a normal Thursday."'}}},
+  calm:{is:'„Spáin segir rigningu, rok og slyddu. Sem sagt ósköp venjulegur leikdagur.“',en:'"Rain, wind and sleet. So, a perfectly normal matchday."'}}},
  {tags:['any'],q:{is:'Ætlarðu að breyta einhverju fyrir leikinn gegn {opp}?',en:'Will you change anything for the {opp} game?'},a:{
   dig:{is:'„Engu. Ef {opp} vill sjá eitthvað nýtt getur liðið farið í leikhús.“',en:'"Nothing. If {opp} want to see something new they can go to the theatre."'},
   praise:{is:'„Þeir eru vel skipulagðir, svo við þurfum að vera klókir. Kannski breyti ég einhverju. Kannski ekki.“',en:'"They are well organised, so we have to be clever. Maybe I change something. Maybe not."'},

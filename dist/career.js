@@ -89,7 +89,7 @@ function daily(){
 
  const s=S();
  for(const p of s.players){
-  if(p.cond<100)p.cond=Math.min(100,p.cond+(p.c===s.user?({light:9,hard:5}[(s.clubs[s.user].training||{}).int]||7):10));
+  if(p.cond<100)p.cond=Math.min(100,p.cond+(p.c===s.user&&s.user>=0?({light:9,hard:5}[(s.clubs[s.user].training||{}).int]||7):10));
   if(p.inj>0&&p.c===s.user&&p.inj<=1){p.inj=0;p.injName=null;G.inbox({type:'news',title:G.t('{player} is fit again',{player:p.n}),body:''})}
  }
 }
@@ -108,7 +108,7 @@ function monthly(){
   delta+=G.gauss(0,.4);
   // æfingar hjá liði notandans: áhersla og álag
   let focusK=null;
-  if(p.c===s.user){const tr=club.training||{};const it=tr.int||'norm',fo=tr.focus||'bal';
+  if(club&&p.c===s.user){const tr=club.training||{};const it=tr.int||'norm',fo=tr.focus||'bal';
    if(delta>0)delta*=(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1);
    else delta*=(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1);
    focusK=TRAIN_FOCUS[fo]||null;p.caPrev=ca;
@@ -227,7 +227,7 @@ function promotions(country){
  // ferilskrá: leikmenn sem hafa verið hjá þér fá tímabilið skráð (aðrir ekki, til að halda vistuninni lítilli)
  const lab=G.seasonLabel(country,lgs[0].season-(G.country(country).season.cross?1:1));
  for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c))){
-  if((p.c===s.user||p.hx)&&p.st&&p.st.apps>0){p.hx=(p.hx||[]).concat([[lab,s.clubs[p.c].name,p.st.apps,p.st.g,p.st.as,+(p.st.rt/p.st.apps).toFixed(2)]]).slice(-8)}
+  if(p.c>=0&&(p.c===s.user||p.hx)&&p.st&&p.st.apps>0){p.hx=(p.hx||[]).concat([[lab,s.clubs[p.c].name,p.st.apps,p.st.g,p.st.as,+(p.st.rt/p.st.apps).toFixed(2)]]).slice(-8)}
   p.st={apps:0,g:0,as:0,rt:0}}
 }
 G.endOfSeason=(club,rank,n,lg)=>{

@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.75 – villuveiðar prófarans
+- Leikurinn fraus eftir brottrekstur (Áfram gerði ekkert): lagað.
+- Meistarar í vor-haust deildum (t.d. KR) fá nú Meistaradeildarsætið út frá lokastöðu síðasta tímabils.
+- Röng tilkynning um að lið sé úr leik eftir riðlakeppnina þegar það féll út í undankeppni.
+- Leikir tvo daga í röð eru nær horfnir (Evrópa og bikar rekast ekki lengur á).
+- Hægt er að efna loforð við varamarkvörð.
+- Lykilaugnablik: rétt staða heita varamannsins, réttar beygingar og orðalag.
+- Bikarsigur fær sína eigin fyrirsögn og deildarstaða eftir leik er merkt sem bráðabirgðastaða.
+- Komma í xG og einkunnum á íslensku; síminn biður ekki lengur um bilstöngina.
+- Fjöldi textalagfæringa (beygingar, eintala/fleirtala) og keppnistréð klippist ekki í síma.
+
 ## 2.74 – nýr leikjaskjár og betri sími
 - Skorborð í sjónvarpsstíl með búningalitum, markaskorurum og veðri; „Í beinni“-punkturinn blikkar ekki lengur.
 - Stjórnhnapparnir eru alltaf sýnilegir neðst og völlurinn lagar sig að skjánum. Nýr hnappur „Skiptingar“ og einn 2D/3D-rofi.

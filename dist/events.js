@@ -74,7 +74,7 @@ const EV=[
   o:[{l:{is:'Taka tilboðinu',en:'Take the deal'},$:2,go:x=>{fx(x,{money:2,fans:-10,conf:3});return {is:'Samningurinn er undirritaður. Vallarþulurinn þarf að æfa nýja nafnið og stúkan púar í hvert sinn sem hann segir það.',en:'Deal signed. The announcer is practising the new name and the stand boos every time he says it.'}}},
    {l:{is:'Semja um „{st} – heimili {club}“',en:'Negotiate "{st} – home of {club}"'},$:1,go:x=>{if(G.rand()<.6){fx(x,{money:1,fans:-3,conf:1});return {is:'Þau samþykkja málamiðlunina. Gamla nafnið lifir, bara aðeins lengra.',en:'They accept the compromise. The old name lives on, just longer.'}}fx(x,{fans:2});return {is:'Styrktaraðilinn móðgast og fer. Stuðningsmenn halda að þú hafir gert þetta viljandi og elska þig fyrir það.',en:'The sponsor is offended and walks away. The fans think you did it on purpose and love you for it.'}}},
    {l:{is:'Nei takk, völlurinn er heilagur',en:'No thanks, the ground is sacred'},go:x=>{fx(x,{fans:6,conf:-2});return {is:'Stuðningsmenn syngja nafnið þitt. Gjaldkerinn grætur aðeins inni á skrifstofu.',en:'The fans sing your name. The treasurer cries a little in his office.'}}}],def:2},
- {k:'wedding',cond:c=>{const a=fic(c);return a.length?{pid:pk(a).id}:null},
+ {k:'wedding',cond:c=>{const a=fic(c),f=G.userFixture&&G.userFixture();return a.length&&f&&f.d-S().day<=10?{pid:pk(a).id}:null},
   t:{is:'{player} vill frí í brúðkaup',en:'{player} wants a day off for a wedding'},
   b:{is:'{player} bankar feimnislega á dyrnar. Systir hans giftir sig á leikdegi og hann á að halda ræðu. „Ég er búinn að skrifa hana, stjóri. Hún er fjórtán blaðsíður.“',en:'{player} knocks shyly on the door. His sister gets married on matchday and he is giving a speech. "I have written it, boss. It is fourteen pages long."'},
   o:[{l:{is:'Gefa frí: hann kemur beint úr veislunni',en:'Let him go: he comes straight from the party'},go:x=>{fx(x,{pm:15,pcond:-30,morale:1});return {is:'Hann grætur af gleði. Hann mætir á næsta leik í jakkafötunum og með köku í vasanum, svolítið þreyttur.',en:'He cries with joy. He will turn up for the next match in his suit with cake in his pocket, a little tired.'}}},
@@ -138,7 +138,7 @@ const EV=[
   t:{is:'Einhver málaði markstangirnar bleikar',en:'Someone painted the goalposts pink'},
   b:{is:'Í nótt málaði einhver markstangirnar skærbleikar. Það sást í krakka í treyjum erkifjendanna hlaupa á brott með pensla.',en:'Overnight someone painted the goalposts bright pink. Kids in rival shirts were seen running off with paintbrushes.'},
   o:[{l:{is:'Halda þeim bleikum í einn leik',en:'Keep them pink for one game'},go:x=>{fx(x,{fans:4,morale:2});return {is:'Stuðningsmenn mæta í bleiku. Allir á landinu tala um þetta og grínið snýst upp í andhverfu sína.',en:'The fans turn up in pink. The whole country is talking and the prank backfires on the pranksters.'}}},
-   {l:{is:'Krefjast afsökunarbeiðni',en:'Demand an apology'},go:x=>{fx(x,{conf:2,fans:1});return {is:'Hinn félagið sendir afsökunarbeiðni og fötu af hvítri málningu.',en:'The other club sends an apology and a bucket of white paint.'}}},
+   {l:{is:'Krefjast afsökunarbeiðni',en:'Demand an apology'},go:x=>{fx(x,{conf:2,fans:1});return {is:'Hitt félagið sendir afsökunarbeiðni og fötu af hvítri málningu.',en:'The other club sends an apology and a bucket of white paint.'}}},
    {l:{is:'Mála strax yfir',en:'Paint over it at once'},$:-.05,go:x=>{fx(x,{money:-.05});return {is:'Vallarstjórinn málar alla nóttina. Stangirnar eru aðeins bleikar í gegn í sólskini.',en:'The groundsman paints all night. The posts are only slightly pink in sunlight.'}}}],def:2},
  {k:'price',cond:()=>({}),
   t:{is:'Hvað á miðinn að kosta?',en:'What should tickets cost?'},
@@ -258,12 +258,12 @@ function promisesAfterMatch(m,uT){
 const baseAuto=G.autoLineup;
 G.autoLineup=club=>{const l=baseAuto(club);try{const s=S();if(s&&!s.net&&club&&club.id===s.user&&s.ev&&s.ev.prom.length)honour(club)}catch(e){}return club.lineup||l};
 function honour(club,force){
- const s=S(),l=club.lineup,shape=G.shapeOf(club);if(!l||!l.xi)return;
- for(const pr of s.ev.prom){const p=s.players.find(q=>q.id===pr.pid);if(!p||p.c!==club.id||p.inj||p.ban||p.intl>s.day||l.xi.includes(p.id)||p.pos==='GK')continue;
+ const s=S(),l=club.lineup,shape=G.shapeOf(club);if(!l||!l.xi)return 0;let n=0;
+ for(const pr of s.ev.prom){const p=s.players.find(q=>q.id===pr.pid);if(!p||p.c!==club.id||p.inj||p.ban||p.intl>s.day||l.xi.includes(p.id))continue;
   if(!force&&pr.need-pr.got<pr.of-pr.seen)continue; // ekki orðið brýnt
-  let best=-1,bv=1e9;shape.forEach(([pos],i)=>{if(pos==='GK'||G.POS_GROUP[pos]!==G.POS_GROUP[p.pos])return;const q=s.players.find(x=>x.id===l.xi[i]);const v=q?G.ratingIn(q,pos):-1;if(v<bv){bv=v;best=i}});
-  if(best<0)continue;const out=l.xi[best];l.xi[best]=p.id;l.bench=(l.bench||[]).filter(id=>id!==p.id);if(out!=null&&!l.bench.includes(out))l.bench.unshift(out);if(l.bench.length>7)l.bench.length=7}
-}
+  let best=-1,bv=1e9;shape.forEach(([pos],i)=>{if((pos==='GK')!==(p.pos==='GK')||(p.pos!=='GK'&&G.POS_GROUP[pos]!==G.POS_GROUP[p.pos]))return;const q=s.players.find(x=>x.id===l.xi[i]);const v=q?G.ratingIn(q,pos):-1;if(v<bv){bv=v;best=i}});
+  if(best<0)continue;const out=l.xi[best];l.xi[best]=p.id;l.bench=(l.bench||[]).filter(id=>id!==p.id);if(out!=null&&!l.bench.includes(out))l.bench.unshift(out);if(l.bench.length>7)l.bench.length=7;n++}
+ return n}
 // ---------- 4) Stemningin í stúkunni ----------
 function moodLbl(){const f=st().fans;return G.t(f>=80?'Ecstatic':f>=62?'Happy':f>=44?'Hopeful':f>=28?'Restless':f>=15?'Angry':'Furious')}
 function fansAfterMatch(f,res,big){const s=S(),home=f.h===s.user,der=G.isRival&&G.isRival(f.h,f.a)?2:1;
@@ -299,14 +299,14 @@ const KM={
   {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur, glorhungraður leikmaður í staðinn fyrir þann þreyttasta.',en:'A fresh, hungry player for the most tired one.'},grp:['FW','MF'],me:1.008,opp:1}],
  ahead:[
   {k:'bus',l:{is:'Leggja rútunni',en:'Park the bus'},d:{is:'Allir fyrir aftan boltann. Verjum forskotið, en þrýstingurinn mun koma.',en:'Everyone behind the ball. Protect the lead, but the pressure will come.'},style:-1,me:1.005,opp:1.003},
-  {k:'kill',l:{is:'Klára leikinn: sækja þriðja',en:'Kill it: go for another'},d:{is:'Halda áfram að sækja. Annað mark klárar leikinn, en það er áhætta.',en:'Keep attacking. Another goal ends it, but it is a gamble.'},style:1,me:1.012,opp:1.01},
+  {k:'kill',l:{is:'Klára leikinn: bæta við marki',en:'Kill it: go for another'},d:{is:'Halda áfram að sækja. Annað mark klárar leikinn, en það er áhætta.',en:'Keep attacking. Another goal ends it, but it is a gamble.'},style:1,me:1.012,opp:1.01},
   {k:'hot',l:{is:'Ferskir fætur inn',en:'Fresh legs on'},d:{is:'Inn með ferskan leikmann sem nennir að hlaupa í lokin.',en:'Bring on a fresh player who will run for the last minutes.'},grp:['DF','MF'],me:1.008,opp:1}],
  behind:[
   {k:'allin',l:{is:'Miðvörðurinn fram, allt undir',en:'Centre-back up front, all in'},d:{is:'Örvænting! Mikil pressa á markið, en við gætum fengið annað á okkur.',en:'Desperation! Huge pressure, but we could concede again.'},style:1,me:1.02,opp:1.015},
   {k:'calm',l:{is:'Róleg uppbygging',en:'Patient build-up'},d:{is:'Ekki missa hausinn. Spila boltanum og bíða eftir færinu.',en:'Do not lose our heads. Keep the ball and wait for the chance.'},style:0,me:1.008,opp:1},
   {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur sóknarmaður sem er sjóðheitur á æfingum.',en:'A fresh forward who has been on fire in training.'},grp:['FW','MF'],me:1.01,opp:1}]
 };
-const SIT={level:{is:'Staðan er jöfn á {min}. mínútu. Stúkan heldur niðri í sér andanum.',en:'Level in the {min}th minute. The crowd is holding its breath.'},ahead:{is:'Þið eruð einu marki yfir á {min}. mínútu. Mótherjarnir eru farnir að pressa.',en:'One goal up in the {min}th minute. The opposition are starting to push.'},behind:{is:'Þið eruð einu marki undir á {min}. mínútu. Það er enn tími.',en:'One goal down in the {min}th minute. There is still time.'}};
+const SIT={level:{is:'Staðan er jöfn á {min}. mínútu. Stúkan heldur niðri í sér andanum.',en:'Level in the {minE} minute. The crowd is holding its breath.'},ahead:{is:'Þið eruð einu marki yfir á {min}. mínútu. Mótherjarnir eru farnir að pressa.',en:'One goal up in the {minE} minute. The opposition are starting to push.'},behind:{is:'Þið eruð einu marki undir á {min}. mínútu. Það er enn tími.',en:'One goal down in the {minE} minute. There is still time.'}};
 const hash=x=>{const v=Math.sin(x*12.9898+78.233)*43758.5453;return v-Math.floor(v)};
 function hotPick(m,u,grp){
  const bench=m['bench'+u]||[];if(!bench.length||m.subs[u]>=5)return null;
@@ -331,11 +331,13 @@ function kmPanel(L){
  const hot=opts.find(o=>o.k==='hot'),hp=hotPick(m,u,hot.grp);km.hp=hp?{in:hp.inP.id,out:m.p.indexOf(hp.outO)}:null;
  const tired=m.team(u).filter(o=>!o.off&&o.pos!=='GK').reduce((a,o)=>a+o.e,0)/Math.max(1,m.team(u).filter(o=>!o.off&&o.pos!=='GK').length);
  const tip=km.sit==='behind'?(tired<62&&hp?2:0):km.sit==='ahead'?(tired<62&&hp?2:0):(m.st[u].xg>m.st[1-u].xg+.4?0:hp&&tired<65?2:1);
- const hn=hp?(is()?` <span class="small mut">(${esc(hp.inP.n)} inn fyrir ${esc(hp.outO.pl.n)})</span>`:` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):'';
- return `<div class="card" id="evKM" style="border:2px solid var(--acc)"><div class="k">${G.t('Key moment')} · ${km.min}′</div><h3 style="margin:4px 0 6px">${esc(fill(L_(SIT[km.sit]),{min:km.min}))}</h3>
+ const hn=hp?(is()?` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`:` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):'';
+ return `<div class="card" id="evKM" style="border:2px solid var(--acc)"><div class="k">${G.t('Key moment')} · ${km.min}′</div><h3 style="margin:4px 0 6px">${esc(fill(L_(SIT[km.sit]),{min:km.min,minE:ordEn(km.min)}))}</h3>
  <div class="small" style="margin-bottom:8px"><b>${G.t('Assistant')}:</b> ${esc(is()?`„Ég myndi velja: ${L_(opts[tip].l)}.“`:`"I would go for: ${L_(opts[tip].l)}."`)}</div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">${opts.map((o,i)=>{const dis=o.k==='hot'&&!hp;return `<button class="${i===tip?'pri':''}" data-evkm="${i}" ${dis?'disabled':''} style="text-align:left;white-space:normal;padding:10px"><b>${esc(L_(o.l))}</b>${o.k==='hot'?hn:''}<br><span class="small" style="opacity:.85">${esc(dis?G.t('No substitutions left'):L_(o.d))}</span></button>`}).join('')}</div></div>`}
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">${opts.map((o,i)=>{const dis=o.k==='hot'&&!hp;const d=o.k==='hot'&&hp&&!o.grp.includes(G.POS_GROUP[hp.inP.pos])?HOT_ANY:o.d;return `<button class="${i===tip?'pri':''}" data-evkm="${i}" ${dis?'disabled':''} style="text-align:left;white-space:normal;padding:10px"><b>${esc(L_(o.l))}</b>${o.k==='hot'?hn:''}<br><span class="small" style="opacity:.85">${esc(dis?G.t('No substitutions left'):L_(d))}</span></button>`}).join('')}</div></div>`}
 const L_=L;
+const HOT_ANY={is:'Ferskur leikmaður af bekknum í staðinn fyrir þann þreyttasta.',en:'A fresh player off the bench for the most tired one.'};
+const ordEn=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 function kmChoose(L,i){
  const m=L.m,km=m._km,u=L.uT,o=KM[km.sit][i];if(!o||km.state!=='open')return;
  let sub='';
@@ -367,7 +369,7 @@ function kmAfter(f,m,uT){
  const hotO=km.hot!=null?m.p.find(o=>o.pl.id===km.hot):null,hotTxt=hotO&&(hotO.g||hotO.as)?hotO.pl.n:null;
  let ok;if(['attack','kill','allin'].includes(km.choice))ok=gf>ga?1:ga>gf?-1:0;else if(['hold','bus'].includes(km.choice))ok=ga===0?1:-1;else if(km.choice==='calm')ok=gf>0?1:ga>0?-1:0;else ok=hotTxt?1:ga>gf?-1:0;
  fans(ok>0?2:ok<0?-1:0);
- if(hotTxt){hotO.pl.morale=G.clamp((hotO.pl.morale??70)+8,0,100);if(G.media&&!hotO.pl.real)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:is()?`Hetjan af bekknum: ${hotO.pl.n}`:`Hero off the bench: ${hotO.pl.n}`,body:is()?`Stjórinn veðjaði á ${hotO.pl.n} á ${km.min}. mínútu og það borgaði sig. „Hann var sjóðheitur á æfingum alla vikuna,“ segir aðstoðarþjálfarinn.`:`The manager gambled on ${hotO.pl.n} in the ${km.min}th minute and it paid off. "He was on fire in training all week," says the assistant.`})}
+ if(hotTxt){hotO.pl.morale=G.clamp((hotO.pl.morale??70)+8,0,100);if(G.media&&!hotO.pl.real)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:is()?`Hetjan af bekknum: ${hotO.pl.n}`:`Hero off the bench: ${hotO.pl.n}`,body:is()?`Stjórinn veðjaði á ${hotO.pl.n} á ${km.min}. mínútu og það borgaði sig. „Hann var sjóðheitur á æfingum alla vikuna,“ segir aðstoðarþjálfarinn.`:`The manager gambled on ${hotO.pl.n} in the ${ordEn(km.min)} minute and it paid off. "He was on fire in training all week," says the assistant.`})}
  return {min:km.min,label:km.label,choice:km.choice,gf,ga,ok,hot:hotTxt}
 }
 
@@ -412,7 +414,7 @@ function trustLbl(){const t=st().trust;return G.t(t>=55?'Players believe you':t>
 if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;const [a,x,y]=el.dataset.act.split(':');
  if(a==='evc'){const r=G.evAnswer(x,+y);if(r)G.toast(r);if(G.autoLineupIfNeeded)G.autoLineupIfNeeded();G.save();G.render();return}
- if(a==='evhon'){const c=me();if(c){honour(c,true);G.toast(is()?'Loforðið er virt: hann er í byrjunarliðinu.':'Promise honoured: he is in the starting XI.');G.save();G.render()}return}
+ if(a==='evhon'){const c=me();if(c){const n=honour(c,true);G.toast(n?(is()?'Loforðið er virt: hann er í byrjunarliðinu.':'Promise honoured: he is in the starting XI.'):(is()?'Ekki tókst að setja hann í liðið. Breyttu liðinu í Leikkerfi.':'Could not fit him into the XI. Change the team in Tactics.'));G.save();G.render()}return}
  if(a==='evp'){const r=G.evTalk(x,y);if(r)G.toast(r);if(G.autoLineupIfNeeded)G.autoLineupIfNeeded();G.save();G.render();return}
 });
 // spjald á heimaskjá: stemning, orðheldni, loforð og áhrif utan vallar
@@ -421,7 +423,7 @@ G.evHomeCard=()=>{
  const bar=(v,col)=>`<div class="bar" style="height:8px"><i style="width:${v}%;background:${col}"></i></div>`;
  const fc=ev.fans>=62?'var(--acc)':ev.fans>=28?'var(--amb)':'var(--red)';
  const prom=ev.prom.map(pr=>{const p=s.players.find(q=>q.id===pr.pid);if(!p)return '';return `<li class="small" style="padding:3px 0">${esc(p.n)}: ${G.t(pr.kind==='start'?'Starts {a} of {b} · needs {c}':'Apps {a} of {b} · needs {c}',{a:pr.got,b:pr.seen+'/'+pr.of,c:pr.need})}</li>`}).join('');
- const mods=ev.mods.map(md=>`<li class="small" style="padding:3px 0">${md.mul?(md.mul>1?'▲':'▼'):md.gate>1?'€▲':'€▼'} ${esc(L(md.lbl))} <span class="mut">· ${G.t('{n} match(es) left',{n:md.n})}${md.home?' ('+G.t('home')+')':''}</span></li>`).join('');
+ const mods=ev.mods.map(md=>`<li class="small" style="padding:3px 0">${md.mul?(md.mul>1?'▲':'▼'):md.gate>1?'€▲':'€▼'} ${esc(L(md.lbl))} <span class="mut">· ${is()?(md.n===1?'1 leikur eftir':md.n+' leikir eftir'):G.t('{n} match(es) left',{n:md.n})}${md.home?' ('+G.t('home')+')':''}</span></li>`).join('');
  return `<div class="card"><h3>${G.t('Club life')}</h3>
  <div class="row sp small" style="margin-top:4px"><span>${G.t('Fan mood')}</span><b>${moodLbl()}</b></div>${bar(ev.fans,fc)}
  <div class="row sp small" style="margin-top:8px"><span>${G.t('Your word')}</span><b>${trustLbl()}</b></div>${bar(ev.trust,ev.trust>=55?'var(--acc)':ev.trust>=30?'var(--amb)':'var(--red)')}

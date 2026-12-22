@@ -605,3 +605,4 @@ nav.side .ni,nav.side .ns,nav.side .navMore{display:none}
 .hbGrid{align-items:start}
 @media (max-width:760px){.mvStage>#evKM{margin:8px 10px}.mvStage>.mvSubs{margin:8px 10px 0}}
 .mvSubs .autoxi{white-space:normal;display:flex;gap:8px;align-items:flex-start}
+@media (max-width:760px){.bcol{min-width:138px}.btie{font-size:11px}}

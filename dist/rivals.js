@@ -33,10 +33,10 @@ const Q=[
  {is:'{boss}, stjóri {opp}, segir að lið þitt eigi „ekki séns“. Hverju svarar þú?',en:'{boss}, the {opp} manager, says your team has "no chance". Your response?'},
  {is:'Það er mikið undir í leiknum gegn {opp}. Hvernig metur þú andstæðinginn?',en:'There is a lot riding on the game against {opp}. How do you rate them?'},
  {is:'{boss} hefur sagt að leikkerfið þitt sé „gamaldags“. Viltu tjá þig?',en:'{boss} has called your tactics "old-fashioned". Any comment?'},
- {is:'Stuðningsmenn {opp} segjast hlakka til að sjá þig tapa. Hvað segir þú við þá?',en:'{opp} fans say they cannot wait to see you lose. What do you say to them?'}
+ {is:'Stuðningsmenn mótherjanna ({opp}) segjast hlakka til að sjá þig tapa. Hvað segir þú við þá?',en:'{opp} fans say they cannot wait to see you lose. What do you say to them?'}
 ];
 const ANS={
- dig:[{is:'„Hann ætti að einbeita sér að sínu liði. Það er nóg að gera þar.“',en:'"He should focus on his own team. There is plenty to fix there."'},{is:'„Ég hef aldrei heyrt um hann fyrr en í dag.“',en:'"I had never heard of him until today."'},{is:'„Við sjáum hver hlær á sunnudaginn.“',en:'"We will see who is laughing at the final whistle."'}],
+ dig:[{b:1,is:'„Hann ætti að einbeita sér að sínu liði. Það er nóg að gera þar.“',en:'"He should focus on his own team. There is plenty to fix there."'},{b:1,is:'„Ég hef aldrei heyrt um hann fyrr en í dag.“',en:'"I had never heard of him until today."'},{is:'„Þeir mega hlakka til. Við hlökkum meira til.“',en:'"They can look forward to it. We are looking forward to it more."'},{is:'„Við sjáum hver hlær í leikslok.“',en:'"We will see who is laughing at the final whistle."'}],
  praise:[{is:'„Þeir eru vel þjálfaðir og verða erfiðir. Við berum virðingu fyrir þeim.“',en:'"They are well coached and will be tough. We respect them."'},{is:'„Frábært lið. Við þurfum okkar besta dag.“',en:'"A great side. We will need our best day."'}],
  calm:[{is:'„Ég tjái mig ekki um aðra. Við hugsum bara um okkur sjálfa.“',en:'"I do not comment on others. We only think about ourselves."'},{is:'„Næsta spurning, takk.“',en:'"Next question, please."'}]
 };
@@ -52,11 +52,11 @@ const REPLY={
 G.pressFor=f=>{
  const s=S();if(s.net||f.pc)return null;const oppId=f.h===s.user?f.a:f.h,opp=s.clubs[oppId],boss=G.bossOf(opp);
  const h=hash(f.d+'|'+oppId);const q=Q[h%Q.length];
- return {opp,boss,q:fill(L(q),{boss:boss.n,opp:opp.name}),rival:G.isRival(f.h,f.a)};
+ return {opp,boss,q:fill(L(q),{boss:boss.n,opp:opp.name}),qb:/\{boss\}/.test(q.en),rival:G.isRival(f.h,f.a)};
 };
 G.pressAnswer=(f,kind)=>{
  const s=S(),pc=G.pressFor(f);if(!pc)return '';f.pc=kind;
- const said=L(pick(ANS[kind]));s.heat=s.heat||{};
+ const said=L(pick(ANS[kind].filter(a=>pc.qb||!a.b)));s.heat=s.heat||{};
  if(kind==='dig'){s.heat[pc.opp.id]=(s.heat[pc.opp.id]||0)+2;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+3);f.pcBoost=1.012;f.pcOpp=1.012;f.pcDig=1} // mótherjinn fær líka eldmóð, og tap á eftir kostar
  if(kind==='praise'){for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1)}
  const v={boss:pc.boss.n,opp:pc.opp.name};
