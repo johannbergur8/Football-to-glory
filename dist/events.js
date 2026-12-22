@@ -278,6 +278,7 @@ function applyMods(m,h,a,o){
  const ev=st(),home=u===0&&!o.neutral;m._evMods=[];let mul=1;
  for(const md of ev.mods){if(md.home&&!home)continue;if(md.mul){mul*=md.mul}m._evMods.push(md.id)}
  if(home)mul*=1+(ev.fans-55)/45*.005; // stemningin: ±0,5% heima
+ mul=Math.max(.975,Math.min(1.025,mul)); // þak: tímabundin áhrif mest ±2,5% samtals
  m.boost[u]*=mul;m._evMul=mul
 }
 function consumeMods(f,m){const ev=st(),used=m._evMods||[]; // miðaverð (gate) er talið niður í miðasölunni

@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.73 – Lokahóf, njósnari, erkióvinur og saga félagsins
+
+- **Lokahófið:** fyndin verðlaunahátíð í lok hvers tímabils (t.d. Gullna sætið fyrir skot langt yfir, Rangstöðukóngurinn, Gullna sláin, Óskarinn fyrir mesta dramað, Gullni greiðan, Starfsmaður ársins). Þú velur ræðu: tilfinningaríka, stutta eða uppistand sem getur mistekist.
+- **Njósnaskýrsla á leikdegi:** gengi mótherjans, líklegt leikkerfi, hættumaðurinn, veikleiki og lína frá njósnaranum. Þú velur leikplan (lítil áhrif) og eftir leik sést hvort njósnarinn hafði rétt fyrir sér. Betri yfirnjósnari hefur oftar rétt fyrir sér.
+- **Erkióvinurinn:** einn skáldaður stjóri verður erkióvinur þinn; deilan fær nafn, hann skýtur á þig í fjölmiðlum og sendir „gjafir“, og leikir gegn honum verða hefndarleikir.
+- **Saga félagsins:** áfangar (leikir og mörk) með fyndnum gjöfum, frægðarhöll, leikjahæstu og markahæstu leikmenn allra tíma, og stytta fyrir goðsagnir.
+- **18 nýir félagsviðburðir** (Stjórapylsan, köttur í klefanum, treyja nr. 3,14, karlakórinn, hiti undir völlinn…).
+- Þak á samanlögð tímabundin áhrif viðburða á leiki (mest ±2,5%).
+
 ## 2.72 – Líf á milli leikja og í leikjunum
 
 Frá leikjahönnuðinum, sem fann að í heilu tímabili fóru um 30 af 45 „Áfram“ beint úr leik í leik án nokkurrar ákvörðunar:
