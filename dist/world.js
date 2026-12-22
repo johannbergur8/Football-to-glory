@@ -186,8 +186,9 @@ G.makeFixtures=(league,startYear)=>{
 // ---- Fljótleg hermun fyrir leiki sem notandinn horfir ekki á ----
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=G.rand()}while(p>L);return k-1}
 G.quickResult=(h,a)=>{
- const sh=G.clubStrength(h)+2.5,sa=G.clubStrength(a),d=sh-sa;
- return [poisson(1.42*Math.exp(.06*d)),poisson(1.12*Math.exp(-.06*d))] // hallinn kvarðaður við leikvélina (2.63)
+ // kvarðað við leikvélina (2.73): heimavöllur um +0,35 mörk í leik (var +0,7), fleiri mörk á Íslandi eins og í vélinni og í raun
+ const d=G.clubStrength(h)-G.clubStrength(a),c=G.S&&G.S.clubs[h],is=c&&c.country==='isl',k=is?1.08:1,sl=is?.052:.06;
+ return [poisson(1.575*k*Math.exp(sl*d)),poisson(1.225*k*Math.exp(-sl*d))]
 };
 // Tölfræði leikmanna í leikjum sem eru reiknaðir fljótt: líklegt byrjunarlið (bestu menn með smá skiptingu),
 // mörk og stoðsendingar eftir stöðu og getu, og einkunn eftir frammistöðu og úrslitum (svo verðlaun dreifist sanngjarnt)

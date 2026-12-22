@@ -296,16 +296,16 @@ G.matchIncome=(club,home)=>{
 const KM={
  level:[
   {k:'attack',l:{is:'Allt í sókn',en:'All-out attack'},d:{is:'Fleiri í teiginn. Meiri líkur á marki, en opið til baka.',en:'More men in the box. Better chance of a goal, but open at the back.'},style:1,me:1.012,opp:1.01},
-  {k:'hold',l:{is:'Halda stiginu',en:'Hold on to the point'},d:{is:'Þétta raðirnar. Erfitt að skora á okkur, en við sköpum lítið.',en:'Tighten up. Hard to score against, but we create little.'},style:-1,me:1.004,opp:1},
-  {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur, glorhungraður leikmaður í staðinn fyrir þann þreyttasta.',en:'A fresh, hungry player for the most tired one.'},grp:['FW','MF'],me:1.008,opp:1}],
+  {k:'hold',l:{is:'Halda stiginu',en:'Hold on to the point'},d:{is:'Þétta raðirnar. Erfitt að skora á okkur, en við sköpum lítið.',en:'Tighten up. Hard to score against, but we create little.'},style:-1,me:1.01,opp:1},
+  {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur, glorhungraður leikmaður í staðinn fyrir þann þreyttasta.',en:'A fresh, hungry player for the most tired one.'},grp:['FW','MF'],me:1.004,opp:1}],
  ahead:[
   {k:'bus',l:{is:'Leggja rútunni',en:'Park the bus'},d:{is:'Allir fyrir aftan boltann. Verjum forskotið, en þrýstingurinn mun koma.',en:'Everyone behind the ball. Protect the lead, but the pressure will come.'},style:-1,me:1.005,opp:1.003},
-  {k:'kill',l:{is:'Klára leikinn: bæta við marki',en:'Kill it: go for another'},d:{is:'Halda áfram að sækja. Annað mark klárar leikinn, en það er áhætta.',en:'Keep attacking. Another goal ends it, but it is a gamble.'},style:1,me:1.012,opp:1.01},
-  {k:'hot',l:{is:'Ferskir fætur inn',en:'Fresh legs on'},d:{is:'Inn með ferskan leikmann sem nennir að hlaupa í lokin.',en:'Bring on a fresh player who will run for the last minutes.'},grp:['DF','MF'],me:1.008,opp:1}],
+  {k:'kill',l:{is:'Klára leikinn: bæta við marki',en:'Kill it: go for another'},d:{is:'Halda áfram að sækja. Annað mark klárar leikinn, en það er áhætta.',en:'Keep attacking. Another goal ends it, but it is a gamble.'},style:1,me:1.015,opp:1.005},
+  {k:'hot',l:{is:'Ferskir fætur inn',en:'Fresh legs on'},d:{is:'Inn með ferskan leikmann sem nennir að hlaupa í lokin.',en:'Bring on a fresh player who will run for the last minutes.'},grp:['DF','MF'],me:1.004,opp:1}],
  behind:[
   {k:'allin',l:{is:'Miðvörðurinn fram, allt undir',en:'Centre-back up front, all in'},d:{is:'Örvænting! Mikil pressa á markið, en við gætum fengið annað á okkur.',en:'Desperation! Huge pressure, but we could concede again.'},style:1,me:1.02,opp:1.015},
   {k:'calm',l:{is:'Róleg uppbygging',en:'Patient build-up'},d:{is:'Ekki missa hausinn. Spila boltanum og bíða eftir færinu.',en:'Do not lose our heads. Keep the ball and wait for the chance.'},style:0,me:1.008,opp:1},
-  {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur sóknarmaður sem er sjóðheitur á æfingum.',en:'A fresh forward who has been on fire in training.'},grp:['FW','MF'],me:1.01,opp:1}]
+  {k:'hot',l:{is:'Inn með heita varamanninn',en:'Bring on the hot sub'},d:{is:'Ferskur sóknarmaður sem er sjóðheitur á æfingum.',en:'A fresh forward who has been on fire in training.'},grp:['FW','MF'],me:1.006,opp:1}]
 };
 const SIT={level:{is:'Staðan er jöfn á {min}. mínútu. Stúkan heldur niðri í sér andanum.',en:'Level in the {minE} minute. The crowd is holding its breath.'},ahead:{is:'Þið eruð einu marki yfir á {min}. mínútu. Mótherjarnir eru farnir að pressa.',en:'One goal up in the {minE} minute. The opposition are starting to push.'},behind:{is:'Þið eruð einu marki undir á {min}. mínútu. Það er enn tími.',en:'One goal down in the {minE} minute. There is still time.'}};
 const hash=x=>{const v=Math.sin(x*12.9898+78.233)*43758.5453;return v-Math.floor(v)};
@@ -331,7 +331,7 @@ function kmPanel(L){
  const m=L.m,km=m._km,u=L.uT,opts=KM[km.sit];
  const hot=opts.find(o=>o.k==='hot'),hp=hotPick(m,u,hot.grp);km.hp=hp?{in:hp.inP.id,out:m.p.indexOf(hp.outO)}:null;
  const tired=m.team(u).filter(o=>!o.off&&o.pos!=='GK').reduce((a,o)=>a+o.e,0)/Math.max(1,m.team(u).filter(o=>!o.off&&o.pos!=='GK').length);
- const tip=km.sit==='behind'?(km.min>=82?0:tired<64&&hp?2:m.st[u].xg>=m.st[1-u].xg?1:hp?2:0):km.sit==='ahead'?(tired<62&&hp?2:0):(m.st[u].xg>m.st[1-u].xg+.4?0:hp&&tired<65?2:1);
+ const tip=km.sit==='behind'?(tired<64&&hp&&km.min<82?2:km.min<70&&m.st[u].xg>=m.st[1-u].xg+.3?1:0):km.sit==='ahead'?(tired<62&&hp?2:0):(hp&&tired<64?2:m.st[u].xg>=m.st[1-u].xg-.25?0:1);
  const hn=hp?(is()?` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`:` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):'';
  return `<div class="card" id="evKM" style="border:2px solid var(--acc)"><div class="k">${G.t('Key moment')} · ${km.min}′</div><h3 style="margin:4px 0 6px">${esc(fill(L_(SIT[km.sit]),{min:km.min,minE:ordEn(km.min)}))}</h3>
  <div class="small" style="margin-bottom:8px"><b>${G.t('Assistant')}:</b> ${esc(is()?`„Ég myndi velja: ${L_(opts[tip].l)}.“`:`"I would go for: ${L_(opts[tip].l)}."`)}</div>
@@ -343,7 +343,7 @@ function kmChoose(L,i){
  const m=L.m,km=m._km,u=L.uT,o=KM[km.sit][i];if(!o||km.state!=='open')return;
  let sub='';
  if(o.k==='hot'){const hp=km.hp;const inP=hp&&(m['bench'+u]||[]).find(p=>p.id===hp.in),outO=hp&&m.p[hp.out];
-  if(inP&&outO&&!outO.off&&m.sub(u,outO,inP)){const n=m.p[m.p.length-1];n.e=112;n.hot=1;km.hot=inP.id;sub=inP.n;m.userSubbed=true}}
+  if(inP&&outO&&!outO.off&&m.sub(u,outO,inP)){const n=m.p[m.p.length-1];n.e=106;n.hot=1;km.hot=inP.id;sub=inP.n;m.userSubbed=true}}
  else{m.style[u]=o.style;const sel=document.getElementById('lStyle');if(sel)sel.value=String(o.style)}
  m.boost[u]*=o.me;m.boost[1-u]*=o.opp;
  km.state='done';km.choice=o.k;km.label=L_(o.l);km.score0=[...m.score];

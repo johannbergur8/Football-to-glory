@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.77 – leikvélin: Vörn kostar, raunhæfari úrslit
+- „Vörn“ seint í leik var ókeypis (liðið fékk 38% færri mörk á sig og var samt meira með boltann). Nú pressar liðið minna, liggur dýpra og hreinsar oftar, en teigurinn er þéttari. Sókn gerir nú raunverulegan mun, í báðar áttir.
+- Fleiri jafntefli og færri stórsigrar; færri mörk utan teigs (langskotskvörðunin virkaði ekki í vafranum áður) og sjálfsmörk eftir fyrirgjafir.
+- 4-2-3-1 var orðið of sterkt: forskotið fjarlægt.
+- Úrslit leikja sem eru reiknuð í bakgrunni hafa raunhæfara heimaforskot.
+- Lykilaugnablik: heiti varamaðurinn er ekki lengur alltaf bestur og aðstoðarþjálfarinn mælir með betri kostum.
+
 ## 2.76 – gloppum lokað
 - Hækkað miðaverð er ekki lengur alltaf best: ef stuðningsmenn eru ósáttir geta þeir sniðgengið völlinn og tekjurnar lækka.
 - Agabann gefur ekki lengur sjálfkrafa traust stjórnar. Ef þú setur einn af bestu mönnunum í bann verður stjórnin ósátt og sumir í hópnum fúlir.
