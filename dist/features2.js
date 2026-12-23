@@ -515,7 +515,7 @@ if(basePost)G.postmatch=()=>{const h=basePost(),s=S(),k=s&&s.lastMatch&&s.lastMa
  const mk='<div class="ftGrid">',i=h.indexOf(mk);return i>=0?h.slice(0,i)+b+h.slice(i):h+b};
 // heimaskjár: erkióvinurinn
 const baseHome=G.evHomeCard;
-G.evHomeCard=()=>{const h=baseHome?baseHome():'';if(!on())return h;const n=G.f2Nemesis();if(!n)return h;const hh=n.h2h;
+G.evHomeCard=x=>{const h=baseHome?baseHome(x):'';if(!on())return h;const n=G.f2Nemesis();if(!n)return h;const hh=n.h2h;
  const heat=Math.min(100,Math.round(nemScore(n.id)*7));
  return h+`<div class="card"><h3>${G.t('Nemesis')}</h3><div class="row" style="gap:10px;flex-wrap:nowrap">${G.crest(n.club,28)}<div><b>${esc(n.boss.n)}</b><div class="small mut">${esc(n.club.name)} · ${esc(L(n.feud))}</div></div></div>
  <div class="row sp small" style="margin-top:8px"><span>${G.t('Head to head')}</span><b>${hh[0]}–${hh[1]}–${hh[2]}</b></div>

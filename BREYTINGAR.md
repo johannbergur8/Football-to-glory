@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.79 – nýtt útlit: Heim, hópur, deild, markaður og fjármál
+- Heimaskjárinn er nú mælaborð: næsti leikur með sigurlíkum og formi beggja liða, staðan í deildinni, mælar fyrir stjórn, stuðningsmenn, klefa og laun, og fjölmiðlar sem kort.
+- Skilaboð sýna sendanda og tákn, og merkið „Bíður svars“ ef þú þarft að ákveða eitthvað.
+- Hópurinn er flokkaður eftir stöðum með lituðum einkunnum. Samningar sem renna út innan 6 mánaða eru gulir. Leikmannaspjaldið er einfaldara.
+- Fjármálin sýna á stikum hvaðan peningarnir koma og hvert þeir fara. Peningarnir heita nú „Sjóður“, því „Staða“ var líka notað um sæti í deild.
+- Félagsliturinn er stilltur þannig að hann sjáist alltaf vel.
+- Lagað: ef þú varst rekinn með hópinn eða fjármálin opin gat skjárinn frosið.
+
 ## 2.78 – erfiðleikastig og réttar beygingar
 - Þrjú erfiðleikastig: Rólegt, Venjulegt og Heitt sæti. Formaðurinn spyr í fyrsta bréfi nýs ferils og alltaf má skipta í Stillingum. Stigin breyta aðeins þolinmæði stjórnar og kaupfé, aldrei leikjunum sjálfum. Gamlar vistanir eru á Venjulegu.
 - Íslensk félagsnöfn beygjast rétt á eftir gegn, frá, hjá, á móti og til („gegn Val“, „til Vals“).

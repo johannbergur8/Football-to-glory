@@ -278,7 +278,7 @@ input[type=range]{accent-color:var(--club,var(--acc));background:none;border:0;p
 body[data-view=match] #continue{display:none}
 tr.me td{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
 :root.dark tr.me td{background:color-mix(in srgb,var(--club) 12%,var(--panel))}
-.scroll{-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.scroll[data-more]{-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
 @media (max-width:760px){
  .lgT td:last-child{white-space:nowrap}
  .lgT th:nth-child(7),.lgT td:nth-child(7),.lgT th:nth-child(8),.lgT td:nth-child(8),.lgT th:last-child,.lgT td:last-child{display:none}
@@ -606,3 +606,171 @@ nav.side .ni,nav.side .ns,nav.side .navMore{display:none}
 @media (max-width:760px){.mvStage>#evKM{margin:8px 10px}.mvStage>.mvSubs{margin:8px 10px 0}}
 .mvSubs .autoxi{white-space:normal;display:flex;gap:8px;align-items:flex-start}
 @media (max-width:760px){.bcol{min-width:138px}.btie{font-size:11px}}
+/* === 2.78: hönnunarkerfi og mælaborð stjórans (heimaskjár, hópur, leikmannaspjald, deild, markaður, fjármál) === */
+/* breytur: bil (4/8/12/16/24/32), radíus eftir stigveldi (merki < innri flís < spjald), letur (Barlow texti, Big Shoulders fyrir tölur og fyrirsagnir) */
+:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--r1:6px;--r2:10px;--r3:12px;--r4:16px;--fs-xs:12px;--fs-s:13.5px;--fs-m:15.5px;--fs-l:20px;--fs-xl:28px;
+ --raise:color-mix(in srgb,var(--soft) 70%,var(--panel));
+ --mk-news:#1D4ED8;--mk-dilemma:#6D28D9;--mk-gossip:#BE185D;--mk-press:#0E7490;--mk-youth:#4D7C0F;--mk-contract:#92400E;--mk-job:#B45309}
+:root.dark{--mk-news:#8DB7FF;--mk-dilemma:#C4B5FD;--mk-gossip:#F9A8D4;--mk-press:#67E8F9;--mk-youth:#BEF264;--mk-contract:#FCD34D;--mk-job:#FDBA74}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neg{color:var(--red)}b.pos{color:var(--acct)}
+.dash{display:flex;flex-direction:column;gap:var(--sp4)}
+/* næsti leikur: borðið með ræmu fyrir neðan */
+.dNext{padding:0;gap:0;overflow:hidden}
+.dNext .nextb{border-radius:0;min-height:236px;flex:1}
+.dStrip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp5);align-items:center;padding:var(--sp4) var(--sp5)}
+.dProbL{display:flex;justify-content:space-between;gap:var(--sp2);font-size:var(--fs-s);margin-bottom:var(--sp2);color:var(--mut)}
+.dProbL span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dProbL b{font:800 20px/1 var(--disp);color:var(--tx);margin-right:2px}
+.dProbB{display:flex;gap:3px;height:10px}
+.dProbB i{display:block;border-radius:3px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 22%,transparent)}
+.dProbB i.d{background:var(--mut);opacity:.45;box-shadow:none}
+.dForm{display:flex;flex-direction:column;gap:var(--sp2)}
+.dForm>div{display:flex;align-items:center;gap:var(--sp3)}
+.dForm .formrow{margin:0;gap:4px}.dForm .formrow i{width:22px;height:22px;font-size:13px;border-radius:5px}
+/* staðan */
+.dStand{gap:var(--sp3)}
+.dStand .season{grid-template-columns:auto minmax(0,1fr);gap:var(--sp4)}
+.dStand .season .big{font-size:62px}
+.dStand .season svg{height:60px}
+.dStand .miniT td{padding:6px}
+/* mælaborð: hálfhringsmælar og peningar */
+.dGauges{flex-direction:row;align-items:center;gap:var(--sp5);padding:var(--sp4) var(--sp5)}
+.gRow{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp4)}
+.gauge{text-align:center;min-width:0}
+.gauge svg{display:block;width:100%;max-width:132px;margin:0 auto;overflow:visible}
+.gtr,.gvl{fill:none;stroke-width:8;stroke-linecap:round}
+.gtr{stroke:var(--soft)}:root:not(.dark) .gtr{stroke:var(--line)}
+.gvl{stroke:var(--tc)}
+.gnum{font:900 30px/1 var(--disp);margin-top:-30px;font-variant-numeric:tabular-nums}
+.glbl{font-weight:700;font-size:var(--fs-s);margin-top:var(--sp2)}
+.gsub{font-size:var(--fs-xs);color:var(--mut);line-height:1.3}
+.dMoney{display:flex;flex-direction:column;gap:var(--sp2);padding-left:var(--sp5);border-left:1px solid var(--line);min-width:190px}
+.dMoney b{display:block;font:800 24px/1.05 var(--disp)}
+.dMoney button{align-self:flex-start;padding-left:0}
+/* pósthólfið: hver sendandi með sitt tákn og lit */
+.dInbox{gap:var(--sp3)}
+.dInbox h2 .cnt{font:600 var(--fs-s) Barlow,sans-serif;color:var(--mut);margin-left:var(--sp2);vertical-align:middle}
+.dIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--sp4);align-items:start}
+.mList{display:flex;flex-direction:column;gap:2px;max-height:min(600px,70vh);overflow:auto;padding-right:2px}
+.mRead{position:sticky;top:88px}
+.msg,.mView{--mk:var(--mut)}
+[data-k=board]{--mk:var(--amb)}[data-k=news]{--mk:var(--mk-news)}[data-k=bid]{--mk:var(--acct)}[data-k=injury]{--mk:var(--red)}[data-k=dilemma]{--mk:var(--mk-dilemma)}[data-k=gossip]{--mk:var(--mk-gossip)}
+[data-k=press]{--mk:var(--mk-press)}[data-k=youth]{--mk:var(--mk-youth)}[data-k=contract]{--mk:var(--mk-contract)}[data-k=job]{--mk:var(--mk-job)}[data-k=welcome]{--mk:var(--tx)}[data-k=window]{--mk:var(--mut)}
+.dInbox .msg{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--sp3);align-items:center;padding:9px 10px;border-radius:var(--r3);position:relative}
+.dInbox .msg .ic{display:none}
+.dInbox .msg.unread .mDay:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:var(--clubA);margin:7px 0 0 auto}
+.dInbox .msg[aria-current=true]{background:color-mix(in srgb,var(--mk) 13%,var(--panel))}
+.mIco{width:36px;height:36px;border-radius:var(--r2);display:grid;place-items:center;color:var(--mk);background:color-mix(in srgb,var(--mk) 15%,transparent);flex:none}
+.mIco svg{width:19px;height:19px}
+.mTx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mFrom{font-size:var(--fs-xs);font-weight:700;color:var(--mk);display:flex;flex-wrap:wrap;gap:2px 6px}
+.mFrom em{font-style:normal;font-weight:700;background:var(--ambs);color:var(--amb);border-radius:999px;padding:0 7px}
+.mTx b{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.msg.unread .mTx b{font-weight:700}
+.mDay{font-size:var(--fs-xs);color:var(--mut);white-space:nowrap;align-self:start;padding-top:2px}
+.dInbox .mView{background:color-mix(in srgb,var(--mk) 9%,var(--panel))!important;gap:var(--sp3)}
+.mHead{display:flex;gap:var(--sp3);align-items:center}.mHead b{display:block;color:var(--mk);font-size:var(--fs-s)}.mHead .k{display:block;font-weight:500}
+.mView h3{font-size:24px}
+.mView .ppic{border-radius:var(--r3);overflow:hidden}
+.dMain,.dSide{display:flex;flex-direction:column;gap:var(--sp4);min-width:0}
+.wnews{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
+@media (max-width:980px){
+ .dIn{grid-template-columns:minmax(0,1fr)}.mRead{position:static;order:-1}.mList{max-height:52vh}
+ .dGauges{flex-direction:column;align-items:stretch}.dMoney{border-left:0;border-top:1px solid var(--line);padding:var(--sp3) 0 0;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:var(--sp5)}
+}
+@media (max-width:760px){
+ .dStrip{grid-template-columns:minmax(0,1fr);gap:var(--sp3);padding:var(--sp3) var(--sp3) var(--sp4)}
+ .dGauges{padding:var(--sp3)}.gRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp3) var(--sp2)}.gnum{font-size:26px;margin-top:-26px}
+ .dMoney b{font-size:21px}
+ .dStand .season .big{font-size:52px}
+ .mView h3{font-size:21px}
+}
+/* fréttakortin undir pósthólfinu: hver miðill með sinn lit */
+.dPress .press{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3)}
+.dPress .pcard,.press.news .pcard{border:0}
+.dPress .pcard{padding:0;overflow:hidden;gap:0}
+.dPress .pcard .ppic{margin:0;border-radius:0}
+.dPress .ptxt{padding:var(--sp3) 14px 14px;display:flex;flex-direction:column;gap:5px;border-top:4px solid hsl(var(--oh,140) 60% 45%);flex:1}
+.dPress .ptxt b{font:800 20px/1.12 var(--disp)}.dPress .ptxt>.small{margin-top:auto;padding-top:4px}
+:root{--warnt:#B45309}:root.dark{--warnt:#FDBA74}
+@media (max-width:760px){.dPress .press{grid-template-columns:minmax(0,1fr)}}
+/* hópurinn: yfirlit, flokkar eftir stöðum, læsilegri tafla */
+.sqSum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp3)}
+.sqSum{background:var(--raise);border-radius:var(--r3);padding:12px 0;gap:0}
+.sqSum>div{padding:0 var(--sp4);display:flex;flex-direction:column;gap:2px}.sqSum>div+div{border-left:1px solid var(--line)}
+.sqSum>.w b{color:var(--amb)}.sqSum>.bad b{color:var(--red)}
+.sqSum b{font:800 24px/1.1 var(--disp)}
+.sqSum .meter{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 2px}.sqSum .meter i{display:block;height:100%;background:var(--clubA)}.sqSum .bad .meter i{background:var(--red)}
+.sqT thead th{position:sticky;top:0;background:var(--panel);z-index:2}
+.sqT td{padding:5px 8px}.sqT th:first-child,.sqT td:first-child{width:52px}.sqT .rt{min-width:38px;padding:0 7px}
+.sqT .mo{padding-left:22px;white-space:nowrap}.sqT .mor>span{color:var(--tx)}.mkT th:nth-child(6),.mkT .cl{padding-left:22px}.mkT .cl{white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.sqT tr.grp td{background:transparent;padding:14px 8px 6px;font:800 15px var(--disp);letter-spacing:.02em;color:var(--mut);border-bottom:2px solid var(--line)}
+.sqT tr.grp:first-child td{padding-top:4px}
+.sqT tr.off td{opacity:.72}.sqT tr.off td.nm,.sqT tr.off td:first-child{opacity:1}
+.sqT td.nm{white-space:nowrap}
+.sqT td.cw{color:var(--amb);font-weight:700}
+.mr{display:inline-block;min-width:42px;text-align:center;border-radius:var(--r1);padding:1px 6px;font:800 15px/1.4 var(--disp);color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}.mr[data-t="3"]{color:var(--tx)}.mr[data-t="2"]{color:var(--amb)}.mr[data-t="4"]{color:var(--acct)}
+@media (max-width:980px){.sqSum{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.sqSum>div:nth-child(3){border-left:0}}
+@media (max-width:760px){
+ /* nafnið helst límt vinstra megin þegar taflan er skrunuð til hliðar */
+ .sqT td.nm,.sqT th.nm{position:sticky;left:0;background:var(--panel);z-index:1;white-space:normal;line-height:1.2;box-shadow:6px 0 8px -6px #0005}
+ .sqT thead th.nm{z-index:3}
+ .sqT td.nm .small{display:none}
+ .sqT tr.grp td{position:sticky;left:0}
+ .sqSum b{font-size:21px}
+ .sqT td,.sqT th{padding-left:5px;padding-right:5px}.sqT .mo{padding-left:12px}.sqT td.nm,.sqT th.nm{max-width:138px}
+ .pStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pStats .stat:last-child{grid-column:1/-1}.pStats .stat .small{display:inline}.pStats .stat>.small{display:block}
+ .dMoney button{margin-left:auto}
+}
+/* leikmannaspjald: stærri haus með einkunn */
+.pHero{padding:18px 16px 14px}
+.pHeroIn{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:var(--sp4);align-items:center}
+.pId h2{font-size:38px;line-height:1;margin:4px 0 4px}
+.pTags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pBig{text-align:center;border-radius:var(--r3);padding:8px 14px;background:color-mix(in srgb,var(--tc) 16%,var(--panel));box-shadow:inset 0 -3px var(--tc);min-width:84px}
+.pBig b{display:block;font:900 38px/1 var(--disp);font-variant-numeric:tabular-nums}
+.pX{align-self:flex-start}
+.pChips{display:flex;gap:6px var(--sp4);flex-wrap:wrap;margin-top:var(--sp3);font-size:var(--fs-s)}
+.pChips>span{display:inline-flex;gap:6px;align-items:center}.pChips .k{font-weight:500}
+@media (max-width:600px){.pHeroIn{grid-template-columns:auto minmax(0,1fr) auto}.pHeroIn .crest{width:46px;height:46px}.pBig{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;order:3}.pBig b{font-size:30px}.pId h2{font-size:30px}.pX{grid-column:3;grid-row:1}}
+/* deildin */
+.lgT td{padding:7px 8px}
+.lgT td.fm{white-space:nowrap}
+.lgT .dot{width:19px;height:19px;border-radius:5px;display:inline-grid;place-items:center;vertical-align:middle;font:800 12px/1 var(--disp);color:#fff}:root.dark .lgT .dot{color:#0C281F}.lgT .dot.D{color:#fff}:root.dark .lgT .dot.D{color:#0C281F}
+.lgT tr:not(.me):not(.splitRow):hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+@media (max-width:760px){.lgT .hm{display:none}}
+/* markaðurinn */
+.moreRow{justify-content:center;padding-top:var(--sp3)}
+/* fjármál: peningaflæði */
+.flow{gap:var(--sp4)}.flow>.row b{font:800 26px var(--disp)}
+.flowR{display:flex;flex-direction:column;gap:6px}
+.flowB{display:flex;gap:2px;height:22px;border-radius:var(--r1);overflow:hidden;min-width:40px}
+.flowB i{display:block;min-width:3px}
+.flowL{display:flex;flex-wrap:wrap;gap:4px var(--sp4);color:var(--mut)}.flowL span{display:inline-flex;align-items:center;gap:6px}.flowL i{width:10px;height:10px;border-radius:3px;display:inline-block}.flowL b{color:var(--tx)}
+@media (max-width:760px){.finTop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finTop>:last-child{grid-column:1/-1}.finTop .card{padding:12px 14px;gap:6px}.finTop h1{font-size:29px}}
+/* sleði: braut í litum leiksins í stað hvítu brautar vafrans */
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:var(--clubA);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--clubA)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--clubA);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--clubA)}
+/* félagslitur með tryggum skilum á línum, merkjum og mælum */
+:root{--clubA:var(--club)}
+.season polyline,.finChart .ln{stroke:var(--clubA)}
+.dStand .season:after{display:none}
+nav.side button[aria-current=true]:before{background:var(--clubA)}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--clubA)}
+tr.me td:first-child{box-shadow:inset 4px 0 var(--clubA)!important}
+@media (max-width:760px){nav.side button[aria-current=true] .ni{color:var(--clubA)}}
+/* einn Áfram-hnappur, alltaf á sama stað */
+@media (min-width:761px){#continue{min-height:50px;font-size:22px}}@media (min-width:1100px){#continue{min-width:168px}}@media (max-width:1000px){#topWindow{display:none}}
+/* stöðumerki sem sjást á dökkum spjöldum */
+:root.dark .pos.GK{background:#5C4711;color:#FFE9A6}:root.dark .pos.DF{background:#234A9A;color:#E3EDFF}:root.dark .pos.MF{background:#1F6B43;color:#D9FBE7}:root.dark .pos.FW{background:#8A2B33;color:#FFE1E1}
+.stat .cw{color:var(--amb);font-weight:700}
+:root:not(.dark) .formrow .D{color:#13231C}
+.dPress .pcard:not(:has(.ppic)) p{font-size:18px;line-height:1.4}.dPress .pcard:not(:has(.ppic)) .ptxt{gap:9px}
+@media (max-width:420px){main .card>table th.n,main .card>table td.n:has(button),main .card>table td.n button{white-space:normal}}
+/* meðalbreiðir skjáir: nöfnin fylgja breidd spjaldsins og pósthólfið fer í einn dálk */
+@media (min-width:761px){.dNext{container-type:inline-size}.dNext .nextb .tm b{font-size:calc(min(46px,6.3cqw)*var(--fz,1));overflow-wrap:normal}}
+@media (min-width:981px) and (max-width:1250px){.dIn{grid-template-columns:minmax(0,1fr)}.mRead{position:static;order:-1}.mList{max-height:56vh}}

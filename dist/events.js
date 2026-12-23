@@ -419,14 +419,14 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{
  if(a==='evp'){const r=G.evTalk(x,y);if(r)G.toast(r);if(G.autoLineupIfNeeded)G.autoLineupIfNeeded();G.save();G.render();return}
 });
 // spjald á heimaskjá: stemning, orðheldni, loforð og áhrif utan vallar
-G.evHomeCard=()=>{
+G.evHomeCard=noFans=>{ // noFans: heimaskjárinn sýnir stúkuna á sínum eigin mæli
  if(!on())return '';const s=S(),ev=st();
  const bar=(v,col)=>`<div class="bar" style="height:8px"><i style="width:${v}%;background:${col}"></i></div>`;
  const fc=ev.fans>=62?'var(--acc)':ev.fans>=28?'var(--amb)':'var(--red)';
  const prom=ev.prom.map(pr=>{const p=s.players.find(q=>q.id===pr.pid);if(!p)return '';return `<li class="small" style="padding:3px 0">${esc(p.n)}: ${G.t(pr.kind==='start'?'Starts {a} of {b} · needs {c}':'Apps {a} of {b} · needs {c}',{a:pr.got,b:pr.seen+'/'+pr.of,c:pr.need})}</li>`}).join('');
  const mods=ev.mods.map(md=>`<li class="small" style="padding:3px 0">${md.mul?(md.mul>1?'▲':'▼'):md.gate>1?'€▲':'€▼'} ${esc(L(md.lbl))} <span class="mut">· ${is()?(md.n===1?'1 leikur eftir':md.n+' leikir eftir'):G.t('{n} match(es) left',{n:md.n})}${md.home?' ('+G.t('home')+')':''}</span></li>`).join('');
  return `<div class="card"><h3>${G.t('Club life')}</h3>
- <div class="row sp small" style="margin-top:4px"><span>${G.t('Fan mood')}</span><b>${moodLbl()}</b></div>${bar(ev.fans,fc)}
+ ${noFans?'':`<div class="row sp small" style="margin-top:4px"><span>${G.t('Fan mood')}</span><b>${moodLbl()}</b></div>${bar(ev.fans,fc)}`}
  <div class="row sp small" style="margin-top:8px"><span>${G.t('Your word')}</span><b>${trustLbl()}</b></div>${bar(ev.trust,ev.trust>=55?'var(--acc)':ev.trust>=30?'var(--amb)':'var(--red)')}
  ${prom?`<div class="k" style="margin-top:10px">${G.t('Promises')}</div><ul style="margin:0;padding:0;list-style:none">${prom}</ul>`:''}
  ${mods?`<div class="k" style="margin-top:10px">${G.t('Off-pitch effects')}</div><ul style="margin:0;padding:0;list-style:none">${mods}</ul>`:''}</div>`
