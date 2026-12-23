@@ -107,7 +107,7 @@ function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
  if(UI.view==='saves'){main.innerHTML=G.savesView();return}
- const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,office:G.officeHtml,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
+ const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,office:G.officeHtml,career,shop,settings,press,prematch:G.prematch,match:()=>{},pens:G.pensView,post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
 }

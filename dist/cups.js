@@ -104,18 +104,25 @@ G.cupResult=(t,hg,ag)=>{
  t.hg=hg;t.ag=ag;
  if(t.g!=null||t.leg===1){if(c.kind==='euro'){const e=EURO.find(x=>x.id===c.eid);for(const id of [t.h,t.a]){const amt=Math.round((e.prize[0]*.4+((id===t.h&&hg>ag)||(id===t.a&&ag>hg)?e.prize[1]*.4:0))*euroMul(id));s.clubs[id].bal+=amt;if(id===s.user)s.clubs[id].tbud+=Math.round(amt*.3)}}return}
  let w;
- if(t.leg===2){const r=c.rounds[t.ri],l1=r.ties.find(x=>x.pair===t.pair&&x.leg===1),aH=t.hg+(l1?l1.ag:0),aA=t.ag+(l1?l1.hg:0);t.agg=[aH,aA];w=aH>aA?t.h:aA>aH?t.a:penWinner(t)}
- else w=hg>ag?t.h:ag>hg?t.a:penWinner(t);
- t.w=w;
+ if(t.leg===2){const r=c.rounds[t.ri],l1=r.ties.find(x=>x.pair===t.pair&&x.leg===1),aH=t.hg+(l1?l1.ag:0),aA=t.ag+(l1?l1.hg:0);t.agg=[aH,aA];w=aH>aA?t.h:aA>aH?t.a:shootOut(c,t)}
+ else w=hg>ag?t.h:ag>hg?t.a:shootOut(c,t);
+ if(w==null){t.pend=1;return} // vítakeppni notandans bíður (pens.js); úrslitin koma í G.cupSettle
+ settle(c,t,w)
+};
+// vítakeppni: pens.js getur tekið leik notandans að sér, annars ræður teningurinn strax eins og áður
+const shootOut=(c,t)=>G.penHold&&G.penHold(c,t)?null:penWinner(t);
+G.cupSettle=(t,w)=>{const c=(S().cups||[]).find(x=>x.id===t.cup);if(!c||!t.pend)return;delete t.pend;settle(c,t,w)};
+function settle(c,t,w){
+ const s=S();t.w=w;
  c.alive=c.alive.filter(id=>id===w||(id!==t.h&&id!==t.a));
  prize(c,t,w);
  if((t.h===s.user||t.a===s.user)&&!G._quietCups){
   if(t.pen)G.inbox({type:'news',title:is()?'Vítaspyrnukeppni':'Penalty shoot-out',body:(is()?`${s.clubs[w].name} vann vítaspyrnukeppnina ${Math.max(...t.pen)}–${Math.min(...t.pen)}.`:`${s.clubs[w].name} won the shoot-out ${Math.max(...t.pen)}–${Math.min(...t.pen)}.`)});
   if(w!==s.user&&!(c.kind==='playoff'&&t.ri===c.rounds.length-1))G.inbox({type:'news',title:c.kind==='playoff'?(is()?'Úr leik í umspilinu':'Out of the play-offs'):(is()?'Úr leik: ':'Knocked out of the ')+G.cupName(c),body:is()?`${s.clubs[w].name} sló ykkur út í ${G.roundName(c,t.ri).toLowerCase()}.`:`${s.clubs[w].name} knocked you out in the ${G.roundName(c,t.ri).toLowerCase()}.`});
  }
-};
+}
 function advance(c){
- const s=S(),r=c.rounds[c.ri];if(!r.ties||r.ties.some(t=>t.hg===null))return;
+ const s=S(),r=c.rounds[c.ri];if(!r.ties||r.ties.some(t=>t.hg===null||t.pend))return;
  if(r.type==='group'){c.qual=r.groups.map((g,gi)=>G.groupTable(c,r,gi).slice(0,2).map(x=>x.id));c.alive=c.qual.flat();
   const u=s.user;if(r.groups.some(g=>g.clubs.includes(u))&&!G._quietCups)G.inbox({type:'news',title:G.cupName(c),body:c.alive.includes(u)?(is()?'Þið eruð komin áfram úr riðlinum!':'You are through from the group!'):(is()?'Þið eruð úr leik eftir riðlakeppnina.':'You are out after the group stage.')})}
  if(r.type==='qual'){ // tapliðin fara í Evrópudeildina; fyllt upp í 32 lið með sterkustu liðunum þaðan

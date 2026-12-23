@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.81 – vítakeppnir, fyrsta vikan og „Hvað varð um…?“
+- Vítakeppni í bikar: þú velur fimm skyttur og röðina og sérð hverja spyrnu. Skot, úthald og mórall ráða líkunum og sömu reglur gilda um bæði lið. Úrslitin læsast um leið og þú staðfestir röðina.
+- Fyrsta vikan: Hreiðar Hrífa leiðir nýja þjálfara í gegnum fimm lítil verk. Má sleppa með einum takka.
+- Hvað varð um…?: stuttar fréttir af leikmönnum sem þú seldir, misstir eða ólst upp. Þeir eru líka merktir fyrir leik ef þeir mæta þér.
+
 ## 2.80 – Skrifstofan
 - Ný síða, Skrifstofan: ný stúka, æfingasvæði, unglingaakademía, læknateymi og veitingasala. Framkvæmdir taka vikur. Þú velur á milli vandvirks verktaka og frænda formannsins, sem er ódýrari en klúðrar oft. Stjórnin þarf að samþykkja þær stóru.
 - Styrktaraðili á treyjuna (skálduð fyrirtæki): öruggur samningur eða bónussamningur. Hann kemur í stað hluta af föstu styrktartekjunum.
