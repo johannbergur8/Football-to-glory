@@ -774,3 +774,12 @@ tr.me td:first-child{box-shadow:inset 4px 0 var(--clubA)!important}
 /* meðalbreiðir skjáir: nöfnin fylgja breidd spjaldsins og pósthólfið fer í einn dálk */
 @media (min-width:761px){.dNext{container-type:inline-size}.dNext .nextb .tm b{font-size:calc(min(46px,6.3cqw)*var(--fz,1));overflow-wrap:normal}}
 @media (min-width:981px) and (max-width:1250px){.dIn{grid-template-columns:minmax(0,1fr)}.mRead{position:static;order:-1}.mList{max-height:56vh}}
+/* prófun 2.81: bil á milli heitis og reits, fyrirsögn glugga brotnar ekki utan um lokunartakkann, bréfið lendir undir efstu stikunni */
+.card label.small:not(:has(>input[type=checkbox])){display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.modal>.card>.row.sp:first-child{flex-wrap:nowrap;align-items:flex-start}.modal>.card>.row.sp:first-child>:first-child{min-width:0}
+.dInbox{scroll-margin-top:84px}
+/* neðri leggir (g, j, ð) í félagsnafninu í hausnum klipptust af */
+.top .club b{padding-bottom:4px;margin-bottom:-4px}
+/* tveggja leikja einvígi ("Seinni leikur · samanl. 4–1") mátti ekki brotna og þá varð bikarsíðan breiðari en síminn */
+@media (max-width:760px){body[data-view=cups] table td{overflow-wrap:anywhere}}
+#main>label:has(>select),#main>.row>label:has(>select){display:inline-flex;align-items:center;gap:8px}

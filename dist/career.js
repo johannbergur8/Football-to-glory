@@ -33,7 +33,7 @@ G.matchIncome=(club,home)=>{
  const inc=Math.round(att*eco.ticket);club.bal+=inc;club._lastGate={att,inc};return inc
 };
 // ---- Áskoranir vikunnar: smá markmið með verðlaunum í leiknum (traust stjórnar og mórall, aldrei raunverulegt fé) ----
-const CH={win:['Win a match this week',{morale:2}],clean:['Keep a clean sheet',{morale:2}],score3:['Score 3 or more goals in a match',{morale:2}],youth:['Give a player aged 21 or under at least 45 minutes',{morale:2}],unbeaten:['Do not lose this week',{morale:2}],comeback:['Win or draw after going behind',{morale:3}]};
+const CH={win:['Win a match this week',{morale:1}],clean:['Keep a clean sheet',{morale:1}],score3:['Score 3 or more goals in a match',{morale:1}],youth:['Give a player aged 21 or under at least 45 minutes',{morale:1}],unbeaten:['Do not lose this week',{morale:1}],comeback:['Win or draw after going behind',{morale:2}]};
 function newChallenges(){const s=S(),c=me();if(!c)return;const lg=G.leagueOf(c);
  const has=(s.cups||[]).some(x=>x.rounds.some(r=>(r.ties||[]).some(t=>(t.h===s.user||t.a===s.user)&&t.d>=s.day&&t.d<s.day+7)))||(lg&&lg.fixtures.some(f=>(f.h===s.user||f.a===s.user)&&f.d>=s.day&&f.d<s.day+7));
  if(!has){s.challenges=null;return}
@@ -48,7 +48,7 @@ G.checkChallenges=(f,m,uT)=>{const s=S(),ch=s.challenges;if(!ch)return;const gf=
   if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText(x.k)}))}
  if(gf<ga){const u=ch.list.find(x=>x.k==='unbeaten');if(u)u.failed=true}};
 function endChallenges(){const s=S(),ch=s.challenges,c=me();if(!ch||!c)return;const u=ch.list.find(x=>x.k==='unbeaten'&&!x.failed&&!x.done);
- if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+2);if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText('unbeaten')}))}}
+ if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1);if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText('unbeaten')}))}}
 function weekly(){
  endChallenges();newChallenges();
  const s=S();
@@ -57,15 +57,17 @@ function weekly(){
   const tv=Math.round(eco.tv/52),spons=Math.round(eco.tv/52*(.12+Math.pow(club.rep/100,3)*1.4));
   // rekstrarkostnaður (starfsfólk, ferðir, völlur) svo félög safni ekki endalaust fé
   const ops=Math.round(eco.tv*.3/52*(.8+club.rep/250));
-  club.bal+=tv+spons-wages-ops;
+  // com: hlutfall af sjónvarpstekjum sem er ákveðið í upphafi ferils (G.newGame): vörusala stórliða (+) eða yfirbygging smáliða (−)
+  const com=Math.round((club.com||0)*eco.tv);
+  club.bal+=tv+spons+com-wages-ops;
   // tölvulið nota umframfé (aðstaða, laun, unglingastarf) í stað þess að safna því
   if(club.id!==s.user){const cap=eco.tv*.9;if(club.bal>cap)club.bal-=Math.round((club.bal-cap)*.035)}
-  if(club.id===s.user){club.fin=club.fin||[];club.fin.unshift({day:s.day,tv,spons,wages,ops,gate:club._weekGate||0,bal:Math.round(club.bal)});club._weekGate=0;if(club.fin.length>26)club.fin.length=26}
+  if(club.id===s.user){club.fin=club.fin||[];club.fin.unshift({day:s.day,tv,spons:spons+Math.max(0,com),wages,ops:ops+Math.max(0,-com),gate:club._weekGate||0,bal:Math.round(club.bal)});club._weekGate=0;if(club.fin.length>26)club.fin.length=26}
  }
  // ástand leikmanna og meiðsli; liðsandinn leitar hægt aftur í eðlilegt horf
  // staða í deildinni fyrir viku (sýnt sem ▲▼ í töflunni)
  {const ul=me()&&G.leagueOf(me());if(ul){const prev={};G.standings(ul).forEach((r,i)=>prev[r.id]=i+1);ul.rankPrev=prev}}
- for(const p of s.players){if(p.inj>0)p.inj=Math.max(0,p.inj-7);if(p.c===s.user&&p.morale!=null&&!(p.sulk>s.day))p.morale=Math.round(p.morale+(70-p.morale)*.15)}
+ for(const p of s.players){if(p.inj>0)p.inj=Math.max(0,p.inj-7);if(p.c===s.user&&p.morale!=null&&!(p.sulk>s.day))p.morale=Math.round(p.morale+(70-p.morale)*.25)}
 }
 // Öryggisnet: ef hópur notandans verður of fámennur koma strákar upp úr 2. flokki
 function minSquad(){
@@ -144,7 +146,7 @@ function youthPreview(){const s=S(),c=me();if(!c)return;
  const list=makeYouth(c,G.ri(1,3)+(c.youth>=4?1:0));s.youthNext={season:c.id,list};
  const best=Math.max(...list.map(p=>G.youthStars(p,c))),gem=list.some(p=>p.pot>=c.str+12);
  const q=best>=4?G.t('a strong year'):best>=3?G.t('a decent year'):G.t('a weak year');
- G.inbox({type:'youth',title:G.t('Youth day next week'),body:G.t('Your youth coach: "It looks like {q}. {n} players will be ready to join the squad."',{q,n:list.length})+(gem?' '+G.t('"And one of them could be something really special."'):'')})}
+ G.inbox({type:'youth',title:G.t('Youth day next week'),body:G.t('Your youth coach: "It looks like {q}. Ready to join the squad: {n}."',{q,n:list.length})+(gem?' '+G.t('"And one of them could be something really special."'):'')})}
 function youthIntake(){
  const s=S();
  for(const club of s.clubs){
@@ -242,7 +244,7 @@ G.endOfSeason=(club,rank,n,lg)=>{
  // samantekt tímabilsins sem birtist sem sér skjár áður en haldið er áfram (bikar, lokastaða, verðlaun, mat stjórnar)
  const season=G.seasonLabel(lg.country,lg.season),rows=G.standings(lg).map(r=>({id:r.id,pts:r.pts,p:r.p,gd:r.gf-r.ga}));
  s.review={season,league:lg.name,lid:lg.id,club:club.id,rank,of:n,exp,rep:m.rep,rows,
-  trophies:m.trophies.filter(x=>x.endsWith(season)||x.includes(String(lg.season))),day:s.day,seen:false}
+  trophies:m.trophies.filter(x=>x.endsWith(season)||x.includes(String(lg.season))),day:s.day,seen:false,zone:(G.leagueZones(lg)||[])[rank-1]||''}
 };
 
 // ---- Stjórnin ----
@@ -253,6 +255,8 @@ G.boardReview=(afterMatch,result)=>{
  if(afterMatch){club.conf=G.clamp(club.conf+(result>0?2.5:result<0?-2.2:0)*(result<0&&rank>Math.max(club.expect,(s.manager.joinSeason===lg.season&&s.manager.joinRank)||0)+3?1.25:1),0,100);return}
  // sá sem tekur við á miðju tímabili er metinn út frá stöðunni þegar hann tók við, ekki væntingum sem voru þegar brostnar
  const mg=s.manager;let exp=club.expect;if(mg.joinRank&&mg.joinSeason===lg.season&&mg.joinLg===lg.id)exp=Math.max(exp,mg.joinRank);
+ // traustið leitar hægt í miðju og síðustu fimm leikir telja (slæm hrina aðeins ef liðið er neðar en vænst var): gott haust dugar ekki fram á vor
+ if(row.p>=6){const pt=[...(row.form||'')].reduce((a,x)=>a+(x==='W'?3:x==='D'?1:0),0);club.conf=G.clamp(club.conf+(55-club.conf)*.12+((row.form||'').length>=5?(pt<=3&&rank>exp?-5:pt>=12?2:0):0),0,100)}
  if(row.p>=6){const gap=rank-exp;club.conf=G.clamp(club.conf-Math.max(0,gap-2)*1.6+Math.max(0,-gap)*1.5,0,100)}
  // nýr þjálfari fær tíma: að jafnaði a.m.k. hálft tímabil nema allt sé í rúst
  const games=(lg.clubs.length-1)*2,inCharge=s.day-s.manager.joined;
@@ -276,9 +280,13 @@ function vacancies(){
   const rows=G.standings(lg);if(!rows.length||rows[0].p<8)continue;
   for(const r of rows.slice(-3)){const club=s.clubs[r.id];if(r.id!==s.user&&!club.vacant&&G.rand()<.012){club.vacant=s.day;s.news.unshift({day:s.day,text:G.t('{club} have sacked their manager.',{club:club.name})})}}
  }
- for(const club of s.clubs)if(club.vacant&&s.day-club.vacant>40)club.vacant=false;
+ for(const club of s.clubs)if(club.vacant&&s.day-club.vacant>40){club.vacant=false;if(s.manager.applied)delete s.manager.applied[club.id]} // næst þegar starfið losnar má sækja um aftur
  // atvinnutilboð
  const m=s.manager,cur=me();
+ // atvinnulaus stjóri á ekki að bíða heilan vetur: ef ekkert starf við hæfi er laust losnar eitt hjá litlu félagi
+ if(!cur&&!(m.offers||[]).length&&!s.clubs.some(c=>c.vacant&&c.rep<=m.rep+10&&!(m.applied||{})[c.id])&&G.rand()<.5){
+  const pool=s.clubs.filter(c=>!c.vacant&&c.rep<=Math.max(m.rep+8,8)).sort((a,b)=>b.rep-a.rep).slice(0,8),club=pool.length?G.pick(pool):null;
+  if(club){club.vacant=s.day;if(m.applied)delete m.applied[club.id];s.news.unshift({day:s.day,text:G.t('{club} have sacked their manager.',{club:club.name})})}}
  // í starfi: önnur félög hafa bara samband ef þú hefur sannað þig (tími í starfi og góður árangur)
  if(cur){
   if(s.day-(m.joined??s.day)<150)return;

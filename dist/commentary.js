@@ -98,7 +98,7 @@ const L={
   {is:'„Hann klúðrar vítinu! Boltinn fer upp í stúku og þaðan beint inn í goðsögnina.“',en:'"He misses the penalty! Into the stand and straight into legend."'}
  ],
  kickoff:[
-  {is:'„Góða kvöldið og velkomin! Geiri Gjallarhorn hér, og við hliðina á mér er Siggi Súpa með þrjár hitabrúsar.“',en:'"Good evening and welcome! Geiri Gjallarhorn here, and next to me is Siggi Soup with three flasks."'},
+  {is:'„Góða kvöldið og velkomin! Geiri Gjallarhorn hér, og við hliðina á mér er Siggi Súpa með þrjá hitabrúsa.“',en:'"Good evening and welcome! Geiri Gjallarhorn here, and next to me is Siggi Soup with three flasks."'},
   {is:'„Þá er flautað til leiks! Völlurinn er grænn, boltinn er hringlaga og ég er tilbúinn.“',en:'"And we are under way! The pitch is green, the ball is round and I am ready."'},
   {is:'„Leikurinn er hafinn. Siggi Súpa spáir 2–1. Hann spáir alltaf 2–1.“',en:'"We are off. Siggi Soup predicts 2–1. He always predicts 2–1."'}
  ]

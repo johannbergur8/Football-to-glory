@@ -228,7 +228,7 @@ function dotsHtml(log,side,n,min=5){const mine=log.slice(0,n).filter(k=>k[0]===s
 function boardHtml(pn,n){const s=S(),sc=pn.log?tally(pn,n):[0,0];
  return [pn.h,pn.a].map((id,k)=>`<div class="pkTeam${k===pn.u?' me':''}">${G.crest(s.clubs[id],26)}<b>${esc(s.clubs[id].name)}</b><span class="pkDots">${dotsHtml(pn.log||[],k,n)}</span><strong>${sc[k]}</strong></div>`).join('')}
 const dots=(pn,n)=>{const el=document.getElementById('pkBoard');if(el)el.innerHTML=boardHtml(pn,n)};
-const morale=p=>{const m=p.morale??70;return m>75?G.t('Good'):m<45?G.t('Poor'):G.t('OK')};
+const morale=p=>{const m=p.morale??70;return m>75?T('góður','Good'):m<45?T('slæmur','Poor'):T('í lagi','OK')};
 function chooseHtml(pn){
  const key=pn.cup+':'+pn.ri;if(!pick||pickKey!==key){pickKey=key;pick=autoOrder(pn.el[pn.u]).slice(0,5)}
  const list=pn.el[pn.u].map(P).filter(Boolean),need=Math.min(5,list.length);pick=pick.filter(id=>list.some(p=>p.id===id));

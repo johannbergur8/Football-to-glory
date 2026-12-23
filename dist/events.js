@@ -18,15 +18,18 @@ G.dict=G.dict||{};Object.assign(G.dict,{
  'Ecstatic':'Trylltir af gleði','Happy':'Ánægðir','Hopeful':'Vongóðir','Restless':'Órólegir','Angry':'Reiðir','Furious':'Brjálaðir',
  'Players believe you':'Leikmenn trúa þér','Players have doubts':'Leikmenn efast','Nobody believes you':'Enginn trúir þér lengur',
  'Off-pitch effects':'Áhrif utan vallar','{n} match(es) left':'{n} leik(ir) eftir','home':'heima',
- 'Decide':'Ákveða','You have {n} days to answer. Otherwise your assistant decides.':'Þú hefur {n} daga til að svara. Annars ákveður aðstoðarmaðurinn.',
+ 'Decide':'Ákveða','You have {n} days to answer. Otherwise your assistant decides.':'Þú hefur {n} daga til að svara. Annars ákveður aðstoðarmaðurinn.','This is the last day to answer. Otherwise your assistant decides.':'Þetta er síðasti dagurinn til að svara. Annars ákveður aðstoðarmaðurinn.',
  'Your decision':'Þín ákvörðun','Key moment':'Lykilaugnablik','Assistant':'Aðstoðarþjálfarinn',
  'Key decision':'Lykilákvörðun','Starts {a} of {b} · needs {c}':'Byrjaði {a} af {b} · þarf {c}','Apps {a} of {b} · needs {c}':'Kom við sögu {a} af {b} · þarf {c}',
  'No substitutions left':'Engar skiptingar eftir','Gate':'Miðasala','Promise':'Loforð'
 });
 
 // ---------- Ástand ----------
-function st(){const s=S();if(!s.ev)s.ev={next:s.day+G.ri(6,12),cd:{},open:null,prom:[],pcd:{},starts:{},fans:55,trust:60,mods:[],later:[],mon:0,log:[]};return s.ev}
+function st(){const s=S();if(!s.ev)s.ev={next:s.day+G.ri(6,12),cd:{},open:null,prom:[],pcd:{},starts:{},fans:55,trust:60,mods:[],later:[],mon:0,log:[]};
+ const e=s.ev;if(s.user>=0&&e.club!==s.user){if(e.club!=null){e.fans=55;e.trust=60;e.mods=[];e.prom=[];e.talk=null;e.starts={}}e.club=s.user} // nýtt starf: stúkan og klefinn þekkja þig ekki enn
+ return e}
 G.evState=()=>st();
+G.daysLeft=n=>n>1?G.t('You have {n} days to answer. Otherwise your assistant decides.',{n}):G.t('This is the last day to answer. Otherwise your assistant decides.');
 const W=c=>{const e=G.tierEconomy(c.country,c.tier);return Math.max(200,Math.round(e.tv/52))}; // ein „vika“ af sjónvarpstekjum
 const amt=(c,x)=>Math.round(x*W(c)/100)*100;
 const clampF=v=>G.clamp(Math.round(v),0,100);
@@ -171,7 +174,7 @@ const LATER={
  mower:x=>{fx(x,{mod:{...MOD.pitchBad,lbl:{is:'Vallarstjórinn sló með skærum',en:'Pitch cut with scissors'},n:1}});return {t:{is:'Vallarstjórinn notaði skærin',en:'The groundsman used the scissors'},b:{is:'Hann sló allan völlinn með skærum. Það tók fjóra daga og grasið er misjafnt. Næsti heimaleikur verður hnökróttur.',en:'He cut the whole pitch with scissors. It took four days and the grass is uneven. The next home game will be bumpy.'}}},
  song:x=>{if(G.rand()<.55){fx(x,{fans:5,mod:MOD.song});return {t:{is:'Nýja lagið slær í gegn',en:'The new song is a hit'},b:{is:'Lagið úr bílskúrnum er óvænt grípandi. Börn syngja það í skólanum og það ómar um stúkuna.',en:'The garage song is unexpectedly catchy. Kids sing it at school and it rings round the stand.'}}}fx(x,{fans:-2});return {t:{is:'Nýja lagið…',en:'The new song…'},b:{is:'Lagið er tólf mínútur og rímar „vörn“ á móti „vörn“. Stúkan syngur það einu sinni og aldrei aftur.',en:'The song is twelve minutes long and rhymes "defence" with "defence". The stand sings it once and never again.'}}},
  concert:x=>{if(G.rand()<.5){fx(x,{mod:MOD.pitchBad,fans:2});return {t:{is:'Grasið eftir tónleikana',en:'The pitch after the concert'},b:{is:'Tónleikarnir voru frábærir en grasið lítur út eins og kartöflugarður. Næstu heimaleikir verða erfiðari fyrir þína menn.',en:'The concert was great but the pitch looks like a potato field. Your next home games will be harder.'}}}fx(x,{fans:3});return {t:{is:'Tónleikarnir heppnuðust',en:'The concert was a success'},b:{is:'Frábærir tónleikar og grasið lifði af. Vallarstjórinn grét samt aðeins.',en:'A great concert and the pitch survived. The groundsman still shed a tear.'}}},
- mascot:x=>{const n=pk([{is:'risastór þorskur',en:'a giant cod'},{is:'syfjaður rostungur',en:'a sleepy walrus'},{is:'kleina með augu',en:'a doughnut with eyes'}]);fx(x,{fans:4});return {t:{is:'Nýtt lukkudýr kynnt',en:'New mascot unveiled'},b:{is:`Krakkarnir völdu: nýja lukkudýrið er ${n.is}. Það sást til Lunda gráta í bílastæðinu, en hann fékk starf sem varalukkudýr.`,en:`The kids have voted: the new mascot is ${n.en}. Puffy was seen crying in the car park, but he has been kept on as reserve mascot.`}}},
+ mascot:x=>{const n=pk([{is:'risastór þorskur',en:'a giant cod'},{is:'syfjaður rostungur',en:'a sleepy walrus'},{is:'kleina með augu',en:'a doughnut with eyes'}]);fx(x,{fans:4});return {t:{is:'Nýtt lukkudýr kynnt',en:'New mascot unveiled'},b:{is:`Krakkarnir völdu: nýja lukkudýrið er ${n.is}. Það sást til Lunda gráta á bílastæðinu, en hann fékk starf sem varalukkudýr.`,en:`The kids have voted: the new mascot is ${n.en}. Puffy was seen crying in the car park, but he has been kept on as reserve mascot.`}}},
  podcast:x=>{const p=S().players.find(q=>q.id===x.v.pid);fx(x,{mod:MOD.leak});return {t:{is:'Hlaðvarpið lak leikplaninu',en:'The podcast leaked the game plan'},b:{is:`Í nýjasta þættinum sagði ${p?p.n:'leikmaðurinn'} óvart frá öllum föstu leikatriðunum. Næstu mótherjar hlustuðu greinilega.`,en:`In the latest episode ${p?p.n:'the player'} accidentally described every set-piece routine. The next opponents were clearly listening.`}}}
 };
 function openEvent(){
@@ -249,7 +252,7 @@ function promisesAfterMatch(m,uT){
   if(!ok&&!fail)continue;
   ev.prom.splice(ev.prom.indexOf(pr),1);
   if(ok){p.morale=G.clamp(p.morale+12,0,100);squadMorale(1);ev.trust=clampF(ev.trust+10);
-   G.inbox({type:'news',title:is()?`Þú stóðst við loforðið við ${p.n}`:`You kept your promise to ${p.n}`,body:(p.real?(is()?'Hann er ánægður og hópurinn tók eftir því.':'He is happy and the squad noticed.'):L(pk(OK_Q))+(is()?' Hópurinn tók eftir því að orð þín standa.':' The squad noticed that your word holds.'))});}
+   G.inbox({type:'news',title:is()?`Þú stóðst við loforðið við ${G.nm(p.n,'þf')}`:`You kept your promise to ${p.n}`,body:(p.real?(is()?'Hann er ánægður og hópurinn tók eftir því.':'He is happy and the squad noticed.'):L(pk(OK_Q))+(is()?' Hópurinn tók eftir því að orð þín standa.':' The squad noticed that your word holds.'))});}
   else{p.morale=G.clamp(p.morale-25,0,100);p.sulk=Math.max(p.sulk||0,s.day+G.ri(20,40));squadMorale(-2);ev.trust=clampF(ev.trust-12);
    G.inbox({type:'news',important:true,title:is()?`${p.n}: „Þú lofaðir“`:`${p.n}: "You promised"`,body:(p.real?(is()?'Hann er mjög ósáttur og hópurinn er farinn að efast um orð þín.':'He is very unhappy and the squad is starting to doubt your word.'):L(pk(BAD_Q))+(is()?' Aðrir leikmenn eru farnir að efast um orð þín.':' Other players are starting to doubt your word.'))})}
  }
@@ -407,7 +410,7 @@ G.evMsgAct=m=>{
  if(m.evDone)return `<div class="banner ok" style="margin-top:8px"><b>${G.t('Your decision')}:</b> ${esc(m.evRes||'')}</div>`;
  const ev=st(),c=me();
  if(m.action==='ev'){const o=ev.open;if(!o||o.id!==m.evid)return `<div class="small mut">${G.t('This offer is closed.')}</div>`;const e=EV.find(x=>x.k===o.k);
-  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${e.o.map((op,i)=>`<button data-act="evc:${o.id}:${i}" style="text-align:left;white-space:normal">${esc(fill(L(op.l),o.v))}${op.$&&c?` <span class="small mut">(${money$(c,op.$)})</span>`:''}</button>`).join('')}</div><div class="small mut" style="margin-top:6px">${G.t('You have {n} days to answer. Otherwise your assistant decides.',{n:Math.max(1,o.exp-s.day)})}</div>`}
+  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${e.o.map((op,i)=>`<button data-act="evc:${o.id}:${i}" style="text-align:left;white-space:normal">${esc(fill(L(op.l),o.v))}${op.$&&c?` <span class="small mut">(${money$(c,op.$)})</span>`:''}</button>`).join('')}</div><div class="small mut" style="margin-top:6px">${G.daysLeft(o.exp-s.day)}</div>`}
  const tk=ev.talk;if(!tk||tk.id!==m.evid)return `<div class="small mut">${G.t('This offer is closed.')}</div>`;
  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${PROM_OPTS.map(o=>`<button data-act="evp:${tk.id}:${o.k}" style="text-align:left;white-space:normal">${esc(L(o.l))}</button>`).join('')}</div><div class="small mut" style="margin-top:6px">${G.t('Your word')}: ${trustLbl()}</div>`
 };

@@ -108,7 +108,7 @@ add(odd,'misc','Stuðningsmenn söfnuðu fyrir risafána. Hann var svo stór að
 // --- Brandarar (frumsamdir) ---
 const jok=[];
 add(jok,'misc','Af hverju fór vörnin okkar í bankann? Hún þurfti að læra að halda einhverju.','Why did our defence go to the bank? To learn how to hold on to something.');
-add(jok,'misc','Markvörðurinn okkar er eins og góður regnhlíf: virkar fínt þangað til það fer að rigna.','Our keeper is like a cheap umbrella: works fine until it starts raining.');
+add(jok,'misc','Markvörðurinn okkar er eins og góð regnhlíf: virkar fínt þangað til það fer að rigna.','Our keeper is like a cheap umbrella: works fine until it starts raining.');
 add(jok,'misc','Af hverju eru varnarmennirnir okkar alltaf í góðu skapi? Þeir sleppa öllu.','Why are our defenders always so relaxed? They let everything go.');
 add(jok,'misc','Framherjinn okkar hitti loksins markið. Hann var að leggja bílnum.','Our striker finally hit the target. He was parking his car.');
 add(jok,'misc','Hvað á miðjumaðurinn okkar sameiginlegt með leigubíl? Hann fer bara þangað sem honum er sagt og rukkar allt of mikið.','What does our midfielder have in common with a taxi? He only goes where he is told and charges far too much.');
@@ -118,7 +118,7 @@ add(jok,'misc','Hvað kallarðu tíu leikmenn í röð fyrir framan markið? Var
 add(jok,'misc','Af hverju kemur kantmaðurinn okkar alltaf of seint? Hann tekur alltaf lengri leiðina, upp kantinn.','Why is our winger always late? He always takes the long way round, down the wing.');
 add(jok,'misc','Þjálfarinn bað um meiri ástríðu. Varamennirnir byrjuðu að syngja.','The manager asked for more passion. The subs started singing.');
 add(jok,'misc','Af hverju borðar markvörðurinn aldrei súpu? Hann missir hana alltaf.','Why does our keeper never eat soup? He always drops it.');
-add(jok,'misc','Stjórnin lofaði nýjum leikmönnum í janúar. Það komu tveir nýir sláttuvélar.','The board promised new signings in January. Two new lawnmowers arrived.');
+add(jok,'misc','Stjórnin lofaði nýjum leikmönnum í janúar. Það komu tvær nýjar sláttuvélar.','The board promised new signings in January. Two new lawnmowers arrived.');
 add(jok,'misc','Af hverju er fyrirliðinn okkar svona góður í golfi? Hann hefur aldrei hitt markið í fótbolta, svo hann skipti um holu.','Why is our captain good at golf? He never hit the target in football, so he switched to a hole.');
 add(jok,'misc','Sálfræðingur liðsins hætti. Hann sagði að vörnin væri með of mörg göt til að hann gæti fyllt í þau.','The team psychologist quit. He said the defence had too many holes for him to fill.');
 add(jok,'misc','Þjálfarinn sagði okkur að spila hraðar. Við töpuðum fyrr.','The manager told us to play faster. We lost sooner.');

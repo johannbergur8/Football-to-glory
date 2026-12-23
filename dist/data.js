@@ -70,7 +70,7 @@ G.COUNTRIES=[
   suffix:['by','bæk','borg','havn','lev','rup','sted','skov','vig'],
   type:['BK','IF','FC','B']},
  {id:'isl',name:'Iceland',flag:'🇮🇸',strength:.56,season:{start:[4,10],end:[10,24],cross:false},
-  windows:[{open:[2,4],close:[4,28],name:'Pre-season'},{open:[7,17],close:[7,31],name:'Summer'}],
+  windows:[{open:[2,4],close:[4,28],name:'Preseason'},{open:[7,17],close:[7,31],name:'Summer'}],
   // Raunveruleg íslensk lið 2026, raðað eftir styrk í upphafi leiks (sterkast fyrst). [nafn, skammstöfun, aðallitur, aukalitur]
   tiers:[{name:'Besta deild',teams:12,clubs:[['Víkingur R.','VÍK','#b91c1c','#111827'],['KR','KR','#111827','#ffffff'],['Valur','VAL','#dc2626','#ffffff'],['Fram','FRA','#1e40af','#ffffff'],['Breiðablik','BRE','#15803d','#ffffff'],['Stjarnan','STJ','#1d4ed8','#ffffff'],['ÍA','ÍA','#facc15','#111827'],['Keflavík','KEF','#1e3a8a','#ffffff'],['KA','KA','#fbbf24','#1e3a8a'],['FH','FH','#f8fafc','#111827'],['Þór Ak.','ÞÓR','#e2e8f0','#b91c1c'],['ÍBV','ÍBV','#f1f5f9','#1e3a8a']]},
    {name:'Lengjudeild',teams:12,clubs:[['Fylkir','FYL','#f97316','#111827'],['HK','HK','#dc2626','#ffffff'],['Þróttur R.','ÞRÓ','#dc2626','#f8fafc'],['Njarðvík','NJA','#166534','#ffffff'],['Afturelding','AFT','#dc2626','#111827'],['Vestri','VES','#1d4ed8','#ffffff'],['Grindavík','GRI','#facc15','#1e3a8a'],['Leiknir R.','LEI','#1e3a8a','#ffffff'],['ÍR','ÍR','#f8fafc','#1e3a8a'],['Völsungur','VÖL','#166534','#ffffff'],['Grótta','GRÓ','#1e3a8a','#facc15'],['Ægir','ÆGI','#0891b2','#ffffff']]},

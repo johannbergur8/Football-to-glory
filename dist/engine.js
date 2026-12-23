@@ -13,6 +13,9 @@ G.ENGINE=K;
 // 2.77: dfx = Vörn/Sókn kosta (dfD varnarstyrkur í Vörn, dfPr pressa aðeins innan dfPr m frá eigin marki, dfB dýpri lína,
 //  dfP/dfR/dfS minni framsókn, færri hlaup og skot, dfC fleiri hreinsanir, dfF fleiri brot, dfQ þéttur teigur: skot á Vörn eru síðri;
 //  atP/atS/atR: Sókn sækir meira, bakverðir fram), og = sjálfsmörk eftir fyrirgjöf, lsK = langskot skora sjaldnar (raun ~3–4% nýting)
+// Mórall liðs. Þinn hópur: meðaltal leikmanna. Tölvulið: sama upphaf, en fylgir síðustu fimm deildarleikjum (56–86), svo þau komist líka á flug eða í lægð.
+G.clubMorale=c=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;if(!G.S||c.id===G.S.user||G.S.net)return mo;
+ try{const lg=G.leagueOf(c),f=lg&&lg.table[c.id]&&lg.table[c.id].form||'';if(f.length<3)return mo;const pt=[...f].reduce((a,x)=>a+(x==='W'?3:x==='D'?1:0),0)/f.length;return mo+G.clamp((pt-1.35)*10,-14,16)}catch(e){return mo}};
 const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.02,boxFoul:2.5,gs:1,xgfix:.75,added:1,fkwall:1,wfb:.52,dfx:1,dfD:1.06,dfP:-.003,dfR:.6,dfS:.05,dfB:.05,dfPr:62,atP:.008,atS:.1,atR:1.5,og:.07,dfC:.25,dfF:1.15,lsK:.8,dfQ:.84};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
@@ -26,7 +29,7 @@ class Match{
   this.score=[0,0];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
   this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
-  this.boost=[home,away].map((c,t)=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??70)):70;return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1200,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
+  this.boost=[home,away].map((c,t)=>{const mo=G.clubMorale(c);return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1700,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
   // kvörðun leikkerfa: smá leiðrétting svo ekkert kerfi sé almennt miklu betra eða verra (mælt 70+ leikir gegn 4-4-2)
   {const FA=(G.EXP||EXD).FA||{'4-3-3':1.012,'5-3-2':1.015,'3-5-2':1.006};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
   this.p=[];

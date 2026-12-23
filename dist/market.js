@@ -132,8 +132,8 @@ G.offerContract=(talksId,wage,years,role)=>{
  const gap=ask-wage,close=wage>=floor*.85,give=close?G.rf(.35,.55):G.rf(.1,.25);
  const nextAsk=Math.max(floor,Math.round((ask-gap*give)/50)*50);
  tk.demand=Math.round(nextAsk/scale/50)*50;
- const him=(close?G.t('{player}: "We are close. I can accept {wage} per week."',{player:p.n,wage:G.money(nextAsk)})
-  :G.t('{player}: "That is too low. I would come down to {wage} per week."',{player:p.n,wage:G.money(nextAsk)}))+(tk.rounds>=4?' '+G.t('(last chance)'):'');
+ const him=(close?G.t('{player} is close to agreeing. He can accept {wage} per week.',{player:p.n,wage:G.money(nextAsk)})
+  :G.t('{player} thinks the offer is too low. He could come down to {wage} per week.',{player:p.n,wage:G.money(nextAsk)}))+(tk.rounds>=4?' '+G.t('(last chance)'):'');
  tk.log.push({you,him});
  return {ok:false,msg:him,ask:nextAsk}
 };
@@ -141,11 +141,11 @@ G.offerContract=(talksId,wage,years,role)=>{
 G.completeTransfer=(p,toId,fee,wage,years)=>{
  const s=S(),from=p.c>=0?s.clubs[p.c]:null,to=s.clubs[toId];
  if(G.mediaUnveil&&toId===s.user){G.mediaUnveil(p,to,fee)}
- else if(G.mediaEvent&&p.c===s.user&&fee>0){const buy=false;G.mediaEvent(buy?(G.lang==='is'?`${to.name} kaupa ${p.n}`:`${to.name} sign ${p.n}`):(G.lang==='is'?`${p.n} seldur til ${to.name}`:`${p.n} sold to ${to.name}`),G.lang==='is'?(buy?(fee>0?`Kaupverðið er sagt vera ${G.money(fee)}. „Spennandi leikmaður, en verðið er hátt,“ segir sérfræðingurinn.`:'„Frítt? Þetta gæti orðið kaup ársins.“'):`„${G.money(fee)} fyrir ${p.n}? Það er gott verð fyrir félagið.“`):(buy?(fee>0?`The fee is said to be ${G.money(fee)}. "Exciting player, but that is a big fee."`:'"A free transfer? Could be the signing of the year."'):`"${G.money(fee)} for ${p.n}? That is good business."`),null,'signing')}
+ else if(G.mediaEvent&&p.c===s.user&&fee>0){const buy=false,low=fee<G.value(p)*.92;G.mediaEvent(buy?(G.lang==='is'?`${to.name} kaupa ${p.n}`:`${to.name} sign ${p.n}`):(G.lang==='is'?`${p.n} seldur til ${to.name}`:`${p.n} sold to ${to.name}`),G.lang==='is'?(buy?(fee>0?`Kaupverðið er sagt vera ${G.money(fee)}. „Spennandi leikmaður, en verðið er hátt,“ segir sérfræðingurinn.`:'„Frítt? Þetta gæti orðið kaup ársins.“'):`„${G.money(fee)} fyrir ${G.nm(p.n,'þf')}? ${low?'Var formaðurinn með lokuð augun þegar hann skrifaði undir?':'Það er gott verð fyrir félagið.'}“`):(buy?(fee>0?`The fee is said to be ${G.money(fee)}. "Exciting player, but that is a big fee."`:'"A free transfer? Could be the signing of the year."'):`"${G.money(fee)} for ${p.n}? ${low?'Did the chairman sign it with his eyes closed?':'That is good business.'}"`),null,'signing')}
  if(from){from.bal+=fee;from.tbud+=Math.round(fee*.5);if(from.lineup){from.lineup.xi=from.lineup.xi.map(x=>x===p.id?null:x);from.lineup.bench=from.lineup.bench.filter(x=>x!==p.id)}}
  to.bal-=fee;to.tbud=Math.max(0,to.tbud-fee);p.boughtFee=fee;p.boughtDay=s.day;
  p.c=toId;p.listed=false;G.touch();G.setContract(p,years,wage);p.morale=Math.min(100,(p.morale||70)+10);p.st={apps:0,g:0,as:0,rt:0};
- const msg={day:s.day,pid:p.id,name:p.n,from:from?from.id:-1,to:toId,fee};s.history.unshift(msg);if(s.history.length>300)s.history.length=300;
+ const msg={day:s.day,pid:p.id,name:p.n,from:from?from.id:-1,to:toId,fee};s.history.unshift(msg);if(s.history.length>400)s.history=s.history.filter((h,i)=>i<300||h.to===s.user||h.from===s.user).slice(0,600); // þín eigin félagaskipti týnast ekki í hafinu
  if(toId===s.user||(from&&from.id===s.user)){
   G.inbox({type:'news',title:G.t('{player} joins {club}',{player:p.n,club:to.name}),body:(from?G.t('From {club}',{club:from.name})+' · ':'')+(fee?G.t('Fee {fee}',{fee:G.money(fee)}):G.t('Free transfer'))});
   if(from&&from.id===s.user&&s.clubs[s.user].lineup)G.fillLineup(s.clubs[s.user])

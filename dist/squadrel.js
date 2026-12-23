@@ -82,7 +82,7 @@ G.answerRant=(pid,choice)=>{
  const s=S(),p=s.players.find(x=>x.id===pid);if(!p||p.c!==s.user)return {msg:''};if(p.rantDone===s.day)return {msg:''};p.rantDone=s.day;
  if(choice==='talk'){if(G.rand()<.55){p.morale=Math.min(100,p.morale+15);p.sulk=0;s.grudges=(s.grudges||[]).filter(g=>g.pid!==pid);return {msg:is()?`Þið áttuð gott spjall. ${p.n} hefur róast.`:`You had a good chat. ${p.n} has calmed down.`}}
   return {msg:is()?`${p.n} setti upp heyrnartólin á meðan þú talaðir.`:`${p.n} put his headphones on while you were talking.`}}
- if(choice==='fine'){p.morale=Math.max(0,p.morale-10);return {msg:is()?`Þú sektaðir ${p.n} um vikulaun. Hann skellti hurðinni.`:`You fined ${p.n} a week’s wages. He slammed the door.`}}
+ if(choice==='fine'){p.morale=Math.max(0,p.morale-10);return {msg:is()?`Þú sektaðir ${G.nm(p.n,'þf')} um vikulaun. Hann skellti hurðinni.`:`You fined ${p.n} a week’s wages. He slammed the door.`}}
  if(choice==='list'){p.nfs=false;p.listed=true;p.morale=Math.min(100,p.morale+10);return {msg:is()?`${p.n} er kominn á sölulista. Hann brosir í fyrsta sinn í viku.`:`${p.n} is on the transfer list. He smiles for the first time in a week.`}}
  return {msg:''}
 };

@@ -70,7 +70,7 @@ G.seasonAwards=(lgs)=>{
    const body=is()?`Meistarar: ${rec.champ}. Leikmaður ársins: ${rec.poty?rec.poty.n+' ('+rec.poty.club+')':'–'}. Markakóngur: ${rec.top?rec.top.n+' ('+rec.top.club+', '+rec.top.g+' mörk)':'–'}. Efnilegastur: ${rec.young?rec.young.n+' ('+rec.young.club+')':'–'}.`
     :`Champions: ${rec.champ}. Player of the season: ${rec.poty?rec.poty.n+' ('+rec.poty.club+')':'–'}. Golden boot: ${rec.top?rec.top.n+' ('+rec.top.club+', '+rec.top.g+' goals)':'–'}. Young player: ${rec.young?rec.young.n+' ('+rec.young.club+')':'–'}.`;
    G.inbox({type:'news',important:true,title:(is()?'Verðlaun tímabilsins · ':'Season awards · ')+lg.name,body});
-   if(G.media)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(is()?'Lið ársins í ':'Team of the season: ')+lg.name,body:rec.team.map(x=>`${x.pos} ${x.n} (${x.club})`).join(', ')});
+   if(G.media)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:(is()?'Lið ársins: ':'Team of the season: ')+lg.name,body:rec.team.map(x=>`${x.pos} ${x.n} (${x.club})`).join(', ')});
    // met: markahæsti leikmaður félagsins á tímabili og besta lokastaða
    const c=s.clubs[s.user],R=(s.records=s.records||{})[c.id]=(s.records[c.id]||{});
    const myTop=ps.filter(p=>p.c===s.user).sort((a,b)=>b.st.g-a.st.g)[0];if(myTop&&(!R.goals||myTop.st.g>R.goals.g))R.goals={n:myTop.n,g:myTop.st.g,season:rec.season};

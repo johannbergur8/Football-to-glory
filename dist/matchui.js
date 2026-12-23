@@ -53,7 +53,7 @@ G.prematch=()=>{
  const sH=G.clubStrength(H.id),sA=G.clubStrength(A.id),dd=(sH-sA)/6+(f.neutral?0:.32);
  const pD=G.clamp(.29-Math.abs(dd)*.045,.14,.3),pH=(1-pD)/(1+Math.exp(-dd*1.1)),pA=1-pD-pH,nrm=1,odd=x=>(1/(x/nrm)*.93).toFixed(2).replace('.',G.lang==='is'?',':'.');
  const key=c=>{const ps=c.lineup.xi.map(id=>s.players.find(x=>x.id===id)).filter(Boolean);return ps.sort((a,b)=>((b.st&&b.st.apps>2?b.st.rt/b.st.apps:6.5)*8+G.caOf(b))-((a.st&&a.st.apps>2?a.st.rt/a.st.apps:6.5)*8+G.caOf(a)))[0]};
- const keyTxt=c=>{const p=key(c);if(!p)return '';const st=p.st||{};return `<b>${esc(p.n)}</b> <span class="small mut">${p.pos}${st.apps?' · '+st.g+' '+t('goals')+' · '+(st.rt/st.apps).toFixed(2):''}</span>`};
+ const keyTxt=c=>{const p=key(c);if(!p)return '';const st=p.st||{};return `<b>${esc(p.n)}</b> <span class="small mut">${p.pos}${st.apps?' · '+st.g+' '+G.goalsW(st.g)+' · '+G.dec(st.rt/st.apps,2):''}</span>`};
  const out=c=>G.squad(c.id).filter(p=>p.inj||p.ban||(p.intl>s.day)).sort((a,b)=>G.caOf(b)-G.caOf(a)).slice(0,4).map(p=>`${esc(p.n.split(' ').slice(-1)[0])} <span class="small mut">(${p.inj?t('injured'):p.ban?t('suspended'):t('national team')})</span>`).join(', ')||`<span class="mut">${t('None')}</span>`;
  const meet=[...(G.leagueOf(H)?G.leagueOf(H).fixtures:[]),...(s.cups||[]).flatMap(c=>c.rounds.flatMap(r=>r.ties||[]))].filter(x=>x.hg!=null&&((x.h===H.id&&x.a===A.id)||(x.h===A.id&&x.a===H.id))).slice(-3);
  const wx=G.weatherFor?G.weatherFor(f,H.country):null;
@@ -80,7 +80,7 @@ G.prematch=()=>{
 let live=null;
 // Hver leikur fær fast slembifræ út frá leiknum sjálfum: sama uppstilling gefur sömu úrslit,
 // svo það þýðir ekkert að fara út og byrja aftur til að fá betri úrslit.
-function matchSeed(f){const s=S();let h=(s.seed0||987654321)^Math.imul(f.day+1,2654435761)^Math.imul(f.h+7,40503)^Math.imul(f.a+13,9973);return (h>>>0)||1}
+function matchSeed(f){const s=S();let h=(s.seed0||987654321)^Math.imul((f.d??0)+1,2654435761)^Math.imul(f.h+7,40503)^Math.imul(f.a+13,9973);return (h>>>0)||1}
 function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
@@ -88,14 +88,14 @@ function newMatch(f){
  const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
- const s=S(),f=G.todayUserFixture();if(!f)return;
+ const s=S(),f=G.todayUserFixture();if(!f)return;try{localStorage.vs2last=watch?'w':'q'}catch(e){}
  if(live&&live.f===f){G.returnToMatch();return}
  const H=s.clubs[f.h],A=s.clubs[f.a];
  const m=newMatch(f);
  if(!watch){m.autoUser=true;m.simulate();finish(f,m);return}
  try{m.assist=localStorage.vs2assist!=='0'}catch(e){m.assist=true}
  // leikurinn er hafinn: ef síðan lokast eða endurhleðst klárast hann sjálfkrafa með sömu úrslitum
- s.inMatch={day:f.day,h:f.h,a:f.a};G.save();
+ s.inMatch={day:f.d,h:f.h,a:f.a};G.save();
  G.UI.view='match';G.render();
  const kits=kitsFor(H,A);
  live={m,f,kits,gk:gkCol(kits),last:performance.now(),paused:false,feed:[],flash:null,momentum:Array(19).fill(0),uT:f.h===s.user?0:1,
@@ -170,7 +170,7 @@ function bindLive(){
 }
 // rifrildi við dómarann
 const REF_LINES={
- nothing:[['The referee turns his back on you.','Dómarinn snýr bakinu í þig.'],['The fourth official nods politely and ignores everything.','Fjórði dómarinn kinkar kolli kurteislega og hunsar allt.'],['The referee points at his ears: he cannot hear you over the crowd.','Dómarinn bendir á eyrun: hann heyrir ekki í þér fyrir öskrunum.']],
+ nothing:[['The referee turns his back on you.','Dómarinn snýr baki í þig.'],['The fourth official nods politely and ignores everything.','Fjórði dómarinn kinkar kolli kurteislega og hunsar allt.'],['The referee points at his ears: he cannot hear you over the crowd.','Dómarinn bendir á eyrun: hann heyrir ekki í þér fyrir öskrunum.']],
  fire:[['The players saw that. They look fired up.','Leikmennirnir sáu þetta. Þeir eru komnir í gírinn.'],['The crowd roars behind you. Your team lifts.','Stúkan öskrar með þér og liðið rís upp.']],
  even:[['The referee seems a little softer on your players now.','Dómarinn virðist aðeins mildari við þína menn núna.']],
  backfire:[['The referee is annoyed. Every 50-50 call seems to go against you now.','Dómarinn er pirraður. Nú virðast öll vafaatriði falla gegn ykkur.'],['Your players look distracted by all the shouting.','Leikmennirnir virðast truflaðir af öllum hávaðanum.']],
@@ -347,14 +347,14 @@ c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.heig
  if(live.replay){const W=cv.width,H=cv.height,r=live.replay,a=Math.min(1,(nowT-r.t0)/450),bh=H*.1*a,u=Math.max(10,W/70);
   c.fillStyle='#050d0a';c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh);
   c.globalAlpha=a;c.fillStyle='#EDF2EC';c.textAlign='left';c.textBaseline='middle';c.font='800 '+Math.round(u*1.35)+'px BSD,"Barlow Condensed",sans-serif';c.fillText(r.label,u*1.2,bh/2);
-  c.textAlign='right';c.font='600 '+Math.round(u*.95)+'px Barlow,sans-serif';c.fillText(r.sub+(G.touch()?'':'  ·  '+t('Space to skip')),W-u*1.2,H-bh/2);c.globalAlpha=1}
+  c.textAlign='right';c.font='600 '+Math.round(u*.95)+'px Barlow,sans-serif';c.fillText(r.sub+(G.coarse()?'':'  ·  '+t('Space to skip')),W-u*1.2,H-bh/2);c.globalAlpha=1}
  else if(live.repOut&&nowT-live.repOut<400){const W=cv.width,H=cv.height,bh=H*.1*(1-(nowT-live.repOut)/400);c.fillStyle='#050d0a';c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
  // borðinn er efst á skjánum (ekki yfir miðjum vellinum) svo hann skyggi ekki á fagnið
  const fl=live.flash;if(fl&&performance.now()<fl.until){const h=8.5*S8,y=Math.round(cv.height*.025);c.globalAlpha=.9;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(4*S8)+'px BSD,Barlow,sans-serif';c.fillText(fl.text,X(52.5),y+h*.5);c.font='600 '+Math.round(1.5*S8)+'px Barlow,sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.84)}
  // í tölvu liggur spjald (hálfleikur, skiptingar, lykilaugnablik) yfir vellinum: þá er völlurinn bara dekktur
  const ovl=live.paused&&innerWidth>980&&(document.getElementById('evKM')||(document.getElementById('lSubs')&&!document.getElementById('lSubs').hidden));
  if(ovl){c.fillStyle='rgba(5,12,9,.42)';c.fillRect(0,0,cv.width,cv.height)}
- else if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):live.m._km&&live.m._km.state==='open'?t('Key moment'):t('Paused'),sub=(G.touch()?t('Tap Resume to continue'):t('Press space or Resume to continue'));c.font='800 '+Math.round(u*1.5)+'px Barlow,sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px Barlow,sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
+ else if(live.paused){const W=cv.width,H=cv.height,u=Math.max(10,W/70),title=live.halfBreak?t('Half time'):live.injPause?t('Injury: make a substitution below'):live.m._km&&live.m._km.state==='open'?t('Key moment'):t('Paused'),sub=(G.coarse()?t('Tap Resume to continue'):t('Press space or Resume to continue'));c.font='800 '+Math.round(u*1.5)+'px Barlow,sans-serif';const w=Math.max(c.measureText(title).width,u*22)+u*3;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(W/2-w/2,H/2-u*2.6,w,u*5.2,u);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-u*.9);c.font='600 '+Math.round(u)+'px Barlow,sans-serif';c.fillStyle='#cbd5e1';c.fillText(sub,W/2,H/2+u*1.2)}
 }
 
 // ---- 3D: sjónvarpsmyndavél við hliðarlínuna sem eltir boltann ----

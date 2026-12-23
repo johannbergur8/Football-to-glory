@@ -56,7 +56,7 @@ function fx(x,e){
 
 // ---------- 5) Nýir félagsviðburðir ----------
 const fic=c=>G.squad(c.id).filter(p=>!p.real&&p.age>=18&&!p.inj&&!p.loan);
-const later=(k,days,v)=>st().later.push({k,day:S().day+days,v:v||{},club:S().user});
+const later=(k,days,v)=>st().later.push({k,day:S().day+days,from:S().day,v:v||{},club:S().user});
 const MOD={
  cat:{k:'cat',mul:1.006,n:3,lbl:{is:'Kötturinn í klefanum',en:'The dressing-room cat'}},
  gloves:{k:'gloves',mul:1.006,n:2,lbl:{is:'Óþvegnir hanskar heppninnar',en:'The unwashed lucky gloves'}},
@@ -148,7 +148,7 @@ const EV=[
    {l:{is:'Bannað. Fagnið með því að hlaupa til baka',en:'Banned. Celebrate by running back'},go:x=>{fx(x,{pm:-8,conf:1});return {is:'Hann fagnar næsta marki með því að hlaupa til baka, mjög hægt, með ásakandi svip. Það verður nýi fögnuðurinn hans.',en:'He celebrates his next goal by jogging back, very slowly, with an accusing look. It becomes his new celebration.'}}}],def:1},
  {k:'cakes',cond:c=>{const a=fic(c);return a.length?{pid:pk(a).id}:null},
   t:{is:'Kökubasarinn hvarf',en:'The bake sale has vanished'},
-  b:{is:'Kvenfélagið bakaði 140 kleinur og tólf hjónabandssælur fyrir kökubasar til styrktar yngri flokkunum. Í morgun var allt horfið. Það sást til {player} á bílastæðinu með flórsykur í skegginu.',en:'The women\'s guild baked 140 twisted doughnuts and twelve rhubarb crumbles for a bake sale for the youth teams. This morning it was all gone. {player} was seen in the car park with icing sugar in his beard.'},
+  b:{is:'Kvenfélagið bakaði 140 kleinur og tólf hjónabandssælur fyrir kökubasar til styrktar yngri flokkunum. Í morgun var allt horfið. Það sást til {playerE} á bílastæðinu með flórsykur í skegginu.',en:'The women\'s guild baked 140 twisted doughnuts and twelve rhubarb crumbles for a bake sale for the youth teams. This morning it was all gone. {player} was seen in the car park with icing sugar in his beard.'},
   o:[{l:{is:'Hann borgar allt og bakar sjálfur fyrir næsta basar',en:'He pays for it all and bakes for the next sale himself'},go:x=>{fx(x,{pm:-6,fans:3});return {is:'Hann eyðir helginni í eldhúsi kvenfélagsins. Kleinurnar hans eru ljótar en seljast upp á tíu mínútum.',en:'He spends the weekend in the guild kitchen. His doughnuts are ugly but sell out in ten minutes.'}}},
    {l:{is:'Félagið borgar og allt liðið mætir með nýjan bakstur',en:'The club pays and the whole squad brings new baking'},$:-.1,go:x=>{fx(x,{money:-.1,fans:4,morale:1});return {is:'Kvenfélagið fyrirgefur, en tekur af öllum loforð um að snerta aldrei hjónabandssæluna aftur.',en:'The guild forgives them, but makes everyone promise never to touch the crumble again.'}}},
    {l:{is:'Ekkert sannað. Flórsykur getur komið hvaðan sem er',en:'Nothing is proven. Icing sugar can come from anywhere'},go:x=>{fx(x,{fans:-4,pm:4});return {is:'Kvenfélagið setur upp skilti við basarinn: „Leikmönnum bannaður aðgangur“. Það stendur enn.',en:'The guild puts up a sign at the stall: "No players allowed". It is still there.'}}}],def:1},
@@ -161,9 +161,9 @@ const EV=[
    {l:{is:'Þakka kurteislega fyrir',en:'Thank him politely'},go:x=>{fx(x,{rep:.2});return {is:'Þú sendir þakkarkort. Hann verður bálreiður yfir því að hafa ekki fengið neina reiði til baka.',en:'You send a thank-you card. He is furious that he got no fury back.'}}}],def:2},
  {k:'statue',cond:c=>{const f=st(),cp=f.caps[c.id]||{};const a=G.squad(c.id).filter(p=>!p.real&&!f.statue[p.id]&&cp[p.id]&&cp[p.id][0]>=100);return a.length?{pid:pk(a).id,a:cp[a[0].id][0]}:null},
   v:(c,v)=>{const cp=(st().caps[c.id]||{})[v.pid];return {a:cp?cp[0]:100}},
-  t:{is:'Stuðningsmenn vilja styttu af {player}',en:'The fans want a statue of {player}'},
-  b:{is:'Eftir {a} leiki fyrir félagið vilja stuðningsmenn reisa styttu af {player} við aðalinnganginn. Myndhöggvari bæjarins hefur hingað til mest gert garðdverga.',en:'After {a} games for the club, the fans want a statue of {player} at the main entrance. The town sculptor has mostly made garden gnomes until now.'},
-  o:[{l:{is:'Brons, í fullri stærð',en:'Bronze, life-size'},$:-1,go:x=>{fx(x,{money:-1,fans:6,pm:15});if(x.p)st().statue[x.p.id]='statue';return {is:'Styttan er afhjúpuð. Hún líkist {player} nokkuð vel, ef maður horfir á hana frá hlið, í rökkri.',en:'The statue is unveiled. It looks quite like {player}, from the side, at dusk.'}}},
+  t:{is:'Stuðningsmenn vilja styttu af {playerD}',en:'The fans want a statue of {player}'},
+  b:{is:'Eftir {a} leiki fyrir félagið vilja stuðningsmenn reisa styttu af {playerD} við aðalinnganginn. Myndhöggvari bæjarins hefur hingað til mest gert garðdverga.',en:'After {a} games for the club, the fans want a statue of {player} at the main entrance. The town sculptor has mostly made garden gnomes until now.'},
+  o:[{l:{is:'Brons, í fullri stærð',en:'Bronze, life-size'},$:-1,go:x=>{fx(x,{money:-1,fans:6,pm:15});if(x.p)st().statue[x.p.id]='statue';return {is:'Styttan er afhjúpuð. Hún líkist {playerD} nokkuð vel, ef maður horfir á hana frá hlið, í rökkri.',en:'The statue is unveiled. It looks quite like {player}, from the side, at dusk.'}}},
    {l:{is:'Garðdvergur í hans mynd',en:'A garden gnome in his likeness'},$:-.1,go:x=>{fx(x,{money:-.1,fans:4,pm:8});if(x.p)st().statue[x.p.id]='gnome';return {is:'Dvergurinn er settur við innganginn og verður strax vinsælasta myndefni bæjarins. {player} heldur því fram að hann sé hærri en dvergurinn.',en:'The gnome goes up by the entrance and becomes the most photographed thing in town. {player} insists he is taller than the gnome.'}}},
    {l:{is:'Of snemmt, hann er enn að spila',en:'Too soon, he is still playing'},go:x=>{fx(x,{pm:-4});if(x.p)st().statue[x.p.id]='no';return {is:'{player} segist skilja það. Hann gengur samt hægt fram hjá innganginum á hverjum degi, eins og hann sé að mæla plássið.',en:'{player} says he understands. He still walks slowly past the entrance every day, as if measuring the space.'}}}],def:1},
  {k:'teambus',cond:()=>({}),
@@ -184,13 +184,15 @@ const LATER={
  handball:x=>{fx(x,{fans:2,morale:2});return {t:{is:'Handboltamarkvörðurinn á reynslu',en:'The handball keeper\'s trial'},b:{is:'Hann varði öll skot á æfingunni. Því miður tók hann boltann líka upp með höndunum fyrir utan teig í þrítugasta sinn. Hann fór aftur í handboltann, sáttur, og gaf öllum hópnum miða á næsta leik.',en:'He saved every shot in training. Sadly he also picked the ball up outside the box for the thirtieth time. He went back to handball, happy, and gave the whole squad tickets to his next match.'}}},
  dugout:x=>{fx(x,{morale:-1});return {t:{is:'Föturnar í varamannaskýlinu',en:'The buckets in the dugout'},b:{is:'Fata númer 4 fylltist í fyrri hálfleik og aðstoðarþjálfarinn fékk kvef. Hann flautar nú í nefið í stað flautunnar.',en:'Bucket number 4 overflowed in the first half and the assistant caught a cold. He now whistles through his nose instead of the whistle.'}}}
 };
+// þessir viðburðir tala um næsta (eða síðasta) heimaleik og passa ekki í löngu fríi
+const ONLY_SEASON=['dugout','proposal','choir','gloves','dance','floodlight','teambus'];
 function openEvent(){
- const s=S(),c=me(),f=st(),ev=ev0();if(!ev)return;
- const pool=EV.filter(e=>!(f.cd[e.k]>s.day));if(!pool.length)return;
+ const s=S(),c=me(),f=st(),ev=ev0();if(!ev)return;const nf=G.userFixture&&G.userFixture(),soon=nf&&nf.d-s.day<=21;
+ const pool=EV.filter(e=>!(f.cd[e.k]>s.day)&&(soon||!ONLY_SEASON.includes(e.k)));if(!pool.length)return;
  G.shuffle(pool);
  for(const e of pool){let v=null;try{v=e.cond(c)}catch(err){v=null}if(!v)continue;
   const p=v.pid!=null?s.players.find(q=>q.id===v.pid):null;
-  const vv={...v,...(e.v?e.v(c,v):{}),club:c.name,player:p?p.n:''};
+  const vv={...v,...(e.v?e.v(c,v):{}),club:c.name,player:p?p.n:'',playerD:p?G.nm(p.n,'þgf'):'',playerE:p?G.nm(p.n,'ef'):''};
   const id=G.uid();f.open={id,k:e.k,v:vv,club:s.user,exp:s.day+10};f.cd[e.k]=s.day+G.ri(340,560);
   ev.next=s.day+999; // events.js bíður á meðan
   G.inbox({type:'dilemma',action:'ev',f2:'ev',evid:id,important:true,title:fill(L(e.t),vv),body:fill(L(e.b),vv)});
@@ -210,6 +212,7 @@ G.F2_EVENTS=EV;
 // ---------- 3) Erkióvinurinn ----------
 function nemesis(){const f=st();if(!f.nem)return null;const s=S(),c=s.clubs[f.nem.id];if(!c||c.id===s.user)return null;return f.nem}
 G.f2Nemesis=()=>{const n=on()&&nemesis();return n?{...n,club:S().clubs[n.id],boss:G.bossOf(S().clubs[n.id]),h2h:st().h2h[n.id]||[0,0,0]}:null};
+const FEUD_D={'Kaffibollastríðið':'Kaffibollastríðinu','Bindisslagurinn':'Bindisslagnum','Hliðarlínuhasarinn':'Hliðarlínuhasarnum','Vatnsflöskudeilan':'Vatnsflöskudeilunni','Úlpustríðið':'Úlpustríðinu'}; // þágufall á eftir „í“
 const FEUD=[{is:'Kaffibollastríðið',en:'the Coffee Cup War'},{is:'Bindisslagurinn',en:'the Battle of the Ties'},{is:'Hliðarlínuhasarinn',en:'the Touchline Tussle'},{is:'Vatnsflöskudeilan',en:'the Water Bottle Feud'},{is:'Úlpustríðið',en:'the Big Coat War'}];
 function nemScore(id){const s=S(),f=st(),h=f.h2h[id]||[0,0,0],heat=(s.heat||{})[id]||0;return heat+h[2]*1.5+h[1]*.5+h[0]*.3+(G.isRival&&G.isRival(s.user,id)?3:0)+(h[0]+h[1]+h[2]>=2?1:0)}
 function nemWeekly(){
@@ -237,7 +240,7 @@ const TAUNTS=[
 function nemTaunt(n){const s=S(),o=s.clubs[n.id],b=G.bossOf(o);if(G.media)G.media({kind:'gossip',pic:'press',outlet:is()?'Hliðarlínan':'The Touchline',author:b.n,role:(is()?'stjóri ':'manager, ')+o.name,title:is()?`${b.n} er ekki hættur`:`${b.n} is at it again`,body:fill(L(G.pickNew?G.pickNew(TAUNTS):pk(TAUNTS)),{boss:b.n,opp:o.name,mgr:mgrN()})})}
 function nemAfter(f,res){
  const s=S(),n=nemesis();if(!n)return;const oppId=f.h===s.user?f.a:f.h;if(oppId!==n.id)return;
- const o=s.clubs[n.id],b=G.bossOf(o),ev=ev0(),feud=L(n.feud);
+ const o=s.clubs[n.id],b=G.bossOf(o),ev=ev0(),feud=is()?FEUD_D[n.feud.is]||n.feud.is:L(n.feud);
  if(res>0){if(ev)ev.fans=clampF(ev.fans+3);squadMorale(2);
   G.inbox({type:'news',pic:'celebrate',title:is()?`Hefndin er sæt: ${b.n} sigraður`:`Sweet revenge over ${b.n}`,body:is()?`Nýr kafli í ${feud}: ${b.n} yfirgaf völlinn án þess að taka í höndina á þér og sást síðar sparka í keilu á bílastæðinu. Stuðningsmenn syngja um þetta alla leiðina heim.`:`A new chapter in ${feud}: ${b.n} left without shaking your hand and was later seen kicking a traffic cone in the car park. The fans sing about it all the way home.`})}
  else if(res<0){if(ev)ev.fans=clampF(ev.fans-1);
@@ -312,7 +315,7 @@ function induct(c,pid,r,p){
  const s=S(),f=st();f.hof[c.id]=f.hof[c.id]||[];const lg=G.leagueOf(c);
  const h={pid:+pid||pid,n:r[2],pos:r[3],a:r[0],g:r[1],real:r[4],q:r[4]?-1:hsh(pid+'hof')%PLAQUE.length,season:lg?G.seasonLabel(c.country,lg.season):'',st:f.statue[pid]||''};
  f.hof[c.id].unshift(h);if(f.hof[c.id].length>40)f.hof[c.id].length=40;
- G.inbox({type:'news',important:true,pic:'celebrate',title:is()?`${h.n} í frægðarhöll ${c.name}`:`${h.n} enters the ${c.name} hall of fame`,body:(is()?`${h.n} kveður félagið eftir ${h.a} leiki og ${h.g} mörk og fær sæti í frægðarhöllinni.`:`${h.n} leaves the club after ${h.a} games and ${h.g} goals and takes his place in the hall of fame.`)+(h.real?'':(is()?' Á plattanum stendur: ':' The plaque reads: ')+L(PLAQUE[h.q]))});
+ G.inbox({type:'news',important:true,pic:'celebrate',title:is()?`${h.n} í frægðarhöll ${G.gen(c.name)}`:`${h.n} enters the ${c.name} hall of fame`,body:(is()?`${h.n} kveður félagið eftir ${h.a} leiki og ${h.g} mörk og fær sæti í frægðarhöllinni.`:`${h.n} leaves the club after ${h.a} games and ${h.g} goals and takes his place in the hall of fame.`)+(h.real?'':(is()?' Á plattanum stendur: ':' The plaque reads: ')+L(PLAQUE[h.q]))});
 }
 
 // ---------- 1) Lokahófið ----------
@@ -341,7 +344,7 @@ const GALA=[
  {k:'skill',min:4,nm:{is:'Sirkusverðlaunin',en:'The Circus Award'},sub:{is:'Flestar gabbhreyfingar',en:'Most tricks'},stat:{is:'{v} sinnum skildi hann varnarmann eftir',en:'{v} times he left a defender for dead'},joke:{is:'Sirkusinn sem kom í bæinn í sumar hefur gert honum tilboð.',en:'The circus that came to town this summer has made him an offer.'}},
  {k:'sv',min:15,nm:{is:'Kolkrabbinn',en:'The Octopus'},sub:{is:'Markvörður ársins',en:'Keeper of the year'},stat:{is:'{v} vörslur',en:'{v} saves'},joke:{is:'Hann segist hafa æft með því að grípa flugur í kaffistofunni.',en:'He says he trained by catching flies in the staff room.'}},
  {k:'bench',min:4,nm:{is:'Gullni bekkurinn',en:'The Golden Bench'},sub:{is:'Varamaður ársins',en:'Super-sub of the year'},stat:{is:'Kom inn af bekknum {v} sinnum',en:'Came off the bench {v} times'},joke:{is:'Bekkurinn hefur mótast eftir honum. Enginn annar passar í sætið.',en:'The bench has moulded to his shape. Nobody else fits the seat.'}},
- {k:'own',min:1,nm:{is:'Áttavitinn',en:'The Compass'},sub:{is:'Mark ársins í vitlaust mark',en:'Goal of the year (wrong end)'},stat:{is:'{v} sjálfsmark/-mörk',en:'{v} own goal(s)'},joke:{is:'Liðið gaf honum áttavita. Hann segist ætla að nota hann.',en:'The team gave him a compass. He says he will use it.'}},
+ {k:'own',min:1,nm:{is:'Áttavitinn',en:'The Compass'},sub:{is:'Mark ársins í vitlaust mark',en:'Goal of the year (wrong end)'},stat:{is:'{v} {sm}',en:'{v} {sm}'},joke:{is:'Liðið gaf honum áttavita. Hann segist ætla að nota hann.',en:'The team gave him a compass. He says he will use it.'}},
  {k:'fouled',min:8,fic:1,nm:{is:'Óskarinn',en:'The Oscar'},sub:{is:'Mesta dramað',en:'Most drama'},stat:{is:'Brotið á honum {v} sinnum',en:'Fouled {v} times'},joke:{is:'Hann lá að meðaltali í 40 sekúndur í hvert sinn. Leiklistarfélag bæjarins hefur boðið honum aðalhlutverk.',en:'He stayed down for 40 seconds on average. The town drama society has offered him a lead role.'}},
  {k:'hair',fic:1,nm:{is:'Gullni greiðan',en:'The Golden Comb'},sub:{is:'Besta klippingin',en:'Best haircut'},stat:null,joke:{is:'Dómnefnd hárgreiðslustofunnar Krullunnar gaf 9,5 af 10. Hálft stig fór fyrir að mæta með húfu.',en:'The judges from the Curl Salon gave 9.5 out of 10. Half a point was lost for turning up in a beanie.'}},
  {k:'dj',fic:1,nm:{is:'Klefa-plötusnúðurinn',en:'Dressing-room DJ'},sub:{is:'Mesta stuðið í klefanum',en:'Best dressing-room vibes'},stat:null,joke:{is:'Hann ræður tónlistinni næsta tímabil. Enginn veit hvort það eru verðlaun eða refsing.',en:'He picks the music next season. Nobody knows if that is a reward or a punishment.'}},
@@ -349,6 +352,21 @@ const GALA=[
  {k:'moment',club:1,nm:{is:'Ákvörðun ársins',en:'Decision of the year'},sub:{is:'Valin af dómnefnd sem skildi hana ekki',en:'Chosen by a jury that did not understand it'},stat:null,joke:null},
  {k:'late',club:1,min:3,nm:{is:'Hjartastopp ársins',en:'Heart-stopper of the year'},sub:{is:'Mörk eftir 85. mínútu',en:'Goals after the 85th minute'},stat:{is:'{v} mörk eftir 85. mínútu í leikjum liðsins',en:'{v} goals after the 85th minute in our games'},joke:{is:'Hjartalæknirinn í stúku B hefur sent félaginu reikning.',en:'The cardiologist in Stand B has sent the club an invoice.'}}
 ];
+// fleiri brandarar á hver verðlaun, valdir eftir verðlaunahafa og tölu (sami texti á sama verðlaunahafa, en ekki sá sami ár eftir ár)
+const GALA_J={
+ wild:[{is:'Einn boltinn lenti í næsta bæjarfélagi og er kominn með lögheimili þar.',en:'One of the balls landed in the next town and is now registered to live there.'},{is:'Flugumferðarstjórn vill fá leikskýrsluna fyrir fram.',en:'Air traffic control would like the team sheet in advance.'}],
+ off:[{is:'Hann segist ekki vera rangstæður, bara á undan sinni samtíð.',en:'He says he is not offside, just ahead of his time.'},{is:'Konan í miðasölunni er farin að lyfta flaggi þegar hann gengur inn.',en:'The lady in the ticket office now raises a flag when he walks in.'}],
+ big:[{is:'Markstöngin hefur beðið um að fá að sitja annars staðar í rútunni.',en:'The goalpost has asked to sit somewhere else on the bus.'},{is:'Hann skoraði úr þeim öllum í endursýningunni, að eigin sögn.',en:'He scored every one of them in the replay, he says.'}],
+ cards:[{is:'Dómararnir skrifa nafnið hans í bókina áður en þeir klæða sig.',en:'Referees write his name in the book before they get changed.'},{is:'Hann heldur að gult þýði „farðu varlega, en haltu endilega áfram“.',en:'He thinks yellow means "be careful, but do carry on".'}],
+ skill:[{is:'Tveir varnarmenn eru enn að leita að boltanum. Leitarflokkur er lagður af stað.',en:'Two defenders are still looking for the ball. A search party has set off.'},{is:'Hann sólaði líka ljósmyndarann, alveg óvart.',en:'He also dribbled past the photographer, purely by accident.'}],
+ sv:[{is:'Hann nær öllu nema strætó.',en:'He catches everything except the bus.'},{is:'Hanskarnir hafa beðið um eigin samning.',en:'The gloves have asked for a contract of their own.'}],
+ bench:[{is:'Hann er sá eini sem veit hvar teppin eru geymd.',en:'He is the only one who knows where the blankets are kept.'},{is:'Sætið hans er komið með húsnúmer og dyramottu.',en:'His seat now has a house number and a doormat.'}],
+ own:[{is:'Markmaðurinn er hættur að snúa baki í hann.',en:'The goalkeeper no longer turns his back on him.'},{is:'Hann bendir á að tæknilega séð hafi þetta verið góð afgreiðsla.',en:'He points out that, technically, it was a good finish.'}],
+ fouled:[{is:'Einu sinni rúllaði hann alla leið út á bílastæði og fékk stöðumælasekt.',en:'Once he rolled all the way out to the car park and got a ticket.'},{is:'Sjúkraþjálfarinn er farinn að gefa lendingunum einkunn.',en:'The physio has started giving marks for the landings.'}],
+ hair:[{is:'Vindurinn á heimavellinum sat í dómnefndinni og greiddi atkvæði á móti.',en:'The wind at our ground sat on the jury and voted against.'},{is:'Greiðslan hélt í níutíu mínútur. Vörnin gerði það ekki.',en:'The hair held for ninety minutes. The defence did not.'}],
+ dj:[{is:'Harmonikkulagið í mars klauf klefann í tvennt. Hann stjórnar báðum helmingum.',en:'The accordion song in March split the dressing room in two. He leads both halves.'},{is:'Hann spilaði sama lagið 212 sinnum. Nú kunna það allir, líka vallarstjórinn.',en:'He played the same song 212 times. Now everybody knows it, including the groundsman.'}],
+ late:[{is:'Vallarþulurinn andar í bréfpoka eftir 85. mínútu.',en:'The stadium announcer breathes into a paper bag after the 85th minute.'},{is:'Fólk sem fór snemma heim hefur stofnað stuðningshóp.',en:'People who left early have formed a support group.'}]};
+const galaJoke=(a,it)=>{const l=[a.joke,...(GALA_J[a.k]||[])];return L(l[hsh((it.n||'')+'|'+it.v+'|'+a.k)%l.length])};
 G.F2_GALA=GALA;
 function makeGala(){
  const s=S(),f=st(),c=me(),T=tally(),sq=G.squad(c.id).filter(p=>!p.loan),lg=G.leagueOf(c);
@@ -370,9 +388,10 @@ function makeGala(){
 function galaInfo(it,cn){const a=GALA.find(x=>x.k===it.k);if(!a)return null;
  if(it.k==='staff'){const x=STAFF[it.j]||STAFF[0];return {a,who:L(x.n),stat:'',joke:L(x.j)}}
  if(it.k==='moment')return {a,who:it.t,stat:(is()?'Þú valdir: ':'You chose: ')+it.l,joke:L(MOMENT_J[it.j]||MOMENT_J[0])};
- return {a,who:it.n||cn,stat:a.stat?fill(L(a.stat),{v:it.v}):'',joke:!it.real&&a.joke?L(a.joke):''}}
-function galaLine(it){const g=galaInfo(it,'');if(!g)return '';if(it.k==='staff'||it.k==='moment')return `${L(g.a.nm)}: ${g.who}${g.stat?' · '+g.stat:''}. ${g.joke}`;const a=g.a;const stat=a.stat?fill(L(a.stat),{v:it.v}):'';
- return `${L(a.nm)} (${L(a.sub)}): ${it.n?it.n:''}${stat?(it.n?' · ':'')+stat:''}${!it.real&&a.joke?'. '+L(a.joke):''}`}
+ return {a,who:it.n||cn,stat:a.stat?galaStat(a,it):'',joke:!it.real&&a.joke?galaJoke(a,it):''}}
+function galaLine(it){const g=galaInfo(it,'');if(!g)return '';if(it.k==='staff'||it.k==='moment')return `${L(g.a.nm)}: ${g.who}${g.stat?' · '+g.stat:''}. ${g.joke}`;const a=g.a;const stat=a.stat?galaStat(a,it):'';
+ return `${L(a.nm)} (${L(a.sub)}): ${it.n?it.n:''}${stat?(it.n?' · ':'')+stat:''}${!it.real&&a.joke?'. '+galaJoke(a,it):''}`}
+const galaStat=(a,it)=>fill(L(a.stat),{v:it.v,sm:is()?(it.v===1?'sjálfsmark':'sjálfsmörk'):it.v===1?'own goal':'own goals'});
 const STAFF=[
  {n:{is:'Vallarstjórinn',en:'The groundsman'},j:{is:'Talaði við grasið á hverjum morgni. Grasið svaraði aldrei, en það óx.',en:'Talked to the grass every morning. The grass never answered, but it grew.'}},
  {n:{is:'Gerða búningastjóri',en:'Gerða the kit manager'},j:{is:'Þvoði 1.400 treyjur og fann 31 stakan sokk. Leitin að hinum heldur áfram.',en:'Washed 1,400 shirts and found 31 odd socks. The search for the others continues.'}},
@@ -389,7 +408,7 @@ const SPEECH=[
 ];
 function galaAnnounce(rec){
  const s=S(),f=st(),id=G.uid();f.sp={id,exp:s.day+10,club:s.user,season:rec.season};
- const body=(is()?`Lokahóf ${rec.cn} fór fram í félagsheimilinu. Hlaðborðið var gott, ræðurnar of langar og verðlaunin eftirfarandi:\n\n`:`The ${rec.cn} end-of-season gala took place in the clubhouse. The buffet was good, the speeches too long, and the awards went to:\n\n`)+rec.items.map(it=>'• '+galaLine(it)).join('\n')+(is()?'\n\nNú er komið að þér að halda ræðu.':'\n\nNow it is your turn to make a speech.');
+ const body=(is()?`Lokahóf ${G.gen(rec.cn)} fór fram í félagsheimilinu. Hlaðborðið var gott, ræðurnar of langar og verðlaunin eftirfarandi:\n\n`:`The ${rec.cn} end-of-season gala took place in the clubhouse. The buffet was good, the speeches too long, and the awards went to:\n\n`)+rec.items.map(it=>'• '+galaLine(it)).join('\n')+(is()?'\n\nNú er komið að þér að halda ræðu.':'\n\nNow it is your turn to make a speech.');
  G.inbox({type:'dilemma',action:'ev',f2:'sp',evid:id,important:true,pic:'celebrate',title:(is()?'Lokahófið ':'End-of-season gala ')+rec.season,body});
 }
 function answerSpeech(id,oi,auto){
@@ -441,9 +460,9 @@ function scoutCard(f){
  const s=S(),d=scoutData(f);if(!d)return '';const fs=st().scout,done=fs&&fs.d===s.day&&fs.h===f.h&&fs.a===f.a;
  const pill=ch=>`<span class="fpill ${ch}">${G.t(ch==='W'?'W':ch==='L'?'L':'D')}</span>`;
  const styl=d.style>0?(is()?'sækja stíft':'attack hard'):d.style<0?(is()?'liggja til baka':'sit deep'):(is()?'spila yfirvegað':'play it balanced');
- const dm=d.dm?`<b>${esc(d.dm.n)}</b> <span class="small mut">${d.dm.pos}${d.dm.st&&d.dm.st.apps?' · '+d.dm.st.g+' '+G.t('goals'):''}</span>`:'—';
+ const dm=d.dm?`<b>${esc(d.dm.n)}</b> <span class="small mut">${d.dm.pos}${d.dm.st&&d.dm.st.apps?' · '+d.dm.st.g+' '+G.goalsW(d.dm.st.g):''}</span>`:'—';
  return `<div class="card f2scout" style="box-shadow:none;background:var(--soft);margin:10px 0"><div class="row sp"><div class="k">${G.t('Scout report')} · ${esc(d.opp.name)}</div><span class="small mut">${G.t('Reliability')}: ${'★'.repeat(d.lvl)}${'☆'.repeat(5-d.lvl)} (${esc(L(REL[d.lvl-1]))})</span></div>
- <p class="small" style="margin:6px 0 8px"><i>„${esc(L(d.q))}“</i></p>
+ <p class="small" style="margin:6px 0 8px"><i>${is()?'„':'&quot;'}${esc(L(d.q))}${is()?'“':'&quot;'}</i></p>
  <div class="pmFacts"><div class="pmF"><span class="k">${G.t('Their form')}</span><div>${[...d.form].map(pill).join('')||'—'}</div></div>
  <div class="pmF"><span class="k">${G.t('Likely shape')}</span><div><b>${esc(d.shape)}</b> <span class="small mut">${esc(styl)}</span></div></div>
  <div class="pmF"><span class="k">${G.t('Danger man')}</span><div>${dm}</div></div>
@@ -459,7 +478,10 @@ function f2Day(){
  if(f.open&&f.open.club!==s.user){f.open=null;if(ev)ev.next=s.day+G.ri(5,12)}
  if(f.open&&s.day>=f.open.exp){const e=EV.find(x=>x.k===f.open.k),r=answer(f.open.id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'ég ákvað fyrir þig':'I decided for you'),body:r})}
  if(f.sp&&s.day>=f.sp.exp){const r=answerSpeech(f.sp.id,1,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'ég hélt ræðuna fyrir þig':'I gave the speech for you'),body:r})}
- for(const l of f.later.filter(q=>q.day<=s.day)){f.later.splice(f.later.indexOf(l),1);if(l.club!==s.user||!LATER[l.k])continue;const x={v:l.v},r=LATER[l.k](x);if(r)G.inbox({type:'news',title:L(r.t),body:L(r.b)})}
+ for(const l of f.later.filter(q=>q.day<=s.day)){
+  // „fyrsta framkoman á heimaleik“ og „fata númer 4 fylltist í fyrri hálfleik“ bíða eftir að heimaleikur hafi verið spilaður
+  if(l.from&&['cat','dugout'].includes(l.k)&&l.club===s.user&&s.day-l.from<260&&!(s.lastMatch&&s.lastMatch.home===s.user&&s.lastMatch.f&&s.lastMatch.f.d>l.from))continue;
+  f.later.splice(f.later.indexOf(l),1);if(l.club!==s.user||!LATER[l.k])continue;const x={v:l.v},r=LATER[l.k](x);if(r)G.inbox({type:'news',title:L(r.t),body:L(r.b)})}
  // nýr viðburður: sama tíðni og events.js (deila „ev.next“), svo heildartíðnin helst svipuð en efnið verður fjölbreyttara
  if(ev&&!ev.open&&!f.open&&s.day>=ev.next&&G.rand()<.15&&!(G.todayUserFixture&&G.todayUserFixture()))openEvent();
  if(wd===1){capsFor(c.id);hofWeekly();nemWeekly()}
@@ -488,7 +510,7 @@ G.evMsgAct=m=>{
  if(m.evDone)return `<div class="banner ok" style="margin-top:8px"><b>${G.t('Your decision')}:</b> ${esc(m.evRes||'')}</div>`;
  const s=S(),f=st(),c=me();
  if(m.f2==='ev'){const o=f.open;if(!o||o.id!==m.evid)return `<div class="small mut">${G.t('This offer is closed.')}</div>`;const e=EV.find(x=>x.k===o.k);
-  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${e.o.map((op,i)=>`<button data-act="f2c:${o.id}:${i}" style="text-align:left;white-space:normal">${esc(fill(L(op.l),o.v))}${op.$&&c?` <span class="small mut">(${money$(c,op.$)})</span>`:''}</button>`).join('')}</div><div class="small mut" style="margin-top:6px">${G.t('You have {n} days to answer. Otherwise your assistant decides.',{n:Math.max(1,o.exp-s.day)})}</div>`}
+  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${e.o.map((op,i)=>`<button data-act="f2c:${o.id}:${i}" style="text-align:left;white-space:normal">${esc(fill(L(op.l),o.v))}${op.$&&c?` <span class="small mut">(${money$(c,op.$)})</span>`:''}</button>`).join('')}</div><div class="small mut" style="margin-top:6px">${G.daysLeft(o.exp-s.day)}</div>`}
  if(m.f2==='sp'){const sp=f.sp;if(!sp||sp.id!==m.evid)return `<div class="small mut">${G.t('This offer is closed.')}</div>`;
   return `<div class="k" style="margin-top:10px">${G.t('Your speech')}</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${SPEECH.map((op,i)=>`<button data-act="f2s:${sp.id}:${i}" style="text-align:left;white-space:normal">${esc(L(op.l))}</button>`).join('')}</div>`}
  return ''

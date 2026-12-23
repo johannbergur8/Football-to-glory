@@ -2,6 +2,18 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.82 – villuveiðar og jafnvægi
+- Stóri takkinn á síðunni fyrir leik gerði ekkert. Nú byrjar hann leikinn.
+- Bréf sem þarf að lesa birtast nú á skjánum í síma en ekki langt fyrir neðan hann.
+- Rekinn stjóri gat beðið í 250–290 daga eftir starfi á Íslandi. Nú losnar starf yfirleitt innan 5 vikna.
+- Mórall mótherja fylgir nú gengi þeirra eins og hjá þér, og áhrif mórals eru minni. Áður gat bara þinn hópur komist á flug.
+- Fjárhagur nýrra ferla er raunhæfari: stórlið eru ekki lengur rekin með miklu tapi og smálið safna ekki fé endalaust.
+- Traust stjórnar leitar í miðju og síðustu fimm leikir telja, svo gott haust dugar ekki fram á vor.
+- Bikarsíðan passar í síma. „Síðustu 4 vikur“ í fjármálum telur framkvæmdir með.
+- Raunverulegir leikmenn fá engin tilbúin ummæli við kaup eða í samningum.
+- Síminn biður ekki lengur um bilstöngina (lagfæringin í 2.75 virkaði ekki).
+- Rúmlega 20 setningar endurorðaðar, réttar beygingar víðar og 24 nýir brandarar á lokahófinu.
+
 ## 2.81 – vítakeppnir, fyrsta vikan og „Hvað varð um…?“
 - Vítakeppni í bikar: þú velur fimm skyttur og röðina og sérð hverja spyrnu. Skot, úthald og mórall ráða líkunum og sömu reglur gilda um bæði lið. Úrslitin læsast um leið og þú staðfestir röðina.
 - Fyrsta vikan: Hreiðar Hrífa leiðir nýja þjálfara í gegnum fimm lítil verk. Má sleppa með einum takka.

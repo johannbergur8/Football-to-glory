@@ -109,7 +109,7 @@ G.render=(...a)=>{
  const r=baseRender&&baseRender(...a);
  try{
   if(typeof document==='undefined')return r;
-  if(on()&&ask()){if(G.UI&&(G.UI.view==='home'||!G.UI.view))G.UI.msg=S().inbox[0].id;baseRender(...a)}
+  if(on()&&ask()){if(G.UI&&(G.UI.view==='home'||!G.UI.view))G.UI.msg=S().inbox[0].id;baseRender(...a);G.toMsg&&setTimeout(G.toMsg)}
   if(on()&&G.UI&&G.UI.view==='settings'){
    const main=document.getElementById('main');if(main&&!main.querySelector('#difCard')){
     const cur=G.diff(),box=document.createElement('div');box.className='card';box.id='difCard';
@@ -121,7 +121,7 @@ G.render=(...a)=>{
 };
 if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;const [a,x,y]=el.dataset.act.split(':');
- if(a==='difc'){const s=S();const m=s&&s.inbox.find(q=>q.id===+x);if(!m||m.evDone)return;const r=choose(y,true);m.evDone=true;m.evRes=r;m.read=true;G.toast&&G.toast(r);G.save();G.render();return}
+ if(a==='difc'){const s=S();const m=s&&s.inbox.find(q=>q.id===+x);if(!m||m.evDone)return;const r=choose(y,true);m.evDone=true;m.evRes=r;m.read=true;G.toast&&G.toast(r);G.save();G.render();window.scrollTo(0,0);return}
  if(a==='difset'){if(!on())return;const r=choose(x,false);G.toast&&G.toast(r);G.save();G.render();return}
 });
 })(typeof globalThis!=='undefined'?globalThis.G:undefined);

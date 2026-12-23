@@ -269,7 +269,8 @@ G.dict={
 "Strength": "Styrkur",
 "Odds": "Stuðlar",
 "Valli's Betting Shed": "Veðmálaskúrinn hans Valla",
-"{club} are favourites.": "{club} eru taldir sigurstranglegri.",
+"Apply for the job": "Sækja um",
+"{club} are favourites.": "Líklegri til sigurs: {club}.",
 "Too close to call.": "Hnífjafnt að mati veðbankans.",
 "Key players": "Lykilmenn",
 "Missing": "Fjarverandi",
@@ -304,8 +305,8 @@ G.dict={
 "Test purchase confirmed.": "Prufukaup staðfest.",
 "That is more than your transfer budget.": "Það er meira en leikmannakaupafé þitt.",
 "The board expected {exp}. place. Your reputation is now {rep}/100.": "Stjórnin bjóst við {exp}. sæti. Orðspor þitt er nú {rep}/100.",
-"The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.": "Stjórnin væntir: {target}. Kaupfé {tb}, launasjóður {wb} á viku.",
-"The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.": "Stjórnin væntir: {target}. Kaupféð þitt er {tb} og launasjóðurinn {wb} á viku.",
+"The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.": "Markmið stjórnarinnar: {target}. Kaupfé {tb}, launasjóður {wb} á viku.",
+"The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.": "Markmið stjórnarinnar: {target}. Kaupféð þitt er {tb} og launasjóðurinn {wb} á viku.",
 "The board is unhappy": "Stjórnin er óánægð",
 "The offer was far below their valuation.": "Tilboðið var langt undir verðmati þeirra.",
 "The transfer window has closed": "Félagaskiptaglugginn hefur lokað",
@@ -352,7 +353,7 @@ G.dict={
 "place after {n} games": "sæti eftir {n} leiki",
 "League position over the season": "Sæti í deildinni yfir tímabilið",
 "free transfer": "án greiðslu",
-"{club} sell {player} to ease their debts": "{club} selja {player} til að grynnka á skuldunum",
+"{club} sell {player} to ease their debts": "{player} seldur frá {club} til að grynnka á skuldunum",
 "Could not save in this browser (storage full). Use Saves to keep a copy.": "Ekki tókst að vista í vafranum (geymslan er full). Notaðu Vistanir til að geyma afrit.",
 "Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick \"Assistant picks the team\" under Tactics.": "Aðstoðarþjálfarinn telur að sterkara lið sé í boði (+{n} stig). Ýttu á Besta liðið eða hakaðu við „Aðstoðarþjálfari velur liðið“ undir Leikkerfi.",
 "Assistant picks the team": "Aðstoðarþjálfari velur liðið",
@@ -430,19 +431,19 @@ G.dict={
 "wk": "vika",
 "years": "ár",
 "yrs": "ár",
-"{club} ({league}) want you as their new manager.": "{club} ({league}) vilja fá þig sem nýjan þjálfara.",
-"{club} accept your offer for {player}": "Tilboð samþykkt: {player} · {club} taka boðinu",
-"{club} chose not to interview you.": "{club} ákváðu að boða þig ekki í viðtal.",
-"{club} have decided to end your contract. Look for a new job in the Jobs section.": "{club} hafa ákveðið að slíta samningnum við þig. Leitaðu að nýju starfi undir Ferill.",
-"{club} have offered you the job!": "{club} hafa boðið þér starfið!",
-"{club} have sacked their manager.": "{club} hafa rekið þjálfarann sinn.",
+"{club} ({league}) want you as their new manager.": "Þér býðst þjálfarastarfið: {club} ({league}).",
+"{club} accept your offer for {player}": "Tilboð samþykkt: {player} (svar frá {club})",
+"{club} chose not to interview you.": "Svar frá {club}: þú fékkst ekki viðtal.",
+"{club} have decided to end your contract. Look for a new job in the Jobs section.": "Stjórnin hjá {club} hefur ákveðið að slíta samningnum við þig. Leitaðu að nýju starfi undir Ferill.",
+"{club} have offered you the job!": "Svar frá {club}: starfið er þitt ef þú vilt það!",
+"{club} have sacked their manager.": "Þjálfarinn hjá {club} var rekinn.",
 "{club} make an offer for {player}": "Tilboð frá {club}: {player}",
-"{club} reject your offer for {player}": "Tilboði hafnað: {player} · {club} segja nei",
-"{club} want more for {player}": "Gagntilboð: {club} vilja meira · {player}",
-"{club} were impressed by your application.": "{club} hrifust af umsókninni þinni.",
-"{club} will not pay that much and have walked away.": "{club} vilja ekki borga svo mikið og hafa dregið sig til baka.",
-"{club} will play in {league} next season.": "{club} spila í {league} á næsta tímabili.",
-"{player} asks for about {wage} per week as a {role} player.": "{player} biður um um {wage} á viku sem {role}.",
+"{club} reject your offer for {player}": "Tilboði hafnað: {player} (svar frá {club})",
+"{club} want more for {player}": "Gagntilboð frá {club}: {player}",
+"{club} were impressed by your application.": "Umsóknin þín vakti hrifningu hjá {club}.",
+"{club} will not pay that much and have walked away.": "Svar frá {club}: þetta er of mikið og viðræðunum er lokið.",
+"{club} will play in {league} next season.": "Næsta tímabil hjá {club}: {league}.",
+"{player} asks for about {wage} per week as a {role} player.": "{player} vill fá um {wage} á viku sem {role}.",
 "{player} did not want to join {club}.": "{player} vildi ekki ganga til liðs við {club}.",
 "{player} has been sold to {club} for {fee}.": "{player} hefur verið seldur til {club} fyrir {fee}.",
 "{player} has ended the talks.": "{player} hefur slitið viðræðunum.",
@@ -468,7 +469,7 @@ G.dict={
 };
 Object.assign(G.dict,{"England": "England", "Spain": "Spánn", "Germany": "Þýskaland", "France": "Frakkland", "Italy": "Ítalía", "Norway": "Noregur", "Sweden": "Svíþjóð", "Denmark": "Danmörk", "Iceland": "Ísland"});
 Object.assign(G.dict,{"View": "Áhorf", "Highlights only": "Bara helstu atvik", "Key moments": "Öll atvik", "Full match": "Allur leikurinn", "Fast forward": "Spólað áfram", "Besta deild": "Besta deild", "Lengjudeild": "Lengjudeild", "clear": "hreinsun"});
-Object.assign(G.dict,{"Back to match →": "Aftur í leikinn →", "Your match was completed automatically because you left it.": "Leikurinn var kláraður sjálfkrafa af því að þú fórst úr honum.", "{player} asks for {wage} per week as a {role} player.": "{player} biður um {wage} á viku sem {role}.", "Give him what he asks": "Gefa honum það sem hann biður um", "You offered {wage} per week ({years} years, {role}).": "Þú bauðst {wage} á viku ({years} ár, {role}).", "{player}: \"We are close. I can accept {wage} per week.\"": "{player}: „Við erum nálægt. Ég get sætt mig við {wage} á viku.“", "{player}: \"That is too low. I would come down to {wage} per week.\"": "{player}: „Þetta er of lágt. Ég get farið niður í {wage} á viku.“", "(last chance)": "(síðasti séns)", "You offered {fee}.": "Þú bauðst {fee}.", "{club}: \"Deal. You can now talk to the player.\"": "{club}: „Samþykkt. Þú getur núna rætt við leikmanninn.“", "{club} have ended the talks.": "{club} hafa slitið viðræðunum.", "{club}: \"Not enough. We would accept {fee}.\"": "{club}: „Ekki nóg. Við myndum samþykkja {fee}.“", "You asked for {fee}.": "Þú baðst um {fee}.", "{club}: \"Agreed.\"": "{club}: „Samþykkt.“", "{club}: \"That is too much. We can offer {fee}.\"": "{club}: „Þetta er of mikið. Við getum boðið {fee}.“", "Negotiate": "Semja", "{club} want {fee}. Market value {value}.": "{club} vilja {fee}. Markaðsvirði {value}.", "Send offer": "Senda tilboð"});
+Object.assign(G.dict,{"Back to match →": "Aftur í leikinn →", "Your match was completed automatically because you left it.": "Leikurinn var kláraður sjálfkrafa af því að þú fórst úr honum.", "{player} asks for {wage} per week as a {role} player.": "{player} biður um {wage} á viku sem {role}.", "Give him what he asks": "Gefa honum það sem hann biður um", "You offered {wage} per week ({years} years, {role}).": "Þú bauðst {wage} á viku ({years} ár, {role}).", "{player} is close to agreeing. He can accept {wage} per week.": "{player} er nálægt samkomulagi. Hann getur sætt sig við {wage} á viku.", "{player} thinks the offer is too low. He could come down to {wage} per week.": "Of lágt boð að mati umboðsmannsins. {player} gæti farið niður í {wage} á viku.", "(last chance)": "(síðasti séns)", "You offered {fee}.": "Þú bauðst {fee}.", "{club}: \"Deal. You can now talk to the player.\"": "{club}: „Samþykkt. Þú getur núna rætt við leikmanninn.“", "{club} have ended the talks.": "Svar frá {club}: viðræðunum er lokið.", "{club}: \"Not enough. We would accept {fee}.\"": "{club}: „Ekki nóg. Við myndum samþykkja {fee}.“", "You asked for {fee}.": "Þú baðst um {fee}.", "{club}: \"Agreed.\"": "{club}: „Samþykkt.“", "{club}: \"That is too much. We can offer {fee}.\"": "{club}: „Þetta er of mikið. Við getum boðið {fee}.“", "Negotiate": "Semja", "{club} want {fee}. Market value {value}.": "Verðið hjá {club} er {fee}. Markaðsvirði {value}.", "Send offer": "Senda tilboð"});
 Object.assign(G.dict,{"All of {country}": "Allt {country}", "Nationality": "Þjóðerni", "Any nationality": "Öll þjóðerni", "Broadcast camera": "Sjónvarpsmyndavél"});
 Object.assign(G.dict,{"Take the money": "Taka við peningunum", "Decline politely": "Afþakka kurteislega", "Report it to the board": "Tilkynna stjórninni", "Your choice can have consequences.": "Valið getur haft afleiðingar.", "Press & pundits": "Fjölmiðlar og sérfræðingar", "Press": "Fjölmiðlar", "All": "Allt", "What the (fictional) media are saying about you and your club.": "Hvað (skáldaðir) fjölmiðlar segja um þig og félagið.", "Nothing yet. Play some matches.": "Ekkert enn. Spilaðu nokkra leiki.", "Personal savings": "Eigin sparnaður"});
 Object.assign(G.dict,{"Finish in the top three": "Enda í topp þremur", "Finish mid-table": "Enda um miðja deild"});
@@ -495,7 +496,7 @@ Object.assign(G.dict,{"Argue with the referee":"Rífast við dómarann","Give it
 Object.assign(G.dict,{"Press conference":"Blaðamannafundur","Press conference done.":"Blaðamannafundi lokið.","Derby":"Grannaslagur","Fire back":"Skjóta til baka","Praise them":"Hrósa þeim","Keep it calm":"Halda ró sinni"});
 Object.assign(G.dict,{"Estimate. Send a scout to know more.":"Áætlun. Sendu njósnara til að vita meira.","Scouting knowledge":"Þekking njósnara","being scouted":"njósnari að skoða","Send scout":"Senda njósnara","Staff":"Starfslið","Hire better":"Ráða betri"});
 Object.assign(G.dict,{"Group":"Riðill","1st leg":"Fyrri leikur","2nd leg":"Seinni leikur","agg.":"samanl."});
-Object.assign(G.dict,{"Achievements":"Afrek","Locked":"Læst","Season awards":"Verðlaun tímabila","Champions":"Meistarar","Player of the season":"Leikmaður ársins","Top scorer":"Markakóngur","Young player of the season":"Efnilegasti leikmaðurinn","Team of the season":"Lið ársins","Club records":"Met félagsins","Biggest win":"Stærsti sigur","Heaviest defeat":"Stærsta tap","Record attendance":"Mesti áhorfendafjöldi","Most goals in a season":"Flest mörk á tímabili","Best league finish":"Besti árangur í deild"});
+Object.assign(G.dict,{"Achievements":"Afrek","Locked":"Læst","Season awards":"Verðlaun","Champions":"Meistarar","Player of the season":"Leikmaður ársins","Top scorer":"Markakóngur","Young player of the season":"Efnilegasti leikmaðurinn","Team of the season":"Lið ársins","Club records":"Met félagsins","Biggest win":"Stærsti sigur","Heaviest defeat":"Stærsta tap","Record attendance":"Mesti áhorfendafjöldi","Most goals in a season":"Flest mörk á tímabili","Best league finish":"Besti árangur í deild"});
 Object.assign(G.dict,{"INTL":"LANDSL."});
 Object.assign(G.dict,{"Change this position":"Breyta þessari stöðu"});
 Object.assign(G.dict,{"penalty":"víti","Penalty saved by":"Vítið varið ·","Penalty missed!":"Vítaspyrna fór forgörðum!"});
@@ -507,7 +508,7 @@ Object.assign(G.dict,{"Albania":"Albanía","Algeria":"Alsír","Andorra":"Andorra
 Object.assign(G.dict,{"Summer":"Sumar","Winter":"Vetrar","Preseason":"Undirbúnings","The {name} transfer window is open until {date}.":"{name}glugginn er opinn til {date}.",
 "pending":"bíður svars","accepted":"samþykkt","rejected":"hafnað","countered":"gagntilboð","collapsed":"féll niður","expired":"rann út","withdrawn":"dregið til baka","done":"gengið frá","talks":"í viðræðum",
 "Round glasses":"Kringlótt","Season over: {rank} place":"Tímabilinu lokið: {rank} sæti","years old":"ára",
-"{player} does not want to join":"{player} vill ekki koma","{club} accepted your offer, but {player} is not interested in joining. The deal is off.":"{club} samþykkti tilboðið en {player} hefur ekki áhuga á að koma. Ekkert verður af kaupunum.",
+"{player} does not want to join":"{player} vill ekki koma","{club} accepted your offer, but {player} is not interested in joining. The deal is off.":"Svar frá {club}: já. En {player} hefur ekki áhuga á að koma, svo ekkert verður af kaupunum.",
 "They value him at around {lo}–{hi}.":"Félagið metur hann á um {lo}–{hi}.","The transfer window is closed. The deal is off.":"Félagaskiptaglugginn er lokaður. Ekkert verður af kaupunum.",
 "Deal for {player} collapsed":"Kaupin gengu ekki upp: {player}","The transfer window closed before the deal was completed.":"Glugginn lokaði áður en gengið var frá kaupunum.",
 "Your words came back to bite you":"Orðin bitu þig í rassinn","After the digs at the press conference, the loss hits harder. Morale and board trust drop.":"Eftir skotin á blaðamannafundinum er tapið sárara. Mórallinn og traust stjórnarinnar lækka.",
@@ -522,7 +523,7 @@ Object.assign(G.dict,{"Assistant manager":"Aðstoðarþjálfarinn","Team talk":"
 "A fair draw ({xg}).":"Sanngjarnt jafntefli ({xg}).","We should have won this ({xg}).":"Við hefðum átt að vinna þennan ({xg}).","A point we can be happy with ({xg}).":"Stig sem við getum verið sáttir við ({xg}).",
 "They got too much space: {a} shots against our {b}.":"Þeir fengu of mikið pláss: {a} skot gegn {b} hjá okkur.","{n} of the goals we conceded came from set pieces.":"Mörk sem við fengum á okkur eftir föst leikatriði: {n}.",
 "Poor finishing: only {a} of {b} shots on target.":"Léleg nýting: aðeins {a} af {b} skotum á markið.","{name} had a difficult day ({r}).":"{name} átti erfiðan dag ({r}).",
-"Try Balanced: going all out left us open at the back.":"Prófaðu Jafnvægi: Sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengilið eða 4-4-2 / 5-3-2.",
+"Try Balanced: going all out left us open at the back.":"Prófaðu „Jafnvægi“: sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengilið eða 4-4-2 / 5-3-2.",
 "We could not keep the ball. More players in midfield would help.":"Við héldum boltanum illa. Fleiri miðjumenn myndu hjálpa.","We need stronger players in the air at the back.":"Okkur vantar sterkari skallamenn í vörnina.",
 "Keep doing the same things: the goals will come.":"Haltu áfram á sömu braut: mörkin koma.","Keep the same setup.":"Haltu sama skipulagi."});
 // æfingar (2.66)
@@ -534,7 +535,7 @@ Object.assign(G.dict,{"Training":"Æfingar","Focus":"Áhersla","Intensity":"Ála
 "Progress this month":"Framfarir í mánuðinum","Change":"Breyting","Condition":"Ástand","Injured":"Meiddur","PAC":"HRA","PAS":"SEN","DRI":"KNA","SHO":"SKO","DEF":"VÖR","STA":"ÚTH",
 "Hard training takes its toll. He will be out for about {days} days.":"Erfiðar æfingar taka sinn toll. Hann verður frá í um {days} daga."});
 Object.assign(G.dict,{"a strong year":"sterkur árgangur","a decent year":"ágætur árgangur","a weak year":"slakur árgangur","Youth day next week":"Unglingadagurinn er eftir viku",
-"Your youth coach: \"It looks like {q}. {n} players will be ready to join the squad.\"":"Unglingaþjálfarinn: „Þetta lítur út fyrir að vera {q}. {n} leikmenn verða tilbúnir að koma inn í hópinn.“",
+"Your youth coach: \"It looks like {q}. Ready to join the squad: {n}.\"":"Unglingaþjálfarinn: „Þetta lítur út fyrir að vera {q}. Tilbúnir í hópinn: {n}.“","Relegation always hurts, but the board knew this would be a hard season.":"Fall er alltaf sárt, en stjórnin vissi að þetta yrði erfitt tímabil.",
 "\"And one of them could be something really special.\"":"„Og einn þeirra gæti orðið eitthvað alveg sérstakt.“","A gem in the youth intake: {player}!":"Gullmoli í unglingastarfinu: {player}!",
 "Stars show their potential compared with your squad. Give them minutes and training to grow.":"Stjörnurnar sýna hvað þeir geta orðið miðað við hópinn þinn. Gefðu þeim mínútur og æfingar til að vaxa."});
 Object.assign(G.dict,{"The transfer window closes tomorrow":"Félagaskiptaglugginn lokar á morgun","Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.":"Ganga þarf frá öllum kaupum fyrir lok morgundagsins. Tilboð og viðræður sem eru enn opnar eftir það falla niður."});

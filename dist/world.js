@@ -315,6 +315,9 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  // samningar og laun
  for(const lg of S.leagues)G.calibrateWages(lg);
  for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025,7,1)+G.ri(-400,0))}
+ for(const lg of S.leagues){const eco=G.tierEconomy(lg.country,lg.tier),home=lg.clubs.length-1;for(const id of lg.clubs){const c=S.clubs[id],
+  net=eco.tv*(1+.12+Math.pow(c.rep/100,3)*1.4-.3*(.8+c.rep/250))+c.cap*G.clamp(.45+c.rep/250,.25,1)*eco.ticket*home-G.clubWages(id)*52;
+  c.com=+(-net*(net<0?.9:.5)/52/eco.tv).toFixed(5)}} // 90% af halla og 50% af hagnaði jafnast út; laun sem þú bætir við síðar greiðir þú sjálf(ur)
  for(const club of S.clubs){G.seedFunds(club);G.setBudgets(club);club.formation=G.bestFormation(club);club.roles=null}
  // tímabil og liðnir leikir
  for(const lg of S.leagues){
@@ -419,7 +422,7 @@ G.validLineup=club=>{
 
 // ---- Pósthólf ----
 const dd=x=>typeof x==='string'?x.replace(/(þ|m|M|k)\.\./g,'$1.'):x; // „€276 þ..“ → „€276 þ.“
-G.inbox=msg=>{const S=G.S;msg={...msg,title:dd(msg.title),body:dd(msg.body)};S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
+G.inbox=msg=>{const S=G.S;msg={...msg,title:G.isFix(dd(msg.title)),body:G.isFix(dd(msg.body))};S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
 
 // ---- Vistun ----
 const KEY='vs2save';

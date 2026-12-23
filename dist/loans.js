@@ -31,10 +31,10 @@ G.loanIn=pid=>{
  const s=S(),p=s.players.find(x=>x.id===pid),c=me();if(!p||p.c<0||p.c===s.user||p.loan)return {ok:false,msg:is()?'Ekki hægt.':'Not possible.'};
  if(!G.userWindow())return {ok:false,msg:G.t('The transfer window is closed.')};
  const owner=s.clubs[p.c],rank=G.squadRank(p),{fee,share}=G.loanInTerms(p);
- if(rank<=11&&!(p.age<=21&&rank>5))return {ok:false,msg:is()?`${owner.name} vill ekki lána fastamann.`:`${owner.name} will not loan out a regular starter.`};
+ if(rank<=11&&!(p.age<=21&&rank>5))return {ok:false,msg:is()?`Svar frá ${G.dat(owner.name)}: þeir lána ekki fastamenn.`:`${owner.name} will not loan out a regular starter.`};
  if(G.interest(p,c)<.3)return {ok:false,msg:is()?`${p.n} hefur ekki áhuga á að koma til ykkar.`:`${p.n} is not interested in joining you.`};
  if(G.squad(s.user).length>=30)return {ok:false,msg:is()?'Hópurinn er fullur.':'Your squad is full.'};
- if(fee>c.tbud)return {ok:false,msg:is()?'Félagaskiptafjárhagurinn dugar ekki fyrir lánsgjaldinu.':'Your transfer budget cannot cover the loan fee.'};
+ if(fee>c.tbud)return {ok:false,msg:is()?'Kaupféð dugar ekki fyrir lánsgjaldinu.':'Your transfer budget cannot cover the loan fee.'};
  c.tbud-=fee;c.bal-=fee;owner.bal+=fee;move(p,s.user,share);p.morale=Math.min(100,(p.morale||70)+5);
  G.inbox({type:'news',title:is()?`${p.n} kemur að láni frá ${owner.name}`:`${p.n} joins on loan from ${owner.name}`,body:is()?`Lánsgjald ${G.money(fee)}. Þú greiðir ${Math.round(share*100)}% launa hans út tímabilið.`:`Loan fee ${G.money(fee)}. You pay ${Math.round(share*100)}% of his wages until the end of the season.`});
  return {ok:true,msg:is()?`${p.n} er kominn að láni.`:`${p.n} has joined on loan.`}
@@ -59,7 +59,7 @@ G.loansDay=()=>{
  for(const p of s.players){if(!p.loan||s.day<p.loan.until)continue;
   const back=p.loan.from,cur=s.clubs[p.c];unlist(cur,p);p.wage=p.loan.wage;const wasMine=p.c===s.user||back===s.user;
   p.c=back;delete p.loan;G.touch();
-  if(wasMine){G.inbox({type:'news',title:is()?`Láni ${p.n} lokið`:`${p.n}’s loan has ended`,body:is()?`Hann er kominn aftur til ${s.clubs[back].name}.`:`He has returned to ${s.clubs[back].name}.`});if(me().lineup)G.fillLineup(me())}
+  if(wasMine){G.inbox({type:'news',title:is()?`Láninu er lokið: ${p.n}`:`${p.n}’s loan has ended`,body:is()?`Hann er kominn aftur til ${s.clubs[back].name}.`:`He has returned to ${s.clubs[back].name}.`});if(me().lineup)G.fillLineup(me())}
  }
 };
 })(globalThis.G);

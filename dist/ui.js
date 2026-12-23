@@ -43,8 +43,8 @@ const CUP_SVG=(col)=>`<svg class="trophy" viewBox="0 0 120 150" aria-hidden="tru
 function review(){
  const s=S(),r=s.review;if(!r)return home();
  const c=s.clubs[r.club]||me(),champ=r.rank===1,won=r.trophies&&r.trophies.length;
- const head=champ?t('Champions!'):won?t('Trophy winners!'):r.move==='up'?t('Promoted!'):r.move==='down'?t('Relegated'):t('Season over');
- const verdict=r.rank<=r.exp-2?t('The board is delighted. You beat their expectations by a distance.'):r.rank<=r.exp?t('The board is happy. You met their expectations.'):r.rank<=r.exp+2?t('The board expected a little more, but your job is safe.'):t('The board is disappointed. Next season needs to be better.');
+ const mv=r.move||(r.zone==='up'||r.zone==='down'?r.zone:''),head=champ?t('Champions!'):won?t('Trophy winners!'):mv==='up'?t('Promoted!'):mv==='down'?t('Relegated'):t('Season over'); // zone: umspil annarra liða er stundum eftir en þitt sæti er ráðið
+ const verdict=mv==='down'&&r.rank<=r.exp+2?t('Relegation always hurts, but the board knew this would be a hard season.'):r.rank<=r.exp-2?t('The board is delighted. You beat their expectations by a distance.'):r.rank<=r.exp?t('The board is happy. You met their expectations.'):r.rank<=r.exp+2?t('The board expected a little more, but your job is safe.'):t('The board is disappointed. Next season needs to be better.');
  const rows=(r.rows||[]).map((x,i)=>({...x,i})),me_=rows.find(x=>x.id===r.club),show=rows.length<=12?rows.slice():rows.slice(0,6);if(me_&&!show.includes(me_))show.push(me_);if(rows.length>12)for(const x of rows.slice(-3))if(!show.includes(x))show.push(x);
  const aw=r.awards;
  return `<div class="review ${champ||won?'gold':''}">
@@ -58,13 +58,14 @@ function review(){
    <div class="card"><h2>${t('Final table')}</h2><table>${show.map(x=>`<tr class="${x.id===r.club?'me':''}"><td class="n">${x.i+1}</td><td>${G.crest(s.clubs[x.id],18)} ${esc(s.clubs[x.id].name)}</td><td class="n">${x.p??''}</td><td class="n"><b>${x.pts??''}</b></td></tr>`).join('')}</table></div>
    <div class="card"><h2>${t('Season awards')}</h2>${aw?`<ul class="revAw">
     <li><span class="k">${t('Champions')}</span><b>${esc(aw.champ)}</b></li>
-    ${aw.poty?`<li><span class="k">${t('Player of the season')}</span><b>${esc(aw.poty.n)}</b> <span class="mut">${esc(aw.poty.club)}, ${aw.poty.r}</span></li>`:''}
-    ${aw.top?`<li><span class="k">${t('Golden boot')}</span><b>${esc(aw.top.n)}</b> <span class="mut">${esc(aw.top.club)}, ${aw.top.g} ${t('goals')}</span></li>`:''}
+    ${aw.poty?`<li><span class="k">${t('Player of the season')}</span><b>${esc(aw.poty.n)}</b> <span class="mut">${esc(aw.poty.club)}, ${G.dec(aw.poty.r,2)}</span></li>`:''}
+    ${aw.top?`<li><span class="k">${t('Golden boot')}</span><b>${esc(aw.top.n)}</b> <span class="mut">${esc(aw.top.club)}, ${aw.top.g} ${G.goalsW(aw.top.g)}</span></li>`:''}
     ${aw.young?`<li><span class="k">${t('Young player of the season')}</span><b>${esc(aw.young.n)}</b> <span class="mut">${esc(aw.young.club)}</span></li>`:''}</ul>`:`<p class="mut">${t('Awards are announced when every league in the country has finished.')}</p>`}</div>
   </div>
   <div class="row" style="justify-content:flex-end"><button class="pri" data-act="revdone">${(()=>{const mo=G.ymd(S().day)[1];const s0=S(),left=(s0.cups||[]).some(c=>!c.done&&c.rounds.some(r=>(r.ties||[]).some(x=>(x.h===s0.user||x.a===s0.user)&&x.hg==null)));return left?t('Continue: you still have a cup match to play'):mo>=9||mo<=2?t('On to the winter break'):t('On to the summer break')})()}</button></div></div>`
 }
 // ---- Rammi ----
+const lastWay=()=>{try{return localStorage.vs2last==='q'?'q':'w'}catch(e){return 'w'}};
 function frame(){
  const c=me(),s=S();G.clubColors();
  $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${(()=>{const rw=G.standings(G.leagueOf(c));return rw.some(r=>r.p>0)?(rw.findIndex(r=>r.id===c.id)+1)+'. '+t('place'):t('Pre-season')})()}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
@@ -83,7 +84,7 @@ function frame(){
  const vis=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)),rest=vis.filter(([v])=>!NAV_PRI.includes(v)),restOn=rest.some(([v])=>v===UI.view),restN=rest.reduce((a,x)=>a+(x[2]||0),0);
  const navEl=$('#nav');navEl.classList.remove('open');navEl.classList.toggle('hasMore',rest.length>0);
  navEl.innerHTML=vis.map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}" class="${NAV_PRI.includes(v)?'np':'nr'}">${NAV_ICO[v]?`<i class="ni" aria-hidden="true">${NAV_ICO[v]}</i>`:''}<span class="nl">${v==='home'?(G.lang==='is'?'Heim':'Home'):t(l)}</span>${NAV_SHORT[v]?`<span class="ns">${G.lang==='is'?NAV_SHORT[v][1]:NAV_SHORT[v][0]}</span>`:''}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')+(rest.length?`<button class="navMore" data-act="navmore" aria-expanded="false" aria-current="${restOn}"><i class="ni" aria-hidden="true">${NAV_ICO.more}</i><span class="ns">${t('More')}</span>${restN?`<span class="badge">${restN}</span>`:''}</button>`:'');
- const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?t('Match day →'):t('Continue →');
+ const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?(UI.view==='prematch'?t(lastWay()==='q'?'Quick result':'Watch the match')+' →':t('Match day →')):t('Continue →');
 }
 const NAV_PRI=['home','squad','tactics','league','transfers'];
 const NAV_SHORT={home:['Home','Heim'],squad:['Squad','Hópur'],tactics:['Tactics','Leikkerfi'],league:['League','Deild'],transfers:['Market','Markaður'],net:['Friends','Vinir']};
@@ -151,6 +152,15 @@ function seasonBox(lg,rows,i){
 // bilstöngin: næstu ólesnu skilaboð (elstu fyrst) áður en haldið er áfram
 G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new','review'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read);if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
 // ---- Pósthólf ----
+// „Bíður svars“ stendur þar til þú svarar, en ekki við mál sem eru fallin um sjálf sig (lokað tilboð, liðinn frestur)
+function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
+ if(m.action==='ev'||m.action==='evp')return s.day-m.day<16&&!!G.evMsgAct&&/<button/.test(G.evMsgAct(m));
+ if(m.bid!=null){const b=s.bids.find(x=>x.id===m.bid);return !!b&&(m.action==='incoming'?b.status==='pending':m.action==='counter'?b.status==='countered':m.action==='talks'?b.status==='accepted':false)}
+ if(m.action==='job')return (s.manager.offers||[]).some(o=>o.id===m.offer);
+ if(m.action==='gossip')return !!(s.gossipOpen&&s.gossipOpen.id===m.gossip);
+ if(m.action==='bribe')return !!(s.bribe&&s.bribe.id===m.bribe&&s.bribe.status==='offer');
+ if(m.action==='renew'){const p=player(m.pid);return !!p&&p.c===s.user&&p.ce-s.day<190}
+ return !m.read}
 function home(){
  const s=S(),c=me();
  const msgs=s.inbox.slice(0,60);if(!UI.msg&&msgs[0])UI.msg=(msgs.slice(0,6).find(m=>m.body||m.action)||msgs[0]).id;
@@ -163,7 +173,7 @@ function home(){
  // næsti leikur: borðið, sigurlíkur, form beggja og einn skýr hnappur
  let next='';
  if(f&&c){const pr=G.dashProbs?G.dashProbs(f):null,pc=pr&&[Math.round(pr[0]*100),0,Math.round(pr[2]*100)],H=s.clubs[f.h],A=s.clubs[f.a],today=G.todayUserFixture&&G.todayUserFixture();
-  if(pc)pc[1]=100-pc[0]-pc[2];const days=Math.max(0,Math.round(f.d-s.day));
+  if(pc){pc[0]=Math.max(1,pc[0]);pc[2]=Math.max(1,pc[2]);pc[1]=100-pc[0]-pc[2]}const days=Math.max(0,Math.round(f.d-s.day));
   const is=G.lang==='is',nb=nextBoard(f,today||!days?(is?'Leikdagur í dag':'Match day today'):days===1?(is?'Á morgun':'Tomorrow'):is?`Eftir ${days} daga`:`In ${days} days`),sty=(nb.match(/style="([^"]*)"/)||[])[1]||'';
   next=`<section class="card dNext" style="${sty}" aria-label="${t('Next match')}">${nb}
   <div class="dStrip">${pr?`<div class="dProb"><div class="dProbL"><span title="${esc(H.name)}">${G.crest(H,20)}<b>${pc[0]}%</b></span><span>${t('Draw')} <b>${pc[1]}%</b></span><span title="${esc(A.name)}"><b>${pc[2]}%</b>${G.crest(A,20)}</span></div><div class="dProbB" role="img" aria-label="${t('Win chance')}: ${esc(H.name)} ${pc[0]}%, ${t('Draw')} ${pc[1]}%, ${esc(A.name)} ${pc[2]}%"><i style="width:${pc[0]}%;background:var(--hc)"></i><i style="width:${pc[1]}%" class="d"></i><i style="width:${pc[2]}%;background:var(--ac)"></i></div></div>`:''}
@@ -175,7 +185,7 @@ function home(){
   <table class="miniT">${rows.slice(Math.max(0,Math.min(i-2,rows.length-5)),Math.max(0,Math.min(i-2,rows.length-5))+5).map(r=>`<tr class="${r.id===s.user?'me':''}"><td class="n"><span class="rk">${rows.indexOf(r)+1}</span></td><td><span class="row" style="gap:8px;flex-wrap:nowrap">${G.crest(s.clubs[r.id],20)}<span class="ell">${esc(s.clubs[r.id].name)}</span></span></td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td></tr>`).join('')}</table></section>`:'';
  // mælaborðið: stjórnin, stúkan, klefinn, launin
  let gauges='';
- if(c&&G.dashGauge){const sq=G.squad(c.id),mor=sq.length?G.avg(sq.map(p=>p.morale??70)):70,wb=G.clubWages(c.id),wp=Math.round(wb/Math.max(1,c.wbud)*100),cf=Math.round(c.conf??50),fans=s.ev&&s.ev.fans;
+ if(c&&G.dashGauge){const sq=G.squad(c.id),mor=sq.length?G.avg(sq.map(p=>p.morale??70)):70,wb=G.clubWages(c.id),wp=Math.round(wb/Math.max(1,c.wbud)*100),cf=Math.round(c.conf??50),fans=s.ev&&G.evState().fans;
   const bt=cf>=75?5:cf>=55?4:cf>=35?3:cf>=18?2:1;
   const g=[G.dashGauge(cf,t('Board trust'),cf,t(cf>=75?'Delighted':cf>=55?'Satisfied':cf>=35?'Watching closely':cf>=18?'Losing patience':'Clearing your desk?'),bt)];
   if(fans!=null)g.push(G.dashGauge(fans,t('Fans'),Math.round(fans),t(fans>=80?'Ecstatic':fans>=62?'Happy':fans>=44?'Hopeful':fans>=28?'Restless':fans>=15?'Angry':'Furious'),fans>=62?5:fans>=44?4:fans>=28?3:fans>=15?2:1));
@@ -183,10 +193,10 @@ function home(){
   g.push(G.dashGauge(Math.min(100,wp),t('Wage bill'),wp+'%',`${G.money(wb)}/${t('wk')}`,wp>100?1:wp>95?2:4));
   gauges=`<section class="card dGauges" aria-label="${t('Dashboard')}"><div class="gRow">${g.join('')}</div><div class="dMoney"><div><span class="k">${t('Balance')}</span><b class="${c.bal<0?'neg':''}">${G.money(c.bal)}</b></div><div><span class="k">${t('Transfer budget')}</span><b>${G.money(c.tbud)}</b></div><button class="ghost small" data-act="nav:finances">${t('Finances')}</button></div></section>`}
  const med=(s.media||[]).slice(0,3).map(n=>mediaCard(n)).join('');
- const chal=s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s challenges')}</h3><ul class="chal">${s.challenges.list.map(x=>`<li class="small ${x.done?'done':x.failed?'failed':''}"><i aria-hidden="true">${x.done?'✓':x.failed?'✕':''}</i><span>${esc(G.challengeText(x.k))}</span></li>`).join('')}</ul></div>`:'';
- const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(n.text)}</li>`).join('');
+ const chal=c&&s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s challenges')}</h3><ul class="chal">${s.challenges.list.map(x=>`<li class="small ${x.done?'done':x.failed?'failed':''}"><i aria-hidden="true">${x.done?'✓':x.failed?'✕':''}</i><span>${esc(G.challengeText(x.k))}</span></li>`).join('')}</ul></div>`:'';
+ const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(G.isFix(n.text))}</li>`).join('');
  const un=s.inbox.filter(m=>!m.read).length;
- const item=m=>{const sd=G.dashSender?G.dashSender(m):{k:'window',name:'',ico:''};return `<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" data-k="${sd.k}" aria-current="${m.id===UI.msg}"><span class="mIco" aria-hidden="true">${sd.ico}</span><span class="mTx"><span class="mFrom">${esc(sd.name)}${m.action&&!m.read?` <em>${t('Needs your answer')}</em>`:''}</span><b>${esc(m.title)}</b></span><span class="mDay">${G.fmtDate(m.day,{day:'numeric',month:'short'})}</span><span class="ic"></span></button>`};
+ const item=m=>{const sd=G.dashSender?G.dashSender(m):{k:'window',name:'',ico:''};return `<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" data-k="${sd.k}" aria-current="${m.id===UI.msg}"><span class="mIco" aria-hidden="true">${sd.ico}</span><span class="mTx"><span class="mFrom">${esc(sd.name)}${needsReply(m)?` <em>${t('Needs your answer')}</em>`:''}</span><b>${esc(m.title)}</b></span><span class="mDay">${G.fmtDate(m.day,{day:'numeric',month:'short'})}</span><span class="ic"></span></button>`};
  const inbox=`<section class="card dInbox"><div class="row sp"><h2>${t('Inbox')}${un?` <span class="cnt">${un} ${t('unread')}</span>`:''}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="dIn"><div class="mList">${msgs.map(item).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div class="mRead">${sel?msgView(sel):''}</div></div></section>`;
@@ -294,7 +304,7 @@ G.openPlayer=id=>{
  <div class="grid g3 pStats"><div class="stat"><span class="k">${t('Value')}</span><b>${G.money(G.value(p))}</b></div><div class="stat"><span class="k">${t('Wage')}</span><b>${G.money(p.wage)}<span class="small mut">/${t('wk')}</span></b>${p.c>=0?`<span class="small ${mine&&p.ce-s.day<183?'cw':'mut'}">${t('Contract until')} ${G.fmtDate(p.ce,{month:'short',year:'numeric'})}</span>`:''}</div><div class="stat"><span class="k">${t('Average rating')}</span><b>${avgR}</b><span class="small mut">${p.st.apps} ${t('apps')} · ${p.st.g} ${t('goals')} · ${p.st.as} ${t('assists')}</span></div></div>
  <div class="grid g2"><div style="display:flex;flex-direction:column;gap:8px">${attrs}</div><div class="small pInfo" style="display:flex;flex-direction:column;gap:6px">
  ${radar}${p.inj?`<div class="banner bad">${t('Injured')}${G.injName(p)?': '+esc(G.injName(p)):''} · ${Math.ceil(p.inj)} ${t('days')}</div>`:''}${p.ban&&p.disc?`<div class="banner warn">${t('Disciplinary ban')} · ${p.ban} ${t('match(es)')}</div>`:''}${p.ban?`<div class="banner bad">${t('Suspended')} · ${p.ban} ${t('match(es)')}</div>`:''}
- </div></div>${p.hx&&p.hx.length?`<h3 style="margin:10px 0 4px">${t('Career')}</h3><table class="small"><tr><th>${t('Season')}</th><th>${t('Club')}</th><th class="n">${t('Apps')}</th><th class="n">${t('Goals')}</th><th class="n">${t('Assists')}</th><th class="n">${t('Avg. rating')}</th></tr>${p.hx.slice().reverse().map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td class="n">${h[2]}</td><td class="n">${h[3]}</td><td class="n">${h[4]}</td><td class="n">${h[5].toFixed(2)}</td></tr>`).join('')}</table>`:''}${actions}`)
+ </div></div>${p.hx&&p.hx.length?`<h3 style="margin:10px 0 4px">${t('Career')}</h3><table class="small"><tr><th>${t('Season')}</th><th>${t('Club')}</th><th class="n">${t('Apps')}</th><th class="n">${t('Goals')}</th><th class="n">${t('Assists')}</th><th class="n">${t('Avg. rating')}</th></tr>${p.hx.slice().reverse().map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td class="n">${h[2]}</td><td class="n">${h[3]}</td><td class="n">${h[4]}</td><td class="n">${G.dec(h[5],2)}</td></tr>`).join('')}</table>`:''}${actions}`)
 };
 const interestText=p=>{const i=G.interest(p,me());return i>.75?t('High'):i>.45?t('Medium'):i>.15?t('Low'):t('None')};
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m)}
@@ -405,7 +415,7 @@ function cups(){
    if(!r.ties)return `<div class="small mut">${esc(G.roundName(c,ri))} · ${G.fmtDate(r.d,{day:'numeric',month:'short'})} · ${t('Not drawn yet')}</div>`;
    const ties=r.ties.filter(x=>c.kind==='euro'||x.h===s.user||x.a===s.user||(c.size>>ri)<=16);
    const more=r.ties.length-ties.length;
-   return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.leg?`<div class="small mut">${x.leg===1?t('1st leg'):t('2nd leg')+(x.agg?' · '+t('agg.')+' '+x.agg[0]+'–'+x.agg[1]:'')}</div>`:''}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
+   return `<h3 style="margin-top:10px">${esc(G.roundName(c,ri))} <span class="small mut">· ${G.fmtDate(r.d,{day:'numeric',month:'short'})}</span></h3><table>${ties.map(x=>`<tr class="${x.h===s.user||x.a===s.user?'me':''}"><td style="text-align:right">${x.w===x.h?'<b>':''}${esc(s.clubs[x.h].name)}${x.w===x.h?'</b>':''}</td><td class="n" style="width:90px;text-align:center">${x.hg===null?t('vs'):`${x.hg} – ${x.ag}`}${x.leg?`<div class="small mut" style="white-space:normal">${x.leg===1?t('1st leg'):t('2nd leg')+(x.agg?' · '+t('agg.')+' '+x.agg[0]+'–'+x.agg[1]:'')}</div>`:''}${x.pen?`<div class="small mut">${x.pen[0]}–${x.pen[1]} ${t('pens')}</div>`:''}</td><td>${x.w===x.a?'<b>':''}${esc(s.clubs[x.a].name)}${x.w===x.a?'</b>':''}</td></tr>`).join('')}</table>${more>0?`<div class="small mut">+ ${more} ${t('other ties')}</div>`:''}`}).reverse().join('');
   return `<div class="card">${head}${bracket(c)}${rounds}</div>`}).join('');
 }
 // keppnistré: útsláttarumferðir frá 16 liða úrslitum sem dálkar
@@ -495,7 +505,8 @@ function finances(){
 }
 // peningaflæðið síðustu 4 vikur: tekjur og gjöld sem staflaðar stikur
 function flowCard(c,sum){
- const I=[['tv','TV money','var(--mk-news)'],['spons','Sponsors','var(--t4)'],['gate','Ticket sales','var(--amb)']],O=[['wages','Wages','var(--red)'],['ops','Running costs','var(--mut)']];
+ const I=[['tv','TV money','var(--mk-news)'],['spons','Sponsors','var(--t4)'],['gate','Ticket sales','var(--amb)']],O=[['wages','Wages','var(--red)'],['ops','Running costs','var(--mut)']],offS=sum;
+ sum=(k,n)=>k==='offOut'?Math.max(0,-offS('off',n)):k==='offIn'?Math.max(0,offS('off',n)):offS(k,n);if(sum('offIn',4))I.push(['offIn','Office','var(--acc)']);if(sum('offOut',4))O.push(['offOut','Office projects','var(--mk-dilemma)']); // framkvæmdir og félagsmál teljast með, annars stangast þetta á við töfluna
  const ti=G.sum(I.map(x=>sum(x[0],4))),to=G.sum(O.map(x=>sum(x[0],4))),mx=Math.max(ti,to,1);
  const bar=(L,tot)=>`<div class="flowB" style="width:${Math.max(4,tot/mx*100)}%">${L.map(([k,l,col])=>{const v=sum(k,4);return v>0?`<i style="flex:${v};background:${col}" title="${t(l)}: ${G.money(v)}"></i>`:''}).join('')}</div><div class="flowL small">${L.map(([k,l,col])=>`<span><i style="background:${col}"></i>${t(l)} <b>${G.money(sum(k,4))}</b></span>`).join('')}</div>`;
  if(!(ti||to))return '';
@@ -536,9 +547,10 @@ function staffCard(){
  if(!G.staff)return '';const st=G.staff();
  return `<div class="card"><h3>${t('Staff')}</h3><table>${Object.entries(G.STAFF_ROLES).map(([k,r])=>{const l=st[k];return `<tr><td><b>${esc(G.lang==='is'?r.is:r.en)}</b><div class="small mut">${esc(G.lang==='is'?r.desc.is:r.desc.en)}</div></td><td class="n">${'★'.repeat(l)}${'☆'.repeat(5-l)}<div class="small mut">${G.money(G.staffWage(l))}/${t('wk')}</div></td><td class="n">${l<5?`<button data-act="staff:${k}">${t('Hire better')} · ${G.money(G.staffFee(l+1))}</button>`:''}</td></tr>`}).join('')}</table></div>`
 }
+const datN=n=>G.lang==='is'?G.dat(n):n; // „gegn Val“
 function recordsCard(){
  const s=S(),R=(s.records||{})[s.user];if(!R)return '';const row=(k,v)=>v?`<tr><td>${t(k)}</td><td>${v}</td></tr>`:'';
- return `<div class="card"><h3>${t('Club records')}</h3><table>${row('Biggest win',R.bigWin&&`<b>${R.bigWin.sc}</b> ${t('vs')} ${esc(R.bigWin.opp)} <span class="small mut">${esc(R.bigWin.season)}</span>`)}${row('Heaviest defeat',R.bigLoss&&`<b>${R.bigLoss.sc}</b> ${t('vs')} ${esc(R.bigLoss.opp)} <span class="small mut">${esc(R.bigLoss.season)}</span>`)}${row('Record attendance',R.att&&`<b>${G.num(R.att.n)}</b> ${t('vs')} ${esc(R.att.opp)}`)}${row('Most goals in a season',R.goals&&`<b>${R.goals.g}</b> · ${esc(R.goals.n)} <span class="small mut">${esc(R.goals.season)}</span>`)}${row('Best league finish',R.finish&&`<b>${R.finish.rank}.</b> ${esc(R.finish.league)} <span class="small mut">${esc(R.finish.season)}</span>`)}</table></div>`
+ return `<div class="card"><h3>${t('Club records')}</h3><table>${row('Biggest win',R.bigWin&&`<b>${R.bigWin.sc}</b> ${t('vs')} ${esc(datN(R.bigWin.opp))} <span class="small mut">${esc(R.bigWin.season)}</span>`)}${row('Heaviest defeat',R.bigLoss&&`<b>${R.bigLoss.sc}</b> ${t('vs')} ${esc(datN(R.bigLoss.opp))} <span class="small mut">${esc(R.bigLoss.season)}</span>`)}${row('Record attendance',R.att&&`<b>${G.num(R.att.n)}</b> ${t('vs')} ${esc(datN(R.att.opp))}`)}${row('Most goals in a season',R.goals&&`<b>${R.goals.g}</b> · ${esc(R.goals.n)} <span class="small mut">${esc(R.goals.season)}</span>`)}${row('Best league finish',R.finish&&`<b>${R.finish.rank}.</b> ${esc(R.finish.league)} <span class="small mut">${esc(R.finish.season)}</span>`)}</table></div>`
 }
 function club(){
  const c=me(),youth=G.squad(c.id).filter(p=>p.age<=19);
@@ -551,7 +563,7 @@ const upCost=(c,k)=>{const eco=G.tierEconomy(c.country,c.tier);return Math.round
 // ---- Fjölmiðlar ----
 const OUTLET_HUE=o=>{let h=0;for(const ch of String(o||''))h=(h*31+ch.charCodeAt(0))%360;return h};
 function mediaCard(n,lead){return `<article class="pcard ${n.kind}${lead?' lead':''}" style="--oh:${OUTLET_HUE(n.outlet)}">${n.pic?`<div class="ppic">${G.pressPic(n.pic,n.id,n)}</div>`:''}<div class="ptxt"><div class="k"><span class="mast">${esc(n.outlet)}</span> · ${G.fmtDate(n.day,{day:'numeric',month:'short'})}</div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><div class="small mut">${esc(G.nameOf?G.nameOf(n.author):n.author)}${n.role?', '+esc(n.role):''}</div></div></article>`}
-function press(){const s=S(),list=s.media||[];return `<div class="card"><h2>${t('Press & pundits')}</h2><div class="small mut">${t('What the (fictional) media are saying about you and your club.')}</div><div class="press news">${list.map((n,i)=>mediaCard(n,i===0)).join('')||`<div class="empty">${t('Nothing yet. Play some matches.')}</div>`}</div></div>`}
+function press(){const s=S(),list=s.media||[];return `<div class="card"><h2>${t('Press & pundits')}</h2><div class="small mut">${t('What the (fictional) media are saying about you and your club.')}</div><div class="press news">${list.slice(0,UI.prLim||18).map((n,i)=>mediaCard(n,i===0)).join('')||`<div class="empty">${t('Nothing yet. Play some matches.')}</div>`}</div>${list.length>(UI.prLim||18)?`<div class="row" style="justify-content:center"><button data-act="prmore">${t('Show more')}</button></div>`:''}</div>`}
 function avatarEditor(m){
  const a=m.avatar,O=G.AVATAR_OPT,sw=(k,list)=>`<div class="avrow"><span class="small mut">${t(AVL[k])}</span><div class="avsw">${list.map(v=>`<button class="sw ${a[k]===v?'on':''}" style="background:${v}" data-act="av:${k}:${v.replace('#','')}" aria-label="${v}"></button>`).join('')}</div></div>`,
   sel=(k,list)=>`<div class="avrow"><span class="small mut">${t(AVL[k])}</span><div class="avsw">${list.map(v=>`<button class="small ${a[k]===v?'pri':''}" data-act="av:${k}:${v}">${t(AVN[v]||v)}</button>`).join('')}</div></div>`;
@@ -573,7 +585,7 @@ function career(){
  <div class="small mut">${t('Clubs offer jobs to managers with a reputation close to their own. Win titles and beat expectations to climb from small leagues to the biggest ones.')}</div>
  <h3>${t('History')}</h3><table>${m.seasons.map(x=>`<tr><td>${esc(x.season)}</td><td>${esc(x.club)}</td><td class="small">${x.sacked?t('Sacked'):x.left?t('Left'):esc(x.league)+' · '+x.rank+'/'+x.of}</td></tr>`).join('')||`<tr><td class="empty">${t('Your first season is under way.')}</td></tr>`}</table>
  ${m.trophies.length?`<h3>${t('Trophies')}</h3><ul>${m.trophies.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
- <div class="card"><h2>${t('Job vacancies')}</h2><table>${vac.map(c=>`<tr><td>${G.crest(c,22)} ${esc(c.name)}<div class="small mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></td><td class="n">${t('Rep.')} ${c.rep}</td><td><button class="small" data-act="apply:${c.id}">${t('Apply')}</button></td></tr>`).join('')||`<tr><td class="empty">${t('No vacancies right now.')}</td></tr>`}</table></div></div>${achCard()}`
+ <div class="card"><h2>${t('Job vacancies')}</h2><table>${vac.map(c=>`<tr><td>${G.crest(c,22)} ${esc(c.name)}<div class="small mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></td><td class="n">${t('Rep.')} ${c.rep}</td><td><button class="small" data-act="apply:${c.id}">${t('Apply for the job')}</button></td></tr>`).join('')||`<tr><td class="empty">${t('No vacancies right now.')}</td></tr>`}</table></div></div>${achCard()}`
 }
 // ---- Búð (prufuhamur) ----
 function shop(){
@@ -635,7 +647,7 @@ function startCareer(){
  PS.inbox=[];G.autoLineup(club);G.boardSetup(club);
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
  const w=G.windowAt(club.country,PS.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
- UI.preview=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;G.save();G.render()
+ UI.preview=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();G.render()
 }
 
 // ---- Atburðir ----
@@ -651,7 +663,7 @@ document.addEventListener('click',e=>{
  if(a==='navmore'){const n=$('#nav'),o=n.classList.toggle('open');el.setAttribute('aria-expanded',o);return}
  if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
  if(a==='revdone'){const r=S().review;if(r)r.seen=true;UI.view='home';G.save();G.render();return}
- if(a==='msg'){UI.msg=+x;G.render();return}
+ if(a==='msg'){UI.msg=+x;G.render();if(innerWidth<=980)toMsg();return}
  if(a==='tmore'){UI.search.lim=(UI.search.lim||80)+80;G.render();bindSearch();return}
  if(a==='discban'){const p=player(+x);if(p){p.ban=1;p.disc=1;p.morale=Math.max(0,p.morale-15);toast(t('{player} is suspended for 1 match by the club.',{player:p.n}));G.closeModal&&G.closeModal();G.autoLineupIfNeeded();G.save();G.render()}return}
  if(a==='av'){const m=s.manager;m.avatar[x]=['skin','hairCol','outfitCol'].includes(x)?'#'+y:y;G.save();G.render();return}
@@ -659,6 +671,7 @@ document.addEventListener('click',e=>{
  if(a==='avpre'){s.manager.avatar={...G.AVATAR_PRESETS[+x]};G.save();G.render();return}
  if(a==='goss'){const r=G.answerGossip(x,y);if(r.msg)toast(r.msg);G.save();G.render();return}
  if(a==='bribe'){const r=G.answerBribe(x,y);toast(r.msg);G.save();G.render();return}
+ if(a==='prmore'){const y=scrollY;UI.prLim=(UI.prLim||18)+18;G.render();scrollTo(0,y);return}
  if(a==='readall'){s.inbox.forEach(m=>m.read=true);G.render();return}
  if(a==='player'){G.openPlayer(+x);return}
  if(a==='close'){closeModal();return}
@@ -717,15 +730,20 @@ G.onContinue=()=>{closeModal();
  if(G.liveMatch&&G.liveMatch()){G.returnToMatch();return}
  if(S().review&&!S().review.seen&&UI.view!=='review'){UI.view='review';G.render();return}
  if(UI.view==='review'&&S().review){S().review.seen=true;G.save()}
- if(G.todayUserFixture()){UI.view='prematch';G.render();return}
+ if(G.todayUserFixture()){
+  // á síðunni fyrir leik byrjar takkinn leikinn (sama leið og síðast) í stað þess að gera ekki neitt
+  if(UI.view==='prematch'){const b=document.querySelector(`[data-act="${lastWay()==='q'?'mquick':'mwatch'}"]`);if(b){b.click();return}}
+  UI.view='prematch';G.render();window.scrollTo(0,0);return}
  const btn=$('#continue');btn.disabled=true;
  setTimeout(()=>{
   const r=G.continueGame();btn.disabled=false;G.save();
   if(r.stop==='review'){UI.view='review';G.render();window.scrollTo(0,0);return}
-  if(r.stop==='match'){UI.view='prematch';G.render();return}
-  UI.view='home';UI.msg=S().inbox[0]?.id;G.render()
+  if(r.stop==='match'){UI.view='prematch';G.render();window.scrollTo(0,0);return}
+  UI.view='home';UI.msg=S().inbox[0]?.id;G.render();if(r.stop==='inbox')toMsg()
  },10)
 };
+// bréfið er langt fyrir neðan leikspjaldið (alltaf í síma, á lágum skjám í tölvu), svo síðan fer þangað þegar eitthvað nýtt kemur
+const toMsg=G.toMsg=()=>{const e=document.querySelector('.dInbox');if(e&&(innerWidth<=980||e.getBoundingClientRect().top>innerHeight*.72))e.scrollIntoView({block:'start'})};
 // Samningaviðræður um kaupverð: þú býður, félagið svarar strax
 function openRebid(id){
  const s=S(),b=s.bids.find(z=>z.id===id);if(!b)return;const p=player(b.pid),open=b.status==='countered';

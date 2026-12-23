@@ -134,7 +134,7 @@ function finish(p,mine){
  const s=S(),c=s.clubs[p.club],o=st(),ty=TYPES[p.k];o.proj.splice(o.proj.indexOf(p),1);let n=0;
  if(p.k==='stand'){const poor=p.b==='cuz'&&p.bad.length;n=Math.round(c.cap*(poor?.11:.15)/100)*100||100;c.cap+=n;lvOf(c).stand++;p.poor=poor}
  else if(p.k==='fac'||p.k==='youth')c[p.k]=Math.min(5,c[p.k]+1);else lvOf(c)[p.k]++;
- if(!mine){G.inbox({type:'news',title:T([`Póstkort frá ${c.name}`,`A postcard from ${c.name}`]),body:T([`„${ty.n[0]} er tilbúin. Allir spurðu hver hefði átt hugmyndina. Við sögðum að það hefði verið Hallvarður.“`,`"${ty.n[1]}: all finished. Everyone asked whose idea it was. We said it was Hallvarður's."`])});return}
+ if(!mine){G.inbox({type:'news',title:T([`Póstkort frá ${c.name}`,`A postcard from ${c.name}`]),body:T([`„Verkinu er lokið: ${ty.n[0].toLowerCase()}. Allir spurðu hver hefði átt hugmyndina. Við sögðum að það hefði verið Hallvarður.“`,`"${ty.n[1]}: all finished. Everyone asked whose idea it was. We said it was Hallvarður's."`])});return}
  const d=once('ok'+p.k,ty.done);fx({fans:p.k==='stand'?4:p.k==='cat'?2:1,conf:p.k==='stand'?2:0});
  G.inbox({type:'news',pic:p.k==='stand'?'stadium':null,title:T(d),body:fill(T(d[2]),{n:G.num(n)})+(p.poor?' '+T(['Súla skyggir á hluta sætanna, svo þau eru færri en lofað var.','A pillar blocks some of the seats, so there are fewer than promised.']):'')+'\n\n'+T([`Heildarkostnaður: ${G.money(p.paid)}.`,`Total cost: ${G.money(p.paid)}.`])});
 }
@@ -196,7 +196,7 @@ function lastDecision(){let d=-999;for(const m of S().inbox)if((m.action==='ev'|
 function sent(){const s=S(),o=st(),ev=G.evState&&G.evState();if(ev){ev.next=Math.max(ev.next,s.day+GAP+1);ev.talkNext=Math.max(ev.talkNext||0,s.day+GAP)}o.next=s.day+G.ri(20,30)}
 function pickMsg(){
  const s=S(),o=st(),x=ctx(),mo=G.ymd(s.day)[1];
- const ok=MSG.filter(m=>{if(o.cd[m.k]>s.day)return false;if(m.mo&&!m.mo.includes(mo))return false;if(m.proj&&!x.proj)return false;if(m.cond&&!m.cond(x))return false;
+ const ok=MSG.filter(m=>{if(o.cd[m.k]>s.day)return false;if(!x.nextMatch&&['tromma','fani2','rutuferd','fyrirlidar','peningur'].includes(m.k))return false; /* tala um næsta leik: ekki í löngu fríi */if(m.mo&&!m.mo.includes(mo))return false;if(m.proj&&!x.proj)return false;if(m.cond&&!m.cond(x))return false;
   if(m.after){const q=o.mem[m.after[0]];if(!q||(m.after[1]&&!m.after[1].includes(q.o))||s.day-q.day<m.after[2]||s.day-q.day>420)return false}return true});
  if(!ok.length)return null;
  // framhald og mál tengd framkvæmdum ganga fyrir, og sama manneskjan skrifar ekki tvisvar í röð ef hægt er
@@ -225,10 +225,10 @@ if(baseTick)G.dayTick=()=>{baseTick();try{offDay()}catch(e){console.warn('office
 function offDay(){
  const s=S();if(!s||s.net||(!on()&&!s.off))return;const o=st(),wd=G.weekday(s.day),d=G.ymd(s.day)[2];
  // nýtt starf: samningar og opin mál verða eftir, fólkið þarf að kynnast þér upp á nýtt
- if(on()&&o.club!==s.user){o.club=s.user;o.deal=null;o.sp=null;o.open=null;o.bet=null;o.ins=0;o.mem={};o.last={};o.no={};for(const k in PPL)o.rel[k]=50;o.hello=0;o.since=s.day;o.next=s.day+G.ri(12,20)}
+ if(on()&&o.club!==s.user){o.club=s.user;o.deal=null;o.sp=null;o.open=null;o.bet=null;o.ins=0;o.mem={};o.last={};o.no={};for(const k in PPL)o.rel[k]=50;o.hello=0;o.moved=1;o.since=s.day;o.next=s.day+G.ri(12,20)}
  if(wd===1)for(const p of o.proj.slice())projWeek(p);
  if(!on())return;const c=me(),lv=lvOf(c),ev=G.evState?G.evState():null;
- if(!o.hello&&s.day-o.since>=2){o.hello=1;G.inbox({type:'news',pic:'press',title:T(['Skrifstofan er þín','The office is yours']),body:T([`„Velkomin á skrifstofuna! Hér eru lyklarnir. Hurðin er eins og góð bílskúrshurð: hún lokast.\n\nÞú getur lagt framkvæmdir fyrir stjórnina, en þær taka vikur og stundum fer eitthvað úrskeiðis. Dagbjört gjaldkeri sér um samninga, Steinþór um grasið, Gerða um búningana og Valdís um stuðningsmennina. Við munum öll hvað þú segir. Sérstaklega Dagbjört.“\n\n– Hallvarður, stjórnarformaður`,`"Welcome to the office! Here are the keys. The door is like a good garage door: it closes.\n\nYou can put building projects to the board, but they take weeks and sometimes something goes wrong. Dagbjört the treasurer looks after contracts, Steinþór the grass, Gerða the kit and Valdís the supporters. We all remember what you say. Especially Dagbjört."\n\n– Hallvarður, chairman`])})}
+ if(!o.hello&&s.day-o.since>=2){o.hello=1;if(o.moved)G.inbox({type:'news',pic:'press',title:T(['Kunnugleg andlit á skrifstofunni','Familiar faces in the office']),body:T([`„Já, þetta erum við. Þegar þú fórst sögðum við öll upp nema Steinþór, hann var ekki spurður. Hann mætti samt, með torfu.\n\nNú er ég formaður hérna. Þau vantaði bílskúrshurð. Dagbjört er með kvittanirnar þínar, Gerða með sokkana og Valdís er búin að stofna nýja Regnstakka. Við ætlum að láta eins og við höfum aldrei hist. Nema Dagbjört.“\n\n– Hallvarður, stjórnarformaður`,`"Yes, it is us. When you left we all resigned, except Steinþór, who was not asked. He turned up anyway, with some turf.\n\nI am the chairman here now. They needed a garage door. Dagbjört has your receipts, Gerða has the socks and Valdís has founded a new supporters' club. We are going to act as if we had never met. Except Dagbjört."\n\n– Hallvarður, chairman`])});else G.inbox({type:'news',pic:'press',title:T(['Skrifstofan er þín','The office is yours']),body:T([`„Velkomin á skrifstofuna! Hér eru lyklarnir. Hurðin er eins og góð bílskúrshurð: hún lokast.\n\nÞú getur lagt framkvæmdir fyrir stjórnina, en þær taka vikur og stundum fer eitthvað úrskeiðis. Dagbjört gjaldkeri sér um samninga, Steinþór um grasið, Gerða um búningana og Valdís um stuðningsmennina. Við munum öll hvað þú segir. Sérstaklega Dagbjört.“\n\n– Hallvarður, stjórnarformaður`,`"Welcome to the office! Here are the keys. The door is like a good garage door: it closes.\n\nYou can put building projects to the board, but they take weeks and sometimes something goes wrong. Dagbjört the treasurer looks after contracts, Steinþór the grass, Gerða the kit and Valdís the supporters. We all remember what you say. Especially Dagbjört."\n\n– Hallvarður, chairman`])})}
  // vikulegt uppgjör: styrktarsamningur, rekstur læknateymis og færslur í fjármálum
  if(wd===1){const f=c.fin&&c.fin[0];
   if(lv.med)pay(c,-Math.round(eco(c).tv*TYPES.med.up*lv.med),'proj');
@@ -279,7 +279,7 @@ const baseAct=G.evMsgAct;
 G.evMsgAct=m=>{
  if(!m.off)return baseAct?baseAct(m):'';
  if(m.evDone)return `<div class="banner ok" style="margin-top:8px"><b>${G.t('Your decision')}:</b> ${esc(m.evRes||'')}</div>`;
- const s=S(),o=st(),c=me(),closed=`<div class="small mut">${G.t('This offer is closed.')}</div>`,days=x=>`<div class="small mut" style="margin-top:6px">${G.t('You have {n} days to answer. Otherwise your assistant decides.',{n:Math.max(1,x-s.day)})}</div>`,box=h=>`<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${h}</div>`;
+ const s=S(),o=st(),c=me(),closed=`<div class="small mut">${G.t('This offer is closed.')}</div>`,days=x=>`<div class="small mut" style="margin-top:6px">${G.daysLeft(x-s.day)}</div>`,box=h=>`<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${h}</div>`;
  if(m.off==='sp'){if(!o.sp||o.sp.id!==m.evid)return closed;return box(sponsorBtns(o.sp))+days(o.sp.exp)}
  const q=o.open;if(!q||q.id!==m.evid)return closed;const e=MSG.find(z=>z.k===q.k),x=ctx();
  return box(e.o.map((op,i)=>op.need&&!op.need(x)?'':optBtn(`offa:${q.id}:${i}`,T(op.l),op.e&&op.e.money&&c?`(${op.e.money>0?'+':'−'}${G.money(Math.abs(amt(c,op.e.money)))})`:'')).join(''))+days(q.exp)};
