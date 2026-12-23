@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.78 – erfiðleikastig og réttar beygingar
+- Þrjú erfiðleikastig: Rólegt, Venjulegt og Heitt sæti. Formaðurinn spyr í fyrsta bréfi nýs ferils og alltaf má skipta í Stillingum. Stigin breyta aðeins þolinmæði stjórnar og kaupfé, aldrei leikjunum sjálfum. Gamlar vistanir eru á Venjulegu.
+- Íslensk félagsnöfn beygjast rétt á eftir gegn, frá, hjá, á móti og til („gegn Val“, „til Vals“).
+
 ## 2.77 – leikvélin: Vörn kostar, raunhæfari úrslit
 - „Vörn“ seint í leik var ókeypis (liðið fékk 38% færri mörk á sig og var samt meira með boltann). Nú pressar liðið minna, liggur dýpra og hreinsar oftar, en teigurinn er þéttari. Sókn gerir nú raunverulegan mun, í báðar áttir.
 - Fleiri jafntefli og færri stórsigrar; færri mörk utan teigs (langskotskvörðunin virkaði ekki í vafranum áður) og sjálfsmörk eftir fyrirgjafir.

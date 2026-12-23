@@ -3,7 +3,7 @@
 'use strict';
 const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?o.is:o.en);
 function hash(str){let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
-const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:'');
+const fill=(s,v)=>G.isFix(s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:''));
 const pick=a=>G.pickNew(a);
 
 // skáldaður stjóri hvers tölvuliðs (fast út frá nafni félags)

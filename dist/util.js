@@ -47,7 +47,15 @@ G.money=(eur,short=true)=>{
 // Þýðingar: enska er frumtexti, íslenska í orðabók (i18n.js)
 G.lang='en';
 G.dict={};
-G.t=(s,vars)=>{let r=G.lang==='en'?s:(G.dict[s]??s);if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return vars?r.replace(/(m|þ)\.\.(?!\.)/g,'$1.'):r};
+// Íslensk félagsnöfn í þágufalli á eftir „gegn / á móti / frá / hjá“ (annars „gegn Valur“). Aðeins nöfn sem breytast.
+const DAT={'Víkingur R.':'Víkingi R.','Víkingur Ó.':'Víkingi Ó.','Valur':'Val','Breiðablik':'Breiðabliki','Stjarnan':'Stjörnunni','Afturelding':'Aftureldingu','Þróttur R.':'Þrótti R.','Þróttur V.':'Þrótti V.','Fylkir':'Fylki','Leiknir R.':'Leikni R.','Grótta':'Gróttu','Vestri':'Vestra','Völsungur':'Völsungi','Ægir':'Ægi','Haukar':'Haukum','Kári':'Kára','Fjölnir':'Fjölni','Magni':'Magna','Hvíti riddarinn':'Hvíta riddaranum','Víðir':'Víði','Reynir S.':'Reyni S.','Tindastóll':'Tindastóli','Höttur':'Hetti','Sindri':'Sindra','Ýmir':'Ými','Augnablik':'Augnabliki','Árbær':'Árbæ','Álftanes':'Álftanesi','Hamar':'Hamri','Vængir Júpiters':'Vængjum Júpiters','Elliði':'Elliða','Úlfarnir':'Úlfunum','Álafoss':'Álafossi','Hafnir':'Höfnum','Dalvík/Reynir':'Dalvík/Reyni','Kormákur/Hvöt':'Kormáki/Hvöt'};
+const DATRE=new RegExp('((?<![a-zA-Záéíóúýþæöð])(?:gegn|á móti|frá|hjá) )('+Object.keys(DAT).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|')+')(?![a-zA-Záéíóúýþæöð])','g');
+G.dat=n=>DAT[n]||n;
+// og eignarfall á eftir „til“ („Velkominn til Vals“)
+const GEN={'Valur':'Vals','Víkingur R.':'Víkings R.','Víkingur Ó.':'Víkings Ó.','Breiðablik':'Breiðabliks','Stjarnan':'Stjörnunnar','Afturelding':'Aftureldingar','Keflavík':'Keflavíkur','Njarðvík':'Njarðvíkur','Grindavík':'Grindavíkur','Þór Ak.':'Þórs Ak.','Þróttur R.':'Þróttar R.','Þróttur V.':'Þróttar V.','Fylkir':'Fylkis','Leiknir R.':'Leiknis R.','Grótta':'Gróttu','Vestri':'Vestra','Völsungur':'Völsungs','Ægir':'Ægis','Haukar':'Hauka','Kári':'Kára','Fjölnir':'Fjölnis','Magni':'Magna','Víðir':'Víðis','Tindastóll':'Tindastóls','Sindri':'Sindra','Hamar':'Hamars'};
+const GENRE=new RegExp('((?<![a-zA-Záéíóúýþæöð])til )('+Object.keys(GEN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|')+')(?![a-zA-Záéíóúýþæöð])','g');
+G.isFix=r=>G.lang==='is'&&typeof r==='string'?r.replace(DATRE,(m,a,n)=>a+DAT[n]).replace(GENRE,(m,a,n)=>a+GEN[n]):r;
+G.t=(s,vars)=>{let r=G.lang==='en'?s:(G.dict[s]??s);if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return vars?G.isFix(r.replace(/(m|þ)\.\.(?!\.)/g,'$1.')):r};
 G.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 G.uid=()=>Math.floor(G.rand()*2**31).toString(36)+Date.now().toString(36).slice(-3);
 G.num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?'.':',');

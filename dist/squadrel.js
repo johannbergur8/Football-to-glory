@@ -4,7 +4,7 @@
 'use strict';
 const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?o.is:o.en);
 const pick=a=>a[Math.floor(G.rand()*a.length)];
-const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:'');
+const fill=(s,v)=>G.isFix(s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:''));
 const fresh=(k,a)=>G.pickFresh?G.pickFresh(k,a):pick(a);
 
 const RANT=[

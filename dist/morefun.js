@@ -9,7 +9,7 @@
 'use strict';
 if(!G)return;
 const is=()=>G.lang==='is',Lx=o=>(is()?o.is:o.en);
-const fill=(s,v)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
+const fill=(s,v)=>G.isFix(String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''));
 const hash=str=>{let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 const add=(arr,pic,isT,en)=>arr.push({pic,is:isT,en});
 

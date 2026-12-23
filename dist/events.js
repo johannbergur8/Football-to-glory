@@ -8,7 +8,7 @@
 (function(G){
 'use strict';
 const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'';
-const fill=(s,v)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
+const fill=(s,v)=>G.isFix(String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''));
 const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const esc=s=>G.esc(s);
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&me())};

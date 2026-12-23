@@ -3,7 +3,7 @@
 (G=>{
 const S=()=>G.S,me=()=>S().clubs[S().user];
 const L=o=>typeof o==='string'?o:(G.lang==='is'?o.is:o.en);
-const fill=(s,v)=>{for(const k in v)s=s.split('{'+k+'}').join(v[k]);return s};
+const fill=(s,v)=>{for(const k in v)s=s.split('{'+k+'}').join(v[k]);return G.isFix(s)};
 
 // Skáldaðir miðlar og fólk
 const OUTLETS=[{id:'hl',name:'Hliðarlínan'},{id:'sv',name:'Sparkvarpið'},{id:'vf',name:'Vallarfréttir'}];

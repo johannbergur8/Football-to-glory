@@ -4,7 +4,7 @@
 (function(G){
 'use strict';
 const S=()=>G.S,L=o=>(G.lang==='is'?o.is:o.en);
-const fill=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:'');
+const fill=(s,v)=>G.isFix(s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:''));
 
 // --- Atvik í leikjum (hafa engin áhrif á úrslit) ---
 const MOMENTS=[
