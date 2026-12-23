@@ -38,9 +38,9 @@ if(baseNew)G.newGame=o=>{const s=baseNew(o);if(s){s.difNew=1;if(!(o&&o.preview))
 function ask(){
  const s=S();if(!on()||!s.difNew||s.difAsked)return;
  s.difAsked=true;
- const c=me(),boss=is()?'Stjórnarformaðurinn':'The chairman';
+ const c=me(),fm=G.OFFICE_PEOPLE&&G.OFFICE_PEOPLE.for,boss=fm?fm.n+(is()?' stjórnarformaður':', the chairman,'):is()?'Stjórnarformaðurinn':'The chairman';
  G.inbox({type:'board',action:'ev',dif:1,important:true,
-  title:is()?'Stjórnarformaðurinn: hversu heitt á sætið að vera?':'The chairman: how hot should the seat be?',
+  who:'for',title:is()?'Formaðurinn: hversu heitt á sætið að vera?':'The chairman: how hot should the seat be?',
   body:is()?`${boss} hallar sér aftur í leðurstólnum sem ${c.name} keypti á uppboði.\n„Áður en við byrjum: ég þarf að vita hvers konar stjóra ég réð. Þann sem vill frið og ró, þann venjulega, eða þann sem nærist á pressu?“\n\nEf þú svarar ekki er það Venjulegt. Þú getur breytt þessu síðar í Stillingum. Leikirnir sjálfir eru eins á öllum stigum.`
    :`${boss} leans back in the leather chair ${c.name} bought at an auction.\n"Before we start: I need to know what kind of manager I hired. The one who wants peace and quiet, the normal one, or the one who feeds on pressure?"\n\nNo answer means Normal. You can change this later in Settings. The matches themselves are the same on every level.`});
  return true

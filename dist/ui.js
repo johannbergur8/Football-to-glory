@@ -78,7 +78,7 @@ function frame(){
   const A=G.NET&&G.NET.active,mm=A&&(A.members||[]).find(m=>m.uid===G.NET.me);$('#continue').hidden=!(A&&s.user>=0&&A.L.status!=='done');$('#continue').textContent=mm&&mm.ready===A.L.round?t('Ready ✓'):t('Ready →');return
  }
  $('#continue').hidden=false;
- const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['training','Training'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
+ const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['training','Training'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],...(G.officeHtml?[['office','Office']]:[]),['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
  // í síma: 5 aðalflipar með táknum neðst og „Meira“ sem opnar hin atriðin (í tölvu er listinn óbreyttur)
  const vis=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)),rest=vis.filter(([v])=>!NAV_PRI.includes(v)),restOn=rest.some(([v])=>v===UI.view),restN=rest.reduce((a,x)=>a+(x[2]||0),0);
  const navEl=$('#nav');navEl.classList.remove('open');navEl.classList.toggle('hasMore',rest.length>0);
@@ -98,7 +98,7 @@ function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On
  if(!G.S&&UI.view==='saves'&&G.savesView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.savesView();return}
  if(!G.S){if(UI.view==='net'&&G.netView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.netView();return}renderNew();return}
  // atvinnulaus stjóri á enga hóp-, fjármála- eða leikjasíðu: heim (t.d. ef hann er rekinn með slíka síðu opna)
- if(S().user<0&&!S().net&&['squad','tactics','training','fixtures','cups','finances','club','shop','prematch'].includes(UI.view))UI.view='home';
+ if(S().user<0&&!S().net&&['squad','tactics','training','fixtures','cups','finances','club','shop','prematch','office'].includes(UI.view))UI.view='home';
  document.documentElement.lang=G.lang;
  document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
  frame();
@@ -107,7 +107,7 @@ function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
  if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
  if(UI.view==='saves'){main.innerHTML=G.savesView();return}
- const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
+ const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,office:G.officeHtml,career,shop,settings,press,prematch:G.prematch,match:()=>{},post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
 }
@@ -470,7 +470,7 @@ function bindSearch(){
 // ---- Fjármál, félag, ferill ----
 function finances(){
  const s=S(),c=me(),fin=c.fin||[],sum=(k,n)=>G.sum(fin.slice(0,n).map(x=>x[k]||0));
- const col=n=>{const inc=sum('tv',n)+sum('spons',n)+sum('gate',n),out=sum('wages',n)+sum('ops',n);return {inc,out,net:inc-out}};
+ const col=n=>{const inc=sum('tv',n)+sum('spons',n)+sum('gate',n)+sum('off',n),out=sum('wages',n)+sum('ops',n);return {inc,out,net:inc-out}};
  const a=col(4),b=col(26),wk=Math.min(26,fin.length);
  const line=(lbl,k,neg)=>`<tr><td>${t(lbl)}</td><td class="n" ${neg?'style="color:var(--red)"':''}>${neg?'−':''}${G.money(sum(k,4))}</td><td class="n" ${neg?'style="color:var(--red)"':''}>${neg?'−':''}${G.money(sum(k,26))}</td></tr>`;
  // staðan yfir tíma: geymd vikulega; eldri færslur án stöðu eru reiknaðar aftur á bak
@@ -488,7 +488,7 @@ function finances(){
  ${flowCard(c,sum)}
  ${budgetCard(c,wb)}
  ${chart?`<div class="card"><h2>${t('Balance over time')}</h2>${chart}</div>`:''}
- <div class="grid g2"><div class="card"><h2>${t('Income and costs')}</h2><table><tr><th></th><th class="n">${t('Last 4 weeks')}</th><th class="n">${t('Last {n} weeks',{n:wk||26})}</th></tr>${line('TV money','tv')}${line('Sponsors','spons')}${line('Ticket sales','gate')}${line('Wages','wages',1)}${line('Running costs','ops',1)}<tr><td><b>${t('Total')}</b></td><td class="n"><b style="color:${a.net<0?'var(--red)':'inherit'}">${G.money(a.net)}</b></td><td class="n"><b style="color:${b.net<0?'var(--red)':'inherit'}">${G.money(b.net)}</b></td></tr></table>
+ <div class="grid g2"><div class="card"><h2>${t('Income and costs')}</h2><table><tr><th></th><th class="n">${t('Last 4 weeks')}</th><th class="n">${t('Last {n} weeks',{n:wk||26})}</th></tr>${line('TV money','tv')}${line('Sponsors','spons')}${line('Ticket sales','gate')}${line('Wages','wages',1)}${line('Running costs','ops',1)}${G.officeFinRow?G.officeFinRow(c,sum):''}<tr><td><b>${t('Total')}</b></td><td class="n"><b style="color:${a.net<0?'var(--red)':'inherit'}">${G.money(a.net)}</b></td><td class="n"><b style="color:${b.net<0?'var(--red)':'inherit'}">${G.money(b.net)}</b></td></tr></table>
  <div class="small mut" style="margin-top:8px">${t('Board confidence')}: ${Math.round(c.conf)}/100 · ${t('Target')}: ${t(c.target)}</div></div>
  <div class="card"><h2>${t('Highest earners')}</h2><table>${big.map(p=>`<tr class="click" data-act="player:${p.id}"><td><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span></td><td>${esc(p.n)}</td><td class="n">${G.money(p.wage||0)}/${t('wk')}</td><td class="n small mut">${p.ce?G.fmtDate(p.ce,{month:'short',year:'numeric'}):''}</td></tr>`).join('')}</table>
  ${hist.length?`<h3 style="margin-top:14px">${t('Transfers this season')}</h3><table>${hist.slice(0,8).map(h=>`<tr><td>${h.to===c.id?'<b style="color:var(--acct)">'+t('IN')+'</b>':'<b style="color:var(--red)">'+t('OUT')+'</b>'}</td><td>${esc(h.name)}</td><td class="small mut">${esc(h.to===c.id?(s.clubs[h.from]||{}).name||t('Free agent'):(s.clubs[h.to]||{}).name||t('Free agent'))}</td><td class="n">${h.fee?G.money(h.fee):t('Free')}</td></tr>`).join('')}</table>`:''}</div></div>`
@@ -544,7 +544,7 @@ function club(){
  const c=me(),youth=G.squad(c.id).filter(p=>p.age<=19);
  return `<div class="grid g2"><div class="card"><div class="row">${G.crest(c,64)}<div><h1>${esc(c.name)}</h1><div class="mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></div></div>
  <table><tr><td>${t('Reputation')}</td><td class="n">${c.rep}/100</td></tr><tr><td>${t('Stadium capacity')}</td><td class="n">${G.num(c.cap)}</td></tr><tr><td>${t('Training facilities')}</td><td class="n">${'★'.repeat(c.fac)}${'☆'.repeat(5-c.fac)}</td></tr><tr><td>${t('Youth facilities')}</td><td class="n">${'★'.repeat(c.youth)}${'☆'.repeat(5-c.youth)}</td></tr><tr><td>${t('Board target')}</td><td class="n">${t(c.target)}</td></tr><tr><td>${t('Board confidence')}</td><td class="n">${Math.round(c.conf)}/100</td></tr></table>
- <div class="row"><button data-act="upgrade:fac">${t('Improve training')} · ${G.money(upCost(c,'fac'))}</button><button data-act="upgrade:youth">${t('Improve youth academy')} · ${G.money(upCost(c,'youth'))}</button><button data-act="upgrade:cap">${t('Expand stadium')} · ${G.money(upCost(c,'cap'))}</button></div></div>
+ ${G.officeHtml?`<div class="row"><button data-act="nav:office">${t('Open the office')}</button></div>`:`<div class="row"><button data-act="upgrade:fac">${t('Improve training')} · ${G.money(upCost(c,'fac'))}</button><button data-act="upgrade:youth">${t('Improve youth academy')} · ${G.money(upCost(c,'youth'))}</button><button data-act="upgrade:cap">${t('Expand stadium')} · ${G.money(upCost(c,'cap'))}</button></div>`}</div>
  <div class="card"><h3>${t('Youth players')}</h3><table>${youth.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p))}</td><td class="n mut">${potText(p)}</td></tr>`).join('')||`<tr><td class="empty">${t('New youth players arrive every March.')}</td></tr>`}</table></div></div>${staffCard()}${recordsCard()}`
 }
 const upCost=(c,k)=>{const eco=G.tierEconomy(c.country,c.tier);return Math.round((k==='cap'?eco.tv*.25:eco.tv*.15*(k==='fac'?c.fac:c.youth))/1e4)*1e4};
@@ -693,7 +693,7 @@ document.addEventListener('click',e=>{
  if(a==='autoxi'){const c=me();c.autoXI=!c.autoXI;if(c.autoXI)G.autoLineup(c);G.save();G.render();toast(c.autoXI?t('The assistant will pick the team before every match.'):t('You pick the team yourself.'));return}
  if(a==='bestxi'){G.autoLineup(me());UI.sel=null;G.save();G.render();toast(t('Best available team picked.'));return}
  if(a==='ttab'){UI.tab=x;G.render();bindSearch();return}
- if(a==='upgrade'){const c=me(),cost=upCost(c,x);if(c.bal<cost)return toast(t('Not enough money.'));if(x!=='cap'&&c[x]>=5)return toast(t('Already at the highest level.'));c.bal-=cost;if(x==='cap')c.cap=Math.round(c.cap*1.15/100)*100;else c[x]++;toast(t('Upgrade complete.'));G.save();G.render();return}
+ if(a==='upgrade'&&!G.officeHtml){const c=me(),cost=upCost(c,x);if(c.bal<cost)return toast(t('Not enough money.'));if(x!=='cap'&&c[x]>=5)return toast(t('Already at the highest level.'));c.bal-=cost;if(x==='cap')c.cap=Math.round(c.cap*1.15/100)*100;else c[x]++;toast(t('Upgrade complete.'));G.save();G.render();return}
  if(a==='buy'){buy(x);return}
  if(a==='newgame'){modal(`<h2>${t('Start a new career? Your current save will be replaced.')}</h2><div class="row"><button class="dang" data-act="newyes">${t('Yes, start over')}</button><button data-act="close">${t('Cancel')}</button></div>`);return}
  if(a==='newyes'){closeModal();G.clearSave();G.S=null;UI.newState=null;UI.preview=null;try{localStorage.removeItem('vs2seed')}catch{};UI.seed=null;G.render();return}

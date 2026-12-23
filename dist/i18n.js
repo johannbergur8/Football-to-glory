@@ -463,7 +463,7 @@ G.dict={
 "{player} retires": "{player} leggur skóna á hilluna",
 "{player} signs a new contract": "{player} skrifar undir nýjan samning",
 "{player} wants at least {wage} per week for that role.": "{player} vill minnst {wage} á viku fyrir það hlutverk.",
-"{player}'s contract expires soon": "Samningurinn við {player} rennur brátt út",
+"{player}'s contract expires soon": "Samningur að renna út: {player}",
 "{years} years at {wage} per week.": "{years} ár á {wage} á viku."
 };
 Object.assign(G.dict,{"England": "England", "Spain": "Spánn", "Germany": "Þýskaland", "France": "Frakkland", "Italy": "Ítalía", "Norway": "Noregur", "Sweden": "Svíþjóð", "Denmark": "Danmörk", "Iceland": "Ísland"});
@@ -509,7 +509,7 @@ Object.assign(G.dict,{"Summer":"Sumar","Winter":"Vetrar","Preseason":"Undirbúni
 "Round glasses":"Kringlótt","Season over: {rank} place":"Tímabilinu lokið: {rank} sæti","years old":"ára",
 "{player} does not want to join":"{player} vill ekki koma","{club} accepted your offer, but {player} is not interested in joining. The deal is off.":"{club} samþykkti tilboðið en {player} hefur ekki áhuga á að koma. Ekkert verður af kaupunum.",
 "They value him at around {lo}–{hi}.":"Félagið metur hann á um {lo}–{hi}.","The transfer window is closed. The deal is off.":"Félagaskiptaglugginn er lokaður. Ekkert verður af kaupunum.",
-"Deal for {player} collapsed":"Ekkert verður af kaupum á {player}","The transfer window closed before the deal was completed.":"Glugginn lokaði áður en gengið var frá kaupunum.",
+"Deal for {player} collapsed":"Kaupin gengu ekki upp: {player}","The transfer window closed before the deal was completed.":"Glugginn lokaði áður en gengið var frá kaupunum.",
 "Your words came back to bite you":"Orðin bitu þig í rassinn","After the digs at the press conference, the loss hits harder. Morale and board trust drop.":"Eftir skotin á blaðamannafundinum er tapið sárara. Mórallinn og traust stjórnarinnar lækka.",
 "New season, new job":"Nýtt tímabil, nýtt starf","You take over just before the season starts: in August in most countries, in spring in the Nordic countries and Iceland. The transfer window is open.":"Þú tekur við rétt áður en tímabilið hefst: í ágúst í flestum löndum, á vorin á Norðurlöndunum og Íslandi. Félagaskiptaglugginn er opinn.",
 "Low":"Lítill","None":"Enginn","Morale":"Mórall"});

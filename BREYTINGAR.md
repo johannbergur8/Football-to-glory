@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.80 – Skrifstofan
+- Ný síða, Skrifstofan: ný stúka, æfingasvæði, unglingaakademía, læknateymi og veitingasala. Framkvæmdir taka vikur. Þú velur á milli vandvirks verktaka og frænda formannsins, sem er ódýrari en klúðrar oft. Stjórnin þarf að samþykkja þær stóru.
+- Styrktaraðili á treyjuna (skálduð fyrirtæki): öruggur samningur eða bónussamningur. Hann kemur í stað hluta af föstu styrktartekjunum.
+- Fimm persónur senda þér mál með 2–3 svörum og muna hvað þú sagðir: Hallvarður formaður, Dagbjört gjaldkeri, Steinþór vallarstjóri, Gerða búningastjóri og Valdís í stuðningsmannaklúbbnum Regnstökkunum. 48 mál, þar af 13 framhaldsmál.
+- Pósthólfið sýnir hver skrifar. Tveir titlar með rangt beygðum mannanöfnum lagaðir.
+
 ## 2.79 – nýtt útlit: Heim, hópur, deild, markaður og fjármál
 - Heimaskjárinn er nú mælaborð: næsti leikur með sigurlíkum og formi beggja liða, staðan í deildinni, mælar fyrir stjórn, stuðningsmenn, klefa og laun, og fjölmiðlar sem kort.
 - Skilaboð sýna sendanda og tákn, og merkið „Bíður svars“ ef þú þarft að ákveða eitthvað.

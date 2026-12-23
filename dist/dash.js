@@ -6,7 +6,7 @@ Object.assign(G.dict,{
  "Dashboard":"Mælaborð","Board trust":"Traust stjórnar","Fans":"Stuðningsmenn","Dressing room":"Búningsklefinn","Wage bill":"Launareikningur",
  "Delighted":"Í skýjunum","Satisfied":"Sátt við þig","Watching closely":"Fylgist grannt með","Losing patience":"Að missa þolinmæðina","Clearing your desk?":"Farðu að pakka?",
  "{n}% of the wage budget":"{n}% af launasjóði",
- "The board":"Stjórnin","News desk":"Fréttaborðið","Transfer desk":"Félagaskiptaborðið","The physio":"Sjúkraþjálfarinn","The rumour line":"Slúðurlínan",
+ "The board":"Stjórnin","The club":"Félagið","News desk":"Fréttaborðið","Transfer desk":"Félagaskiptaborðið","The physio":"Sjúkraþjálfarinn","The rumour line":"Slúðurlínan",
  "The press box":"Blaðamannastúkan","The office":"Skrifstofan","The academy":"Unglingastarfið","Contracts":"Samningamál","Job offers":"Atvinnutilboð","The chairman":"Formaðurinn",
  "Needs your answer":"Bíður svars","unread":"ólesin",
  "Average age":"Meðalaldur","Unavailable":"Ekki leikfærir","Contracts ending":"Samningar að renna út","within 6 months":"innan 6 mánaða",
@@ -37,7 +37,8 @@ const I={
  job:ico('<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>'),
  welcome:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>')};
 const SENDER={board:'The board',news:'News desk',bid:'Transfer desk',offer:'Transfer desk',injury:'The physio',dilemma:'Dressing room',gossip:'The rumour line',press:'The press box',window:'The office',youth:'The academy',contract:'Contracts',job:'Job offers',welcome:'The chairman'};
-G.dashSender=m=>{const k=SENDER[m.type]?m.type:'window';return {k:k==='offer'?'bid':k,name:t(SENDER[k]),ico:I[k==='offer'?'bid':k]||I.window}};
+G.dashSender=m=>{const k=SENDER[m.type]?m.type:'window';if(k==='dilemma'&&m.action==='ev')return {k,name:t('The club'),ico:I.news}; // félagsviðburðir koma ekki úr klefanum
+ return {k:k==='offer'?'bid':k,name:t(SENDER[k]),ico:I[k==='offer'?'bid':k]||I.window}};
 // félagslitur á skjáborðinu: lýstur (dökkt) eða dekktur (ljóst) í þrepum þar til hann sker sig úr spjaldinu; --clubA er enn skýrari og fer á línur og mæla
 const hsl=h=>{const n=parseInt(h.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;
  const s=d?d/(1-Math.abs(2*l-1)):0,H=!d?0:mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return [H*60,s,l]};
