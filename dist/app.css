@@ -783,3 +783,5 @@ tr.me td:first-child{box-shadow:inset 4px 0 var(--clubA)!important}
 /* tveggja leikja einvígi ("Seinni leikur · samanl. 4–1") mátti ekki brotna og þá varð bikarsíðan breiðari en síminn */
 @media (max-width:760px){body[data-view=cups] table td{overflow-wrap:anywhere}}
 #main>label:has(>select),#main>.row>label:has(>select){display:inline-flex;align-items:center;gap:8px}
+/* 2.83: engin valmynd (byrjunarskjár, vistanir fyrir leik): efnið tekur alla breiddina, ekki 206 px dálk valmyndarinnar */
+#nav:empty~#main{grid-column:1/-1;width:100%;max-width:1240px;margin-inline:auto}

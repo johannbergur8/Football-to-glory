@@ -2,6 +2,9 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.83 – byrjunarskjár lagaður
+- Val á fyrsta liði klemmdist í mjóan dálk vinstra megin í tölvu. Nú tekur það alla breiddina.
+
 ## 2.82 – villuveiðar og jafnvægi
 - Stóri takkinn á síðunni fyrir leik gerði ekkert. Nú byrjar hann leikinn.
 - Bréf sem þarf að lesa birtast nú á skjánum í síma en ekki langt fyrir neðan hann.
