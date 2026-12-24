@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.87 – nýr 3D-leikur
+- Birta og litir: búningar sjást skýrt í sól og flóðljósum, og birtan fylgir tíma dags og veðri. Snjór leggst á völlinn.
+- Boltinn fer frá fæti eða höfði á réttu augnabliki, markvörður kastar sér að honum og netið bungar.
+- Myndavélar: nærmyndir í fagni, spjöldum og dauðafærum, sérstök vél í hornum, vítum og aukaspyrnum, og tvö sjónarhorn í endursýningum.
+- Skorarinn hleypur að horninu, félagarnir elta og fánar fara á loft. Skilti skáldaðra fyrirtækja eru kringum völlinn.
+- „Deildin í beinni“: staðan í deildinni og aðrir leikir dagsins uppfærast á meðan þú spilar.
+- Völlurinn er stærri á skjánum og valmyndin felur sig á meðan leikur er í gangi. Takki fyrir allan skjáinn.
+- Léttari grafík: um 3,5 sinnum færri teiknaköll og níu sinnum færri þríhyrningar. Líkanaskráin fer úr 5,7 í 4,0 MB.
+- Raunverulegir leikmenn hafa hlutlaust andlit og húðlit; hár, skegg og skór eru almenn tilbrigði en ekki eftirlíking.
+
 ## 2.86 – smellir á völlinn og tungumál í pósthólfi
 - Hægt er að smella á leikmanninn sjálfan og töluna, bæði í skiptingum og á Leikkerfi. Áður týndust þeir smellir og aðeins nafnið virkaði. Smá hreyfing á músinni í smelli telst ekki lengur dráttur.
 - Bréf í pósthólfinu og fréttir fylgja tungumálinu sem er valið. Áður sátu þau föst á því máli sem var valið þegar þau bárust. Gömul bréf þýðast líka að mestu.

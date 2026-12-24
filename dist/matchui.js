@@ -6,6 +6,8 @@ const {W:PW,H:PH,DT}=G.PITCH,M=4;
 // Hraði: margfeldi af rauntíma. Í „Allur leikurinn“ er spilað hraðar en atvik eru sýnd hægt.
 const SPEEDS=[['Slow',0],['Normal',1],['Fast',2],['Very fast',3]];
 const RATE={full:[3,6,10,16],key:[1,1.6,2.5,4],high:[1,1.6,2.5,4]};
+const RATE3={full:[1.5,4,8,14],key:[1,1.25,2.1,3.5],high:[1,1.25,2.1,3.5]};
+const rateOf=()=>(is3d?RATE3:RATE)[view==='full'?'full':view][speed];
 const VIEWS=[['high','Highlights only'],['key','Key moments'],['full','Full match']];
 const FF=240; // hraðspólun milli atvika (leiksekúndur á sekúndu)
 let speed=+(()=>{try{return localStorage.vs2spd}catch{}})();if(!(speed>=0&&speed<=3))speed=1;
@@ -101,9 +103,10 @@ function startMatch(watch){
  live={m,f,kits,gk:gkCol(kits),last:performance.now(),paused:false,feed:[],flash:null,momentum:Array(19).fill(0),uT:f.h===s.user?0:1,
   fr:[],pos:0,q:[],phase:view==='full'?'play':'ff',clipEnd:0,floor:0,hit:-1};
  record();
- m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(e.type==='penalty'){live.penAt=k;live.penUntil=k+Math.round(18/DT)}if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
+ m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(G.M3)G.M3.ev(live,e,k);if(e.type==='penalty'){live.penAt=k;live.penUntil=k+Math.round(18/DT)}if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
  if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(feedLi('card kick','1′ '+t('Kick-off'),c0));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
+ if(G.Mood)G.Mood.start(live,f);
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}
  {const b=$('#lSnd');if(b)b.onclick=()=>{const on=G.sfx.toggle();b.setAttribute('aria-pressed',on);if(on)G.sfx.start(m.att?m.att.fill:.6)}}
@@ -114,6 +117,7 @@ function liveInfo(){const m=live.m,w=m.wxInfo,a=m.att;return [w?G.weatherText(w)
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
  snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  skip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM14 5v14l9-7z"/></svg>',
+ big:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v2H6v5H4zM13 4h7v7h-2V6h-5zM4 13h2v5h5v2H4zM18 13h2v7h-7v-2h5z"/></svg>',
  whistle:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="6"/><path d="M12 9h10v4h-7"/></svg>',
  sub:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v12H4l5 5 5-5h-3V4zM17 20V8h3l-5-5-5 5h3v12z" transform="scale(.9) translate(1.3 1.3)"/></svg>'};
 const tvName=c=>esc(c.short||c.name.replace(/[^A-Za-zÀ-ÿÁÐÉÍÓÚÝÞÆÖáðéíóúýþæö]/g,'').slice(0,3).toUpperCase());
@@ -139,10 +143,11 @@ function liveHtml(H,A){
   <label class="mvSel"><span>${t('Mentality')}</span><select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label>
   <button id="lSubBtn" class="mvIco">${ICO.sub}<span class="mvLbl">${t('Substitutions')}</span></button>
   <button id="lRef" class="mvIco" title="${t('Argue with the referee')}">${ICO.whistle}<span class="mvLbl">${t('Argue with the referee')}</span></button>
-  <span class="mvFlex"></span><button id="lSkip" class="mvIco ghost" title="${t('Skip to result')}">${ICO.skip}<span class="mvLbl">${t('Skip to result')}</span></button>
+  <span class="mvFlex"></span><button id="lBig" class="mvIco" aria-pressed="false">${ICO.big}<span class="mvLbl"></span></button><button id="lSkip" class="mvIco ghost" title="${t('Skip to result')}">${ICO.skip}<span class="mvLbl">${t('Skip to result')}</span></button>
  </div></div>
  <aside class="mvSide">
   <div class="card mvMini" id="lMini"></div>
+  <div class="card mvLive" id="lLive" hidden></div>
   <div class="mvTabs" role="tablist">${[['ev','Events'],['st','Statistics'],['pl','Your players']].map(([k,n],i)=>`<button role="tab" data-mt="${k}" aria-selected="${(live&&live.tab||'ev')===k}">${t(n)}</button>`).join('')}</div>
   <div class="card mvPane" data-pane="ev"><ul class="feed" id="lFeed"></ul></div>
   <div class="card mvPane" data-pane="st"><div id="lStats"></div><h4 class="mvH">${t('Match momentum')}</h4><canvas id="lMom" height="64" style="width:100%;height:64px"></canvas></div>
@@ -166,6 +171,7 @@ function bindLive(){
  $('#lView').onchange=e=>{view=e.target.value;try{localStorage.vs2view=view}catch{}live.hit=-1;if(view==='full')live.phase='play';else if(live.phase==='play')live.phase='ff'};
  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;try{localStorage.vs2spd=speed}catch{}document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  $('#lStyle').value=String(m.style[live.uT]);$('#lStyle').onchange=e=>{m.style[live.uT]=+e.target.value};
+ {const b=$('#lBig');if(b&&G.Mood){const u=v=>{const on=G.Mood.big(v);b.setAttribute('aria-pressed',on);b.querySelector('.mvLbl').textContent=on?t('Smaller picture'):t('Big picture');b.title=b.textContent;resize()};u();b.onclick=()=>u(b.getAttribute('aria-pressed')!=='true')}}
  $('#lRef').onclick=argueRef;if(live.mgrCards>=2){$('#lRef').disabled=true;$('#lStyle').disabled=true}
  $('#lSkip').onclick=()=>{m.autoUser=true;while(!m.over)simStep();live.pos=live.fr.length-1;live.phase='play'};
 }
@@ -228,13 +234,6 @@ function subsPanel(){
  G.subsBind(live,el,!!live.halfBreak,subsPanel,resumeLive);
 }
 function onEvent(e){
- // alvöru leikmenn í 3D: tæklingar, brot, skallar, skot og markvarsla fá sínar hreyfingar
- if(live&&live.r3&&live.r3.action&&live.phase!=='ff'){const A0=live.r3.action,kk=e.k??Math.floor(live.pos);
-  // hreyfingarnar eru skráðar á ramma svo endursýningin geti spilað þær aftur (t.d. hjólhestaspyrnu)
-  const A=(pid,kind,extra)=>{extra={...(extra||{}),seed:kk};(live.actLog=live.actLog||[]).push({k:kk,pid,kind,extra});if(live.actLog.length>400)live.actLog.shift();A0(pid,kind,extra)};try{
-  if(e.type==='tackle')A(e.by,'tackle');else if(e.type==='foul'){A(e.by,'tackle');if(e.on!=null)setTimeout(()=>live&&live.r3&&A(e.on,'trip'),250)}
-  else if(e.type==='header')A(e.by,'header');else if(e.type==='save')A(e.by,'save',{easy:Math.random()<.4});
-  else if(e.type==='shot')A(e.by,'shot',{pen:!!e.pen,high:e.tech==='bicycle',tech:e.tech});else if(e.type==='skill')A(e.by,'skill');else if(e.type==='pass')A(e.by,'pass',{long:e.long||e.cross});else if(e.type==='clear')A(e.by,'clear');else if(e.type==='place')A(e.by,'place')}catch(err){}}
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
  const TECH={bicycle:t('bicycle kick'),volley:t('volley'),header:t('header'),chip:t('chip'),solo:t('solo goal'),own:t('own goal')};
@@ -244,8 +243,8 @@ function onEvent(e){
   const drama=late&&(eq||ahead)?(eq?t('Equaliser!'):t('In front!')):null;
   if(drama){live.flash={text:drama,sub:t('{min}th minute',{min:e.min})+' · '+name(e.by),col:live.kits[e.t].main,until:performance.now()+3800};live.drama={text:drama,until:performance.now()+9000}}
   const kk=e.k??Math.floor(live.pos);
-  live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:drama?4300:3000,hold:true,
-   rep:live.phase==='ff'?null:{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((drama?7:5.5)/DT)),to:kk+Math.round(.8/DT),rate:drama?.32:.42,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')}};
+  live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:is3d&&G.M3&&live.r3?(drama?6200:4700):drama?4300:3000,hold:true,drama:!!drama,
+   rep:live.phase==='ff'?null:is3d&&G.M3&&live.r3?((simTo(kk+8),G.M3.replays(live,kk,e.by,!!drama))||[]).map(r=>({...r,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')})):{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((drama?7:5.5)/DT)),to:kk+Math.round(.8/DT),rate:drama?.32:.42,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')}};
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.16,home?(drama?6:4):2.2,home?950:800);if(!home)setTimeout(()=>G.sfx.boo&&G.sfx.boo(1.4),600)}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500};if(G.sfx&&e.t===0)G.sfx.boo(e.card==='red'?2.6:1.6)}
  else if(e.type==='save'){txt=e.pen?`${e.min}′ ${t('Penalty saved by')} ${name(e.by)}!`:`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx)G.sfx.swell(.16,1.3,620)}
@@ -290,13 +289,13 @@ function draw(alpha){
  // Á meðan spólað er á milli atvika stendur myndin kyrr (síðasta sýnda augnablik) og róleg skjámynd birtist yfir.
  // Áður hoppuðu leikmenn og myndavélin í hverjum ramma, sem var óþægilegt og gat verið varasamt fyrir fólk með flogaveiki.
  const ff=live.phase==='ff'&&!live.gag;if(cv.dataset.ph!==live.phase)cv.dataset.ph=live.phase;const st2=live.replay?'rep':live.celeb&&live.celeb.hold?'celeb':live.penFocus?'pen':live.slow?'slow':'';if(cv.dataset.st!==st2)cv.dataset.st=st2;
- if(ff){if(!live.ffFrame){live.ffFrame=live.fr[Math.floor(live.ffK??live.pos)]||live.fr[live.fr.length-1];live.ffT0=performance.now();live.snap=true}}
+ if(ff){if(!live.ffFrame){live.ffFrame=live.fr[Math.floor(live.ffK??live.pos)]||live.fr[live.fr.length-1];live.ffT0=performance.now();live.ffPos=live.pos;live.snap=true}}
  else if(live.ffFrame){live.ffFrame=null;live.snap=true;live.ffOut=performance.now()}
  const P0=live.replay?live.replay.pos:live.pos,k0=Math.floor(P0),A=ff?live.ffFrame:live.fr[k0],B=ff?A:(live.fr[Math.min(live.fr.length-1,k0+1)]||A),al=ff?0:P0-k0;if(!A)return;
  const jump=Math.abs(B.t-A.t)>1,lerp=(a,b)=>jump?a:a+(b-a)*al;
  const list=[];for(let i=0;i<A.n;i++){if(A.f[i]&1)continue;list.push({o:m.p[i],x:lerp(A.P[i*2],B.P[i*2]??A.P[i*2]),y:lerp(A.P[i*2+1],B.P[i*2+1]??A.P[i*2+1]),yc:A.f[i]&2})}
  list.sort((a,b)=>a.y-b.y);
- const own=A.own>=0?m.p[A.own]:null;
+ const own=A.own>=0?m.p[A.own]:null;live.dpos=ff?(live.ffPos??live.pos):P0;
  if(is3d){draw3d(c,cv,list,own,{x:lerp(A.b[0],B.b[0]),y:lerp(A.b[1],B.b[1]),z:lerp(A.b[2],B.b[2])},(live.gag&&live.gagFocus)||(!live.replay&&live.penFocus)||null);c.globalAlpha=1;overlays(c,cv,ff);return}
  for(const {o,x,y,yc} of list){
   const kit=live.kits[o.t],gk=o.pos==='GK',r=1.5*S8,X0=X(x),Y0=Y(y);
@@ -345,8 +344,8 @@ c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.heig
   c.globalAlpha=a;c.fillStyle='#EDF2EC';c.textAlign='left';c.textBaseline='middle';c.font='800 '+Math.round(u*1.35)+'px BSD,"Barlow Condensed",sans-serif';c.fillText(r.label,u*1.2,bh/2);
   c.textAlign='right';c.font='600 '+Math.round(u*.95)+'px Barlow,sans-serif';c.fillText(r.sub+(G.coarse()?'':'  ·  '+t('Space to skip')),W-u*1.2,H-bh/2);c.globalAlpha=1}
  else if(live.repOut&&nowT-live.repOut<400){const W=cv.width,H=cv.height,bh=H*.1*(1-(nowT-live.repOut)/400);c.fillStyle='#050d0a';c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
- // borðinn er efst á skjánum (ekki yfir miðjum vellinum) svo hann skyggi ekki á fagnið
- const fl=live.flash;if(fl&&performance.now()<fl.until){const h=8.5*S8,y=Math.round(cv.height*.025);c.globalAlpha=.9;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(4*S8)+'px BSD,Barlow,sans-serif';c.fillText(fl.text,X(52.5),y+h*.5);c.font='600 '+Math.round(1.5*S8)+'px Barlow,sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.84)}
+ // borðinn er neðst til vinstri eins og í sjónvarpi svo hann skyggi ekki á fagnið
+ const fl=live.flash;if(fl&&performance.now()<fl.until){if(G.Mood)G.Mood.lower(c,cv.width,cv.height,fl,performance.now());else{const h=8.5*S8,y=Math.round(cv.height*.025);c.globalAlpha=.9;c.fillStyle=fl.col;c.fillRect(0,y,cv.width,h);c.globalAlpha=1;c.fillStyle=cdist(fl.col,'#ffffff')<60000?'#0f172a':'#fff';c.textAlign='center';c.font='800 '+Math.round(4*S8)+'px BSD,Barlow,sans-serif';c.fillText(fl.text,X(52.5),y+h*.5);c.font='600 '+Math.round(1.5*S8)+'px Barlow,sans-serif';c.fillText(fl.sub||'',X(52.5),y+h*.84)}}
  // í tölvu liggur spjald (hálfleikur, skiptingar, lykilaugnablik) yfir vellinum: þá er völlurinn bara dekktur
  const ovl=live.paused&&innerWidth>980&&(document.getElementById('evKM')||(document.getElementById('lSubs')&&!document.getElementById('lSubs').hidden));
  if(ovl){c.fillStyle='rgba(5,12,9,.42)';c.fillRect(0,0,cv.width,cv.height)}
@@ -359,9 +358,13 @@ const CROWD=(()=>{const a=[];let r=7;for(let i=0;i<3400;i++){r=(r*16807)%2147483
 function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
  if(G.R3&&G.R3.ok()&&!live.r3fail){
-  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,homeCol:live.kits[0].main,country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true}
-  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3.render({list,ball,kits:live.kits,gk:live.gk,celeb:live.celeb,focus,num:m_num,snap:live.snap,rep:live.replay,ts:live.replay?live.replay.rate:1,pen:live.penAt!=null&&live.pos>=live.penAt&&live.pos<live.penUntil});live.snap=false;live.P3=live.r3.project;
-   if(own){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
+  const kA=live.kits,hsN=c=>[...c.name].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
+  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h],Ac=s.clubs[live.f.a];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,home:[kA[0].main,kA[0].trim],away:[kA[1].main,kA[1].trim],gk:live.gk,name:Hc.name,sp:[hsN(Hc)%7,(hsN(Ac)%7+(hsN(Ac)%7===hsN(Hc)%7?1:0))%7],country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true;live.r3n=0;live.snap=true}
+  // í hraðspólun stendur síðasta myndin kyrr: ekkert er teiknað aftur og hermirinn fær allan tímann
+  if(live.r3&&live.phase==='ff'&&!live.gag&&live.r3n>0&&!live.replay){c.clearRect(0,0,W,H);live.r3.resize(W,H);if(live.r3w===W+'x'+H)return}
+  if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3w=W+'x'+H;live.r3n++;const holdT=live.celeb&&live.celeb.hold?(performance.now()-live.celeb.t0)/1000+.001:0,rt=live.replay?0:rateOf();
+   live.r3.render({L:live,pos:live.dpos,list,kits:live.kits,gk:live.gk,focus,num:m_num,snap:live.snap,hold:holdT,idle:holdT>0||!!live.gag,fast:rt>2.2?2:0,exc:live.exc,pen:!live.replay&&live.penAt!=null&&live.pos>=live.penAt&&live.pos<live.penUntil});live.snap=false;live.P3=live.r3.project;
+   if(own&&!live.replay&&!holdT&&live.cam3&&live.cam3.mode==='main'){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
    return}
  }
  // Eins og aðalmyndavél í sjónvarpsútsendingu: föst hátt uppi í aðalstúkunni við miðlínu,
@@ -447,6 +450,7 @@ function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint
  if(m.spTaker&&m.pauseFor>1.4&&m.pauseFor<2.4&&m.spKind&&m.spKind!=='throw'&&live.placed!==m.spTaker){live.placed=m.spTaker;live.q.push({e:{type:'place',by:m.spTaker.pl.id,t:m.spTaker.t},k:live.fr.length})}
  if(!(m.pauseFor>0))live.placed=null;
  live.fr.push({t:m.t,h:m.half,n,P,f,dead:m.pauseFor>1.5?1:0,b:mir?[PW-m.ball.x,PH-m.ball.y,m.ball.z]:[m.ball.x,m.ball.y,m.ball.z],own:m.ball.state==='owned'?m.ball.owner:-1,sc:[...m.score],st:live.stS});
+ if(G.M3)try{G.M3.rec(live)}catch(err){console.error('M3',err)}
  if(m.fun&&view!=='full')for(const x of m.fun)if(!x.hl&&m.t>=(x.min-1)*60){x.hl=1;const k=live.fr.length-1;live.hit=live.hit<0?k:Math.min(live.hit,k)}
  const old=live.fr.length-600;if(old>0&&live.fr[old])live.fr[old]=null}
 function simStep(){if(live.m.over)return false;live.m.step();record();return true}
@@ -455,19 +459,24 @@ function process(){
  const m=live.m;
  while(live.q.length&&live.q[0].k<=live.pos){const {e,k}=live.q.shift();e.k=k;const quiet=live.phase==='ff';onEvent(e);if(quiet&&live.flash&&e.type!=='goal')live.flash=null}
 }
+// klippir yfir dauðan bolta þar til rétt áður en spyrnan er tekin
+function skipDead(){let j=Math.floor(live.pos)+1;const lim=j+430;while(j<lim&&!live.m.over){simTo(j+1);const f=live.fr[j];if(!f||f.bs!=='dead'||f.h!==live.fr[Math.floor(live.pos)].h)break;j++}
+ const to=j-Math.round(2.1/DT);if(to>live.pos+7){live.pos=to;live.snap=true;live.cutAt=j}}
 function loop(now){
  if(!live)return;
  const m=live.m,dt=Math.min(.1,(now-live.last)/1000);live.last=now;
  if(live.away||!$('#lPitch')){live.away=true;requestAnimationFrame(loop);return}
  const last=()=>live.fr.length-1;
- if(live.celeb&&now>live.celeb.t0+live.celeb.dur){const r=live.celeb.rep;live.celeb=null;if(r&&live.fr[r.from]&&!live.paused){live.replay={...r,pos:r.from,t0:now};live.snap=true}}
+ if(live.celeb&&now>live.celeb.t0+live.celeb.dur){let r=live.celeb.rep;live.celeb=null;live.snap=true;if(Array.isArray(r)){live.reps=r.slice(1);r=r[0]}if(r&&live.fr[r.from]&&!live.paused)live.replay={...r,pos:r.from,t0:now}}
  if(live.replay&&!live.paused){const r=live.replay,prev=r.pos;r.pos+=dt*r.rate/DT;
-  if(live.r3&&live.r3.action&&live.actLog)for(const a of live.actLog)if(a.k>prev&&a.k<=r.pos)try{live.r3.action(a.pid,a.kind,{...(a.extra||{}),ts:r.rate})}catch(err){}if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){live.replay=null;live.snap=true;live.repOut=now}}
+  if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){const n=live.reps&&live.reps.shift();live.snap=true;if(n&&live.fr[n.from])live.replay={...n,pos:n.from,t0:now-1000};else{live.replay=null;live.repOut=now;if(live.reps&&live.phase==='clip'&&live.hit<0)live.clipEnd=Math.min(live.clipEnd,live.pos+1);live.reps=null}}}
  if(!live.paused&&!live.gag&&!(live.celeb&&live.celeb.hold)&&!live.replay){
   const slow=live.slow&&live.pos<live.slow.until?live.slow.rate:1;if(live.slow&&live.pos>=live.slow.until)live.slow=null;
   // dauður bolti (beðið eftir hornspyrnu, aukaspyrnu, útsparki): spólað hratt yfir biðina
-  const deadF=live.fr[Math.floor(live.pos)],dead=deadF&&deadF.dead&&!(live.penUntil&&live.pos<live.penUntil)?4:1;
-  if(live.phase==='play'){live.pos+=dt*RATE.full[speed]*slow*dead/DT;simTo(Math.ceil(live.pos)+1);live.pos=Math.min(live.pos,last())}
+  const deadF=live.fr[Math.floor(live.pos)],R3=is3d&&!!live.r3&&!!G.M3,inPen=live.penUntil&&live.pos<live.penUntil,dead=deadF&&(R3?deadF.d3:deadF.dead)&&!inPen?4:1;
+  // í 3D er klippt yfir langa bið (eins og í sjónvarpi) í stað þess að spóla hratt
+  if(R3&&dead>1&&live.phase!=='ff')skipDead();const LA=R3?G.M3.LOOK:1;
+  if(live.phase==='play'){live.pos+=dt*rateOf()*slow*dead/DT;simTo(Math.ceil(live.pos)+LA);live.pos=Math.min(live.pos,last())}
   else if(live.phase==='ff'){
    // myndin stendur kyrr á meðan, svo hermt er eins hratt og tölvan leyfir (~14 ms á ramma);
    // skjámyndin er þó sýnd í minnst 0,7 sek svo ekki verði hratt flökt milli dökks og ljóss
@@ -475,10 +484,12 @@ function loop(now){
    if(live.ffHit!=null&&now-(live.ffT0||0)>=700){live.hit=live.ffHit;live.ffHit=null}
    if(live.hit>=0){
     const lead=Math.round((view==='high'?8:6)/DT);
-    live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=Math.max(live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1
+    live.phase='clip';live.pos=Math.max(live.floor,live.hit-lead);live.clipEnd=Math.max(live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1;
+    // byrji myndskeiðið á dauðum bolta er klippt strax að spyrnunni (annars sæist einn stakur rammi áður)
+    const f0=live.fr[Math.floor(live.pos)];if(R3&&f0&&f0.d3&&!(live.penUntil&&live.pos<live.penUntil))skipDead()
    }else live.pos=live.ffHit!=null?Math.max(live.floor,Math.min(last(),live.ffHit-Math.round(9/DT))):last()
   }else{ // clip
-   live.pos+=dt*RATE[view][speed]*slow*dead/DT;simTo(Math.ceil(live.pos)+1);
+   live.pos+=dt*rateOf()*slow*dead/DT;simTo(Math.ceil(live.pos)+LA);
    if(live.hit>=0){live.clipEnd=Math.max(live.clipEnd,live.hit+Math.round(5/DT),live.penUntil||0);live.hit=-1}
    live.pos=Math.min(live.pos,last());
    if(live.pos>=live.clipEnd||m.over&&live.pos>=last()){live.floor=Math.ceil(live.pos);live.phase=view==='full'?'play':'ff'}
@@ -487,12 +498,13 @@ function loop(now){
  process();
  if(live._pz!==!!live.paused){live._pz=!!live.paused;const r=$('#mvRoot');if(r)r.classList.toggle('isPaused',live._pz)}
  funTick(now);
+ if(G.Mood)G.Mood.tick(live,now,dt,{rate:rateOf()});
  draw();
  if(!live._h||now-live._h>300){hud();live._h=now}
  if(m.over&&live.pos>=last()-.01){process();hud();const f=live.f;if(!live.done){live.done=true;setTimeout(()=>{if(live&&live.m===m)finish(f,m)},1800)}}
  requestAnimationFrame(loop)
 }
-G.matchSkip=()=>{if(!live)return false;if(live.replay){live.replay=null;live.snap=true;live.repOut=performance.now();return true}if(live.celeb&&live.celeb.hold){live.celeb.dur=0;return true}return false};
+G.matchSkip=()=>{if(!live)return false;if(live.replay){live.replay=null;live.reps=null;live.snap=true;live.repOut=performance.now();return true}if(live.celeb&&live.celeb.hold){live.celeb.dur=0;return true}return false};
 function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
 
 {const D={"Match controls":"Stjórn leiksins","Make a substitution":"Gera skiptingu","Score":"Staðan","Injury: make a substitution":"Meiðsli: gerðu skiptingu","Your players":"Þínir leikmenn","Win probability":"Sigurlíkur","Draw":"Jafntefli","Watch in":"Horfa í","More":"Meira"};if(G.dict)for(const k in D)if(!(k in G.dict))G.dict[k]=D[k]}

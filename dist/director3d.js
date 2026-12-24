@@ -1,0 +1,204 @@
+// Leikstjórn þrívíddarleiksins. Les ramma og atvik úr hermirnum (breytir engu í honum) og ákveður:
+//  * hvar boltinn sést á milli ramma (skot, varsla, net, framhjáskot, innkast, bolti í höndum)
+//  * hvenær hreyfing á að byrja svo fóturinn, höfuðið eða höndin hitti boltann á réttu augnabliki
+//  * fögnuð, viðbrögð og hvaða myndavél er notuð
+(function(G){
+'use strict';
+const PW=105,PH=68,DT=.2,CY=PH/2;
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const hash=(a,b=0)=>((Math.imul((a|0)+1,2654435761)^Math.imul((b|0)+7,40503))>>>0)%1000/1000;
+const M=G.M3={DT,LOOK:9};
+const tlOf=L=>L.tl||(L.tl={ev:[],fl:[],act:[],segs:[],outs:[],cards:[],pass:1,dk:-1});
+// skjámyndin er nokkrum römmum á eftir herminum, svo allt er flett upp eftir því augnabliki sem sést
+const back=(a,p,d=0)=>{for(let i=a.length-1;i>=0;i--)if(a[i].k<=p+d)return a[i];return null},put=(a,x)=>{a.push(x);if(a.length>40)a.splice(0,12);return x};
+M.seg=(L,p)=>back(tlOf(L).segs,p);M.out=(L,p)=>back(tlOf(L).outs,p);M.cardAt=(L,p)=>back(tlOf(L).cards,p);
+const idxOf=(L,id)=>{const p=L.m.p;for(let i=p.length-1;i>=0;i--)if(p[i].pl.id===id&&!p[i].subbedOff)return i;return -1};
+M.ev=(L,e,k)=>{const tl=tlOf(L);tl.ev.push({type:e.type,k,by:e.by,t:e.t,on:e.on,tech:e.tech,pen:e.pen,cross:e.cross,long:e.long,card:e.card,claim:e.claim,own:e.own,xg:e.xg,ont:e.type==='shot'?e.on:undefined});if(tl.ev.length>600)tl.ev.splice(0,300)};
+// ---- ferill bolta eftir atvik: þyngdarafl, gras, net og skilti ----
+function fall(p,v,o){const out=[],d=1/50;let [x,y,z]=p,[a,b,c]=v,net=null,vis=1;
+ for(let i=0;i<170;i++){out.push([x,y,z,vis]);c-=9.8*d;x+=a*d;y+=b*d;z+=c*d;
+  if(z<.11){z=.11;c=Math.abs(c)>.9?-c*.5:0;a*=.9;b*=.9}if(z<.13){a*=1-1.1*d;b*=1-1.1*d}
+  if(o.gx!=null){const dx=(x-o.gx)*o.dir;
+   if(o.goal){const lim=2-1.1*z/2.44-.1;if(dx>lim){x=o.gx+o.dir*lim;if(!net)net={i,y,z,a:cl(Math.abs(a)*.03,.25,.8)};a*=-.05;b*=.2;c=Math.min(c*.3,.4)}if(dx<.25&&net){x=o.gx+o.dir*.25;a=Math.abs(a)*.1*o.dir}
+    if(Math.abs(y-CY)>3.5){y=CY+Math.sign(y-CY)*3.5;b*=-.1}if(z>2.36&&dx>0){z=2.36;c=-Math.abs(c)*.2}}
+   else{if(dx>4.4&&z<.98&&a*o.dir>0){x=o.gx+o.dir*4.4;a*=-.35;b*=.6}if(dx>6.4){vis=0}
+    // boltinn fer ekki í gegnum netið utan frá
+    if(dx>0&&dx<2.1&&Math.abs(y-CY)<3.75&&z<2.5&&!o.inn){if(Math.abs(p[1]-CY)>3.7){y=CY+Math.sign(p[1]-CY)*3.76;b*=-.2}}}}
+  if(o.side!=null&&(y-o.side)*o.sd>3.3&&z<.98&&b*o.sd>0){y=o.side+o.sd*3.3;b*=-.35;a*=.6}}
+ return {pts:out,net}}
+// ---- kallað eftir hvern skráðan ramma ----
+M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mir=f.h===2;
+ f.bs=b.state;const dead=b.state==='dead';f.sk=dead?m.spKind:null;f.tk=dead&&m.spTaker?m.p.indexOf(m.spTaker):-1;
+ if(!q||q.h!==f.h){tl.shot=null;tl.dk=-1;tl.sp=null;return}
+ const evs=[];for(let i=tl.ev.length-1;i>=0&&tl.ev[i].k>=k;i--)if(tl.ev[i].k===k)evs.unshift(tl.ev[i]);
+ const has=t=>evs.find(e=>e.type===t),V=[mir?-b.vx:b.vx,mir?-b.vy:b.vy,b.vz],pos=(i,g=f)=>[g.P[i*2],g.P[i*2+1]];
+ const act=(kind,id,kk,o={})=>{const i=typeof o.idx==='number'?o.idx:idxOf(L,id);if(i<0)return;tl.act.push({kind,i,id:m.p[i].pl.id,k:kk,...o});if(tl.act.length>240)tl.act.splice(0,90)};
+ const fly=x=>{tl.fl.push(x);if(tl.fl.length>60)tl.fl.splice(0,20);return x};
+ // smá stökk (t.d. spyrnumaður færður að boltanum) er dreift á rammana á undan svo enginn renni til
+ for(let i=0;i<Math.min(q.n,f.n);i++){const dx=f.P[i*2]-q.P[i*2],dy=f.P[i*2+1]-q.P[i*2+1],d=Math.hypot(dx,dy);if(d>2&&d<5.5)for(let j=1;j<=5;j++){const g=F[k-j];if(!g||g.h!==f.h||g.n<=i)break;g.P[i*2]+=dx*(1-j/6);g.P[i*2+1]+=dy*(1-j/6)}}
+ // ---- dauður bolti hefst ----
+ if(dead&&(q.bs!=='dead'||evs.some(e=>['offside','foul'].includes(e.type)))){tl.dk=k;tl.wait=has('card')?4.4:tl.shot||has('miss')||has('save')?3.1:1.9;put(tl.segs,{k,end:null})}
+ if(has('penalty'))tl.pen=1;if(!dead)tl.pen=0;
+ if(dead&&tl.segs.length){const s=tl.segs[tl.segs.length-1];s.kind=tl.pen?'pen':m.spKind;s.tk=f.tk;s.b=[f.b[0],f.b[1]];s.dir=f.b[0]>PW/2?1:-1;if(s.kind==='free'&&m.spTaker){const gx=((m.spTaker.t===0)!==mir)?PW:0;s.gx=gx;s.d=Math.hypot(gx-f.b[0],CY-f.b[1])}}
+ if(!dead&&q.bs==='dead'&&tl.segs.length)tl.segs[tl.segs.length-1].end=k;
+ if(dead&&tl.dk>=0)f.d3=m.pauseFor>1.6&&(k-tl.dk)*DT>tl.wait?1:0;else f.d3=0;
+ if(dead)tl.sp=tl.pen||has('penalty')?null:{kind:m.spKind,i:f.tk};else if(tl.sp&&!(b.state==='owned'&&b.owner===tl.sp.i))tl.sp=has('pass')||has('shot')?tl.sp:null;
+ if(tl.sp&&tl.sp.kind==='throw'&&b.state==='owned'&&tl.sp.i>=0){const s=tl.segs[tl.segs.length-1],p=pos(tl.sp.i);if(s&&s.b&&Math.hypot(p[0]-s.b[0],p[1]-s.b[1])>1.3)tl.sp=null}
+ if(tl.sp&&tl.sp.kind==='throw'&&tl.sp.i>=0&&b.state!=='pass'){const p=pos(tl.sp.i);if(Math.hypot(p[0]-f.b[0],p[1]-f.b[1])<1.4&&(k-tl.dk)*DT>1.4)f.hold=tl.sp.i}
+ const S0=has('shot');
+ // ---- skot byrjar ----
+ if(S0){const i=idxOf(L,S0.by),tech=S0.tech||(has('header')?'header':has('volley')?'volley':has('bicycle')?'bicycle':null),z0={header:1.86,bicycle:1.55,volley:.62}[tech]||.11;
+  f.b[2]=z0;tl.shot={k0:k,e:S0,p:[f.b[0],f.b[1],z0],v:V,i,tech};
+  act(S0.pen?'pen':tech==='header'?'head':tech==='bicycle'?'bike':'strike',S0.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1,vol:tech==='volley'})}
+ else if(tl.shot&&b.state!=='shot'){
+  // ---- skot endar: mark, varsla, framhjá eða blokk ----
+  const s=tl.shot,v=s.v,gx=((s.e.t===0)!==mir)?PW:0,dir=gx?1:-1,goal=has('goal'),save=has('save'),miss=has('miss'),blk=has('block');tl.shot=null;
+  const gi=m.p.findIndex(o=>!o.off&&o.pos==='GK'&&(pos(m.p.indexOf(o))[0]>PW/2)===(dir>0)),gp=gi>=0?pos(gi,q):[gx-dir*2,CY],vx=v[0]*dir<3?dir*3:v[0];
+  const r=hash(s.k0,s.e.by),at=x=>{const t=Math.max(.05,(x-s.p[0])/vx);return [t,s.p[1]+v[1]*t]};
+  let end,tc,aft,kind;
+  if(blk&&!goal){const bi=idxOf(L,blk.by),bp=pos(bi,q);tc=Math.max(.06,Math.hypot(bp[0]-s.p[0],bp[1]-s.p[1])/Math.hypot(v[0],v[1]));end=[bp[0],bp[1],.5];kind='block';act('block',blk.by,s.k0+tc/DT);if(dead)aft=fall(end,[dir*5,(bp[1]<CY?-1:1)*8,3.4],{gx,dir})}
+  else if(goal||miss){let [t,y]=at(gx);t=Math.max(t,Math.abs(cl(y,CY-9,CY+9)-s.p[1])/30,.1);tc=t;
+   let z=s.tech==='chip'?1+r*.8:r<.42?.14+r*.6:r<.78?.5+(r-.42)*2.4:1.45+(r-.78)*3.4;
+   if(goal){y=cl(y,CY-3.45,CY+3.45);end=[gx,y,Math.min(2.25,z)];aft=fall(end,[v[0]*.8,v[1]*.8,1.2-z*.8],{gx,dir,goal:1});kind='goal'}
+   else{const wide=Math.abs(y-CY)>3.8;if(!wide)z=2.7+r*2.2;else z=.12+r*2.6;end=[gx,y,z];aft=fall(end,[v[0]*.85,v[1]*.9,wide?1.2:2.6],{gx,dir});kind='miss'}}
+  else if(save){const own=b.state==='owned',xs=gp[0]-dir*.35;let [t,y]=(xs-s.p[0])*dir>.6?at(xs):[Math.max(.12,Math.abs(gx-s.p[0])/Math.abs(vx)*.7),s.p[1]+v[1]*Math.max(.12,Math.abs(gx-s.p[0])/Math.abs(vx)*.7)];tc=Math.max(t,.12);y=cl(cl(y,CY-3.5,CY+3.5),gp[1]-2.7,gp[1]+2.7);
+   const z=own?.35+r*.95:.3+r*1.7;end=[(xs-s.p[0])*dir>.6?xs:s.p[0]+v[0]*t,y,z];kind='save';
+   if(dead){const sd=Math.sign(y-CY)||(r<.5?-1:1);aft=fall(end,[dir*(2+r),sd*(8.5+r*2),2.6+r*1.5],{gx,dir})}}
+  else{end=[...q.b];tc=Math.max(.1,(k-1-s.k0)*DT);kind='x'}
+  const k1=Math.min(k+1,s.k0+tc/DT),x=fly({k0:s.k0,k1,p0:s.p,p1:end,arc:s.tech==='chip'?1.25:s.tech==='header'?.35:.75,curl:(s.e.pen?0:(r-.5)*1.1*cl(tc,0,1)),kind,aft:aft&&aft.pts,net:aft&&aft.net?{k:k1+aft.net.i/50/DT,...aft.net,side:dir}:null,kb:k1,keep:kind==='goal',shot:s,gi});
+  if(aft)x.kb=k+(goal?Math.max(20,m.pauseFor/DT):Math.max(4,(m.pauseFor-2.9)/DT));
+  if(save&&b.state==='owned'){x.hands=gi;x.kb=k+9}
+  if(goal&&goal.own)x.arc=.3;
+  // markvörðurinn: ver, nær ekki til boltans eða fylgist með honum fara framhjá
+  if(gi>=0&&kind!=='x'&&kind!=='block'){const lat=end[1]-gp[1],hi=end[2],near=Math.abs(lat)<.75;
+   if(kind==='save')act(near?(hi>1?'high':'catch'):'dive',0,k1,{idx:gi,lat,z:hi,ok:1});
+   else if(kind==='goal'){if(!(near&&r<.3))act('dive',0,k1+.35,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2.1),z:Math.min(1.6,hi),ok:0})}
+   else if(Math.abs(end[1]-CY)<5.2&&hi<3)act('dive',0,k1+.2,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2),z:Math.min(1.5,hi),ok:0})}
+  put(tl.outs,{kind,k:k1,shot:s.k0,i:s.i,xg:s.e.xg,pen:s.e.pen,dead,t:s.e.t});
+ }else if(has('goal')){
+  // sjálfsmark eftir fyrirgjöf: varnarmaðurinn stýrir boltanum í eigið net
+  const e=has('goal'),gx=((e.t===0)!==mir)?PW:0,dir=gx?1:-1,r=hash(k,e.by),p0=[q.b[0],q.b[1],Math.max(.5,q.b[2])],E=[gx,CY+(r-.5)*5.4,.3+r*1.3],T=cl(Math.hypot(gx-p0[0],E[1]-p0[1])/16,.15,.9),aft=fall(E,[dir*9,(r-.5)*4,.4],{gx,dir,goal:1}),k1=k-1+T/DT;
+  fly({k0:k-1,k1,p0,p1:E,arc:.4,curl:0,kind:'goal',aft:aft.pts,net:aft.net?{k:k1,...aft.net,side:dir}:null,kb:k+Math.max(20,m.pauseFor/DT),keep:true,shot:{tech:'header',i:idxOf(L,e.by)},gi:-1});
+  act('head',e.by,k-1,{ang:Math.atan2(gx-p0[0],E[1]-p0[1]),at:[p0[0],p0[1]]});const gi=m.p.findIndex(o=>!o.off&&o.pos==='GK'&&o.t!==e.t);if(gi>=0){const lat=E[1]-pos(gi,q)[1];act('dive',0,k1+.3,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2),z:Math.min(1.5,E[2]),ok:0})}
+  put(tl.outs,{kind:'goal',k:k1,shot:k-1,i:idxOf(L,e.by),xg:.1,dead,t:e.t});
+ }else if(dead&&q.bs!=='dead'&&!has('penalty')){
+  // ---- boltinn fór úr leik án skots ----
+  const g=F[k-2],lv=g&&g.h===f.h?[(q.b[0]-g.b[0])/DT,(q.b[1]-g.b[1])/DT]:[0,0],sp=Math.hypot(...lv),kind=m.spKind;if(sp>26){lv[0]*=26/sp;lv[1]*=26/sp}
+  const back=k+Math.max(3,(m.pauseFor-2.9)/DT);
+  if(kind==='throw'){const sd=f.b[1]<CY?-1:1,side=sd<0?0:PH,v=[lv[0]*.7,Math.abs(lv[1])>3?lv[1]*.8:sd*6,1];fly({k0:k-1,k1:k-1,p0:q.b,p1:[...q.b],aft:fall([q.b[0],q.b[1],Math.max(.11,q.b[2])],v,{side,sd}).pts,kb:back,kind:'out'})}
+  else if(kind==='corner'||kind==='goalkick'){const dir=f.b[0]>PW/2?1:-1,gx=dir>0?PW:0,hd=has('clear')&&q.b[2]>.8,go=(gx-q.b[0])*dir;
+   const v=evs.length?[dir*cl(go*1.2,5,13),((q.b[1]<CY)?-1:1)*(Math.abs(q.b[1]-CY)<6?8:3),hd?4.2:2.4]:[lv[0]||dir*8,lv[1],1.5];if(has('clear'))act(hd?'head':'strike',has('clear').by,k-.6,{ang:Math.atan2(v[0],v[1]),at:[q.b[0],q.b[1]]});
+   fly({k0:k-1,k1:k-1,p0:q.b,p1:[...q.b],aft:fall([q.b[0],q.b[1],hd?1.9:Math.max(.11,q.b[2])],v,{gx,dir}).pts,kb:back,kind:'out'})}
+  else if(has('offside')){const d=Math.hypot(f.b[0]-q.b[0],f.b[1]-q.b[1]);if(d>3)fly({k0:k-1,k1:k-1+d/19/DT,p0:[q.b[0],q.b[1],.11],p1:[f.b[0],f.b[1],.11],arc:d>28?.7:.05,kb:k-1+d/19/DT,kind:'pass'})}
+ }
+ // ---- hreyfingar við önnur atvik ----
+ for(const e of evs){
+  if(e.type==='pass'){const thr=tl.sp&&tl.sp.kind==='throw'&&m.p[tl.sp.i]&&m.p[tl.sp.i].pl.id===e.by,L0=b.target?Math.hypot(b.target.x-b.x,b.target.y-b.y):10;
+   {const i=idxOf(L,e.by);for(const x of tl.fl)if(x.hands===i&&x.kb>k-3)x.kb=Math.max(x.k1+1,k-3)}
+   act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9});if(thr)f.b[2]=1.9;tl.sp=null}
+  else if(e.type==='tackle'){const i=idxOf(L,e.by);if(i>=0){const slide=f.own!==i&&hash(k,e.by)<.6;act(slide?'slide':'poke',e.by,k,{at:[q.b[0],q.b[1]],face:1})}}
+  else if(e.type==='interception')act('poke',e.by,k,{});
+  else if(e.type==='foul'){act(hash(k,e.by)<.6?'slide':'poke',e.by,k,{face:1,at:[f.b[0],f.b[1]]});if(e.on!=null)act('trip',e.on,k+.6,{})}
+  else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim)act('high',e.by,k,{ok:1});else act(q.b[2]>.8||q.bs==='cross'?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1})}
+  else if(e.type==='skill')act('skill',e.by,k,{});
+  else if(e.type==='place'&&tl.sp&&tl.sp.kind!=='throw')act('place',e.by,k+3,{});
+  else if(e.type==='card')put(tl.cards,{k,i:idxOf(L,e.by),red:e.card==='red'});
+  if(e.type==='goal')tl.goalK=k;
+ }
+};
+// ---- hvar er boltinn? hold = sekúndur sem leikurinn hefur staðið kyrr (fögnuður) ----
+M.ball=(L,p,hold=0)=>{const tl=tlOf(L),F=L.fr;
+ for(let i=tl.fl.length-1;i>=0;i--){const x=tl.fl[i];if(p<x.k0)continue;if(p>=x.kb&&!(x.keep&&hold>0))break;
+  if(p<x.k1){const u=(p-x.k0)/Math.max(.001,x.k1-x.k0),t=(x.k1-x.k0)*DT;const n=x.curl?Math.sin(Math.PI*u)*x.curl:0;
+   return {x:mix(x.p0[0],x.p1[0],u),y:mix(x.p0[1],x.p1[1],u)+n,z:mix(x.p0[2],x.p1[2],u)+4.9*t*t*u*(1-u)*(x.arc||0),mode:'fly',fl:x,vis:1}}
+  if(hold)x.hx=hold;const t=(p-x.k1)*DT+(hold||(!L.replay&&x.hx)||0);if(x.hands!=null&&x.hands>=0)return {x:x.p1[0],y:x.p1[1],z:x.p1[2],mode:'hands',i:x.hands,vis:1,t};
+  if(x.aft){const u=Math.min(x.aft.length-1.001,t*50),j=Math.floor(u),a=x.aft[j],c=x.aft[j+1]||a,w=u-j;return {x:mix(a[0],c[0],w),y:mix(a[1],c[1],w),z:mix(a[2],c[2],w),mode:'aft',fl:x,vis:a[3],t}}
+  break}
+ const k=Math.floor(p),A=F[k]||F[F.length-1];if(!A)return null;const B=F[k+1]&&F[k+1].h===A.h?F[k+1]:A,w=p-k;
+ if(A.hold!=null)return {x:A.b[0],y:A.b[1],z:1.9,mode:'held',i:A.hold,vis:1};
+ if(A.own>=0)return {x:mix(A.b[0],B.b[0],w),y:mix(A.b[1],B.b[1],w),z:.11,mode:'own',i:A.own,vis:1};
+ const jump=Math.hypot(B.b[0]-A.b[0],B.b[1]-A.b[1])>8;if(jump)return {x:A.b[0],y:A.b[1],z:Math.max(.11,A.b[2]),mode:'free',vis:1};
+ const Z=F[k-1]&&F[k+2]&&A.b[2]+B.b[2]>.4?[F[k-1].b[2],A.b[2],B.b[2],F[k+2].b[2]]:null,z=Z?.5*(2*Z[1]+(Z[2]-Z[0])*w+(2*Z[0]-5*Z[1]+4*Z[2]-Z[3])*w*w+(3*Z[1]-Z[0]-3*Z[2]+Z[3])*w*w*w):mix(A.b[2],B.b[2],w);
+ return {x:mix(A.b[0],B.b[0],w),y:mix(A.b[1],B.b[1],w),z:Math.max(.11,z),mode:A.bs==='dead'?'dead':'free',vis:1}};
+// ---- mýkri hlaup: ferill í gegnum fjóra ramma í stað beinna strika, og leikmenn standa ekki hver inni í öðrum ----
+M.smooth=(L,p,list)=>{const F=L.fr,k=Math.floor(p),w=p-k,A=F[k],B=F[k+1],Z=F[k-1],C=F[k+2];if(!A)return;
+ const ok=B&&Z&&C&&Z.h===A.h&&B.h===A.h&&C.h===A.h;
+ for(const it of list){const i=L.m.p.indexOf(it.o);it.i=i;if(ok&&i<Z.n){for(const [c,n] of [[0,'x'],[1,'y']]){const a=Z.P[i*2+c],b=A.P[i*2+c],d=B.P[i*2+c],e=C.P[i*2+c];if(Math.abs(d-b)<3&&Math.abs(b-a)<3&&Math.abs(e-d)<3)it[n]=.5*(2*b+(d-a)*w+(2*a-5*b+4*d-e)*w*w+(3*b-a-3*d+e)*w*w*w)}}it.x0=it.x;it.y0=it.y}
+ for(let n=0;n<2;n++)for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){const p1=list[a],p2=list[b];let dx=p2.x-p1.x,dy=p2.y-p1.y,d=Math.hypot(dx,dy);if(d>=.82)continue;if(d<.01){dx=hash(p1.i,p2.i)-.5;dy=.5;d=Math.hypot(dx,dy)}const s=(.82-d)*.42/d;p1.x-=dx*s;p1.y-=dy*s;p2.x+=dx*s;p2.y+=dy*s}};
+// ---- hreyfingar sem eiga að vera í gangi núna; hver er ræst einu sinni í hverri sýningu ----
+M.due=(L,p,LEAD,cb)=>{const tl=tlOf(L);for(let i=tl.act.length-1;i>=0;i--){const a=tl.act[i];if(a.k<p-12)break;if(a.fp===tl.pass)continue;const ld=(LEAD[a.kind]??.4)/DT;if(p>=a.k-ld&&p<a.k+2.5){a.fp=tl.pass;cb(a,(p-a.k)*DT)}}};
+M.reset=L=>{tlOf(L).pass++};
+// ---- fögnuður: markaskorarinn hleypur út að horninu og félagarnir elta ----
+M.celeb=(L,list,h)=>{const c=L.celeb;if(!c)return null;let C=c.C;
+ if(!C){const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'),gx=(fl?fl.p1[0]:((L.fr[Math.floor(L.pos)]||{b:[52]}).b[0]))>52.5?PW:0,dir=gx?1:-1,mates=list.filter(i=>i.o.t===c.team&&i.o.pos!=='GK');
+  let s=mates.find(i=>i.o.pl.id===c.by);if(!s)s=mates.slice().sort((a,b)=>Math.abs(a.x-gx)-Math.abs(b.x-gx))[0]||list[0];if(!s)return null;
+  const up=s.y<CY?-1:1,to=[gx-dir*5.5,CY+up*(23+hash(L.fr.length,3)*5)],d=Math.hypot(to[0]-s.x,to[1]-s.y),len=Math.min(d,13+hash(s.i,9)*4),ux=(to[0]-s.x)/(d||1),uy=(to[1]-s.y)/(d||1);
+  C=c.C={gx,dir,up,s:s.i,from:[s.x,s.y],spot:[s.x+ux*len,s.y+uy*len],ta:len/6.4+.35,all:{}};
+  const near=mates.filter(i=>i!==s).sort((a,b)=>Math.hypot(a.x-C.spot[0],a.y-C.spot[1])-Math.hypot(b.x-C.spot[0],b.y-C.spot[1])),ring=[[.95,-.75],[1.05,.8],[1.6,0],[.1,-1.5],[.15,1.55],[2.1,-1.2],[2.2,1.2]];
+  near.forEach((it,j)=>{const q=ring[j];if(q&&j<5&&!RM()){const dx=it.x-C.spot[0],dy=it.y-C.spot[1],l=Math.hypot(dx,dy),mx=9+j*2.2;C.fr=C.fr||{};C.fr[it.i]=l>mx?[C.spot[0]+dx/l*mx,C.spot[1]+dy/l*mx]:[it.x,it.y]}
+   C.all[it.i]=q?{to:[C.spot[0]+dir*q[0],C.spot[1]+q[1]],v:6.1+hash(it.i,1),d:.25+j*.12,near:1}:{to:[C.spot[0]-dir*(4+j*1.5),mix(it.y,C.spot[1],.5)],v:3.4,d:.6,near:0}})}
+ const run=(f,to,v,t)=>{const d=Math.hypot(to[0]-f[0],to[1]-f[1]);if(d<.05)return [to[0],to[1],1];const T=d/v+.3,u=cl(t/T,0,1),e=u<.15?u*u/.3:u>.85?1-(1-u)**2/.3:(u-.075);const w=cl(e/.85,0,1);return [mix(f[0],to[0],w),mix(f[1],to[1],w),u]};
+ for(const it of list){const f=[it.x,it.y];if(it.i===C.s){const r=run(C.from,C.spot,6.4,h);it.x=r[0];it.y=r[1];it.cel=r[2]>=1?3:2;it.face=r[2]>=1?Math.atan2(-C.dir,-C.up*.55):null}
+  else if(it.o.t===c.team&&C.all[it.i]){const q=C.all[it.i],r=run(C.fr&&C.fr[it.i]||f,q.to,q.v,Math.max(0,h-q.d));it.x=r[0];it.y=r[1];it.cel=1;if(r[2]>=1)it.face=Math.atan2(C.spot[0]-C.dir*1-it.x,C.spot[1]-it.y)}
+  else if(it.o.t===c.team)it.cel=it.o.pos==='GK'?1:0;
+  else{it.sad=1;if(it.o.pos!=='GK'&&h>1.1){const w=(h-1.1)*(.7+hash(it.i,2)*.6);it.x+=-C.dir*Math.min(4,w);it.y+=(hash(it.i,5)-.5)*w*.6;it.face=Math.atan2(-C.dir,(hash(it.i,5)-.5)*.6)}}}
+ // enginn stendur á milli myndavélarinnar og þeirra sem fagna
+ {const s=list.find(i=>i.i===C.s),cx=C.spot[0]-C.dir*9.6,cy=C.spot[1]-C.up*5.6;if(s)for(const it of list){if(it.i===C.s)continue;const ux=s.x-cx,uy=s.y-cy,l=Math.hypot(ux,uy)||1,a=((it.x-cx)*ux+(it.y-cy)*uy)/l,q=Math.abs((it.x-cx)*uy-(it.y-cy)*ux)/l;if(a<l-1&&a>-2&&q<1.2+a*.42)it.hide=1}}
+ return C};
+// ---- hætta: 0–1, vex þegar sótt er nálægt marki (notað í hljóð, áhorfendur og aðdrátt) ----
+M.danger=(L,p)=>{const F=L.fr,A=F[Math.floor(p)];if(!A||A.bs==='dead'&&!(L.penUntil&&p<L.penUntil))return {v:0,t:0};const b=M.ball(L,p);if(!b)return {v:0,t:0};
+ const d0=Math.hypot(b.x,(b.y-CY)*.8),d1=Math.hypot(PW-b.x,(b.y-CY)*.8),right=d1<d0,d=Math.min(d0,d1),mir=A.h===2;let v=sm(34,9,d);const own=A.own>=0?L.m.p[A.own]:null,att=right!==mir?0:1;if(own&&own.t!==att)v*=.35;
+ const tl=tlOf(L);for(let i=tl.ev.length-1;i>=0&&tl.ev[i].k>p-2;i--)if(tl.ev[i].type==='shot'&&tl.ev[i].k<p+5)v=Math.max(v,.85);
+ if(L.penAt!=null&&p>=L.penAt&&p<L.penUntil)v=Math.max(v,.7);return {v,t:att}};
+// ---- myndavélar ----
+const damp=(o,k,t,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=o[k]-t,v=o['_'+k]||0,q=(v+w*c)*dt;o['_'+k]=(v-w*q)*e;o[k]=t+(c+q)*e};
+const fovFor=(H,d)=>2*Math.atan(H/2/d)*180/Math.PI;
+M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlOf(L),p=st.pos,F=L.fr,A=F[Math.floor(p)]||{},rm=RM(),b=st.vb||{x:52.5,y:34,z:0},at=i=>st.list.find(q=>q.i===i);
+ const aspect=st.aspect||1.5;let mode='main',key='main',d=null;
+ const cel=L.celeb&&L.celeb.hold&&L.celeb.C;
+ if(L.replay&&L.replay.ang)mode=L.replay.ang;
+ else if(cel)mode=rm?'main':'celeb';
+ else if(st.focus&&L.gag)mode='main';
+ else if(st.pen)mode='pen';
+ else if(!rm&&(L.phase!=='ff')){
+  const R=M.out(L,p),cd=M.cardAt(L,p),sg=M.seg(L,p),soon=sg&&sg.end!=null&&p>=sg.end-13,D=A.bs==='dead';
+  if(cd&&p>=cd.k+4&&p<cd.k+20&&D&&st.fast<2)mode='card';
+  else if(R&&R.dead&&(R.kind==='miss'||R.kind==='save')&&p>=R.k+6&&p<R.k+14.5&&D&&st.fast<2&&(R.xg>.07||R.pen)){mode='react';c.R=R}
+  else if(sg&&soon&&st.fast<2&&sg.kind==='corner'&&p<sg.end+3.5){mode='corner';c.S=sg}
+  else if(sg&&soon&&st.fast<2&&sg.kind==='free'&&sg.d<31&&p<sg.end+8){mode='free';c.S=sg}
+  else if(sg&&soon&&st.fast<2&&(sg.kind==='throw'||sg.kind==='goalkick'||sg.kind==='free')&&p<sg.end+2.5&&L.cutAt===sg.end){mode='spot';c.S=sg}
+  c.C=cd}
+ key=mode+(L.replay?'r'+L.replay.from+L.replay.ang:'')+(/corner|free|spot/.test(mode)?c.S.k:'');
+ // ekki klippa oftar en á 1,1 sek fresti (nema endursýning/fögnuður byrji)
+ if(key!==c.key&&!st.snap&&now-(c.t0||0)<1100&&!L.replay&&!cel)key=c.key,mode=c.mode;
+ const cut=key!==c.key||st.snap;if(cut){c.key=key;c.mode=mode;c.t0=now;for(const k in c)if(k[0]==='_')c[k]=0}
+ const age=(now-c.t0)/1000;let pos,look,fov,near=true;
+ if(mode==='main'||!mode){near=false;
+  const f=st.focus||b,q=st.focus?f:(M.ball(L,Math.min(F.length-2,p+3.5),0)||f);let fx=mix(f.x,q.x,.55),fy=mix(f.y,q.y,.55);if(b.mode==='aft'||cel){fx=cl(b.x,6,PW-6);fy=mix(CY,cl(b.y,0,PH),.7)}
+  const dz=sm(22,42,Math.abs(fx-52.5)),H0=mix(27.5,22.5,dz*(rm?.4:1))*(aspect<1.3?1.12:1),tx=cl(fx+Math.sign(fx-52.5)*2.5*dz,13,PW-13),ty=mix(CY-1,fy,.7)-1.5;
+  if(cut||c.mx==null){c.mx=tx;c.my=ty;c.mh=H0}
+  damp(c,'mx',tx,rm?1.5:.95,dt);damp(c,'my',ty,rm?2:1.25,dt);damp(c,'mh',H0,2.2,dt);
+  pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
+ else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
+  if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
+ else if(mode==='pen'){const gx=b.x>52.5?PW:0,s=gx?-1:1;if(cut)c.gx=gx;pos=[c.gx+(c.gx?-1:1)*mix(24.5,22.5,sm(0,6,age)),2.6,CY+3];look=[c.gx,1.25,CY+.25];fov=29;d=20}
+ else if(mode==='corner'){const C=c.S,s=C.b[1]>CY?1:-1;pos=[(C.dir>0?PW:0)+C.dir*4.1,2.5,(s>0?PH:0)+s*3.1];if(cut){c.lx=(C.dir>0?PW:0)-C.dir*16;c.ly=CY+s*9;c.lh=.6}const far=b.mode==='dead'||b.mode==='own'||b.mode==='held';damp(c,'lx',far?(C.dir>0?PW:0)-C.dir*16:cl(b.x,C.dir>0?70:4,C.dir>0?101:35),1,dt);damp(c,'ly',far?CY+s*8:mix(CY,b.y,.5),1,dt);look=[c.lx,1,c.ly];fov=41;d=26}
+ else if(mode==='free'){const C=c.S,ux=C.gx-C.b[0],uy=CY-C.b[1],l=Math.hypot(ux,uy);pos=[C.b[0]-ux/l*8.2-uy/l*2.1,2.3,C.b[1]-uy/l*8.2+ux/l*2.1];look=[C.gx,1.3,CY];fov=34;d=24}
+ else if(mode==='spot'){const C=c.S,ux=52.5-C.b[0],uy=CY-C.b[1],l=Math.hypot(ux,uy)||1,gk=C.kind==='goalkick',a=C.kind==='throw'?0:.5;let vx=ux/l,vy=uy/l;if(l<16){vx=0;vy=1}else if(C.kind==='throw'){vx=Math.sign(ux)*.5;vy=(C.b[1]>CY?-1:1)*.87}const x=vx*Math.cos(a)-vy*Math.sin(a),y=vx*Math.sin(a)+vy*Math.cos(a);pos=[C.b[0]+x*(gk?13:12),gk?2.4:2.1,C.b[1]+y*(gk?13:12)];look=[C.b[0]-x*.5,1.15,C.b[1]-y*.5];fov=25;d=16}
+ else if(mode==='react'||mode==='card'){const i=mode==='card'?c.C.i:c.R.i,s=at(i),gx=b.x>52.5?PW:0,sx=s?s.x:b.x,sy=s?s.y:b.y,dr=sx>52.5?1:-1;
+  if(mode==='card'){const u=sy>CY?-1:1;if(cut){c.lx=sx-dr*.8;c.ly=sy}damp(c,'lx',sx-dr*.8,.5,dt);damp(c,'ly',sy,.5,dt);pos=[c.lx-dr*1.2,1.65,c.ly+u*(7.4-age*.12)];look=[c.lx,1.28,c.ly];fov=24;d=12}
+  else{if(cut){c.lx=sx;c.ly=sy}damp(c,'lx',sx,.4,dt);damp(c,'ly',sy,.4,dt);const u=sy>CY?-1:1;pos=[c.lx+dr*(5.8-age*.15),1.6,c.ly+u*2.4];look=[c.lx,1.3,c.ly];fov=24;d=12}}
+ // ---- endursýningar ----
+ else{const r=L.replay,fl=r.fl,gx=r.gx,dir=gx?1:-1,sh=fl?fl.p0:[gx-dir*14,CY,0],ux=fl?fl.p1[0]-sh[0]:dir,uy=fl?fl.p1[1]-sh[1]:0,l=Math.hypot(ux,uy)||1;
+  if(cut){c.lx=b.x;c.ly=b.y;c.lz=1}damp(c,'lx',b.x,.55,dt);damp(c,'ly',b.y,.55,dt);damp(c,'lz',cl(b.z,.8,1.9),.6,dt);
+  if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const lx=mix(c.lx,sh[0],.25);look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(mix(9.5,7,sm(0,5,age)),D),11,34);d=22}
+  else if(mode==='net'){const s=(sh[1]>CY?-1:1);pos=[gx+dir*3.6,2.15,CY+s*2.6];look=[mix(gx-dir*7,c.lx,.7),mix(.9,c.lz,.6),mix(CY,c.ly,.75)];fov=44;d=18}
+  else{const s=uy>0?-1:1;pos=[sh[0]-ux/l*6.8-uy/l*s*1.9,1.9,sh[1]-uy/l*6.8+ux/l*s*1.9];pos[2]=cl(pos[2],-3,PH+3);look=[mix(sh[0],gx,.75),mix(1,c.lz,.5),mix(sh[1],fl?fl.p1[1]:CY,.75)];fov=mix(38,33,sm(0,4,age));d=20}}
+ return {pos,look,fov,near,mode,cut,half:d||24}};
+// ---- endursýning af marki: tvö sjónarhorn ----
+M.replays=(L,kk,by,drama)=>{const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'&&Math.abs(x.k1-kk)<4),F=L.fr,k1=fl?fl.k1:kk,k0=fl?fl.k0:kk-5,gx=fl?(fl.p1[0]>50?PW:0):null;if(gx==null)return null;
+ const dist=Math.hypot(fl.p0[0]-gx,fl.p0[1]-CY),h=hash(kk,by),tech=fl.shot.tech,second=dist>17&&!tech?'behind':tech==='bicycle'||tech==='header'?'behind':h<.6?'net':'behind',lo=n=>{let k=Math.floor(n);while(k<kk&&(!F[k]||F[k].h!==F[kk].h))k++;return k};
+ const slow=drama?.85:1,a={from:lo(k1-2.5/DT),to:k1+.75/DT,rate:.62*slow,ang:'side'},b={from:lo(Math.min(k0-.7/DT,k1-1.1/DT)),to:k1+.95/DT,rate:.34*slow,ang:second};
+ return [a,b].map(x=>({...x,gx,fl}))};
+})(globalThis.G);

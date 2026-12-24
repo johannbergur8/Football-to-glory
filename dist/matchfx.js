@@ -68,7 +68,7 @@ G.weatherText=w=>{
  return `${w.kickoff?(is()?'kl. ':'')+w.kickoff+' · ':''}${K[w.kind]}${w.wind>.5?(is()?', rok':', windy'):''}${w.night?(is()?', flóðljós':', floodlights'):''} · ${w.temp}°C`;
 };
 // agnir fyrir veður (fastar, hreyfðar eftir tíma)
-const DROPS=Array.from({length:260},(_,i)=>[((i*7919)%1000)/1000,((i*104729)%1000)/1000,((i*1299709)%1000)/1000]);
+const DROPS=(r=>Array.from({length:260},()=>[r(),r(),r()]))(rng(20260101)); // óregluleg dreifing (áður sáust rendur)
 G.drawWeather=(c,W,H,w,now,d3)=>{
  if(!w)return;const t=now/1000;
  if(w.night&&d3!=='r3'){c.fillStyle=d3?'rgba(2,6,23,.28)':'rgba(2,6,23,.32)';c.fillRect(0,0,W,H);
@@ -101,7 +101,9 @@ G.attendanceFor=f=>{
 // ---------- Hljóð (WebAudio, búið til í vafranum) ----------
 const A={ctx:null,crowd:null,gain:null,on:true};
 try{A.on=localStorage.getItem('vs2snd')!=='0'}catch(e){}
-function noiseBuf(ctx){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
+let NB=null;
+function noiseBuf(ctx){if(NB&&NB.sampleRate===ctx.sampleRate)return NB;return NB=noiseMake(ctx)}
+function noiseMake(ctx){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
 G.sfx={
  get on(){return A.on},
  toggle(){A.on=!A.on;try{localStorage.setItem('vs2snd',A.on?'1':'0')}catch(e){}if(!A.on)this.stop();return A.on},
@@ -110,7 +112,7 @@ G.sfx={
    A.ctx=A.ctx||new (window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();
    this.stop();const ctx=A.ctx,src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);src.loop=true;
    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;const g=ctx.createGain();g.gain.value=.02+level*.07;
-   src.connect(bp).connect(g).connect(ctx.destination);src.start();A.crowd=src;A.gain=g;A.base=g.gain.value;
+   src.connect(bp).connect(g).connect(ctx.destination);src.start();A.crowd=src;A.gain=g;A.bp=bp;A.lv=null;A.base=g.gain.value;
   }catch(e){}
  },
  stop(){try{if(A.crowd)A.crowd.stop()}catch(e){}A.crowd=null},
@@ -119,6 +121,18 @@ G.sfx={
   try{const src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=.8;const g=ctx.createGain();
    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amount,now+.25);g.gain.exponentialRampToValueAtTime(.001,now+dur);src.connect(bp).connect(g).connect(ctx.destination);src.start();src.stop(now+dur+.1)}catch(e){}
  },
+ // niðurinn í stúkunni fylgir hættunni (0–1,3): hærri og bjartari þegar sótt er
+ level(v){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const t=A.ctx.currentTime;if(A.lv!=null&&Math.abs(A.lv-v)<.02)return;A.lv=v;A.gain.gain.setTargetAtTime(A.base*(.75+v*2.1),t,v>.5?.35:1.1);if(A.bp)A.bp.frequency.setTargetAtTime(640+v*420,t,.6)},
+ // stutt búkhljóð þegar boltanum er spyrnt
+ kick(v=.5){if(!A.on||!A.ctx)return;const ctx=A.ctx,n=ctx.currentTime;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(150+v*60,n);o.frequency.exponentialRampToValueAtTime(55,n+.09);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.05+v*.13,n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+.13);o.connect(g).connect(ctx.destination);o.start(n);o.stop(n+.15);
+   const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),q=ctx.createGain();s.buffer=noiseBuf(ctx);h.type='highpass';h.frequency.value=1600;q.gain.setValueAtTime(.02+v*.05,n);q.gain.exponentialRampToValueAtTime(.0001,n+.035);s.connect(h).connect(q).connect(ctx.destination);s.start(n,Math.random());s.stop(n+.05)}catch(e){}},
+ // boltinn strýkst við netið
+ net(){if(!A.on||!A.ctx)return;const ctx=A.ctx,n=ctx.currentTime;try{const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf(ctx);h.type='highpass';h.frequency.setValueAtTime(3800,n);h.frequency.linearRampToValueAtTime(1800,n+.3);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.16,n+.03);g.gain.exponentialRampToValueAtTime(.0001,n+.38);s.connect(h).connect(g).connect(ctx.destination);s.start(n);s.stop(n+.4)}catch(e){}},
+ // „úúú“ þegar dauðafæri fer forgörðum: tónn sem sígur
+ ooh(home=1,v=.6){if(!A.on||!A.ctx)return;const ctx=A.ctx,n=ctx.currentTime;try{for(const [f,a] of [[430,1],[640,.6]]){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf(ctx);b.type='bandpass';b.Q.value=3.2;b.frequency.setValueAtTime(f*1.25,n);b.frequency.linearRampToValueAtTime(f*.8,n+1.3);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.55*v*a*(.35+.65*home),n+.16);g.gain.exponentialRampToValueAtTime(.0001,n+1.6);s.connect(b).connect(g).connect(ctx.destination);s.start(n,Math.random());s.stop(n+1.7)}}catch(e){}},
+ // taktfast klapp með trommu
+ claps(v=.4){if(!A.on||!A.ctx||!A.crowd)return;const ctx=A.ctx,t0=ctx.currentTime+.05,P=[0,.42,.84,1.05,1.26,1.68,1.89,2.1,2.31];try{for(let r=0;r<2;r++)for(const p of P){const t=t0+p+r*2.75;for(let i=0;i<5;i++){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),d=Math.random()*.035;s.buffer=noiseBuf(ctx);b.type='bandpass';b.frequency.value=1100+Math.random()*900;b.Q.value=1.4;g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(.05*v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.06);s.connect(b).connect(g).connect(ctx.destination);s.start(t+d,Math.random());s.stop(t+d+.08)}
+   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(52,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.22)}}catch(e){}},
  boo(dur=2.2){ // baul: lágt, titrandi
   if(!A.on||!A.ctx)return;const ctx=A.ctx,now=ctx.currentTime;
   try{const g=ctx.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.06,now+.3);g.gain.exponentialRampToValueAtTime(.001,now+dur);g.connect(ctx.destination);
