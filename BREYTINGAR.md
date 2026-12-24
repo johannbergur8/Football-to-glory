@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.88 – einkunnir, þak og metnaður leikmanna
+- Þak leikmanna er raunhæfara: 44 í heiminum með þak 90+ (áður 208) og aðeins ungir leikmenn eiga mikið inni. Eldri leikmenn hækka ekki lengur um mörg stig.
+- Á leikmannaspjaldinu sést líklegt þak sem bil og hvort hann er sáttur við stærð félagsins.
+- Leikmaður sem er orðinn of góður fyrir félagið vill ræða framtíð sína. Þú getur leyft honum að fara, boðið nýjan samning með klásúlu, lofað sæti í deild eða betri hópi, beðið um eitt tímabil enn eða neitað. Hvert svar hefur afleiðingar og loforð eru athuguð.
+- Stærri félög bjóða í hann. Þú getur samið um prósentu af næstu sölu.
+- Íslenskur unglingur getur orðið heimsklassaleikmaður, en það er mjög sjaldgæft og erfitt að halda honum.
+- Lagað: hlutverk í samningum var alltaf reiknað sem „Stjarna“.
+- Nýju einkunnirnar gilda í nýjum ferlum.
+
 ## 2.87 – nýr 3D-leikur
 - Birta og litir: búningar sjást skýrt í sól og flóðljósum, og birtan fylgir tíma dags og veðri. Snjór leggst á völlinn.
 - Boltinn fer frá fæti eða höfði á réttu augnabliki, markvörður kastar sér að honum og netið bungar.

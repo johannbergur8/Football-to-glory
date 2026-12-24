@@ -98,11 +98,17 @@ function daily(){
   if(p.inj>0&&p.c===s.user&&p.inj<=1){p.inj=0;p.injName=null;G.inbox({type:'news',title:G.t('{player} is fit again',{player:p.n}),body:''})}
  }
 }
+const hardKnock=(p,it)=>{if(it==='hard'&&!p.inj&&G.rand()<.02){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Hard training takes its toll. He will be out for about {days} days.',{days:p.inj})})}};
 // Þróun leikmanna einu sinni í mánuði
 function monthly(){
  const s=S();
  for(const p of s.players){
   const club=p.c>=0?s.clubs[p.c]:null,fac=club?club.fac:1,ca=G.caOf(p);
+  if(G.growMonth){ // þróunin sjálf er í ratings.js; hér eru aðeins æfingar notandans
+   let focus=null,mul=null;
+   if(club&&p.c===s.user){const tr=club.training||{},it=tr.int||'norm',fo=tr.focus||'bal';p.caPrev=ca;focus=TRAIN_FOCUS[fo]||null;
+    mul={up:(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1),dn:(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1)};hardKnock(p,it)}
+   G.growMonth(p,club,focus,mul);continue}
   let delta=0;
   // ungir vaxa hægt og jafnt í átt að getunni (um 4-8 stig á ári), eldri dala smám saman
   if(p.age<=23)delta=Math.max(0,p.pot-ca)*(.013+fac*.003)*(p.c>=0?[1,.82,.68,.55,.45,.4][s.clubs[p.c].tier]||.4:.6)*(p.c===s.user?(p.st.apps>0?1.15:.8):1)*(p.c===s.user&&G.staffMul?G.staffMul('assistant'):1);
@@ -117,7 +123,7 @@ function monthly(){
    if(delta>0)delta*=(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1);
    else delta*=(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1);
    focusK=TRAIN_FOCUS[fo]||null;p.caPrev=ca;
-   if(it==='hard'&&!p.inj&&G.rand()<.02){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Hard training takes its toll. He will be out for about {days} days.',{days:p.inj})})}}
+   hardKnock(p,it)}
   if(Math.abs(delta)>=.5)nudge(p,Math.round(delta),focusK)
  }
  // stjórnin metur stöðuna og endurskoðar fjárhagsáætlun (lækkar aldrei launaþakið niður fyrir núverandi laun)
@@ -137,7 +143,7 @@ function makeYouth(club,n){const s=S(),list=[];
  for(let i=0;i<n;i++){
   const pos=G.pick(['GK','DC','DL','DR','DM','MC','ML','MR','AM','ST','ST','MC']);
   const p=G.newPlayer(club.country,pos,G.clamp(Math.round(club.str-22+G.gauss(0,4)),18,70),G.ri(16,17),club.id);
-  p.pot=G.clamp(Math.round(G.caOf(p)+8+club.youth*2+Math.abs(G.gauss(0,5))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
+  p.pot=G.youthPot?G.youthPot(p,club):G.clamp(Math.round(G.caOf(p)+8+club.youth*2+Math.abs(G.gauss(0,5))+(G.rand()<.04?G.ri(8,18):0)),G.caOf(p)+5,97);
   G.setContract(p,3,Math.max(50,Math.round(G.fairWage(p,club.rep,club)*.5/50)*50));list.push(p)}
  return list}
 // stjörnumat unglings miðað við getustig félagsins (1–5)
@@ -337,7 +343,7 @@ G.dayTick=()=>{
  if(G.mediaDaily)G.mediaDaily();
  if(wd===1)weekly();
  if(d===1)monthly();
- if(mo===7&&d===1){for(const p of s.players)p.age++;G.expireContracts(true);G.refillSquads()}
+ if(mo===7&&d===1){for(const p of s.players){p.age++;if(G.yearPot)G.yearPot(p)}G.expireContracts(true);G.refillSquads()}
  if(mo===1&&d===2){G.expireContracts();G.refillSquads()} // samningar sem renna út um áramót (Norðurlönd)
  if(mo===3&&d===8)youthPreview();
  if(mo===3&&d===15)youthIntake();

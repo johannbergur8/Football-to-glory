@@ -30,8 +30,9 @@ G.newPlayer=(country,pos,target,age,clubId)=>{
   pot:0,c:clubId,cond:100,morale:70,inj:0,ban:0,ce:0,wage:0,listed:false,st:{apps:0,g:0,as:0,rt:0}};
  const g=G.POS_GROUP[pos];
  if(g!=='GK'&&G.chance(.35)){const alt={DF:['DC','DL','DR','DM'],MF:['DM','MC','ML','MR','AM'],FW:['ST','AM','ML','MR']}[g].filter(x=>x!==pos);p.pos2=G.pick(alt)}
+ if(G.tune)G.tune(p,target); // getan verður nákvæmlega sú sem beðið var um (ratings.js)
  const ca=G.caOf(p);
- p.pot=G.clamp(Math.round(ca+Math.max(0,G.gauss(age<=19?18:age<=21?12:age<=24?6:1,5))),ca,99);
+ p.pot=G.potFor?G.potFor(p,ca):G.clamp(Math.round(ca+Math.max(0,G.gauss(age<=19?18:age<=21?12:age<=24?6:1,5))),ca,99);
  return p
 };
 G.ca=p=>G.caOf(p);
@@ -94,7 +95,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   if(real2){
    for(const row of real2.split('|')){
     const [n,pos,pos2,ag,nat,ca]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
-    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
     players.push(p)
    }
    continue
@@ -106,7 +107,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
    for(const [n,pos,pos2,age,nat,bonus] of real){
     const gkPen=pos==='GK'&&!bonus?(gks++>0?6:2):0;
     const oth=nat.startsWith('oth'),off=(strength-eco.caMean)*.7;
-    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}
+    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
     players.push(p)
    }
    continue
@@ -287,7 +288,7 @@ G.seedFunds=club=>{const sv=G.squad(club.id).reduce((a,p)=>a+G.value(p),0),need=
 
 // ---- Nýr leikur ----
 // United aðeins veikari (gengið hrundi 2026/27), Villa sterkara (3. sæti um áramótin 2025/26), Fylkir aðeins betri
-const CLUB_ADJ={'Manchester United':-1.5,'Aston Villa':2.5,'Fylkir':3};
+const CLUB_ADJ={'Manchester United':-1.5,'Aston Villa':2.5,'Fylkir':3,'Everton':-1}; // Everton: jafn sterkt miðað við deildina og fyrir ratings.js
 G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  G.seedRng(seed||(Date.now()%2147483647));pid=1;
  G._userCountry=country;
@@ -303,7 +304,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
   for(const t of tiers)S.leagues.push(G.buildLeague(c.id,t,S.clubs,S.players,used))
  }
  // handstilltur styrkur nokkurra hópa (meðaltal getu breytist um u.þ.b. CLUB_ADJ stig)
- for(const c of S.clubs){const d=CLUB_ADJ[c.name];if(!d)continue;for(const p of S.players)if(p.c===c.id)for(const k of A)p.a[k]=G.clamp(Math.round((p.a[k]+d/5)*10)/10,1,20)}
+ for(const c of S.clubs){const d=CLUB_ADJ[c.name];if(!d)continue;for(const p of S.players)if(p.c===c.id){const ca=G.caOf(p),nc=Math.min(95,ca+d);if(G.tune){G.tune(p,nc);p.pot=G.clamp(Math.round(p.pot+d),G.caOf(p),97)}else for(const k of A)p.a[k]=G.clamp(Math.round((p.a[k]+d/5)*10)/10,1,20)}}
  // styrkur, orðspor, fjárhagur og völlur fylgja raunverulegum styrk hópsins
  for(const lg of S.leagues){
   const eco=G.tierEconomy(lg.country,lg.tier),cl=lg.clubs.map(id=>S.clubs[id]);

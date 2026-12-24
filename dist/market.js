@@ -31,7 +31,7 @@ G.notForSale=(p,buyer)=>{const seller=S().clubs[p.c];return G.squadRank(p)<=2&&s
 // ---- Hvað vill leikmaðurinn í laun og hvort hann vill koma ----
 G.ROLES=[['Star',1.25],['Key',1.1],['Regular',1],['Rotation',.85],['Backup',.72],['Prospect',.6]];
 G.expectedRole=(p,club)=>{
- const rank=G.squad(club.id).filter(x=>x.id!==p.id).map(G.caOf).filter(c=>c>G.caOf(p)).length+1;
+ const rank=G.squad(club.id).filter(x=>x.id!==p.id).map(x=>G.caOf(x)).filter(c=>c>G.caOf(p)).length+1;
  return rank<=2?'Star':rank<=6?'Key':rank<=11?'Regular':rank<=16?'Rotation':p.age<=20?'Prospect':'Backup'
 };
 G.interest=(p,club)=>{ // 0 vill alls ekki .. 1 mjög spenntur
@@ -176,7 +176,7 @@ G.answerIncoming=(bidId,answer,ask)=>{
  const s=S(),b=s.bids.find(x=>x.id===bidId);if(!b||b.dir!=='in'||!['pending','countered'].includes(b.status))return {ok:false,msg:'This offer is no longer open.'};
  const p=s.players.find(x=>x.id===b.pid),buyer=s.clubs[b.buyer];
  if(!p||p.c!==s.user){b.status='withdrawn';return {ok:false,msg:'This offer is no longer open.'}}
- if(!G.windowAt(s.clubs[s.user].country,s.day))return {ok:false,msg:'The transfer window is closed.'};
+ if(!b.star&&!G.windowAt(s.clubs[s.user].country,s.day))return {ok:false,msg:'The transfer window is closed.'}; // b.star: glugginn hjá kaupandanum ræður (ambition.js)
  if(answer==='reject'){b.status='rejected';const keen=G.interest(p,buyer)>.7;p.morale=Math.max(0,p.morale-(keen?8:3));if(keen&&G.playerReaction&&G.rand()<.6)G.playerReaction(p,'reject');return {ok:true,msg:G.t('You rejected the offer from {club}.',{club:buyer.name})}}
  if(answer==='counter'){
   b.log=b.log||[];b.rounds=(b.rounds||0)+1;const you=G.t('You asked for {fee}.',{fee:G.money(ask)});
@@ -211,7 +211,7 @@ function aiTransfers(){
     const ca=G.caOf(p);if(ca<need[1]-1||ca>need[1]+10)continue;
     const fee=p.c<0?0:G.asking(p,buyer)*.85;if(fee>buyer.tbud)continue;
     if(p.c>=0&&(G.notForSale(p,buyer)||G.interest(p,buyer)<.35))continue;
-    const sc=ca-need[1]-fee/Math.max(1,buyer.tbud)*4+(30-p.age)*.1;if(sc>bv){bv=sc;best=[p,fee]}
+    const sc=ca-need[1]-fee/Math.max(1,buyer.tbud)*4+(30-p.age)*.1+(p.age<=22?Math.min(6,(p.pot-ca)*.2):0);if(sc>bv){bv=sc;best=[p,fee]}
    }
    if(best){const [p,fee]=best;G.completeTransfer(p,buyer.id,Math.round(fee/1e4)*1e4,G.fairWage(p,buyer.rep,buyer),G.ri(2,4));
     s.news.unshift({day:s.day,text:G.t('{player} joins {club}',{player:p.n,club:buyer.name})+(fee?' · '+G.money(fee):'')})}
@@ -224,7 +224,7 @@ G.expireContracts=(summer)=>{
  for(const p of s.players){
   if(p.c<0||p.loan||p.ce>s.day)continue;
   if(p.c===s.user){G.inbox({type:'news',title:G.t('{player} has left the club',{player:p.n}),body:G.t('His contract expired.')});p.c=-1;p.wage=0;G.touch();continue}
-  const keep=G.squadRank(p)<=18&&p.age<34&&G.rand()<.75;
+  const rk=G.squadRank(p),keep=rk<=18&&p.age<34&&G.rand()<(rk<=5?.93:.75); // félög missa bestu mennina sína sjaldan frítt
   if(keep)G.setContract(p,G.ri(1,3),G.fairWage(p,s.clubs[p.c].rep));else{p.c=-1;p.wage=0;G.touch()}
  }
  // tölvulið grisja of stóra hópa á sumrin (annars stækka hóparnir endalaust með unglingum)
@@ -275,7 +275,7 @@ function aiFreeAgents(){
    const str=G.clubStrength(c.id);if(ca<str-10||ca>str+3||!reachable(p,c))continue;
    const sq=G.squad(c.id);if(sq.length>=28)continue;
    const wage=G.fairWage(p,c.rep,c);if(c.bal<wage*30)continue;
-   const same=sq.filter(x=>x.pos===p.pos).map(G.caOf);const gain=ca-(same.length?Math.max(...same):0);
+   const same=sq.filter(x=>x.pos===p.pos).map(x=>G.caOf(x));const gain=ca-(same.length?Math.max(...same):0);
    const sc=-Math.abs(ca-str-1)+(c.country===p.nat?2:0)+Math.min(6,gain)*.5+G.rand();if(sc>bv){bv=sc;best=c}}
   if(!best)continue;
   G.completeTransfer(p,best.id,0,G.fairWage(p,best.rep,best),G.ri(1,3));
