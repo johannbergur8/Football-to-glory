@@ -161,6 +161,7 @@ function bindLive(){
  $('#l3d').onclick=()=>set3d(true);$('#l2d').onclick=()=>set3d(false);
  for(const b of document.querySelectorAll('[data-mt]'))b.onclick=()=>setTab(b.dataset.mt);setTab(live.tab||'ev');
  const sb=()=>{pauseLive();const el=$('#lSubs');if(el&&!el.hidden&&el.scrollIntoView&&innerWidth<=980)el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ $('#lRatings').onclick=e=>{const r=e.target.closest('[data-psub]');if(!r||!live)return;G.subsSelect(live,+r.dataset.psub);if(live.paused)subsPanel();else sb()};
  $('#lSubBtn').onclick=sb;for(const b of document.querySelectorAll('[data-msub]'))b.onclick=sb;
  $('#lView').onchange=e=>{view=e.target.value;try{localStorage.vs2view=view}catch{}live.hit=-1;if(view==='full')live.phase='play';else if(live.phase==='play')live.phase='ff'};
  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;try{localStorage.vs2spd=speed}catch{}document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -210,7 +211,7 @@ function subsPanel(){
  const el=$('#lSubs'),m=live.m,u=live.uT,root=$('#mvRoot');
  if(root)root.classList.toggle('isPaused',!!live.paused);
  if(!el)return;
- if(!live.paused){el.hidden=true;el.classList.remove('hb');return}
+ if(!live.paused){el.hidden=true;el.innerHTML='';el.classList.remove('hb');return}
  const on=m.team(u),bench=m['bench'+u];
  el.hidden=false;el.classList.toggle('hb',!!live.halfBreak);
  const isl=G.lang==='is',sc=m.score;
@@ -219,17 +220,12 @@ function subsPanel(){
   <div class="hbGrid"><div class="hbCoach"><b class="small">${t('Assistant manager')}</b><ul>${L.map(l=>`<li class="${l.startsWith('→')?'tip':''}">${esc(l.replace(/^→\s*/,''))}</li>`).join('')}</ul></div>
   <div class="hbTalk"><b class="small">${t('Team talk')}</b>${live.talk?`<p class="hbSaid">${esc(live.talk)}</p>`:`<div class="hbBtns">${['encourage','demand','calm'].map(k=>`<button data-talk="${k}"><b>${t(TALK_LBL[k])}</b><small>${esc(TALK_SUB[k][isl?1:0])}</small></button>`).join('')}</div>`}</div></div>`})():
   `<div class="row sp mvSubHead"><b>${live.injPause?t('Injury: make a substitution'):t('Paused')}</b><button class="pri" data-resume="1">${ICO.play} ${t('Resume')}</button></div>`;
- // sjálfgefið: þreyttasti útileikmaðurinn út og varamaður í sama hluta liðsins inn
- const outs=on.filter(o=>!o.sentOff),grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
- const inj=outs.find(o=>o.injured),tired=inj||outs.filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0]||outs[0];
- const bi=tired?Math.max(0,bench.findIndex(p=>grp(p.pos)===grp(tired.pos))):0;
- const pips=Array.from({length:5},(_,i)=>`<i class="${i<m.subs[u]?'used':''}"></i>`).join('');
- el.innerHTML=hb+`<div class="subBox"><h3>${t('Substitutions')} <span class="pips" title="${m.subs[u]}/5">${pips}</span> <span class="small mut">${m.subs[u]}/5</span></h3><div class="row subRow"><label class="subL"><span class="small mut">${t('off')}</span><select id="subOut">${outs.map(o=>`<option value="${m.p.indexOf(o)}" ${o===tired?'selected':''}>${o.pos} · ${esc(o.pl.n)} · ${Math.round(o.e)}%${o.injured?' · '+t('injured'):''}</option>`).join('')}</select></label><span class="subArr" aria-hidden="true">⇄</span><label class="subL"><span class="small mut">${t('on')}</span><select id="subIn">${bench.map((p,i)=>`<option value="${i}" ${i===bi?'selected':''}>${p.pos} · ${esc(p.n)} · ${G.caOf(p)}</option>`).join('')}</select></label><button class="pri" id="subGo" ${m.subs[u]>=5||!bench.length?'disabled':''}>${t('Make substitution')}</button></div><label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${t('Assistant handles substitutions')}</label></div>`;
+ el.innerHTML=hb+G.subsBox(live,!!live.halfBreak); // völlur, bekkur og röð skiptinga: subs.js
  const sa=$('#subAssist');if(sa)sa.onchange=()=>{m.assist=sa.checked;if(sa.checked)m.userSubbed=false;try{localStorage.vs2assist=sa.checked?'1':'0'}catch(e){}};
  const hg=$('#lHalfGo');if(hg)hg.onclick=()=>resumeLive();
  for(const b of el.querySelectorAll('[data-resume]'))b.onclick=()=>resumeLive();
  for(const b of el.querySelectorAll('[data-talk]'))b.onclick=()=>{teamTalk(b.dataset.talk);subsPanel()};
- const go=$('#subGo');if(go)go.onclick=()=>{const o=m.p[+$('#subOut').value],p=bench[+$('#subIn').value];if(m.sub(u,o,p)){m.userSubbed=true;G.toast(t('Substitution made.'));subsPanel()}}
+ G.subsBind(live,el,!!live.halfBreak,subsPanel,resumeLive);
 }
 function onEvent(e){
  // alvöru leikmenn í 3D: tæklingar, brot, skallar, skot og markvarsla fá sínar hreyfingar
@@ -441,7 +437,7 @@ function hud(){
  if(live.tab&&live.tab!=='st'&&live._hs&&performance.now()-live._hs<2000){}else{live._hs=performance.now();
  $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('')}
  const mc=$('#lMom');if(mc&&mc.clientWidth){const w=mc.clientWidth||260;mc.width=w*dpr;mc.height=64*dpr;const g=mc.getContext('2d');g.scale(dpr,dpr);const mx=Math.max(3,...live.momentum.map(Math.abs)),bw=w/19;g.fillStyle='#8884';g.fillRect(0,32,w,1);live.momentum.forEach((v,i)=>{if(!v)return;const h=Math.abs(v)/mx*30;g.fillStyle=v>0?vis(kA):vis(kB);g.fillRect(i*bw+2,v>0?32-h:33,bw-4,h)});g.fillStyle='#16a34a';g.fillRect(Math.min(w-2,m.t/5400*w),0,2,64)}
- const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${G.dec(m.rate(o),1)}</span></td></tr>`).join('')}</table>`
+ const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr${o.off?'':` class="click" data-psub="${m.p.indexOf(o)}" title="${t('Make a substitution')}"`}><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${G.dec(m.rate(o),1)}</span></td></tr>`).join('')}</table>`
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 // liðin skipta um vallarhelming í hálfleik: vélin heldur sömu stefnu, en það sem sést er speglað í seinni hálfleik

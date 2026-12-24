@@ -785,3 +785,20 @@ tr.me td:first-child{box-shadow:inset 4px 0 var(--clubA)!important}
 #main>label:has(>select),#main>.row>label:has(>select){display:inline-flex;align-items:center;gap:8px}
 /* 2.83: engin valmynd (byrjunarskjár, vistanir fyrir leik): efnið tekur alla breiddina, ekki 206 px dálk valmyndarinnar */
 #nav:empty~#main{grid-column:1/-1;width:100%;max-width:1240px;margin-inline:auto}
+/* 2.84: munur á leikmönnum þegar valið er í lið */
+.dif{font-style:normal;font-weight:800;font-size:12px;border-radius:5px;padding:0 6px;line-height:1.5;display:inline-block}.dif.up{background:#1d7a50;color:#fff}.dif.dn{background:#8f2f33;color:#fff}
+.pitchEd .tok .dif{position:absolute;top:-4px;left:calc(50% + 11px)}
+.tacHint{min-height:1.4em}
+@media (min-width:761px){.pitchEd{max-width:calc((100dvh - 330px)*.85);min-width:440px;margin-inline:auto;width:100%}}
+/* 2.84: valmynd í tölvu: sjö hópar vinstra megin, undirsíður sem flipar efst á síðunni */
+nav.side .ng{display:none}.subnav{display:none}
+@media (min-width:761px){
+ nav.side .np,nav.side .nr{display:none}
+ nav.side .ng{display:flex;font:700 19px/1.1 var(--disp);letter-spacing:.01em;min-height:46px;padding:10px 8px 10px 6px}
+ nav.side .ng:hover{color:var(--tx)}nav.side .ng:focus-visible{outline:2px solid var(--clubA,var(--acc));outline-offset:1px}
+ nav.side .ngM{margin-top:auto;margin-bottom:18px;font-size:16px;min-height:38px}
+ .subnav{display:flex;gap:2px;order:-1;border-bottom:2px solid var(--line);margin-bottom:-2px}
+ .subnav button{background:transparent;box-shadow:none;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;margin-bottom:-2px;padding:8px 16px 9px;min-height:40px;font-weight:600;font-size:15px;color:var(--mut)}
+ .subnav button:hover{color:var(--tx);background:var(--soft)}
+ .subnav button[aria-current=true]{color:var(--tx);border-bottom-color:var(--clubA,var(--acc));font-weight:700}
+}

@@ -80,13 +80,24 @@ function frame(){
  }
  $('#continue').hidden=false;
  const items=[['home','Inbox',unread],['press','Press'],['squad','Squad'],['tactics','Tactics'],['training','Training'],['fixtures','Fixtures'],['cups','Cups'],['league','League'],['transfers','Transfers'],['finances','Finances'],['club','Club'],...(G.officeHtml?[['office','Office']]:[]),['career','Career'],['shop','Shop'],['net','Friends league'],['saves','Saves'],['settings','Settings']];
+ // í tölvu: sjö hópar í valmyndinni og flipar efst á síðunni (navTabs); í síma er allt eins og áður
+ const can=v=>c||['home','league','career','settings','transfers','net','saves'].includes(v);
  // í síma: 5 aðalflipar með táknum neðst og „Meira“ sem opnar hin atriðin (í tölvu er listinn óbreyttur)
- const vis=items.filter(([v])=>c||['home','league','career','settings','transfers','net','saves'].includes(v)),rest=vis.filter(([v])=>!NAV_PRI.includes(v)),restOn=rest.some(([v])=>v===UI.view),restN=rest.reduce((a,x)=>a+(x[2]||0),0);
+ const vis=items.filter(([v])=>can(v)),rest=vis.filter(([v])=>!NAV_PRI.includes(v)),restOn=rest.some(([v])=>v===UI.view),restN=rest.reduce((a,x)=>a+(x[2]||0),0);
  const navEl=$('#nav');navEl.classList.remove('open');navEl.classList.toggle('hasMore',rest.length>0);
- navEl.innerHTML=vis.map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}" class="${NAV_PRI.includes(v)?'np':'nr'}">${NAV_ICO[v]?`<i class="ni" aria-hidden="true">${NAV_ICO[v]}</i>`:''}<span class="nl">${v==='home'?(G.lang==='is'?'Heim':'Home'):t(l)}</span>${NAV_SHORT[v]?`<span class="ns">${G.lang==='is'?NAV_SHORT[v][1]:NAV_SHORT[v][0]}</span>`:''}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')+(rest.length?`<button class="navMore" data-act="navmore" aria-expanded="false" aria-current="${restOn}"><i class="ni" aria-hidden="true">${NAV_ICO.more}</i><span class="ns">${t('More')}</span>${restN?`<span class="badge">${restN}</span>`:''}</button>`:'');
+ navEl.innerHTML=NAV_GRP.filter(g=>g.v.some(can)).map(g=>{const on=g.v.includes(UI.view),to=on?g.v[0]:g.v.filter(can).includes(UI.navLast&&UI.navLast[g.k])?UI.navLast[g.k]:g.v.filter(can)[0],n=g.v.includes('home')?unread:0;return `<button class="ng${g.k==='more'?' ngM':''}" data-act="nav:${to}" aria-current="${on}">${G.lang==='is'?g.is:g.en}${n?`<span class="badge">${n}</span>`:''}</button>`}).join('')+vis.map(([v,l,n])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}" class="${NAV_PRI.includes(v)?'np':'nr'}">${NAV_ICO[v]?`<i class="ni" aria-hidden="true">${NAV_ICO[v]}</i>`:''}<span class="nl">${v==='home'?(G.lang==='is'?'Heim':'Home'):t(l)}</span>${NAV_SHORT[v]?`<span class="ns">${G.lang==='is'?NAV_SHORT[v][1]:NAV_SHORT[v][0]}</span>`:''}${n?`<span class="badge">${n}</span>`:''}</button>`).join('')+(rest.length?`<button class="navMore" data-act="navmore" aria-expanded="false" aria-current="${restOn}"><i class="ni" aria-hidden="true">${NAV_ICO.more}</i><span class="ns">${t('More')}</span>${restN?`<span class="badge">${restN}</span>`:''}</button>`:'');
  const lvm=G.liveMatch&&G.liveMatch();$('#continue').textContent=lvm?t('Back to match →'):G.todayUserFixture()?(UI.view==='prematch'?t(lastWay()==='q'?'Quick result':'Watch the match')+' →':t('Match day →')):t('Continue →');
 }
 const NAV_PRI=['home','squad','tactics','league','transfers'];
+const NAV_GRP=[{k:'home',is:'Heim',en:'Home',v:['home','press']},{k:'team',is:'Liðið',en:'Team',v:['squad','tactics','training']},{k:'comp',is:'Keppni',en:'Competitions',v:['league','fixtures','cups']},{k:'mk',is:'Markaður',en:'Transfers',v:['transfers']},
+ {k:'club',is:'Félagið',en:'Club',v:['club','finances','office']},{k:'me',is:'Ferill',en:'Career',v:['career']},{k:'more',is:'Meira',en:'More',v:['settings','saves','net','shop']}];
+const NAV_TAB={home:['Overview','Yfirlit'],club:['Overview','Yfirlit'],league:['Table','Taflan']};
+function navTabs(){
+ const main=$('#main'),s=S();if(!s||s.net||!main)return;const c=me(),g=NAV_GRP.find(g=>g.v.includes(UI.view));if(!g)return;(UI.navLast=UI.navLast||{})[g.k]=UI.view;
+ const L={press:'Press',squad:'Squad',tactics:'Tactics',training:'Training',fixtures:'Fixtures',cups:'Cups',finances:'Finances',office:'Office',settings:'Settings',saves:'Saves',net:'Friends league',shop:'Shop'};
+ const vs=g.v.filter(v=>(c||['home','league','career','settings','transfers','net','saves'].includes(v))&&(v!=='office'||G.officeHtml));if(vs.length<2)return;
+ main.insertAdjacentHTML('afterbegin',`<div class="subnav" role="navigation" aria-label="${G.lang==='is'?g.is:g.en}">${vs.map(v=>`<button data-act="nav:${v}" aria-current="${v===UI.view}">${NAV_TAB[v]?NAV_TAB[v][G.lang==='is'?1:0]:t(L[v])}</button>`).join('')}</div>`)
+}
 const NAV_SHORT={home:['Home','Heim'],squad:['Squad','Hópur'],tactics:['Tactics','Leikkerfi'],league:['League','Deild'],transfers:['Market','Markaður'],net:['Friends','Vinir']};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const NAV_ICO={home:svg('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),squad:svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.8.2 5 2 5 5"/>'),
@@ -106,11 +117,12 @@ function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On
  const v=UI.view,main=$('#main');document.body.dataset.view=v;
  const lv=G.liveMatch&&G.liveMatch();if(lv&&v!=='match'){lv.away=true;lv.paused=true}
  if(S().net&&(S().user<0||!['net','squad','tactics','league'].includes(v)))UI.view='net';
- if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();return}
- if(UI.view==='saves'){main.innerHTML=G.savesView();return}
+ if(UI.view==='net'){main.innerHTML=G.netView();G.netAfterRender&&G.netAfterRender();navTabs();return}
+ if(UI.view==='saves'){main.innerHTML=G.savesView();navTabs();return}
  const fn={home,squad,tactics,training,fixtures,cups,league,transfers,finances,club,office:G.officeHtml,career,shop,settings,press,prematch:G.prematch,match:()=>{},pens:G.pensView,post:G.postmatch,review}[v]||home;
  if(v!=='match')main.innerHTML=fn()||'';
  if(v==='tactics')bindTactics();
+ navTabs();
 }
 
 
@@ -339,14 +351,18 @@ function tactics(){
  const empty=c.lineup.xi.filter(x=>!x).length;
  const shape=G.shapeOf(c),xi=c.lineup.xi.map(player),bench=c.lineup.bench.map(player).filter(Boolean);
  const others=G.squad(c.id).filter(p=>!xi.includes(p)&&!bench.includes(p));
- const toks=shape.map(([pos,x,y],i)=>{const p=xi[i];return `<button class="tok ${UI.sel===i?'sel':''} ${p&&G.posFit(p,pos)<.9?'bad':''}" draggable="true" data-drag="s:${i}" data-drop="s:${i}" style="left:${y*100}%;top:${(1-x)*92+4}%" data-act="slot:${i}" title="${p?esc(p.n)+' · '+p.pos+(p.pos2?'/'+p.pos2:''):''}"><span class="c">${p?G.ratingIn(p,pos):'?'}</span><span class="nm">${p?esc(p.n.split(' ').slice(-1)[0]):t('Empty')}</span><span class="ps">${pos}</span></button>`}).join('');
- const row=(p,where)=>`<tr class="click" draggable="true" data-drag="p:${p.id}" data-act="pick:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n">${Math.round(p.cond)}%</td><td>${statusTag(p)}${where==='bench'?` <span class="small mut">${t('Bench')}</span>`:''}</td></tr>`;
+ // valin staða: listinn raðast eftir getu í henni. Valinn leikmaður: völlurinn sýnir muninn í hverri stöðu.
+ const slot=UI.sel!=null&&shape[UI.sel]?UI.sel:null,sPos=slot!=null?shape[slot][0]:null,sNow=slot!=null&&xi[slot]?G.ratingIn(xi[slot],sPos):null,cand=UI.selP!=null?player(UI.selP):null;
+ const dif=d=>`<em class="dif ${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`;
+ const toks=shape.map(([pos,x,y],i)=>{const p=xi[i];return `<button class="tok ${UI.sel===i?'sel':''} ${p&&G.posFit(p,pos)<.9?'bad':''}" draggable="true" data-drag="s:${i}" data-drop="s:${i}" style="left:${y*100}%;top:${(1-x)*92+4}%" data-act="slot:${i}" title="${p?esc(p.n)+' · '+p.pos+(p.pos2?'/'+p.pos2:''):''}"><span class="c">${p?G.ratingIn(p,pos):'?'}</span><span class="nm">${p?esc(p.n.split(' ').slice(-1)[0]):t('Empty')}</span><span class="ps">${pos}</span>${cand&&p!==cand?dif(G.ratingIn(cand,pos)-(p?G.ratingIn(p,pos):0)):''}</button>`}).join('');
+ const bySlot=l=>sPos?l.slice().sort((a,b)=>G.ratingIn(b,sPos)-G.ratingIn(a,sPos)):l;
+ const row=(p,where)=>`<tr class="click${p===cand?' me':''}" draggable="true" data-drag="p:${p.id}" data-act="pick:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}</td><td class="n">${rt(sPos?G.ratingIn(p,sPos):G.caOf(p),c.str+4,c.str-8)}</td><td class="n">${sPos&&sNow!=null?dif(G.ratingIn(p,sPos)-sNow):''}</td><td class="n">${Math.round(p.cond)}%</td><td>${statusTag(p)}${where==='bench'?` <span class="small mut">${t('Bench')}</span>`:''}</td></tr>`;
  return `<div class="grid g2"><div class="card"><div class="row sp"><h2>${t('Tactics')}</h2><button class="pri" data-act="bestxi">${t('Best XI')}</button></div>
  <label class="small autoxi" title="${t('The assistant picks the best available team before every match.')}"><input type="checkbox" data-act="autoxi" ${c.autoXI?'checked':''}> ${t('Assistant picks the team')}</label>
  <div class="row"><label class="small">${t('Formation')} <select id="formation">${Object.keys(G.FORMATIONS).map(f=>`<option ${f===c.formation?'selected':''}>${f}</option>`).join('')}</select></label>
  <label class="small">${t('Mentality')} <select id="style"><option value="-1" ${c.style==-1?'selected':''}>${t('Defensive')}</option><option value="0" ${c.style==0?'selected':''}>${t('Balanced')}</option><option value="1" ${c.style==1?'selected':''}>${t('Attacking')}</option></select></label></div>
- ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="pitchEd">${toks}</div>${roleBar(c,shape)}<div class="small mut">${UI.sel!==null&&UI.sel!==undefined?t('Now choose a player from the list to put in this position.'):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div></div>
- <div class="card"><h3>${t('Substitutes')} (${bench.length}/7)</h3><div class="dropzone" data-drop="bench"><table>${bench.map(p=>row(p,'bench')).join('')||`<tr><td class="empty">${t('Drag players here')}</td></tr>`}</table></div><h3>${t('Reserves')}</h3><div class="dropzone" data-drop="res"><table>${others.map(p=>row(p)).join('')}</table></div></div></div>`
+ ${empty?`<div class="banner warn">${t('{n} position(s) empty. Drag a player there or press Best XI. Empty positions are filled automatically before the match.',{n:empty})}</div>`:''}<div class="small tacHint">${cand?t('Click a position for {player}. The numbers show the difference.',{player:cand.n}):sPos?t('Choose a player for {pos}. The list is sorted by ability in that position.',{pos:sPos}):t('Drag players between positions, onto the bench or off the team. Or tap a position and then another position or a player.')}</div><div class="pitchEd">${toks}</div>${roleBar(c,shape)}</div>
+ <div class="card"><h3>${t('Substitutes')} (${bench.length}/7)</h3><div class="dropzone" data-drop="bench"><table>${bySlot(bench).map(p=>row(p,'bench')).join('')||`<tr><td class="empty">${t('Drag players here')}</td></tr>`}</table></div><h3>${t('Reserves')}</h3><div class="dropzone" data-drop="res"><table>${bySlot(others).map(p=>row(p)).join('')}</table></div></div></div>`
 }
 function bindTactics(){
  const c=me();
@@ -391,8 +407,8 @@ document.addEventListener('drop',e=>{const el=e.target.closest&&e.target.closest
  if(dst&&dst!==src){moveLineup(src,dst);UI.sel=null;G.render()}});
 function pickPlayer(pid){
  const c=me(),l=c.lineup;
- if(UI.sel===null||UI.sel===undefined){toast(t('Tap a position on the pitch first.'));return}
  const p=player(pid);if(p.inj||p.ban){toast(t('{player} is not available.',{player:p.n}));return}
+ if(UI.sel===null||UI.sel===undefined){UI.selP=UI.selP===pid?null:pid;G.render();return} // leikmaður fyrst, svo staða
  const cur=l.xi[UI.sel],bi=l.bench.indexOf(pid),xi=l.xi.indexOf(pid);
  if(xi>=0)l.xi[xi]=cur;else if(bi>=0)l.bench[bi]=cur;
  l.xi[UI.sel]=pid;l.bench=l.bench.filter(Boolean);UI.sel=null;G.save();G.render()
@@ -661,7 +677,7 @@ document.addEventListener('click',e=>{
  if(a==='svopen'){UI.view='saves';G.render();G.savesOpen();return}
  if(a.startsWith('sv')&&G.savesAction){G.savesAction(...el.dataset.act.split(':'));return}
  if(a==='navmore'){const n=$('#nav'),o=n.classList.toggle('open');el.setAttribute('aria-expanded',o);return}
- if(a==='nav'){UI.view=x;UI.sel=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
+ if(a==='nav'){UI.view=x;UI.sel=null;UI.selP=null;closeModal();G.render();if(x==='saves')G.savesOpen();if(x==='transfers')bindSearch();if(x==='league')bindLeague();if(x==='settings')bindSettings();window.scrollTo(0,0);return}
  if(a==='revdone'){const r=S().review;if(r)r.seen=true;UI.view='home';G.save();G.render();return}
  if(a==='msg'){UI.msg=+x;G.render();if(innerWidth<=980)toMsg();return}
  if(a==='tmore'){UI.search.lim=(UI.search.lim||80)+80;G.render();bindSearch();return}
@@ -701,7 +717,7 @@ document.addEventListener('click',e=>{
  if(a==='budask'){const r=G.askBudget();G.save();G.toast(r.msg);if(r.ok)G.inbox({type:'board',title:t('Extra transfer money'),body:r.msg});G.render();return}
  if(a==='train'){const c=me();c.training={focus:'bal',int:'norm',...(c.training||{}),[x]:y};G.save();G.render();return}
  if(a==='role'){const c=me();c.roles=c.roles&&c.roles.f===c.formation?c.roles:{f:c.formation,o:{}};c.roles.o[+x]=y;UI.sel=null;G.save();G.render();return}
- if(a==='slot'){const i=+x;if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
+ if(a==='slot'){const i=+x;if(UI.selP!=null){const id=UI.selP;UI.selP=null;UI.sel=i;pickPlayer(id);return}if(UI.sel!==null&&UI.sel!==undefined&&UI.sel!==i){moveLineup('s:'+UI.sel,'s:'+i);UI.sel=null;G.render();return}UI.sel=UI.sel===i?null:i;G.render();return}
  if(a==='pick'){pickPlayer(+x);return}
  if(a==='autoxi'){const c=me();c.autoXI=!c.autoXI;if(c.autoXI)G.autoLineup(c);G.save();G.render();toast(c.autoXI?t('The assistant will pick the team before every match.'):t('You pick the team yourself.'));return}
  if(a==='bestxi'){G.autoLineup(me());UI.sel=null;G.save();G.render();toast(t('Best available team picked.'));return}

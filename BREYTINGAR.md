@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.84 – nýjar skiptingar, einfaldari valmynd og raunhæfari leikir
+- Skiptingar í leik: þínir ellefu á velli og bekkurinn til hliðar. Smelltu á leikmann og svo á varamann (eða dragðu). Tölurnar sýna muninn, þreyta sést á hringnum og þú getur raðað upp nokkrum skiptingum og staðfest þær í einu. Aðstoðarþjálfarinn stingur upp á skiptingu.
+- Hálfleikur kemst fyrir á einum skjá.
+- Leikkerfi: veldu stöðu og listinn raðast eftir getu í henni, eða veldu leikmann og völlurinn sýnir muninn í hverri stöðu.
+- Valmyndin fer úr 17 atriðum í 7: Heim, Liðið, Keppni, Markaður, Félagið, Ferill og Meira. Undirsíður eru flipar efst.
+- Leikvélin: varnarmenn blokka skot (um 29% skota), fleiri skot í leik og lægri nýting, færri stórsigrar (lið með tveggja marka forskot slakar á), bestu liðin vinna ekki eins oft, þýska deildin opnari en sú spænska. Sömu reglur fyrir þig og mótherjann.
+
 ## 2.83 – byrjunarskjár lagaður
 - Val á fyrsta liði klemmdist í mjóan dálk vinstra megin í tölvu. Nú tekur það alla breiddina.
 

@@ -1,0 +1,95 @@
+// subs.js — Skiptingar í leik: völlur með þínum ellefu, bekkurinn til hliðar og röð skiptinga sem þú staðfestir í einu.
+// Smellt er á leikmann (eða hann dreginn), svo á varamann. Ekkert gerist í leiknum fyrr en staðfest er.
+// matchui.js (subsPanel) teiknar rammann í kring og kallar á G.subsBox / G.subsBind.
+(function(G){
+'use strict';
+const is=()=>G.lang==='is',T=(a,b)=>is()?a:b,esc=s=>G.esc(String(s??''));
+let Q=null; // {m, sel (index í m.p) , pick (id varamanns), q:[{o,p}]}
+const st=m=>{if(!Q||Q.m!==m)Q={m,sel:null,pick:null,q:[]};return Q};
+const last=n=>{const a=String(n).trim().split(' ');return a.length>1?a.slice(1).join(' ').replace(/^(.{13}).+/,'$1…'):n};
+const grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
+const eCol=e=>e>=75?'var(--good,#3CC48A)':e>=55?'#e8b23a':'#e5484d';
+const now=o=>Math.round(G.caOf(o.pl,o.pos)*G.posFit(o.pl,o.pos)*(.72+.28*Math.min(1,o.e/85))); // hversu góður er hann núna, þreyttur
+const fit=(p,pos)=>G.ratingIn(p,pos);
+const alive=(m,u)=>m.team(u).filter(o=>!o.sentOff&&!o.off);
+// tillaga aðstoðarþjálfarans: meiddur fyrst, annars þreyttur maður þar sem bekkurinn er betri núna
+function tip(m,u,q){
+ const bench=m['bench'+u].filter(p=>!q.some(x=>x.p===p)),outs=alive(m,u).filter(o=>!q.some(x=>x.o===o)&&(o.pos!=='GK'||o.injured));let b=null;
+ for(const o of outs)for(const p of bench){if((p.pos==='GK')!==(o.pos==='GK'))continue;const d=fit(p,o.pos)-now(o)+(o.injured?60:0)+(o.e<60?(60-o.e)*.25:0);if(!b||d>b.d)b={o,p,d}}
+ return b&&(b.o.injured||b.d>=3)?b:null}
+const eDot=e=>`<span class="sbE"><i style="width:${Math.max(4,Math.round(e))}%;background:${eCol(e)}"></i></span>`;
+
+G.subsBox=(live,hb)=>{
+ const m=live.m,u=live.uT,s=st(m),left=5-m.subs[u],on=alive(m,u),bench=m['bench'+u];
+ s.q=s.q.filter(x=>on.includes(x.o)&&bench.includes(x.p)).slice(0,left);
+ if(s.sel!=null&&!on.includes(m.p[s.sel]))s.sel=null;if(s.pick!=null&&!bench.some(p=>p.id===s.pick))s.pick=null;
+ const inj=on.find(o=>o.injured&&!s.q.some(x=>x.o===o));if(inj&&live.injPause&&s.sel==null&&s.pick==null)s.sel=m.p.indexOf(inj);
+ const so=s.sel!=null?m.p[s.sel]:null,sp=s.pick!=null?bench.find(p=>p.id===s.pick):null,full=s.q.length>=left;
+ const xm=Math.max(...on.map(o=>o.bx)),x0=Math.min(...on.map(o=>o.bx)),xs=Math.max(.3,xm-x0),ym=on.map(o=>o.by),y0=Math.min(...ym),ys=Math.max(.3,Math.max(...ym)-y0);
+ const toks=on.map(o=>{const i=m.p.indexOf(o),qd=s.q.find(x=>x.o===o),r=now(o),d=sp&&!qd?fit(sp,o.pos)-r:null;
+  return `<button class="sbT${so===o?' sel':''}${qd?' qd':''}${o.injured?' inj':''}" style="left:${(7+(o.bx-x0)/xs*85).toFixed(1)}%;top:${(12+(o.by-y0)/ys*72).toFixed(1)}%" data-sbo="${i}" ${qd?'':'draggable="true"'} title="${esc(o.pl.n)} · ${o.pos} · ${T('orka','energy')} ${Math.round(o.e)}%" aria-pressed="${so===o}">
+   <span class="c" style="--e:${Math.round(o.e)}%;--ec:${eCol(o.e)}"><b>${qd?fit(qd.p,o.pos):r}</b></span>${d!=null?`<em class="${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}<span class="nm">${qd?`<s>${esc(last(o.pl.n))}</s> ${esc(last(qd.p.n))}`:`<i>${o.pos}</i>${esc(last(o.pl.n))}`}</span></button>`}).join('');
+ const free=bench.filter(p=>!s.q.some(x=>x.p===p)).sort((a,b)=>so?fit(b,so.pos)-fit(a,so.pos):0),best=so&&free[0];
+ const rows=free.map(p=>{const v=so?fit(p,so.pos):G.caOf(p),d=so?v-now(so):null;
+  return `<button class="sbB${sp===p?' sel':''}${best===p&&d>0?' best':''}" data-sbi="${p.id}" draggable="true" ${full&&!sp?'disabled':''} aria-pressed="${sp===p}"><span class="pos ${grp(p.pos)}">${p.pos}</span><span class="n"><b>${esc(p.n)}</b><small>${p.age} ${T('ára','yrs')}${so&&G.posFit(p,so.pos)<.9?' · '+T('ekki hans staða','not his position'):''}</small></span><span class="v">${v}</span>${d!=null?`<em class="${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}</button>`}).join('');
+ const tp=!full&&!so&&!sp&&tip(m,u,s.q);
+ const msg=left<=0?T('Allar fimm skiptingarnar eru búnar.','All five substitutions are used.'):full?T('Ekki er hægt að gera fleiri skiptingar.','No more substitutions available.'):so?T(`Hver kemur inn fyrir ${G.nm?G.nm(so.pl.n,'þf'):so.pl.n}?`,`Who comes on for ${so.pl.n}?`):sp?T(`Fyrir hvern kemur ${sp.n} inn? Talan sýnir muninn.`,`Who does ${sp.n} replace? The number shows the difference.`):T('Smelltu á leikmann á vellinum eða á bekknum. Einnig má draga.','Click a player on the pitch or on the bench. You can also drag.');
+ return `<div class="sbx${hb?' hb':''}"><div class="row sp sbHead"><h3>${G.t('Substitutions')} <span class="pips" title="${m.subs[u]}/5">${Array.from({length:5},(_,i)=>`<i class="${i<m.subs[u]?'used':i<m.subs[u]+s.q.length?'plan':''}"></i>`).join('')}</span></h3><span class="small ${so||sp?'':'mut'}" aria-live="polite">${esc(msg)}</span></div>
+ <div class="sbGrid"><div class="sbPitch" role="group" aria-label="${T('Þínir menn á vellinum','Your players on the pitch')}">${toks}</div>
+ <div class="sbBench" role="group" aria-label="${T('Bekkurinn','The bench')}">${rows||`<div class="empty small">${T('Bekkurinn er tómur.','The bench is empty.')}</div>`}</div></div>
+ ${tp?`<button class="sbTip" data-sbtip="1"><b>${G.t('Assistant')}:</b> ${esc(tp.o.pl.n)} <span class="mut">${Math.round(tp.o.e)}%</span> <span aria-hidden="true">→</span> ${esc(tp.p.n)} <span class="mut">${tp.p.pos} ${fit(tp.p,tp.o.pos)}</span><span class="sbUse">${T('Nota tillögu','Use this')}</span></button>`:''}
+ <div class="row sp sbFoot"><div class="sbQ">${s.q.map((x,i)=>`<span class="sbC">${esc(last(x.o.pl.n))} <span aria-hidden="true">→</span> <b>${esc(last(x.p.n))}</b><button data-sbx="${i}" aria-label="${T('Hætta við','Cancel')}">×</button></span>`).join('')}</div>
+ ${s.q.length?`<button class="pri" data-sbgo="1">${s.q.length===1?T('Gera skiptingu','Make the substitution'):T(`Gera ${s.q.length} skiptingar`,`Make ${s.q.length} substitutions`)}${hb?'':' '+T('og halda áfram','and resume')}</button>`:''}</div>
+ <label class="small autoxi"><input type="checkbox" id="subAssist" ${m.assist&&!m.userSubbed?'checked':''}> ${G.t('Assistant handles substitutions')}</label></div>`};
+
+G.subsBind=(live,el,hb,redraw,resume)=>{
+ const m=live.m,u=live.uT,s=st(m),bench=()=>m['bench'+u];
+ const add=(o,p)=>{if(!o||!p||s.q.length>=5-m.subs[u])return;s.q=s.q.filter(x=>x.o!==o&&x.p!==p);s.q.push({o,p});s.sel=null;s.pick=null;redraw()};
+ const pickO=i=>{const o=m.p[i],k=s.q.findIndex(x=>x.o===o);if(k>=0){s.q.splice(k,1);redraw();return}
+  if(s.pick!=null){add(o,bench().find(p=>p.id===s.pick));return}s.sel=s.sel===i?null:i;redraw()};
+ const pickI=id=>{if(s.sel!=null){add(m.p[s.sel],bench().find(p=>p.id===id));return}s.pick=s.pick===id?null:id;redraw()};
+ for(const b of el.querySelectorAll('[data-sbo]'))b.onclick=()=>pickO(+b.dataset.sbo);
+ for(const b of el.querySelectorAll('[data-sbi]'))b.onclick=()=>pickI(+b.dataset.sbi);
+ for(const b of el.querySelectorAll('[data-sbx]'))b.onclick=()=>{s.q.splice(+b.dataset.sbx,1);redraw()};
+ const tb=el.querySelector('[data-sbtip]');if(tb)tb.onclick=()=>{const t=tip(m,u,s.q);if(t)add(t.o,t.p)};
+ // draga: varamaður á leikmann eða leikmaður á varamann
+ for(const b of el.querySelectorAll('[draggable=true]')){
+  b.ondragstart=e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',b.dataset.sbo!=null?'sbo:'+b.dataset.sbo:'sbi:'+b.dataset.sbi);e.dataTransfer.effectAllowed='move';b.classList.add('dragging')};
+  b.ondragend=()=>b.classList.remove('dragging')}
+ for(const b of el.querySelectorAll('[data-sbo],[data-sbi]')){
+  b.ondragover=e=>{e.preventDefault();e.stopPropagation();b.classList.add('over')};b.ondragleave=()=>b.classList.remove('over');
+  b.ondrop=e=>{e.preventDefault();e.stopPropagation();b.classList.remove('over');const [k,v]=e.dataTransfer.getData('text/plain').split(':');
+   if(k==='sbi'&&b.dataset.sbo!=null)add(m.p[+b.dataset.sbo],bench().find(p=>p.id===+v));else if(k==='sbo'&&b.dataset.sbi!=null)add(m.p[+v],bench().find(p=>p.id===+b.dataset.sbi))}}
+ const go=el.querySelector('[data-sbgo]');if(go)go.onclick=()=>{let n=0;for(const x of s.q.slice())if(m.sub(u,x.o,x.p))n++;
+  if(n){m.userSubbed=true;G.toast(n===1?G.t('Substitution made.'):T(`${n} skiptingar gerðar.`,`${n} substitutions made.`))}s.q=[];s.sel=s.pick=null;if(hb)redraw();else resume()};
+};
+// valinn leikmaður úr listanum „Þínir leikmenn“
+G.subsSelect=(live,i)=>{const s=st(live.m);s.pick=null;s.sel=i};
+if(typeof document!=='undefined'){const c=document.createElement('style');c.textContent=`
+.sbx{display:flex;flex-direction:column;gap:10px}.sbHead{gap:12px;align-items:center}.sbHead h3{margin:0;display:flex;align-items:center;gap:10px}
+.pips i.plan{background:#e8b23a;border-color:transparent}
+.sbGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:12px;align-items:stretch}
+.sbPitch{position:relative;min-height:330px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#2f6a3c 0 12.5%,#2a6036 12.5% 25%,#2f6a3c 25% 37.5%,#2a6036 37.5% 50%,#2f6a3c 50% 62.5%,#2a6036 62.5% 75%,#2f6a3c 75% 87.5%,#2a6036 87.5%);box-shadow:inset 0 0 0 2px #ffffff40}
+.sbPitch:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 46px,#ffffff40 46px 48px,transparent 48px),linear-gradient(90deg,transparent calc(50% - 1px),#ffffff40 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+.sbx.hb .sbPitch{min-height:300px}
+@media (min-width:981px){.mvSubs.hb .hbHead{padding:4px 0;position:sticky;top:-12px;z-index:3;background:var(--panel)}.mvSubs.hb .hbHead>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.mvSubs.hb .hbSc{font-size:30px;order:-1}
+.mvSubs.hb .hbGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}.mvSubs.hb .hbBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mvSubs.hb .hbBtns button{padding:7px 10px;min-height:0;text-align:left}.mvSubs.hb .hbCoach,.mvSubs.hb .hbTalk{padding:9px 12px}.mvSubs.hb .hbCoach ul{margin:4px 0 0}.mvSubs.hb{gap:8px!important;padding-block:12px}
+.mvSubs.hb .sbB{min-height:35px;padding:2px 8px}.mvSubs.hb .sbB .n small{display:none}.mvSubs.hb .sbGrid{gap:10px}.sbx.hb{gap:7px}}
+.sbT{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none!important;box-shadow:none!important;border:0;padding:2px;min-height:0;width:104px;cursor:pointer;color:#fff}
+.sbT .c{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ec) var(--e),#0006 0);transition:transform .15s}
+.sbT .c b{width:32px;height:32px;border-radius:50%;background:#f4f7f3;color:#0f1f18;display:grid;place-items:center;font:800 16px/1 var(--disp)}
+.sbT .nm{font-size:12px;font-weight:700;line-height:1.25;background:#0b1712cc;border-radius:5px;padding:1px 6px;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis}
+.sbT .nm s{opacity:.6;font-weight:500}.sbT .nm i{font-style:normal;font-weight:600;opacity:.65;margin-right:4px}.sbT>em{position:absolute;top:-3px;left:calc(50% + 12px);z-index:1;line-height:1.5}
+.sbT:hover .c{transform:scale(1.1)}.sbT.sel .c,.sbT.over .c{transform:scale(1.18);box-shadow:0 0 0 3px #ffd84d}.sbT.sel .nm{background:#ffd84d;color:#0f1f18}
+.sbT.qd .c b{background:#ffd84d}.sbT.inj .c b{background:#e5484d;color:#fff}
+.sbT em,.sbB em{font-style:normal;font-weight:800;font-size:12px;border-radius:5px;padding:0 6px}.sbT em.up,.sbB em.up{background:#1d7a50;color:#fff}.sbT em.dn,.sbB em.dn{background:#8f2f33;color:#fff}
+.sbBench{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sbB{display:grid;grid-template-columns:38px minmax(0,1fr) auto 40px;align-items:center;gap:8px;text-align:left;padding:5px 8px;min-height:42px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+.sbB .n{display:flex;flex-direction:column;line-height:1.2;min-width:0}.sbB .n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbB .n small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbB .v{font:800 19px/1 var(--disp)}.sbB em{justify-self:end}.sbB.sel,.sbB.over{border-color:#ffd84d}.sbB.best{border-color:#1d7a50}
+.sbB .pos{justify-self:start}
+.sbTip{display:flex;align-items:center;gap:7px;text-align:left;flex-wrap:wrap;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:transparent;cursor:pointer}.sbUse{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sbFoot{gap:10px;min-height:0}.sbQ{display:flex;gap:6px;flex-wrap:wrap}.sbC{display:inline-flex;align-items:center;gap:6px;background:#ffd84d;color:#0f1f18;border-radius:8px;padding:3px 4px 3px 10px;font-size:14px}.sbC button{background:#0002;color:inherit;border:0;min-height:0;width:24px;height:24px;padding:0;border-radius:6px;font-size:16px;line-height:1}
+@media (max-width:760px){.sbGrid{grid-template-columns:minmax(0,1fr)}.sbT{width:64px}.sbT .nm{max-width:72px;font-size:11px}.sbT .c{width:34px;height:34px}.sbT .c b{width:27px;height:27px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.sbT .c{transition:none}}`;document.head.append(c)}
+})(globalThis.G);
