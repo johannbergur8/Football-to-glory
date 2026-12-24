@@ -8,8 +8,8 @@
 (function(G){
 'use strict';
 if(!G||!G.OFFICE_MSG)return;
-const S=()=>G.S,is=()=>G.lang==='is',T=a=>a?String(Array.isArray(a)?a[is()?0:1]:is()?a.is:a.en).replace(/(\d (?:þ|m|ma))\.\.(?!\.)/g,'$1.'):'';
-const esc=s=>G.esc(s),fill=(s,v)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:'');
+const S=()=>G.S,is=()=>G.lang==='is',dd=x=>String(x).replace(/(\d (?:þ|m|ma))\.\.(?!\.)/g,'$1.'),T=a=>{if(!a)return '';const [i,e]=Array.isArray(a)?a:[a.is,a.en];return is()?G.pair(dd(i),dd(e??i)):G.pair(dd(e),dd(i??e))};
+const esc=s=>G.esc(s),fill=(s,v)=>G.fill(s,v);
 const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&me())};
 const eco=c=>G.tierEconomy(c.country,c.tier),W=c=>Math.max(200,Math.round(eco(c).tv/52)),amt=(c,x)=>Math.round(x*W(c)/100)*100;

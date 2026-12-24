@@ -9,7 +9,7 @@
 'use strict';
 if(!G)return;
 const is=()=>G.lang==='is',Lx=o=>(is()?o.is:o.en);
-const fill=(s,v)=>G.isFix(String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''));
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 const hash=str=>{let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 const add=(arr,pic,isT,en)=>arr.push({pic,is:isT,en});
 
@@ -488,7 +488,7 @@ G.assistantQuip=(score,u,half,seed)=>{
  if((h%100)>=(half?40:70))return null; // ekki í hvert sinn, svo þetta verði ekki þreytt
  let list=AQ[key];if((key==='bigwin'||key==='bigloss')&&(h>>>7)%2)list=AQ[key==='bigwin'?'win':'loss'];
  const q=list[(h>>>10)%list.length];
- return is()?'Utan dagskrár: „'+q.is+'“':'Off the record: "'+q.en+'"';
+ return (is()?G.pair('Utan dagskrár: „'+q.is+'“','Off the record: "'+q.en+'"'):G.pair('Off the record: "'+q.en+'"','Utan dagskrár: „'+q.is+'“'));
 };
 if(G.matchAnalysis&&!G.matchAnalysis._more){
  const oMA=G.matchAnalysis;

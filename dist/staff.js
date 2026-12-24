@@ -13,10 +13,10 @@ const eco=()=>{const c=S().clubs[S().user];return G.tierEconomy(c.country,c.tier
 G.staffWage=(lvl)=>Math.round(eco().ticket*35*lvl*lvl/10)*10;
 G.staffFee=(lvl)=>Math.round(eco().ticket*900*lvl*lvl/1000)*1000;
 G.staffUpgrade=role=>{
- const s=S(),c=s.clubs[s.user],st=G.staff(),lvl=st[role];if(lvl>=5)return {ok:false,msg:is()?'Þegar besti mögulegi.':'Already the best available.'};
- const fee=G.staffFee(lvl+1);if(fee>c.bal)return {ok:false,msg:is()?'Félagið hefur ekki efni á því.':'The club cannot afford it.'};
+ const s=S(),c=s.clubs[s.user],st=G.staff(),lvl=st[role];if(lvl>=5)return {ok:false,msg:(is()?G.pair('Þegar besti mögulegi.','Already the best available.'):G.pair('Already the best available.','Þegar besti mögulegi.'))};
+ const fee=G.staffFee(lvl+1);if(fee>c.bal)return {ok:false,msg:(is()?G.pair('Félagið hefur ekki efni á því.','The club cannot afford it.'):G.pair('The club cannot afford it.','Félagið hefur ekki efni á því.'))};
  c.bal-=fee;st[role]=lvl+1;
- return {ok:true,msg:is()?`Nýr ${ROLES[role].is.toLowerCase()} ráðinn (stig ${lvl+1}).`:`New ${ROLES[role].en.toLowerCase()} hired (level ${lvl+1}).`};
+ return {ok:true,msg:(is()?G.pair(`Nýr ${ROLES[role].is.toLowerCase()} ráðinn (stig ${lvl+1}).`,`New ${ROLES[role].en.toLowerCase()} hired (level ${lvl+1}).`):G.pair(`New ${ROLES[role].en.toLowerCase()} hired (level ${lvl+1}).`,`Nýr ${ROLES[role].is.toLowerCase()} ráðinn (stig ${lvl+1}).`))};
 };
 G.staffWeeklyCost=()=>{const st=G.staff();return Object.values(st).reduce((a,l)=>a+G.staffWage(l),0)};
 G.staffMul=role=>1+(G.staff()[role]-1)*.07;
@@ -34,9 +34,9 @@ G.rtRange=p=>{const k=G.knows(p);if(k>=90)return null;const c=G.caEst(p),w=Math.
 // njósnir
 G.scoutSlots=()=>G.staff().scout;
 G.scoutPlayer=pid=>{
- const s=S();s.scouting=s.scouting||[];if(s.scouting.includes(pid))return {ok:false,msg:is()?'Njósnari er þegar að skoða hann.':'Already being scouted.'};
- if(s.scouting.length>=G.scoutSlots())return {ok:false,msg:is()?`Njósnararnir eru uppteknir (${s.scouting.length}/${G.scoutSlots()}). Ráðið betri yfirnjósnara fyrir fleiri.`:`Your scouts are busy (${s.scouting.length}/${G.scoutSlots()}). Hire a better chief scout for more.`};
- s.scouting.push(pid);return {ok:true,msg:is()?'Njósnari sendur af stað.':'Scout sent.'};
+ const s=S();s.scouting=s.scouting||[];if(s.scouting.includes(pid))return {ok:false,msg:(is()?G.pair('Njósnari er þegar að skoða hann.','Already being scouted.'):G.pair('Already being scouted.','Njósnari er þegar að skoða hann.'))};
+ if(s.scouting.length>=G.scoutSlots())return {ok:false,msg:(is()?G.pair(`Njósnararnir eru uppteknir (${s.scouting.length}/${G.scoutSlots()}). Ráðið betri yfirnjósnara fyrir fleiri.`,`Your scouts are busy (${s.scouting.length}/${G.scoutSlots()}). Hire a better chief scout for more.`):G.pair(`Your scouts are busy (${s.scouting.length}/${G.scoutSlots()}). Hire a better chief scout for more.`,`Njósnararnir eru uppteknir (${s.scouting.length}/${G.scoutSlots()}). Ráðið betri yfirnjósnara fyrir fleiri.`))};
+ s.scouting.push(pid);return {ok:true,msg:(is()?G.pair('Njósnari sendur af stað.','Scout sent.'):G.pair('Scout sent.','Njósnari sendur af stað.'))};
 };
 G.staffDay=()=>{
  const s=S();if(!s||s.net||s.user<0)return;const st=G.staff();
@@ -48,7 +48,7 @@ G.staffDay=()=>{
   const cur=G.knows(p);s.know[pid]=Math.min(100,cur+4+st.scout*2);
   if(s.know[pid]>=100){s.scouting=s.scouting.filter(x=>x!==pid);
    const gap=p.pot-G.caOf(p),verdict=is()?(gap>15?'Gæti orðið stjarna.':gap>6?'Á eftir að bæta sig.':'Nær ekki mikið lengra.'):(gap>15?'Could become a star.':gap>6?'Still improving.':'Close to his ceiling.');
-   G.inbox({type:'news',title:is()?`Njósnaskýrsla: ${p.n}`:`Scout report: ${p.n}`,body:(is()?`Geta ${G.caOf(p)}. `:`Ability ${G.caOf(p)}. `)+verdict})}}
+   G.inbox({type:'news',title:(is()?G.pair(`Njósnaskýrsla: ${p.n}`,`Scout report: ${p.n}`):G.pair(`Scout report: ${p.n}`,`Njósnaskýrsla: ${p.n}`)),body:((is()?G.pair(`Geta ${G.caOf(p)}. `,`Ability ${G.caOf(p)}. `):G.pair(`Ability ${G.caOf(p)}. `,`Geta ${G.caOf(p)}. `)))+verdict})}}
  // vikuleg laun starfsliðs
  if(G.weekday(s.day)===1){const c=s.clubs[s.user],base=G.staffWage(1)*3;c.bal-=Math.max(0,G.staffWeeklyCost()-base)}
 };

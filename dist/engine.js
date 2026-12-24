@@ -25,7 +25,7 @@ G.clubMorale=c=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??7
 //  dfP/dfR/dfS minni framsókn, færri hlaup og skot, dfC fleiri hreinsanir, dfF fleiri brot, dfQ þéttur teigur: skot á Vörn eru síðri;
 //  atP/atS/atR: Sókn sækir meira, bakverðir fram), og = sjálfsmörk eftir fyrirgjöf, lsK = langskot skora sjaldnar (raun ~3–4% nýting)
 const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.02,boxFoul:2,gs:1,xgfix:.55,added:1,fkwall:1,wfb:.52,dfx:1,dfD:1.06,dfP:-.003,dfR:.6,dfS:.05,dfB:.05,dfPr:62,atP:.008,atS:.1,atR:1.5,og:.07,dfC:.25,dfF:1.15,lsK:.8,dfQ:.68,
- blkR:.9,blkP:.5,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.16,fin:1.36,cmpT:.88,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{ger:[1.08,1.1],esp:[.98,.98],isl:[.88,.93]}};G.EXD=EXD;
+ blkR:.9,blkP:.5,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.16,fin:1.36,cmpT:.95,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{ger:[1.08,1.1],esp:[.98,.98],isl:[.88,.93]}};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
  const E=G.EXP||EXD;return Math.min(.75,((E.xgA??.85)*Math.exp(-d/(E.xgD??7.2))+.12*ang)*K.xgScale)

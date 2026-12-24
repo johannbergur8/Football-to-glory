@@ -9,8 +9,8 @@
 (function(G){
 'use strict';
 if(!G)return;
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'',esc=s=>G.esc(String(s??''));
-const T=(a,b)=>is()?a:b;
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):'',esc=s=>G.esc(String(s??''));
+const T=(a,b)=>is()?G.pair(a,b):G.pair(b,a);
 const DOM=typeof document!=='undefined';
 const pend=()=>{const s=S();return s&&!s.net&&s.user>=0&&s.pens||null};
 let anim=null,pick=null,pickKey=''; // aðeins sýningin; allt sem skiptir máli er í s.pens

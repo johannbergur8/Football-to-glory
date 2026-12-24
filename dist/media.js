@@ -2,8 +2,8 @@
 // Allir miðlar og sérfræðingar hér eru skáldaðir.
 (G=>{
 const S=()=>G.S,me=()=>S().clubs[S().user];
-const L=o=>typeof o==='string'?o:(G.lang==='is'?o.is:o.en);
-const fill=(s,v)=>{for(const k in v)s=s.split('{'+k+'}').join(v[k]);return G.isFix(s)};
+const L=o=>typeof o==='string'?o:(G.lang==='is'?G.pair(o.is,o.en):G.pair(o.en,o.is));
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 
 // Skáldaðir miðlar og fólk
 const OUT_EN={'Hliðarlínan':'The Touchline','Sparkvarpið':'The Kickcast','Vallarfréttir':'Ground News','Slúðurhornið':'The Gossip Corner','Brandarahornið':'The Joke Corner'},outN=n=>G.lang==='is'?n:OUT_EN[n]||n; // miðlarnir heita líka eitthvað á ensku
@@ -124,7 +124,7 @@ G.mediaAfterMatch=(f,m)=>{
  const uT=f.h===s.user?0:1,gf=m.score[uT],ga=m.score[1-uT],opp=s.clubs[uT?f.h:f.a],res=gf-ga;
  const upset=res>0&&G.clubStrength(opp.id)-G.clubStrength(c.id)>6;
  const big=Math.abs(res)>=3;if(!upset&&!big&&G.rand()>.55)return;
- const v={club:c.name,opp:opp.name,mgr:s.manager.name||(G.lang==='is'?'þjálfarinn':'the manager'),score:gf+'–'+ga,star:bestPlayer(m,uT),xg:(m.st[uT].xg*1.3).toFixed(2)};
+ const v={club:c.name,opp:opp.name,mgr:s.manager.name||((G.lang==='is'?G.pair('þjálfarinn','the manager'):G.pair('the manager','þjálfarinn'))),score:gf+'–'+ga,star:bestPlayer(m,uT),xg:(m.st[uT].xg*1.3).toFixed(2)};
  const kind=upset?'upset':res>=3?'winBig':res>0?'win':res===0?'draw':res<=-3?'lossBig':'loss';
  const out=pick(OUTLETS),pd=pick(PUNDITS),qk=res>0?'win':res<0?'loss':'draw';
  const title=fill(L(pick(T[kind])),v),body=fill(L(pick(T.q[pd.mood][qk])),v);
@@ -140,53 +140,52 @@ function weekly(){
  const s=S(),c=me();if(!c)return;
  // slúður um þitt lið, beint í pósthólfið, með viðbrögðum (aðeins skáldaðir leikmenn eða þú sjálfur)
  if(G.rand()<.22&&!(s.gossipOpen)){
-  const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18),mgr=s.manager.name||(G.lang==='is'?'Þjálfarinn':'The manager');
+  const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18),mgr=s.manager.name||((G.lang==='is'?G.pair('Þjálfarinn','The manager'):G.pair('The manager','Þjálfarinn')));
   const fr=(k,a)=>G.pickFresh?G.pickFresh(k,a):pick(a);
   const aboutPlayer=sq.length&&G.rand()<.8,item=aboutPlayer?fr('club',T.club):fr('mgr',T.mgrClub.concat((G.MORE&&G.MORE.mgrClub)||[])),p=aboutPlayer?pick(sq):null;
   const body=fill(L(item),{player:p?p.n:'',mgr,club:c.name}),author=pick(JOKERS),id=G.uid();
-  G.media({kind:'gossip',pic:item.pic,mgr:!p,outlet:GOSSIP_OUTLET.name,author,role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.lang==='is'?`Slúður: ${p?p.n:mgr}`:`Gossip: ${p?p.n:mgr}`,body});
+  G.media({kind:'gossip',pic:item.pic,mgr:!p,outlet:GOSSIP_OUTLET.name,author,role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:(G.lang==='is'?G.pair(`Slúður: ${p?p.n:mgr}`,`Gossip: ${p?p.n:mgr}`):G.pair(`Gossip: ${p?p.n:mgr}`,`Slúður: ${p?p.n:mgr}`)),body});
   if(p&&item.party)p.cond=Math.max(40,p.cond-12);
   s.gossipOpen={id,pid:p?p.id:null};
-  G.inbox({type:'gossip',pic:item.pic,mgr:!p,action:p?'gossip':null,gossip:id,title:(G.lang==='is'?'Slúðurhornið: ':'Gossip corner: ')+(p?p.n:mgr),body:body+' — '+author+(p&&item.party?(G.lang==='is'?' (Hann er þreyttur á æfingum.)':' (He looks tired in training.)'):'')});
+  G.inbox({type:'gossip',pic:item.pic,mgr:!p,action:p?'gossip':null,gossip:id,title:((G.lang==='is'?G.pair('Slúðurhornið: ','Gossip corner: '):G.pair('Gossip corner: ','Slúðurhornið: ')))+(p?p.n:mgr),body:body+' — '+author+(p&&item.party?((G.lang==='is'?G.pair(' (Hann er þreyttur á æfingum.)',' (He looks tired in training.)'):G.pair(' (He looks tired in training.)',' (Hann er þreyttur á æfingum.)'))):'')});
   if(!p)s.gossipOpen=null;
  }
  // slúður
  if(G.rand()<.10){
   // slúður nefnir aldrei raunverulega leikmenn, bara skáldaða leikmenn og þjálfarann (þig)
-  const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18);const v={mgr:s.manager.name||(G.lang==='is'?'Þjálfarinn':'The manager'),club:c.name,player:sq.length?pick(sq).n:''};
+  const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18);const v={mgr:s.manager.name||((G.lang==='is'?G.pair('Þjálfarinn','The manager'):G.pair('The manager','Þjálfarinn'))),club:c.name,player:sq.length?pick(sq).n:''};
   const pool=T.gossip.concat((G.MORE&&G.MORE.gossip)||[]).filter(g=>v.player||!L(g).includes('{player}'));
-  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:pick(G.lang==='is'?['Slúður vikunnar','Slúðurpakkinn','Heyrt á kaffistofunni','Kjaftasögur helgarinnar','Úr slúðurhorninu']:['Gossip of the week','Rumour mill','Heard in the canteen','Weekend whispers','From the gossip corner']),body:fill(L(G.pickFresh?G.pickFresh('gossip',pool):pick(pool)),v)})}
+  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:pick(G.lang==='is'?['Slúður vikunnar','Slúðurpakkinn','Heyrt á kaffistofunni','Kjaftasögur helgarinnar','Úr slúðurhorninu']:['Gossip of the week','Rumour mill','Heard in the canteen','Weekend whispers','From the gossip corner']),body:fill(L(G.pickFresh?G.pickFresh('gossip',pool):pick(pool)),v)})}
  // greiðslutilboð frá foreldri (aðeins skáldaðir leikmenn, 18 ára og eldri, sem spila lítið)
  if(!s.bribe&&G.rand()<.05){
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18&&p.age<=24&&!(c.lineup?.xi||[]).includes(p.id));
   if(sq.length){
-   const p=pick(sq),amt=Math.round(Math.max(800,c.wbud*G.rf(1.5,4))/100)*100,dad=G.lang==='is'?'Faðir '+G.nm(p.n,'ef'):'The father of '+p.n;
+   const p=pick(sq),amt=Math.round(Math.max(800,c.wbud*G.rf(1.5,4))/100)*100,dad=(G.lang==='is'?G.pair('Faðir '+G.nm(p.n,'ef'),'The father of '+p.n):G.pair('The father of '+p.n,'Faðir '+G.nm(p.n,'ef')));
    const id=G.uid();s.bribe={id,pid:p.id,amt,status:'offer',dad};
-   G.inbox({type:'dilemma',action:'bribe',bribe:id,title:G.lang==='is'?`Óvænt tilboð frá föður ${G.nm(p.n,'ef')}`:`An unusual offer from ${p.n}'s father`,
-    body:G.lang==='is'?`${dad} hringir og býðst til að leggja ${G.money(amt)} inn á þinn persónulega reikning ef sonur hans byrjar næstu þrjá leiki. „Þetta verður bara á milli okkar,“ segir hann.`
-     :`${dad} calls and offers to pay ${G.money(amt)} into your personal account if his son starts the next three matches. "This stays between us," he says.`});
+   G.inbox({type:'dilemma',action:'bribe',bribe:id,title:(G.lang==='is'?G.pair(`Óvænt tilboð frá föður ${G.nm(p.n,'ef')}`,`An unusual offer from ${p.n}'s father`):G.pair(`An unusual offer from ${p.n}'s father`,`Óvænt tilboð frá föður ${G.nm(p.n,'ef')}`)),
+    body:(G.lang==='is'?G.pair(`${dad} hringir og býðst til að leggja ${G.money(amt)} inn á þinn persónulega reikning ef sonur hans byrjar næstu þrjá leiki. „Þetta verður bara á milli okkar,“ segir hann.`,`${dad} calls and offers to pay ${G.money(amt)} into your personal account if his son starts the next three matches. "This stays between us," he says.`):G.pair(`${dad} calls and offers to pay ${G.money(amt)} into your personal account if his son starts the next three matches. "This stays between us," he says.`,`${dad} hringir og býðst til að leggja ${G.money(amt)} inn á þinn persónulega reikning ef sonur hans byrjar næstu þrjá leiki. „Þetta verður bara á milli okkar,“ segir hann.`))});
   }
  }
 }
 G.answerBribe=(id,choice)=>{
- const s=S(),b=s.bribe,c=me();if(!b||b.id!==id||b.status!=='offer')return {msg:G.lang==='is'?'Þessu er lokið.':'This is over.'};
+ const s=S(),b=s.bribe,c=me();if(!b||b.id!==id||b.status!=='offer')return {msg:(G.lang==='is'?G.pair('Þessu er lokið.','This is over.'):G.pair('This is over.','Þessu er lokið.'))};
  const p=s.players.find(x=>x.id===b.pid),mg=s.manager;
  if(choice==='accept'){b.status='accepted';b.left=3;b.started=0;mg.cash=(mg.cash||0)+b.amt;
   // hætta á að þetta leki út
   b.leakDay=s.day+G.ri(5,60);b.leak=G.rand()<.35;
-  return {msg:G.lang==='is'?`Þú tókst við ${G.money(b.amt)}. Hann ætlast til að ${p.n} byrji næstu þrjá leiki.`:`You accepted ${G.money(b.amt)}. He expects ${p.n} to start the next three matches.`}}
+  return {msg:(G.lang==='is'?G.pair(`Þú tókst við ${G.money(b.amt)}. Hann ætlast til að ${p.n} byrji næstu þrjá leiki.`,`You accepted ${G.money(b.amt)}. He expects ${p.n} to start the next three matches.`):G.pair(`You accepted ${G.money(b.amt)}. He expects ${p.n} to start the next three matches.`,`Þú tókst við ${G.money(b.amt)}. Hann ætlast til að ${p.n} byrji næstu þrjá leiki.`))}}
  if(choice==='report'){b.status='reported';c.conf=Math.min(100,(c.conf||50)+6);if(p)p.morale=Math.max(0,p.morale-15);mg.rep=G.clamp(mg.rep+1,1,99);
-  G.mediaEvent(G.lang==='is'?`${mg.name||'Þjálfarinn'} tilkynnti óeðlilegt tilboð`:`${mg.name||'Manager'} reports improper approach`,G.lang==='is'?`Þjálfari ${c.name} tilkynnti stjórn um að foreldri hefði boðið greiðslu fyrir spilatíma. Stjórnin hrósar heiðarleikanum.`:`The ${c.name} manager told the board a parent had offered money for playing time. The board praised his integrity.`);
-  s.bribe=null;return {msg:G.lang==='is'?'Þú tilkynntir stjórninni málið. Hún kann að meta það.':'You reported it to the board. They appreciate it.'}}
+  G.mediaEvent((G.lang==='is'?G.pair(`${mg.name||'Þjálfarinn'} tilkynnti óeðlilegt tilboð`,`${mg.name||'Manager'} reports improper approach`):G.pair(`${mg.name||'Manager'} reports improper approach`,`${mg.name||'Þjálfarinn'} tilkynnti óeðlilegt tilboð`)),(G.lang==='is'?G.pair(`Þjálfari ${c.name} tilkynnti stjórn um að foreldri hefði boðið greiðslu fyrir spilatíma. Stjórnin hrósar heiðarleikanum.`,`The ${c.name} manager told the board a parent had offered money for playing time. The board praised his integrity.`):G.pair(`The ${c.name} manager told the board a parent had offered money for playing time. The board praised his integrity.`,`Þjálfari ${c.name} tilkynnti stjórn um að foreldri hefði boðið greiðslu fyrir spilatíma. Stjórnin hrósar heiðarleikanum.`)));
+  s.bribe=null;return {msg:(G.lang==='is'?G.pair('Þú tilkynntir stjórninni málið. Hún kann að meta það.','You reported it to the board. They appreciate it.'):G.pair('You reported it to the board. They appreciate it.','Þú tilkynntir stjórninni málið. Hún kann að meta það.'))}}
  b.status='declined';if(p)p.morale=Math.max(0,p.morale-8);s.bribe=null;
- return {msg:G.lang==='is'?'Þú afþakkaðir kurteislega. Leikmaðurinn er svolítið fúll.':'You politely declined. The player is a little upset.'}
+ return {msg:(G.lang==='is'?G.pair('Þú afþakkaðir kurteislega. Leikmaðurinn er svolítið fúll.','You politely declined. The player is a little upset.'):G.pair('You politely declined. The player is a little upset.','Þú afþakkaðir kurteislega. Leikmaðurinn er svolítið fúll.'))}
 };
 // kallað eftir hvern leik hjá þér
 G.bribeAfterMatch=m=>{
  const s=S(),b=s.bribe;if(!b||b.status!=='accepted')return;
  const o=m.p.find(x=>x.pl.id===b.pid);if(o&&o.in===0&&o.mins>0)b.started++;b.left--;
  if(b.left<=0){
-  if(b.started<2){b.leak=true;b.leakDay=s.day+G.ri(1,7);G.inbox({type:'dilemma',title:G.lang==='is'?'Faðirinn er brjálaður':'The father is furious',body:G.lang==='is'?'Sonur hans fékk ekki að byrja eins og „samið var um“. Hann hótar að fara með málið í fjölmiðla.':'His son did not start as "agreed". He threatens to go to the press.'})}
+  if(b.started<2){b.leak=true;b.leakDay=s.day+G.ri(1,7);G.inbox({type:'dilemma',title:(G.lang==='is'?G.pair('Faðirinn er brjálaður','The father is furious'):G.pair('The father is furious','Faðirinn er brjálaður')),body:(G.lang==='is'?G.pair('Sonur hans fékk ekki að byrja eins og „samið var um“. Hann hótar að fara með málið í fjölmiðla.','His son did not start as "agreed". He threatens to go to the press.'):G.pair('His son did not start as "agreed". He threatens to go to the press.','Sonur hans fékk ekki að byrja eins og „samið var um“. Hann hótar að fara með málið í fjölmiðla.'))})}
   b.status=b.leak?'pending-leak':'done';if(!b.leak)s.bribe=null
  }
 };
@@ -194,16 +193,16 @@ function checkLeak(){
  const s=S(),b=s.bribe;if(!b||!b.leak||s.day<b.leakDay)return;
  const c=me(),mg=s.manager,p=s.players.find(x=>x.id===b.pid);
  if(c){c.conf=Math.max(0,(c.conf||50)-30)}mg.rep=G.clamp(mg.rep-6,1,99);mg.cash=Math.max(0,(mg.cash||0)-b.amt);
- const v={mgr:mg.name||(G.lang==='is'?'Þjálfarinn':'The manager'),club:c?c.name:'',player:p?p.n:''};
- G.media({kind:'news',pic:'press',mgr:true,outlet:pick(OUTLETS).name,author:'Lúlli Línuvörður',role:G.lang==='is'?'gamall pistlahöfundur':'veteran columnist',
-  title:G.lang==='is'?`Hneyksli: ${v.mgr} tók við greiðslu fyrir spilatíma`:`Scandal: ${v.mgr} took money for playing time`,
-  body:G.lang==='is'?`„Ég hef verið í þessu í fjörutíu ár og hef aldrei séð annað eins. Stjórn ${v.club} hlýtur að bregðast við.“`:`"Forty years in this game and I have never seen anything like it. The ${v.club} board must act."`});
- G.inbox({type:'board',title:G.lang==='is'?'Stjórnin er reið':'The board is furious',body:G.lang==='is'?'Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.':'The payment story is in the press. Board confidence has collapsed and you had to pay the money back.'});
+ const v={mgr:mg.name||((G.lang==='is'?G.pair('Þjálfarinn','The manager'):G.pair('The manager','Þjálfarinn'))),club:c?c.name:'',player:p?p.n:''};
+ G.media({kind:'news',pic:'press',mgr:true,outlet:pick(OUTLETS).name,author:'Lúlli Línuvörður',role:(G.lang==='is'?G.pair('gamall pistlahöfundur','veteran columnist'):G.pair('veteran columnist','gamall pistlahöfundur')),
+  title:(G.lang==='is'?G.pair(`Hneyksli: ${v.mgr} tók við greiðslu fyrir spilatíma`,`Scandal: ${v.mgr} took money for playing time`):G.pair(`Scandal: ${v.mgr} took money for playing time`,`Hneyksli: ${v.mgr} tók við greiðslu fyrir spilatíma`)),
+  body:(G.lang==='is'?G.pair(`„Ég hef verið í þessu í fjörutíu ár og hef aldrei séð annað eins. Stjórn ${v.club} hlýtur að bregðast við.“`,`"Forty years in this game and I have never seen anything like it. The ${v.club} board must act."`):G.pair(`"Forty years in this game and I have never seen anything like it. The ${v.club} board must act."`,`„Ég hef verið í þessu í fjörutíu ár og hef aldrei séð annað eins. Stjórn ${v.club} hlýtur að bregðast við.“`))});
+ G.inbox({type:'board',title:(G.lang==='is'?G.pair('Stjórnin er reið','The board is furious'):G.pair('The board is furious','Stjórnin er reið')),body:(G.lang==='is'?G.pair('Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.','The payment story is in the press. Board confidence has collapsed and you had to pay the money back.'):G.pair('The payment story is in the press. Board confidence has collapsed and you had to pay the money back.','Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.'))});
  s.bribe=null;
  if(c&&c.conf<12&&G.sack)G.sack();
 }
 G.answerGossip=(id,choice)=>{
- const s=S(),g=s.gossipOpen;if(!g||g.id!==id)return {msg:G.lang==='is'?'Þessu er lokið.':'This is over.'};
+ const s=S(),g=s.gossipOpen;if(!g||g.id!==id)return {msg:(G.lang==='is'?G.pair('Þessu er lokið.','This is over.'):G.pair('This is over.','Þessu er lokið.'))};
  const p=s.players.find(x=>x.id===g.pid),c=me();s.gossipOpen=null;if(!p)return {msg:''};
  const is=G.lang==='is';
  if(choice==='ban'){p.ban=Math.max(p.ban,G.ri(1,2));p.disc=1;p.morale=Math.max(0,p.morale-18);{const sq=s.players.filter(x=>x.c===s.user).sort((a,b)=>G.caOf(b)-G.caOf(a)),key=sq.indexOf(p)<5&&sq.indexOf(p)>=0;if(c)c.conf=G.clamp((c.conf||50)+(key?-2:G.rand()<.5?2:0),0,100);if(key)sq.slice(0,11).forEach(x=>{if(x!==p&&G.rand()<.3)x.morale=Math.max(0,x.morale-4)})}G.mediaEvent(is?`${p.n} settur í agabann`:`${p.n} suspended by his club`,is?`${c?c.name:'Félagið'} hefur sett ${G.nm(p.n,'þf')} í agabann eftir fréttir af hegðun hans utan vallar. „Það eru reglur í þessum hópi,“ segir þjálfarinn.`:`${c?c.name:'The club'} have suspended ${p.n} after reports about his behaviour off the pitch. "There are rules in this group," says the manager.`);return {msg:is?`${p.n} er kominn í agabann í ${p.ban===1?'einn leik':p.ban+' leiki'}.`:`${p.n} is suspended for ${p.ban} match(es).`}}

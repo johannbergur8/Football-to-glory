@@ -6,7 +6,7 @@
 (function(G){
 'use strict';
 if(!G)return;
-const S=()=>G.S,is=()=>G.lang==='is',T=(a,b)=>is()?a:b;
+const S=()=>G.S,is=()=>G.lang==='is',T=(a,b)=>is()?G.pair(a,b):G.pair(b,a);
 const GAP=21,FIRST=45,AGAIN=120,MAX=40;
 
 // ---------- Textar ----------

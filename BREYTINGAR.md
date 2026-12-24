@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.86 – smellir á völlinn og tungumál í pósthólfi
+- Hægt er að smella á leikmanninn sjálfan og töluna, bæði í skiptingum og á Leikkerfi. Áður týndust þeir smellir og aðeins nafnið virkaði. Smá hreyfing á músinni í smelli telst ekki lengur dráttur.
+- Bréf í pósthólfinu og fréttir fylgja tungumálinu sem er valið. Áður sátu þau föst á því máli sem var valið þegar þau bárust. Gömul bréf þýðast líka að mestu.
+- Aðeins meiri munur á sterkum og veikum liðum í efstu deildum.
+
 ## 2.85 – áskorunarferlar og nýr byrjunarskjár
 - 30 áskoranir áður en þú velur lið, í fimm flokkum: Stórveldin, Litla liðið, Íslenskt, Sérreglur og Grín. Til dæmis þrennan eða fernan með Liverpool, Meistaradeildarkvöld á Íslandi með Víkingi, Toulouse með tólf stig í mínus og innkaupabann hjá Fulham.
 - Hver áskorun hefur markmið, áfanga, tímamörk og medalíu (gull, silfur, brons). Medalíurnar geymast og sjást á byrjunarskjánum.

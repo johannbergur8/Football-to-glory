@@ -7,8 +7,8 @@
 // Engir raunverulegir peningar: aðeins fé félagsins í leiknum, kvarðað eftir tekjum deildarinnar.
 (function(G){
 'use strict';
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'';
-const fill=(s,v)=>G.isFix(String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''));
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):'';
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const esc=s=>G.esc(s);
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&me())};
@@ -219,9 +219,9 @@ function promiseCheck(){
  const {p}=cand.sort((a,b)=>a.r-b.r)[0];ev.pcd[p.id]=s.day+120;
  const id=G.uid();ev.talk={id,pid:p.id,exp:s.day+7};ev.talkNext=s.day+G.ri(21,35);
  const quote=p.real?'':' '+L(pk(ASK));
- const doubt=ev.trust<30?' '+(is()?'Hann bætir við: „Og ekki lofa mér neinu. Ég veit hvernig það fer.“':'He adds: "And do not promise me anything. I know how that ends."'):'';
- G.inbox({type:'dilemma',action:'evp',evid:id,pid:p.id,important:true,title:is()?`${p.n} vill fá að spila`:`${p.n} wants playing time`,
-  body:(is()?`${p.n} (${p.pos}, ${p.age} ára) hefur aðeins byrjað ${ev.starts[p.id]||0} af ${played} leikjum og biður um fund.`:`${p.n} (${p.pos}, ${p.age}) has started only ${ev.starts[p.id]||0} of ${played} matches and asks for a meeting.`)+(p.real?(is()?' Hann vill vita hvar hann stendur.':' He wants to know where he stands.'):quote)+doubt});
+ const doubt=ev.trust<30?' '+((is()?G.pair('Hann bætir við: „Og ekki lofa mér neinu. Ég veit hvernig það fer.“','He adds: "And do not promise me anything. I know how that ends."'):G.pair('He adds: "And do not promise me anything. I know how that ends."','Hann bætir við: „Og ekki lofa mér neinu. Ég veit hvernig það fer.“'))):'';
+ G.inbox({type:'dilemma',action:'evp',evid:id,pid:p.id,important:true,title:(is()?G.pair(`${p.n} vill fá að spila`,`${p.n} wants playing time`):G.pair(`${p.n} wants playing time`,`${p.n} vill fá að spila`)),
+  body:((is()?G.pair(`${p.n} (${p.pos}, ${p.age} ára) hefur aðeins byrjað ${ev.starts[p.id]||0} af ${played} leikjum og biður um fund.`,`${p.n} (${p.pos}, ${p.age}) has started only ${ev.starts[p.id]||0} of ${played} matches and asks for a meeting.`):G.pair(`${p.n} (${p.pos}, ${p.age}) has started only ${ev.starts[p.id]||0} of ${played} matches and asks for a meeting.`,`${p.n} (${p.pos}, ${p.age} ára) hefur aðeins byrjað ${ev.starts[p.id]||0} af ${played} leikjum og biður um fund.`)))+(p.real?((is()?G.pair(' Hann vill vita hvar hann stendur.',' He wants to know where he stands.'):G.pair(' He wants to know where he stands.',' Hann vill vita hvar hann stendur.'))):quote)+doubt});
 }
 const PROM_OPTS=[
  {k:'start',l:{is:'Lofa: byrjar 2 af næstu 4 leikjum',en:'Promise: starts 2 of the next 4 matches'}},
@@ -234,10 +234,10 @@ function answerTalk(id,k,auto){
  const p=s.players.find(q=>q.id===tk.pid);if(!p||p.c!==s.user)return null;let txt;
  if(k==='start'||k==='apps'){const believe=ev.trust>=30;ev.prom.push({pid:p.id,kind:k,need:PK[k].need,of:PK[k].of,seen:0,got:0,day:s.day});
   p.morale=G.clamp(p.morale+(believe?10:3),0,100);
-  txt=believe?(is()?`${p.n} brosir út að eyrum og fer beint á aukaæfingu.`:`${p.n} grins from ear to ear and heads straight to extra training.`):(is()?`${p.n} kinkar kolli en trúir þér varla. Þú hefur svikið loforð áður.`:`${p.n} nods but barely believes you. You have broken promises before.`)}
- else if(k==='fight'){if(G.rand()<.5){p.morale=G.clamp(p.morale+4,0,100);p.cond=100;txt=is()?`${p.n} tekur þetta til sín. Hann mætir fyrstur á æfingar alla vikuna.`:`${p.n} takes it to heart. He is first at training all week.`}
-  else{p.morale=G.clamp(p.morale-12,0,100);txt=is()?`${p.n} gengur út án þess að segja orð. Hurðinni er skellt aðeins of fast.`:`${p.n} walks out without a word. The door closes a little too hard.`}}
- else{p.listed=true;p.nfs=false;p.morale=G.clamp(p.morale+6,0,100);txt=is()?`${p.n} er kominn á sölulista. Hann þakkar fyrir hreinskilnina.`:`${p.n} is on the transfer list. He thanks you for your honesty.`}
+  txt=believe?((is()?G.pair(`${p.n} brosir út að eyrum og fer beint á aukaæfingu.`,`${p.n} grins from ear to ear and heads straight to extra training.`):G.pair(`${p.n} grins from ear to ear and heads straight to extra training.`,`${p.n} brosir út að eyrum og fer beint á aukaæfingu.`))):((is()?G.pair(`${p.n} kinkar kolli en trúir þér varla. Þú hefur svikið loforð áður.`,`${p.n} nods but barely believes you. You have broken promises before.`):G.pair(`${p.n} nods but barely believes you. You have broken promises before.`,`${p.n} kinkar kolli en trúir þér varla. Þú hefur svikið loforð áður.`)))}
+ else if(k==='fight'){if(G.rand()<.5){p.morale=G.clamp(p.morale+4,0,100);p.cond=100;txt=(is()?G.pair(`${p.n} tekur þetta til sín. Hann mætir fyrstur á æfingar alla vikuna.`,`${p.n} takes it to heart. He is first at training all week.`):G.pair(`${p.n} takes it to heart. He is first at training all week.`,`${p.n} tekur þetta til sín. Hann mætir fyrstur á æfingar alla vikuna.`))}
+  else{p.morale=G.clamp(p.morale-12,0,100);txt=(is()?G.pair(`${p.n} gengur út án þess að segja orð. Hurðinni er skellt aðeins of fast.`,`${p.n} walks out without a word. The door closes a little too hard.`):G.pair(`${p.n} walks out without a word. The door closes a little too hard.`,`${p.n} gengur út án þess að segja orð. Hurðinni er skellt aðeins of fast.`))}}
+ else{p.listed=true;p.nfs=false;p.morale=G.clamp(p.morale+6,0,100);txt=(is()?G.pair(`${p.n} er kominn á sölulista. Hann þakkar fyrir hreinskilnina.`,`${p.n} is on the transfer list. He thanks you for your honesty.`):G.pair(`${p.n} is on the transfer list. He thanks you for your honesty.`,`${p.n} er kominn á sölulista. Hann þakkar fyrir hreinskilnina.`))}
  const m=s.inbox.find(q=>q.evid===id);if(m){m.evDone=1;const op=PROM_OPTS.find(o=>o.k===k);m.evRes=(auto?G.t('Assistant')+': ':'')+L(op.l)+' → '+txt}
  return txt}
 G.evTalk=(id,k)=>answerTalk(id,k,false);
@@ -252,9 +252,9 @@ function promisesAfterMatch(m,uT){
   if(!ok&&!fail)continue;
   ev.prom.splice(ev.prom.indexOf(pr),1);
   if(ok){p.morale=G.clamp(p.morale+12,0,100);squadMorale(1);ev.trust=clampF(ev.trust+10);
-   G.inbox({type:'news',title:is()?`Þú stóðst við loforðið við ${G.nm(p.n,'þf')}`:`You kept your promise to ${p.n}`,body:(p.real?(is()?'Hann er ánægður og hópurinn tók eftir því.':'He is happy and the squad noticed.'):L(pk(OK_Q))+(is()?' Hópurinn tók eftir því að orð þín standa.':' The squad noticed that your word holds.'))});}
+   G.inbox({type:'news',title:(is()?G.pair(`Þú stóðst við loforðið við ${G.nm(p.n,'þf')}`,`You kept your promise to ${p.n}`):G.pair(`You kept your promise to ${p.n}`,`Þú stóðst við loforðið við ${G.nm(p.n,'þf')}`)),body:(p.real?((is()?G.pair('Hann er ánægður og hópurinn tók eftir því.','He is happy and the squad noticed.'):G.pair('He is happy and the squad noticed.','Hann er ánægður og hópurinn tók eftir því.'))):L(pk(OK_Q))+((is()?G.pair(' Hópurinn tók eftir því að orð þín standa.',' The squad noticed that your word holds.'):G.pair(' The squad noticed that your word holds.',' Hópurinn tók eftir því að orð þín standa.'))))});}
   else{p.morale=G.clamp(p.morale-25,0,100);p.sulk=Math.max(p.sulk||0,s.day+G.ri(20,40));squadMorale(-2);ev.trust=clampF(ev.trust-12);
-   G.inbox({type:'news',important:true,title:is()?`${p.n}: „Þú lofaðir“`:`${p.n}: "You promised"`,body:(p.real?(is()?'Hann er mjög ósáttur og hópurinn er farinn að efast um orð þín.':'He is very unhappy and the squad is starting to doubt your word.'):L(pk(BAD_Q))+(is()?' Aðrir leikmenn eru farnir að efast um orð þín.':' Other players are starting to doubt your word.'))})}
+   G.inbox({type:'news',important:true,title:(is()?G.pair(`${p.n}: „Þú lofaðir“`,`${p.n}: "You promised"`):G.pair(`${p.n}: "You promised"`,`${p.n}: „Þú lofaðir“`)),body:(p.real?((is()?G.pair('Hann er mjög ósáttur og hópurinn er farinn að efast um orð þín.','He is very unhappy and the squad is starting to doubt your word.'):G.pair('He is very unhappy and the squad is starting to doubt your word.','Hann er mjög ósáttur og hópurinn er farinn að efast um orð þín.'))):L(pk(BAD_Q))+((is()?G.pair(' Aðrir leikmenn eru farnir að efast um orð þín.',' Other players are starting to doubt your word.'):G.pair(' Other players are starting to doubt your word.',' Aðrir leikmenn eru farnir að efast um orð þín.'))))})}
  }
 }
 
@@ -335,9 +335,9 @@ function kmPanel(L){
  const hot=opts.find(o=>o.k==='hot'),hp=hotPick(m,u,hot.grp);km.hp=hp?{in:hp.inP.id,out:m.p.indexOf(hp.outO)}:null;
  const tired=m.team(u).filter(o=>!o.off&&o.pos!=='GK').reduce((a,o)=>a+o.e,0)/Math.max(1,m.team(u).filter(o=>!o.off&&o.pos!=='GK').length);
  const tip=km.sit==='behind'?(tired<64&&hp&&km.min<82?2:km.min<70&&m.st[u].xg>=m.st[1-u].xg+.3?1:0):km.sit==='ahead'?(tired<62&&hp?2:0):(hp&&tired<64?2:m.st[u].xg>=m.st[1-u].xg-.25?0:1);
- const hn=hp?(is()?` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`:` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):'';
+ const hn=hp?((is()?G.pair(` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`,` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`):G.pair(` <span class="small mut">(${esc(hp.inP.n)} for ${esc(hp.outO.pl.n)})</span>`,` <span class="small mut">(inn: ${esc(hp.inP.n)}, út: ${esc(hp.outO.pl.n)})</span>`))):'';
  return `<div class="card" id="evKM" style="border:2px solid var(--acc)"><div class="k">${G.t('Key moment')} · ${km.min}′</div><h3 style="margin:4px 0 6px">${esc(fill(L_(SIT[km.sit]),{min:km.min,minE:ordEn(km.min)}))}</h3>
- <div class="small" style="margin-bottom:8px"><b>${G.t('Assistant')}:</b> ${esc(is()?`„Ég myndi velja: ${L_(opts[tip].l)}.“`:`"I would go for: ${L_(opts[tip].l)}."`)}</div>
+ <div class="small" style="margin-bottom:8px"><b>${G.t('Assistant')}:</b> ${esc((is()?G.pair(`„Ég myndi velja: ${L_(opts[tip].l)}.“`,`"I would go for: ${L_(opts[tip].l)}."`):G.pair(`"I would go for: ${L_(opts[tip].l)}."`,`„Ég myndi velja: ${L_(opts[tip].l)}.“`)))}</div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">${opts.map((o,i)=>{const dis=o.k==='hot'&&!hp;const d=o.k==='hot'&&hp&&!o.grp.includes(G.POS_GROUP[hp.inP.pos])?HOT_ANY:o.d;return `<button class="${i===tip?'pri':''}" data-evkm="${i}" ${dis?'disabled':''} style="text-align:left;white-space:normal;padding:10px"><b>${esc(L_(o.l))}</b>${o.k==='hot'?hn:''}<br><span class="small" style="opacity:.85">${esc(dis?G.t('No substitutions left'):L_(d))}</span></button>`}).join('')}</div></div>`}
 const L_=L;
 const HOT_ANY={is:'Ferskur leikmaður af bekknum í staðinn fyrir þann þreyttasta.',en:'A fresh player off the bench for the most tired one.'};
@@ -351,7 +351,7 @@ function kmChoose(L,i){
  m.boost[u]*=o.me;m.boost[1-u]*=o.opp;
  km.state='done';km.choice=o.k;km.label=L_(o.l);km.score0=[...m.score];
  const col=L.kits&&L.kits[u]?L.kits[u].main:'#16a34a';
- L.flash={text:L_(o.l).toUpperCase(),sub:sub?(is()?`${sub} kemur inn, sjóðheitur`:`${sub} comes on, red hot`):(is()?'Ákvörðun stjórans':'The manager has decided'),col,until:performance.now()+2600};
+ L.flash={text:L_(o.l).toUpperCase(),sub:sub?((is()?G.pair(`${sub} kemur inn, sjóðheitur`,`${sub} comes on, red hot`):G.pair(`${sub} comes on, red hot`,`${sub} kemur inn, sjóðheitur`))):((is()?G.pair('Ákvörðun stjórans','The manager has decided'):G.pair('The manager has decided','Ákvörðun stjórans'))),col,until:performance.now()+2600};
  L.feed.unshift(`<li class="card">${km.min}′ ${esc(G.t('Key decision'))}: <b>${esc(L_(o.l))}</b>${sub?' · '+esc(sub):''}</li>`);const fe=document.getElementById('lFeed');if(fe)fe.innerHTML=L.feed.join('');
  G.toast(L_(o.l)+(sub?' · '+sub:''));
  kmResume(L)}
@@ -373,7 +373,7 @@ function kmAfter(f,m,uT){
  const hotO=km.hot!=null?m.p.find(o=>o.pl.id===km.hot):null,hotTxt=hotO&&(hotO.g||hotO.as)?hotO.pl.n:null;
  let ok;if(['attack','kill','allin'].includes(km.choice))ok=gf>ga?1:ga>gf?-1:0;else if(['hold','bus'].includes(km.choice))ok=ga===0?1:-1;else if(km.choice==='calm')ok=gf>0?1:ga>0?-1:0;else ok=hotTxt?1:ga>gf?-1:0;
  fans(ok>0?2:ok<0?-1:0);
- if(hotTxt){hotO.pl.morale=G.clamp((hotO.pl.morale??70)+8,0,100);if(G.media&&!hotO.pl.real)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:is()?`Hetjan af bekknum: ${hotO.pl.n}`:`Hero off the bench: ${hotO.pl.n}`,body:is()?`Stjórinn veðjaði á ${hotO.pl.n} á ${km.min}. mínútu og það borgaði sig. „Hann var sjóðheitur á æfingum alla vikuna,“ segir aðstoðarþjálfarinn.`:`The manager gambled on ${hotO.pl.n} in the ${ordEn(km.min)} minute and it paid off. "He was on fire in training all week," says the assistant.`})}
+ if(hotTxt){hotO.pl.morale=G.clamp((hotO.pl.morale??70)+8,0,100);if(G.media&&!hotO.pl.real)G.media({kind:'news',pic:'celebrate',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:(is()?G.pair('Fréttastofa','Newsdesk'):G.pair('Newsdesk','Fréttastofa')),role:'',title:(is()?G.pair(`Hetjan af bekknum: ${hotO.pl.n}`,`Hero off the bench: ${hotO.pl.n}`):G.pair(`Hero off the bench: ${hotO.pl.n}`,`Hetjan af bekknum: ${hotO.pl.n}`)),body:(is()?G.pair(`Stjórinn veðjaði á ${hotO.pl.n} á ${km.min}. mínútu og það borgaði sig. „Hann var sjóðheitur á æfingum alla vikuna,“ segir aðstoðarþjálfarinn.`,`The manager gambled on ${hotO.pl.n} in the ${ordEn(km.min)} minute and it paid off. "He was on fire in training all week," says the assistant.`):G.pair(`The manager gambled on ${hotO.pl.n} in the ${ordEn(km.min)} minute and it paid off. "He was on fire in training all week," says the assistant.`,`Stjórinn veðjaði á ${hotO.pl.n} á ${km.min}. mínútu og það borgaði sig. „Hann var sjóðheitur á æfingum alla vikuna,“ segir aðstoðarþjálfarinn.`))})}
  return {min:km.min,label:km.label,choice:km.choice,gf,ga,ok,hot:hotTxt}
 }
 
@@ -384,8 +384,8 @@ function evDay(){
  if(!on())return;const s=S(),ev=st(),c=me(),wd=G.weekday(s.day),d=G.ymd(s.day)[2];
  // gamlir, ósvaraðir viðburðir: aðstoðarmaðurinn velur
  if(ev.open&&(ev.open.club!==s.user)){ev.open=null}
- if(ev.open&&s.day>=ev.open.exp){const e=EV.find(x=>x.k===ev.open.k),id=ev.open.id,r=answer(id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'ég ákvað fyrir þig':'I decided for you'),body:r})}
- if(ev.talk&&s.day>=ev.talk.exp){const id=ev.talk.id,r=answerTalk(id,'fight',true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'leikmaðurinn beið eftir svari':'the player waited for an answer'),body:r})}
+ if(ev.open&&s.day>=ev.open.exp){const e=EV.find(x=>x.k===ev.open.k),id=ev.open.id,r=answer(id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég ákvað fyrir þig','I decided for you'):G.pair('I decided for you','ég ákvað fyrir þig'))),body:r})}
+ if(ev.talk&&s.day>=ev.talk.exp){const id=ev.talk.id,r=answerTalk(id,'fight',true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('leikmaðurinn beið eftir svari','the player waited for an answer'):G.pair('the player waited for an answer','leikmaðurinn beið eftir svari'))),body:r})}
  // seinni tíma afleiðingar
  for(const l of ev.later.filter(q=>q.day<=s.day)){ev.later.splice(ev.later.indexOf(l),1);if(l.club!==s.user||!LATER[l.k])continue;const x={v:l.v},r=LATER[l.k](x);if(r)G.inbox({type:'news',title:L(r.t),body:L(r.b)+(x.got?` (${G.money(x.got)})`:'')})}
  // nýr viðburður
@@ -418,7 +418,7 @@ function trustLbl(){const t=st().trust;return G.t(t>=55?'Players believe you':t>
 if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;const [a,x,y]=el.dataset.act.split(':');
  if(a==='evc'){const r=G.evAnswer(x,+y);if(r)G.toast(r);if(G.autoLineupIfNeeded)G.autoLineupIfNeeded();G.save();G.render();return}
- if(a==='evhon'){const c=me();if(c){const n=honour(c,true);G.toast(n?(is()?'Loforðið er virt: hann er í byrjunarliðinu.':'Promise honoured: he is in the starting XI.'):(is()?'Ekki tókst að setja hann í liðið. Breyttu liðinu í Leikkerfi.':'Could not fit him into the XI. Change the team in Tactics.'));G.save();G.render()}return}
+ if(a==='evhon'){const c=me();if(c){const n=honour(c,true);G.toast(n?((is()?G.pair('Loforðið er virt: hann er í byrjunarliðinu.','Promise honoured: he is in the starting XI.'):G.pair('Promise honoured: he is in the starting XI.','Loforðið er virt: hann er í byrjunarliðinu.'))):((is()?G.pair('Ekki tókst að setja hann í liðið. Breyttu liðinu í Leikkerfi.','Could not fit him into the XI. Change the team in Tactics.'):G.pair('Could not fit him into the XI. Change the team in Tactics.','Ekki tókst að setja hann í liðið. Breyttu liðinu í Leikkerfi.'))));G.save();G.render()}return}
  if(a==='evp'){const r=G.evTalk(x,y);if(r)G.toast(r);if(G.autoLineupIfNeeded)G.autoLineupIfNeeded();G.save();G.render();return}
 });
 // spjald á heimaskjá: stemning, orðheldni, loforð og áhrif utan vallar
@@ -437,14 +437,14 @@ G.evHomeCard=noFans=>{ // noFans: heimaskjárinn sýnir stúkuna á sínum eigin
 // fyrir leik: áminning um loforð og áhrif utan vallar
 const basePre=G.prematch;
 if(basePre)G.prematch=()=>{const h=basePre();if(!h||!on())return h;const s=S(),ev=st(),f=G.todayUserFixture();
- const items=[];for(const pr of ev.prom){const p=s.players.find(q=>q.id===pr.pid);if(!p)continue;const left=pr.of-pr.seen,need=pr.need-pr.got;if(need>0)items.push(is()?`Loforð: ${p.n} þarf að ${pr.kind==='start'?'byrja':'spila í'} ${need} af næstu ${left} leikjum.`:`Promise: ${p.n} must ${pr.kind==='start'?'start':'play in'} ${need} of the next ${left} matches.`)}
+ const items=[];for(const pr of ev.prom){const p=s.players.find(q=>q.id===pr.pid);if(!p)continue;const left=pr.of-pr.seen,need=pr.need-pr.got;if(need>0)items.push((is()?G.pair(`Loforð: ${p.n} þarf að ${pr.kind==='start'?'byrja':'spila í'} ${need} af næstu ${left} leikjum.`,`Promise: ${p.n} must ${pr.kind==='start'?'start':'play in'} ${need} of the next ${left} matches.`):G.pair(`Promise: ${p.n} must ${pr.kind==='start'?'start':'play in'} ${need} of the next ${left} matches.`,`Loforð: ${p.n} þarf að ${pr.kind==='start'?'byrja':'spila í'} ${need} af næstu ${left} leikjum.`)))}
  const home=f&&f.h===s.user&&!f.neutral;for(const md of ev.mods)if(md.mul&&(!md.home||home))items.push((md.mul>1?'▲ ':'▼ ')+L(md.lbl));
  if(!items.length)return h;const xi=(me().lineup||{}).xi||[],miss=ev.prom.some(pr=>{const p=s.players.find(q=>q.id===pr.pid);return p&&!xi.includes(p.id)&&!p.inj&&!p.ban&&pr.need>pr.got});
- return `<div class="banner warn" style="margin-bottom:10px">${items.map(esc).join('<br>')}${miss?`<div style="margin-top:6px"><button class="small" data-act="evhon">${is()?'Setja hann í byrjunarliðið':'Put him in the starting XI'}</button></div>`:''}</div>`+h};
+ return `<div class="banner warn" style="margin-bottom:10px">${items.map(esc).join('<br>')}${miss?`<div style="margin-top:6px"><button class="small" data-act="evhon">${(is()?G.pair('Setja hann í byrjunarliðið','Put him in the starting XI'):G.pair('Put him in the starting XI','Setja hann í byrjunarliðið'))}</button></div>`:''}</div>`+h};
 // eftir leik: hvernig lykilákvörðunin fór
 const basePost=G.postmatch;
 if(basePost)G.postmatch=()=>{const h=basePost(),s=S(),k=s&&s.lastMatch&&s.lastMatch.km;if(!h||!k)return h;
- const v=k.ok>0?(is()?'Það borgaði sig!':'It paid off!'):k.ok<0?(is()?'Það gekk ekki upp.':'It did not work out.'):(is()?'Breytti litlu.':'It changed little.');
- const b=`<div class="banner ${k.ok>0?'ok':k.ok<0?'warn':''}" style="margin:10px 0"><b>${G.t('Key decision')} ${k.min}′:</b> ${esc(k.label)}. ${esc(is()?`Mörk eftir ákvörðunina: ${k.gf}–${k.ga}.`:`Goals after the decision: ${k.gf}–${k.ga}.`)}${k.hot?' '+esc(is()?`${k.hot} kom af bekknum og breytti leiknum.`:`${k.hot} came off the bench and changed the game.`):''} <b>${esc(v)}</b></div>`;
+ const v=k.ok>0?((is()?G.pair('Það borgaði sig!','It paid off!'):G.pair('It paid off!','Það borgaði sig!'))):k.ok<0?((is()?G.pair('Það gekk ekki upp.','It did not work out.'):G.pair('It did not work out.','Það gekk ekki upp.'))):((is()?G.pair('Breytti litlu.','It changed little.'):G.pair('It changed little.','Breytti litlu.')));
+ const b=`<div class="banner ${k.ok>0?'ok':k.ok<0?'warn':''}" style="margin:10px 0"><b>${G.t('Key decision')} ${k.min}′:</b> ${esc(k.label)}. ${esc((is()?G.pair(`Mörk eftir ákvörðunina: ${k.gf}–${k.ga}.`,`Goals after the decision: ${k.gf}–${k.ga}.`):G.pair(`Goals after the decision: ${k.gf}–${k.ga}.`,`Mörk eftir ákvörðunina: ${k.gf}–${k.ga}.`)))}${k.hot?' '+esc((is()?G.pair(`${k.hot} kom af bekknum og breytti leiknum.`,`${k.hot} came off the bench and changed the game.`):G.pair(`${k.hot} came off the bench and changed the game.`,`${k.hot} kom af bekknum og breytti leiknum.`))):''} <b>${esc(v)}</b></div>`;
  for(const mk of ['<div class="ftGrid">','<div class="banner" style="margin:10px 0">']){const i=h.indexOf(mk);if(i>=0)return h.slice(0,i)+b+h.slice(i)}return b+h};
 })(globalThis.G=globalThis.G||{});

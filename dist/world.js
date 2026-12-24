@@ -422,7 +422,7 @@ G.validLineup=club=>{
 
 // ---- Pósthólf ----
 const dd=x=>typeof x==='string'?x.replace(/(þ|m|M|k)\.\./g,'$1.'):x; // „€276 þ..“ → „€276 þ.“
-G.inbox=msg=>{const S=G.S;msg={...msg,title:G.isFix(dd(msg.title)),body:G.isFix(dd(msg.body))};S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
+G.inbox=msg=>{const S=G.S,ot=G.otherLang(msg.title),ob=G.otherLang(msg.body);msg={...msg,l:G.lang,title:G.isFix(dd(msg.title)),body:G.isFix(dd(msg.body))};if(ot||ob){msg.o={};if(ot)msg.o.title=dd(ot);if(ob)msg.o.body=dd(ob)}S.inbox.unshift({id:S.nextMsg++,day:S.day,read:false,...msg});if(S.inbox.length>120)S.inbox.length=120};
 
 // ---- Vistun ----
 const KEY='vs2save';

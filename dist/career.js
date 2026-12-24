@@ -90,7 +90,7 @@ function daily(){
  {const s=S();if(!s.net)for(const p of s.players)if(p.c>=0&&p.c!==s.user&&!p.inj&&G.rand()<.0004)G.makeInjury(p)}
  {const s=S(),c=s.clubs[s.user];if(c)for(const p of G.squad(c.id)){if(p.inj)continue;
   if(G.rand()<.0004){G.makeInjury(p);G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('Picked up in training. He will be out for about {days} days.',{days:p.inj})})}
-  else if(!p.real&&G.rand()<.0006){const it=G.makeInjury(p,true);G.inbox({type:'injury',pic:it.pic,title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'. '+G.t('He will be out for about {days} days.',{days:p.inj})});if(G.media)G.media({kind:'gossip',pic:it.pic,outlet:'Slúðurhornið',author:'Tóti Tvisvar',role:G.lang==='is'?'slúðurpenni':'gossip columnist',title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'.'})}}}
+  else if(!p.real&&G.rand()<.0006){const it=G.makeInjury(p,true);G.inbox({type:'injury',pic:it.pic,title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'. '+G.t('He will be out for about {days} days.',{days:p.inj})});if(G.media)G.media({kind:'gossip',pic:it.pic,outlet:'Slúðurhornið',author:'Tóti Tvisvar',role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:G.t('Strange injury: {player}',{player:p.n}),body:G.injName(p)+'.'})}}}
 
  const s=S();
  for(const p of s.players){
@@ -158,7 +158,7 @@ function youthIntake(){
   if(club.id===s.user){const gem=list.find(p=>p.pot>=club.str+12);
    G.inbox({type:'youth',important:true,title:gem?G.t('A gem in the youth intake: {player}!',{player:gem.n}):G.t('Youth intake'),
     body:list.map(p=>`${p.n} (${p.pos}, ${p.age}) ${starStr(G.youthStars(p,club))}`).join('\n')+'\n'+G.t('Stars show their potential compared with your squad. Give them minutes and training to grow.')});
-   if(gem&&G.media)G.media({kind:'news',pic:'press',outlet:G.lang==='is'?'Hliðarlínan':'The Touchline',author:G.lang==='is'?'Fréttastofa':'Newsdesk',role:'',title:G.lang==='is'?`Mikið efni hjá ${club.name}`:`Big talent at ${club.name}`,body:G.lang==='is'?`${gem.n}, ${gem.age} ára, er sagður eitt mesta efni sem komið hefur upp hjá ${club.name} í langan tíma.`:`${gem.n}, ${gem.age}, is said to be one of the biggest talents to come through at ${club.name} in years.`})}
+   if(gem&&G.media)G.media({kind:'news',pic:'press',outlet:(G.lang==='is'?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:(G.lang==='is'?G.pair('Fréttastofa','Newsdesk'):G.pair('Newsdesk','Fréttastofa')),role:'',title:(G.lang==='is'?G.pair(`Mikið efni hjá ${club.name}`,`Big talent at ${club.name}`):G.pair(`Big talent at ${club.name}`,`Mikið efni hjá ${club.name}`)),body:(G.lang==='is'?G.pair(`${gem.n}, ${gem.age} ára, er sagður eitt mesta efni sem komið hefur upp hjá ${club.name} í langan tíma.`,`${gem.n}, ${gem.age}, is said to be one of the biggest talents to come through at ${club.name} in years.`):G.pair(`${gem.n}, ${gem.age}, is said to be one of the biggest talents to come through at ${club.name} in years.`,`${gem.n}, ${gem.age} ára, er sagður eitt mesta efni sem komið hefur upp hjá ${club.name} í langan tíma.`))})}
  }
  G.touch()
 }
@@ -268,7 +268,7 @@ G.boardReview=(afterMatch,result)=>{
 };
 G.sack=()=>{
  const s=S(),club=me();
- if(G.mediaEvent)G.mediaEvent(G.lang==='is'?`${club.name} rekur ${s.manager.name||'þjálfarann'}`:`${club.name} sack ${s.manager.name||'their manager'}`,G.lang==='is'?'„Þetta lá í loftinu. Úrslitin voru einfaldlega ekki nógu góð.“':'"It was coming. The results simply were not good enough."');
+ if(G.mediaEvent)G.mediaEvent((G.lang==='is'?G.pair(`${club.name} rekur ${s.manager.name||'þjálfarann'}`,`${club.name} sack ${s.manager.name||'their manager'}`):G.pair(`${club.name} sack ${s.manager.name||'their manager'}`,`${club.name} rekur ${s.manager.name||'þjálfarann'}`)),(G.lang==='is'?G.pair('„Þetta lá í loftinu. Úrslitin voru einfaldlega ekki nógu góð.“','"It was coming. The results simply were not good enough."'):G.pair('"It was coming. The results simply were not good enough."','„Þetta lá í loftinu. Úrslitin voru einfaldlega ekki nógu góð.“')));
  G.inbox({type:'board',title:G.t('You have been sacked'),body:G.t('{club} have decided to end your contract. Look for a new job in the Jobs section.',{club:club.name}),important:true});
  s.manager.rep=Math.max(1,s.manager.rep-6);s.manager.sacked=true;s.manager.seasons.unshift({club:club.name,sacked:true,season:G.fmtDate(s.day,{year:'numeric'})});
  club.vacant=false;s.user=-1;s.manager.club=-1
@@ -316,7 +316,7 @@ G.applyForJob=clubId=>{
 G.acceptJob=offerId=>{
  const s=S(),m=s.manager,o=(m.offers||[]).find(x=>x.id===offerId);if(!o||s.day>o.until)return {ok:false,msg:'This offer has expired.'};
  const club=s.clubs[o.club];
- if(G.mediaEvent)G.mediaEvent(G.lang==='is'?`${m.name||'Nýr þjálfari'} tekur við ${club.name}`:`${m.name||'New manager'} takes charge of ${club.name}`,G.lang==='is'?'„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“':'"An exciting appointment. Now we find out if he can handle a bigger stage."');
+ if(G.mediaEvent)G.mediaEvent((G.lang==='is'?G.pair(`${m.name||'Nýr þjálfari'} tekur við ${club.name}`,`${m.name||'New manager'} takes charge of ${club.name}`):G.pair(`${m.name||'New manager'} takes charge of ${club.name}`,`${m.name||'Nýr þjálfari'} tekur við ${club.name}`)),(G.lang==='is'?G.pair('„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“','"An exciting appointment. Now we find out if he can handle a bigger stage."'):G.pair('"An exciting appointment. Now we find out if he can handle a bigger stage."','„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“')));
  if(m.club>=0){m.seasons.unshift({club:s.clubs[m.club].name,left:true,season:G.fmtDate(s.day,{year:'numeric'})})}
  s.user=club.id;m.club=club.id;m.joined=s.day;G.markJoin&&G.markJoin(club);m.trophiesAtJoin=(m.trophies||[]).length;m.sacked=false;club.vacant=false;m.offers=[];
  G.setBudgets(club);G.boardSetup(club);G.autoLineup(club);
@@ -401,7 +401,7 @@ G.makeInjury=(p,odd)=>{
  let it;if(odd)it=G.pick(ODD);else{let r=G.rand()*G.sum(INJ.map(x=>x.w));it=INJ.find(x=>(r-=x.w)<0)||INJ[0]}
  p.inj=G.ri(it.d[0],it.d[1]);p.injName={en:it.en,is:it.is};return it
 };
-G.injName=p=>p.injName?(G.lang==='is'?p.injName.is:p.injName.en):'';
+G.injName=p=>p.injName?(G.lang==='is'?G.pair(p.injName.is,p.injName.en):G.pair(p.injName.en,p.injName.is)):'';
 
 G.finishUserMatch=(f,m)=>{
  const s=S(),lg=G.leagueOf(me()),[hg,ag]=m.score;

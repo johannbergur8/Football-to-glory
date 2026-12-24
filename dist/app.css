@@ -321,7 +321,7 @@ tr.me td{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
 
 /* smáatriði: hnappar, töflur, tóm ástönd, hreyfing (engin blikk; slökkt með prefers-reduced-motion) */
 button{transition:transform .12s ease,filter .15s ease,background-color .15s ease}
-button:active:not(:disabled){transform:scale(.97)}
+button:active:not(:disabled){scale:.97} /* scale, ekki transform: annars hoppa takkar sem eru staðsettir með transform undan bendlinum og smellurinn týnist */
 :root.dark button:hover:not(:disabled){filter:brightness(1.12)}
 button.pri{box-shadow:0 4px 14px color-mix(in srgb,var(--club) 28%,transparent)}
 tr.click td{transition:background-color .12s ease}
@@ -423,7 +423,7 @@ th{letter-spacing:.02em}
  .ftMotm .nm{font-size:21px;overflow-wrap:anywhere}.rt.big{min-width:50px;height:40px;font-size:22px}
  .pHero h2{font-size:27px}.pStats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}.pStats .stat{padding:9px 10px}.pStats .stat b{font-size:19px}.pStats .stat .small{display:block}
 }
-@media (prefers-reduced-motion:reduce){.ftHero,.modal>.card{animation:none}button:active:not(:disabled){transform:none}}
+@media (prefers-reduced-motion:reduce){.ftHero,.modal>.card{animation:none}button:active:not(:disabled){scale:none}}
 @media (max-width:760px){
  .sqT td:nth-child(2){white-space:nowrap}
  .nextb .md{max-width:40vw}.nextb .md .where{overflow-wrap:anywhere}

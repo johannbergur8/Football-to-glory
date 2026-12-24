@@ -67,7 +67,33 @@ G.isFix=r=>G.lang==='is'&&typeof r==='string'?r.replace(DATRE,(m,a,n)=>a+DAT[n])
 const FN={};for(const w of 'Aron,Aron,Aroni,Arons Arnar,Arnar,Arnari,Arnars Atli,Atla,Atla,Atla Birkir,Birki,Birki,Birkis Bjarki,Bjarka,Bjarka,Bjarka Dagur,Dag,Degi,Dags Daníel,Daníel,Daníel,Daníels Einar,Einar,Einari,Einars Elías,Elías,Elíasi,Elíasar Emil,Emil,Emil,Emils Freyr,Frey,Frey,Freys Gabríel,Gabríel,Gabríel,Gabríels Guðmundur,Guðmund,Guðmundi,Guðmundar Gunnar,Gunnar,Gunnari,Gunnars Haukur,Hauk,Hauki,Hauks Hilmar,Hilmar,Hilmari,Hilmars Ívar,Ívar,Ívari,Ívars Jóhann,Jóhann,Jóhanni,Jóhanns Jón,Jón,Jóni,Jóns Jökull,Jökul,Jökli,Jökuls Kári,Kára,Kára,Kára Kristján,Kristján,Kristjáni,Kristjáns Magnús,Magnús,Magnúsi,Magnúsar Már,Má,Má,Más Nói,Nóa,Nóa,Nóa Óli,Óla,Óla,Óla Orri,Orra,Orra,Orra Pétur,Pétur,Pétri,Péturs Rúnar,Rúnar,Rúnari,Rúnars Sindri,Sindra,Sindra,Sindra Snorri,Snorra,Snorra,Snorra Stefán,Stefán,Stefáni,Stefáns Sverrir,Sverri,Sverri,Sverris Tómas,Tómas,Tómasi,Tómasar Viktor,Viktor,Viktori,Viktors'.split(' ')){const a=w.split(',');FN[a[0]]=a}
 G.nm=(n,c)=>{if(G.lang!=='is'||!n)return n;const w=String(n).split(' '),k={'þf':1,'þgf':2,ef:3}[c];if(!k||w.length<2||!FN[w[0]]||!/(son|dóttir)$/.test(w[w.length-1]))return n;
  return w.map((x,i)=>i<w.length-1?(FN[x]?FN[x][k]:x):x.endsWith('dóttir')?x.replace(/dóttir$/,'dóttur'):x.replace(/son$/,['','son','syni','sonar'][k])).join(' ')};
-G.t=(s,vars)=>{let r=G.lang==='en'?s:(G.dict[s]??s);if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return vars?G.isFix(r.replace(/(m|þ)\.\.(?!\.)/g,'$1.')):r};
+const fillT=(r,vars)=>{for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return r.replace(/(m|þ)\.\.(?!\.)/g,'$1.')};
+// Síðustu textar á báðum málum: [á núverandi máli, á hinu málinu]. Pósthólfið notar þetta til að geyma bréf á báðum málum.
+const PAIR=[];let pairN=0;
+G.pair=(a,b)=>{if(typeof a==='string'&&typeof b==='string'&&a!==b&&a.length>1)PAIR[pairN++%240]=[a,b];return a};
+G.t=(s,vars)=>{const d=G.dict[s]??s,en=G.lang==='en';let r=en?s:d;if(vars)r=G.isFix(fillT(r,vars));if(d!==s)G.pair(r,vars?fillT(en?d:s,vars):en?d:s);return r};
+const tplC=new Map(),tplRx=x=>{let r=tplC.get(x);if(!r){const seen={};r=new RegExp('^'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\{(\w+)\\\}/g,(m,k)=>seen[k]?'\\k<'+k+'>':(seen[k]=1,'(?<'+k+'>.+?)'))+'$','s');tplC.set(x,r)}return r};
+// fyllir {breytur} í texta og skráir útkomuna á báðum málum ef textinn sjálfur er til á báðum
+G.fill=(s,v)=>{s=String(s);const f=x=>x.replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''),r=f(s);if(v&&s.includes('{')){const p=PAIR.find(q=>q&&q[0]===s);if(p){const o={};for(const k in v){const h=typeof v[k]==='string'&&PAIR.find(q=>q&&q[0]===v[k]);o[k]=h?h[1]:v[k]}G.pair(G.isFix(r),p[1].replace(/\{(\w+)\}/g,(_,k)=>o[k]!=null?o[k]:''))}}return r};
+const inLang=(l,f)=>{const o=G.lang;G.lang=l;try{return f()}finally{G.lang=o}};
+// sama texti á hinu málinu, settur saman úr nýlegum textum (undefined ef ekkert fannst)
+G.otherLang=str=>{if(typeof str!=='string'||!str)return undefined;
+ const l=PAIR.slice().sort((x,y)=>y[0].length-x[0].length),hit=l.find(p=>p[0]===str),to=G.lang==='is'?'en':'is';let r;
+ // sniðmát með {breytum} sem fyllt var í eftir á („{club} vill…“)
+ const tpl=hit?null:l.find(p=>{if(!/\{\w+\}/.test(p[0])||p[0].replace(/\{\w+\}/g,'').length<8)return false;const m=tplRx(p[0]).exec(str);return m&&(p.g=m.groups||{},true)});
+ if(hit)r=hit[1];else if(tpl){const g={};for(const k in tpl.g){const v=tpl.g[k],h=l.find(p=>p[0]===v);g[k]=h?h[1]:v}r=fillT(tpl[1],g)}else{r=str;const put=[];for(const [a,b] of l){if(a.length<4||!r.includes(a))continue;put.push(b);r=r.replace(new RegExp((/^\p{L}/u.test(a)?'(?<!\\p{L})':'')+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/\p{L}$/u.test(a)?'(?!\\p{L})':''),'gu'),'\u0001'+(put.length-1)+'\u0002')}if(!put.length)return undefined;for(let i=0;i<3;i++)r=r.replace(/\u0001(\d+)\u0002/g,(m,n)=>put[+n])}
+ return inLang(to,()=>G.isFix(r))};
+// eldri bréf (fyrir 2.86) voru aðeins vistuð á einu máli: leitað í orðabókinni, líka setningar með {breytum}
+let OLD=null;const oldCache=new Map();
+G.dictOther=str=>{if(typeof str!=='string'||!str)return str;const to=G.lang,key=to+str;if(oldCache.has(key))return oldCache.get(key);
+ if(!OLD){OLD={is:[],en:[],rev:new Map()};const rx=tplRx;
+  for(const k in G.dict){const v=G.dict[k];OLD.rev.set(v,k);if(/\{\w+\}/.test(k)&&k.replace(/\{\w+\}/g,'').trim().length>7){try{OLD.is.push([rx(k),v]);OLD.en.push([rx(v),k])}catch(e){}}}}
+ let r=to==='is'?G.dict[str]:OLD.rev.get(str);
+ if(r===undefined)for(const [re,out] of OLD[to]){const m=re.exec(str);if(m){r=G.isFix(fillT(out,m.groups||{}));break}}
+ if(r===undefined&&str.includes(' · ')&&str.length<200)r=str.split(' · ').map(G.dictOther).join(' · ');
+ if(r===undefined)r=str;if(oldCache.size>600)oldCache.clear();oldCache.set(key,r);return r};
+// titill eða meginmál bréfs á því máli sem er valið núna
+G.msgTxt=(m,k)=>{if(m.fw&&G.fwLetter)return G.fwLetter(m,k)??m[k];if(m.l){return m.l===G.lang?m[k]:(m.o&&m.o[k])??m[k]}return G.dictOther(m[k])};
 G.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 G.uid=()=>Math.floor(G.rand()*2**31).toString(36)+Date.now().toString(36).slice(-3);
 G.goalsW=n=>G.lang==='is'?(n%10===1&&n%100!==11?'mark':'mörk'):n===1?'goal':'goals'; // „1 mark“, „21 mark“, „3 mörk“

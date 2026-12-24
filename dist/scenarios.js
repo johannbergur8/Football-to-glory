@@ -5,7 +5,7 @@
 (function(G){
 'use strict';
 if(!G||!G.newGame)return;
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o==null?'':typeof o==='object'?(is()?o.is:o.en):String(o),T=(a,b)=>is()?a:b;
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o==null?'':typeof o==='object'?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):String(o),T=(a,b)=>is()?G.pair(a,b):G.pair(b,a);
 const esc=s=>G.esc?G.esc(s):String(s);
 const DOM=typeof document!=='undefined';
 

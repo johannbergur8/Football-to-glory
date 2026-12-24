@@ -11,8 +11,8 @@
 (function(G){
 'use strict';
 if(!G)return;
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'';
-const fill=(s,v)=>G.isFix(String(s).replace(/\{(\w+)\}/g,(_,k)=>v&&v[k]!=null?v[k]:''));
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):'';
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 const esc=s=>G.esc(s);
 const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&me())};
@@ -223,9 +223,8 @@ function nemWeekly(){
  const need=(f.mg||0)>=25?3.5:5; // eftir heilt tímabil nægir minna: einhver tekur þig alltaf persónulega
  if(best&&bv>=need&&G.sum(f.h2h[best.id]||[0])>=1&&(!f.nem||(best.id!==f.nem.id&&bv>=cur+4))){
   const boss=G.bossOf(best),feud=pk(FEUD),h=f.h2h[best.id]||[0,0,0],nm=h[0]+h[1]+h[2],nIs=nm===1?'eina viðureign':nm+' viðureignir',nEn=nm===1?'one meeting':nm+' meetings';f.nem={id:best.id,since:s.day,feud};
-  G.inbox({type:'news',important:true,pic:'press',title:is()?`Það er opinbert: ${boss.n} er erkióvinur þinn`:`It is official: ${boss.n} is your nemesis`,
-   body:is()?`Eftir ${nIs}, nokkur skot í fjölmiðlum og eitt atvik með vatnsflösku er það staðfest: ${boss.n}, stjóri ${best.name}, er erkióvinur þinn. Fjölmiðlar eru þegar farnir að kalla þetta „${feud.is}“. Hefndarleikir gegn honum skipta stuðningsmenn meira máli.`
-    :`After ${nEn}, a few digs in the press and one incident with a water bottle, it is confirmed: ${boss.n}, the ${best.name} manager, is your nemesis. The media are already calling it ${feud.en}. Grudge matches against him matter more to the fans.`});
+  G.inbox({type:'news',important:true,pic:'press',title:(is()?G.pair(`Það er opinbert: ${boss.n} er erkióvinur þinn`,`It is official: ${boss.n} is your nemesis`):G.pair(`It is official: ${boss.n} is your nemesis`,`Það er opinbert: ${boss.n} er erkióvinur þinn`)),
+   body:(is()?G.pair(`Eftir ${nIs}, nokkur skot í fjölmiðlum og eitt atvik með vatnsflösku er það staðfest: ${boss.n}, stjóri ${best.name}, er erkióvinur þinn. Fjölmiðlar eru þegar farnir að kalla þetta „${feud.is}“. Hefndarleikir gegn honum skipta stuðningsmenn meira máli.`,`After ${nEn}, a few digs in the press and one incident with a water bottle, it is confirmed: ${boss.n}, the ${best.name} manager, is your nemesis. The media are already calling it ${feud.en}. Grudge matches against him matter more to the fans.`):G.pair(`After ${nEn}, a few digs in the press and one incident with a water bottle, it is confirmed: ${boss.n}, the ${best.name} manager, is your nemesis. The media are already calling it ${feud.en}. Grudge matches against him matter more to the fans.`,`Eftir ${nIs}, nokkur skot í fjölmiðlum og eitt atvik með vatnsflösku er það staðfest: ${boss.n}, stjóri ${best.name}, er erkióvinur þinn. Fjölmiðlar eru þegar farnir að kalla þetta „${feud.is}“. Hefndarleikir gegn honum skipta stuðningsmenn meira máli.`))});
   return}
  const n=nemesis();if(n&&G.rand()<.12)nemTaunt(n)}
 const TAUNTS=[
@@ -237,15 +236,15 @@ const TAUNTS=[
  {is:'{boss} segist ekki muna hvað þú heitir, en hann man „hvert einasta mark“ sem lið hans hefur skorað gegn þér.',en:'{boss} says he cannot remember your name, but he remembers "every single goal" his team has scored against you.'},
  {is:'{boss} hefur sést á æfingum {opp} í úlpu sem er nákvæmlega eins og þín, bara einu númeri stærri.',en:'{boss} has been seen at {opp} training in a coat exactly like yours, just one size bigger.'}
 ];
-function nemTaunt(n){const s=S(),o=s.clubs[n.id],b=G.bossOf(o);if(G.media)G.media({kind:'gossip',pic:'press',outlet:is()?'Hliðarlínan':'The Touchline',author:b.n,role:(is()?'stjóri ':'manager, ')+o.name,title:is()?`${b.n} er ekki hættur`:`${b.n} is at it again`,body:fill(L(G.pickNew?G.pickNew(TAUNTS):pk(TAUNTS)),{boss:b.n,opp:o.name,mgr:mgrN()})})}
+function nemTaunt(n){const s=S(),o=s.clubs[n.id],b=G.bossOf(o);if(G.media)G.media({kind:'gossip',pic:'press',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:b.n,role:(is()?'stjóri ':'manager, ')+o.name,title:(is()?G.pair(`${b.n} er ekki hættur`,`${b.n} is at it again`):G.pair(`${b.n} is at it again`,`${b.n} er ekki hættur`)),body:fill(L(G.pickNew?G.pickNew(TAUNTS):pk(TAUNTS)),{boss:b.n,opp:o.name,mgr:mgrN()})})}
 function nemAfter(f,res){
  const s=S(),n=nemesis();if(!n)return;const oppId=f.h===s.user?f.a:f.h;if(oppId!==n.id)return;
  const o=s.clubs[n.id],b=G.bossOf(o),ev=ev0(),feud=is()?FEUD_D[n.feud.is]||n.feud.is:L(n.feud);
  if(res>0){if(ev)ev.fans=clampF(ev.fans+3);squadMorale(2);
-  G.inbox({type:'news',pic:'celebrate',title:is()?`Hefndin er sæt: ${b.n} sigraður`:`Sweet revenge over ${b.n}`,body:is()?`Nýr kafli í ${feud}: ${b.n} yfirgaf völlinn án þess að taka í höndina á þér og sást síðar sparka í keilu á bílastæðinu. Stuðningsmenn syngja um þetta alla leiðina heim.`:`A new chapter in ${feud}: ${b.n} left without shaking your hand and was later seen kicking a traffic cone in the car park. The fans sing about it all the way home.`})}
+  G.inbox({type:'news',pic:'celebrate',title:(is()?G.pair(`Hefndin er sæt: ${b.n} sigraður`,`Sweet revenge over ${b.n}`):G.pair(`Sweet revenge over ${b.n}`,`Hefndin er sæt: ${b.n} sigraður`)),body:(is()?G.pair(`Nýr kafli í ${feud}: ${b.n} yfirgaf völlinn án þess að taka í höndina á þér og sást síðar sparka í keilu á bílastæðinu. Stuðningsmenn syngja um þetta alla leiðina heim.`,`A new chapter in ${feud}: ${b.n} left without shaking your hand and was later seen kicking a traffic cone in the car park. The fans sing about it all the way home.`):G.pair(`A new chapter in ${feud}: ${b.n} left without shaking your hand and was later seen kicking a traffic cone in the car park. The fans sing about it all the way home.`,`Nýr kafli í ${feud}: ${b.n} yfirgaf völlinn án þess að taka í höndina á þér og sást síðar sparka í keilu á bílastæðinu. Stuðningsmenn syngja um þetta alla leiðina heim.`))})}
  else if(res<0){if(ev)ev.fans=clampF(ev.fans-1);
-  G.inbox({type:'news',pic:'sad',title:is()?`${b.n} fagnar`:`${b.n} gloats`,body:is()?`${b.n} fagnaði sigrinum með því að gefa þér áritaða mynd af lokastöðunni. Hún er í ramma. Ramminn er fallegur, sem gerir þetta verra.`:`${b.n} celebrated by handing you a signed photo of the final score. It is framed. The frame is lovely, which makes it worse.`})}
- else G.inbox({type:'news',title:is()?`Jafnt í ${feud}`:`Stalemate in ${feud}`,body:is()?`Hvorugur stjórinn vildi taka í höndina á hinum, svo þið tókust í olnboga. Það var vandræðalegt fyrir alla.`:`Neither manager would shake hands, so you bumped elbows instead. It was awkward for everyone.`});
+  G.inbox({type:'news',pic:'sad',title:(is()?G.pair(`${b.n} fagnar`,`${b.n} gloats`):G.pair(`${b.n} gloats`,`${b.n} fagnar`)),body:(is()?G.pair(`${b.n} fagnaði sigrinum með því að gefa þér áritaða mynd af lokastöðunni. Hún er í ramma. Ramminn er fallegur, sem gerir þetta verra.`,`${b.n} celebrated by handing you a signed photo of the final score. It is framed. The frame is lovely, which makes it worse.`):G.pair(`${b.n} celebrated by handing you a signed photo of the final score. It is framed. The frame is lovely, which makes it worse.`,`${b.n} fagnaði sigrinum með því að gefa þér áritaða mynd af lokastöðunni. Hún er í ramma. Ramminn er fallegur, sem gerir þetta verra.`))})}
+ else G.inbox({type:'news',title:(is()?G.pair(`Jafnt í ${feud}`,`Stalemate in ${feud}`):G.pair(`Stalemate in ${feud}`,`Jafnt í ${feud}`)),body:(is()?G.pair(`Hvorugur stjórinn vildi taka í höndina á hinum, svo þið tókust í olnboga. Það var vandræðalegt fyrir alla.`,`Neither manager would shake hands, so you bumped elbows instead. It was awkward for everyone.`):G.pair(`Neither manager would shake hands, so you bumped elbows instead. It was awkward for everyone.`,`Hvorugur stjórinn vildi taka í höndina á hinum, svo þið tókust í olnboga. Það var vandræðalegt fyrir alla.`))});
 }
 
 // ---------- 4) Saga félagsins: leikir, mörk, áfangar og frægðarhöll ----------
@@ -287,15 +286,15 @@ function capsAfter(m,uT){
   for(const n of MS_G)if(g0<n&&r[1]>=n)milestone(p,'g',n,c)}
  // stjórinn
  if(f.mg==null){const ms=s.mstats;f.mg=ms?Math.max(0,(ms.w+ms.d+ms.l)-1):0}
- f.mg++;if(MG.includes(f.mg)){const t=MG_FUN[f.mg];G.inbox({type:'board',important:f.mg>=100,title:is()?`${f.mg}. leikurinn þinn sem stjóri`:`Your ${f.mg}th game as a manager`,body:(is()?`Til hamingju með ${f.mg} leiki á hliðarlínunni. `:`Congratulations on ${f.mg} games on the touchline. `)+fill(L(t),{mgr:mgrN()})})}
+ f.mg++;if(MG.includes(f.mg)){const t=MG_FUN[f.mg];G.inbox({type:'board',important:f.mg>=100,title:(is()?G.pair(`${f.mg}. leikurinn þinn sem stjóri`,`Your ${f.mg}th game as a manager`):G.pair(`Your ${f.mg}th game as a manager`,`${f.mg}. leikurinn þinn sem stjóri`)),body:((is()?G.pair(`Til hamingju með ${f.mg} leiki á hliðarlínunni. `,`Congratulations on ${f.mg} games on the touchline. `):G.pair(`Congratulations on ${f.mg} games on the touchline. `,`Til hamingju með ${f.mg} leiki á hliðarlínunni. `)))+fill(L(t),{mgr:mgrN()})})}
 }
 function milestone(p,kind,n,c){
  const f=st(),key=c.id+':'+p.id+':'+kind+n;if(f.ms[key])return;f.ms[key]=S().day;
  p.morale=G.clamp((p.morale??70)+3,0,100);
- const what=kind==='a'?(is()?`${n}. leikinn sinn`:`his ${n}th game`):(is()?`${n}. markið sitt`:`his ${n}th goal`);
+ const what=kind==='a'?((is()?G.pair(`${n}. leikinn sinn`,`his ${n}th game`):G.pair(`his ${n}th game`,`${n}. leikinn sinn`))):((is()?G.pair(`${n}. markið sitt`,`his ${n}th goal`):G.pair(`his ${n}th goal`,`${n}. markið sitt`)));
  const fun=p.real?'':' '+L(MS_FUN[kind+n]);
- G.inbox({type:'news',title:is()?`Áfangi: ${p.n}`:`Milestone: ${p.n}`,body:(is()?`${p.n} náði ${what} fyrir ${c.name}.`:`${p.n} reached ${what} for ${c.name}.`)+fun});
- if(G.media&&n>=100)G.media({kind:'news',pic:'celebrate',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:is()?`${p.n}: ${n} ${kind==='a'?'leikir':'mörk'}`:`${p.n}: ${n} ${kind==='a'?'games':'goals'}`,body:(is()?`${p.n} er kominn í ${n} ${kind==='a'?'leiki':'mörk'} fyrir ${c.name}.`:`${p.n} has reached ${n} ${kind==='a'?'games':'goals'} for ${c.name}.`)+fun});
+ G.inbox({type:'news',title:(is()?G.pair(`Áfangi: ${p.n}`,`Milestone: ${p.n}`):G.pair(`Milestone: ${p.n}`,`Áfangi: ${p.n}`)),body:((is()?G.pair(`${p.n} náði ${what} fyrir ${c.name}.`,`${p.n} reached ${what} for ${c.name}.`):G.pair(`${p.n} reached ${what} for ${c.name}.`,`${p.n} náði ${what} fyrir ${c.name}.`)))+fun});
+ if(G.media&&n>=100)G.media({kind:'news',pic:'celebrate',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:(is()?G.pair('Fréttastofa','Newsdesk'):G.pair('Newsdesk','Fréttastofa')),role:'',title:(is()?G.pair(`${p.n}: ${n} ${kind==='a'?'leikir':'mörk'}`,`${p.n}: ${n} ${kind==='a'?'games':'goals'}`):G.pair(`${p.n}: ${n} ${kind==='a'?'games':'goals'}`,`${p.n}: ${n} ${kind==='a'?'leikir':'mörk'}`)),body:((is()?G.pair(`${p.n} er kominn í ${n} ${kind==='a'?'leiki':'mörk'} fyrir ${c.name}.`,`${p.n} has reached ${n} ${kind==='a'?'games':'goals'} for ${c.name}.`):G.pair(`${p.n} has reached ${n} ${kind==='a'?'games':'goals'} for ${c.name}.`,`${p.n} er kominn í ${n} ${kind==='a'?'leiki':'mörk'} fyrir ${c.name}.`)))+fun});
 }
 const HOF_A=60,HOF_G=25;
 const PLAQUE=[
@@ -315,7 +314,7 @@ function induct(c,pid,r,p){
  const s=S(),f=st();f.hof[c.id]=f.hof[c.id]||[];const lg=G.leagueOf(c);
  const h={pid:+pid||pid,n:r[2],pos:r[3],a:r[0],g:r[1],real:r[4],q:r[4]?-1:hsh(pid+'hof')%PLAQUE.length,season:lg?G.seasonLabel(c.country,lg.season):'',st:f.statue[pid]||''};
  f.hof[c.id].unshift(h);if(f.hof[c.id].length>40)f.hof[c.id].length=40;
- G.inbox({type:'news',important:true,pic:'celebrate',title:is()?`${h.n} í frægðarhöll ${G.gen(c.name)}`:`${h.n} enters the ${c.name} hall of fame`,body:(is()?`${h.n} kveður félagið eftir ${h.a} leiki og ${h.g} mörk og fær sæti í frægðarhöllinni.`:`${h.n} leaves the club after ${h.a} games and ${h.g} goals and takes his place in the hall of fame.`)+(h.real?'':(is()?' Á plattanum stendur: ':' The plaque reads: ')+L(PLAQUE[h.q]))});
+ G.inbox({type:'news',important:true,pic:'celebrate',title:(is()?G.pair(`${h.n} í frægðarhöll ${G.gen(c.name)}`,`${h.n} enters the ${c.name} hall of fame`):G.pair(`${h.n} enters the ${c.name} hall of fame`,`${h.n} í frægðarhöll ${G.gen(c.name)}`)),body:((is()?G.pair(`${h.n} kveður félagið eftir ${h.a} leiki og ${h.g} mörk og fær sæti í frægðarhöllinni.`,`${h.n} leaves the club after ${h.a} games and ${h.g} goals and takes his place in the hall of fame.`):G.pair(`${h.n} leaves the club after ${h.a} games and ${h.g} goals and takes his place in the hall of fame.`,`${h.n} kveður félagið eftir ${h.a} leiki og ${h.g} mörk og fær sæti í frægðarhöllinni.`)))+(h.real?'':((is()?G.pair(' Á plattanum stendur: ',' The plaque reads: '):G.pair(' The plaque reads: ',' Á plattanum stendur: ')))+L(PLAQUE[h.q]))});
 }
 
 // ---------- 1) Lokahófið ----------
@@ -387,7 +386,7 @@ function makeGala(){
  return rec}
 function galaInfo(it,cn){const a=GALA.find(x=>x.k===it.k);if(!a)return null;
  if(it.k==='staff'){const x=STAFF[it.j]||STAFF[0];return {a,who:L(x.n),stat:'',joke:L(x.j)}}
- if(it.k==='moment')return {a,who:it.t,stat:(is()?'Þú valdir: ':'You chose: ')+it.l,joke:L(MOMENT_J[it.j]||MOMENT_J[0])};
+ if(it.k==='moment')return {a,who:it.t,stat:((is()?G.pair('Þú valdir: ','You chose: '):G.pair('You chose: ','Þú valdir: ')))+it.l,joke:L(MOMENT_J[it.j]||MOMENT_J[0])};
  return {a,who:it.n||cn,stat:a.stat?galaStat(a,it):'',joke:!it.real&&a.joke?galaJoke(a,it):''}}
 function galaLine(it){const g=galaInfo(it,'');if(!g)return '';if(it.k==='staff'||it.k==='moment')return `${L(g.a.nm)}: ${g.who}${g.stat?' · '+g.stat:''}. ${g.joke}`;const a=g.a;const stat=a.stat?galaStat(a,it):'';
  return `${L(a.nm)} (${L(a.sub)}): ${it.n?it.n:''}${stat?(it.n?' · ':'')+stat:''}${!it.real&&a.joke?'. '+galaJoke(a,it):''}`}
@@ -408,8 +407,8 @@ const SPEECH=[
 ];
 function galaAnnounce(rec){
  const s=S(),f=st(),id=G.uid();f.sp={id,exp:s.day+10,club:s.user,season:rec.season};
- const body=(is()?`Lokahóf ${G.gen(rec.cn)} fór fram í félagsheimilinu. Hlaðborðið var gott, ræðurnar of langar og verðlaunin eftirfarandi:\n\n`:`The ${rec.cn} end-of-season gala took place in the clubhouse. The buffet was good, the speeches too long, and the awards went to:\n\n`)+rec.items.map(it=>'• '+galaLine(it)).join('\n')+(is()?'\n\nNú er komið að þér að halda ræðu.':'\n\nNow it is your turn to make a speech.');
- G.inbox({type:'dilemma',action:'ev',f2:'sp',evid:id,important:true,pic:'celebrate',title:(is()?'Lokahófið ':'End-of-season gala ')+rec.season,body});
+ const body=(is()?`Lokahóf ${G.gen(rec.cn)} fór fram í félagsheimilinu. Hlaðborðið var gott, ræðurnar of langar og verðlaunin eftirfarandi:\n\n`:`The ${rec.cn} end-of-season gala took place in the clubhouse. The buffet was good, the speeches too long, and the awards went to:\n\n`)+rec.items.map(it=>'• '+galaLine(it)).join('\n')+((is()?G.pair('\n\nNú er komið að þér að halda ræðu.','\n\nNow it is your turn to make a speech.'):G.pair('\n\nNow it is your turn to make a speech.','\n\nNú er komið að þér að halda ræðu.')));
+ G.inbox({type:'dilemma',action:'ev',f2:'sp',evid:id,important:true,pic:'celebrate',title:((is()?G.pair('Lokahófið ','End-of-season gala '):G.pair('End-of-season gala ','Lokahófið ')))+rec.season,body});
 }
 function answerSpeech(id,oi,auto){
  const s=S(),f=st(),sp=f.sp;if(!sp||sp.id!==id)return null;f.sp=null;const op=SPEECH[oi];if(!op||sp.club!==s.user)return null;
@@ -459,7 +458,7 @@ function choosePlan(i){
 function scoutCard(f){
  const s=S(),d=scoutData(f);if(!d)return '';const fs=st().scout,done=fs&&fs.d===s.day&&fs.h===f.h&&fs.a===f.a;
  const pill=ch=>`<span class="fpill ${ch}">${G.t(ch==='W'?'W':ch==='L'?'L':'D')}</span>`;
- const styl=d.style>0?(is()?'sækja stíft':'attack hard'):d.style<0?(is()?'liggja til baka':'sit deep'):(is()?'spila yfirvegað':'play it balanced');
+ const styl=d.style>0?((is()?G.pair('sækja stíft','attack hard'):G.pair('attack hard','sækja stíft'))):d.style<0?((is()?G.pair('liggja til baka','sit deep'):G.pair('sit deep','liggja til baka'))):((is()?G.pair('spila yfirvegað','play it balanced'):G.pair('play it balanced','spila yfirvegað')));
  const dm=d.dm?`<b>${esc(d.dm.n)}</b> <span class="small mut">${d.dm.pos}${d.dm.st&&d.dm.st.apps?' · '+d.dm.st.g+' '+G.goalsW(d.dm.st.g):''}</span>`:'—';
  return `<div class="card f2scout" style="box-shadow:none;background:var(--soft);margin:10px 0"><div class="row sp"><div class="k">${G.t('Scout report')} · ${esc(d.opp.name)}</div><span class="small mut">${G.t('Reliability')}: ${'★'.repeat(d.lvl)}${'☆'.repeat(5-d.lvl)} (${esc(L(REL[d.lvl-1]))})</span></div>
  <p class="small" style="margin:6px 0 8px"><i>${is()?'„':'&quot;'}${esc(L(d.q))}${is()?'“':'&quot;'}</i></p>
@@ -476,8 +475,8 @@ if(baseTick)G.dayTick=()=>{baseTick();try{f2Day()}catch(e){console.warn('feature
 function f2Day(){
  if(!on())return;const s=S(),f=st(),ev=ev0(),c=me(),wd=G.weekday(s.day);
  if(f.open&&f.open.club!==s.user){f.open=null;if(ev)ev.next=s.day+G.ri(5,12)}
- if(f.open&&s.day>=f.open.exp){const e=EV.find(x=>x.k===f.open.k),r=answer(f.open.id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'ég ákvað fyrir þig':'I decided for you'),body:r})}
- if(f.sp&&s.day>=f.sp.exp){const r=answerSpeech(f.sp.id,1,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+(is()?'ég hélt ræðuna fyrir þig':'I gave the speech for you'),body:r})}
+ if(f.open&&s.day>=f.open.exp){const e=EV.find(x=>x.k===f.open.k),r=answer(f.open.id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég ákvað fyrir þig','I decided for you'):G.pair('I decided for you','ég ákvað fyrir þig'))),body:r})}
+ if(f.sp&&s.day>=f.sp.exp){const r=answerSpeech(f.sp.id,1,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég hélt ræðuna fyrir þig','I gave the speech for you'):G.pair('I gave the speech for you','ég hélt ræðuna fyrir þig'))),body:r})}
  for(const l of f.later.filter(q=>q.day<=s.day)){
   // „fyrsta framkoman á heimaleik“ og „fata númer 4 fylltist í fyrri hálfleik“ bíða eftir að heimaleikur hafi verið spilaður
   if(l.from&&['cat','dugout'].includes(l.k)&&l.club===s.user&&s.day-l.from<260&&!(s.lastMatch&&s.lastMatch.home===s.user&&s.lastMatch.f&&s.lastMatch.f.d>l.from))continue;
@@ -526,13 +525,13 @@ const basePre=G.prematch;
 if(basePre)G.prematch=()=>{const h=basePre();if(!h||!on())return h;const s=S(),f=G.todayUserFixture();if(!f)return h;
  let card='';try{card=scoutCard(f)}catch(e){console.warn('features2',e)}
  const n=nemesis(),opp=f.h===s.user?f.a:f.h;
- if(n&&n.id===opp){const b=G.bossOf(s.clubs[opp]),hh=st().h2h[opp]||[0,0,0];card=`<div class="banner warn" style="margin:10px 0"><b>${G.t('Grudge match')}:</b> ${esc(is()?`${b.n} bíður á hliðarlínunni. ${L(n.feud)} heldur áfram. Innbyrðis: ${hh[0]} sigrar, ${hh[1]} jafntefli, ${hh[2]} töp.`:`${b.n} is waiting on the touchline. ${L(n.feud)} continues. Head to head: ${hh[0]} won, ${hh[1]} drawn, ${hh[2]} lost.`)}</div>`+card}
+ if(n&&n.id===opp){const b=G.bossOf(s.clubs[opp]),hh=st().h2h[opp]||[0,0,0];card=`<div class="banner warn" style="margin:10px 0"><b>${G.t('Grudge match')}:</b> ${esc((is()?G.pair(`${b.n} bíður á hliðarlínunni. ${L(n.feud)} heldur áfram. Innbyrðis: ${hh[0]} sigrar, ${hh[1]} jafntefli, ${hh[2]} töp.`,`${b.n} is waiting on the touchline. ${L(n.feud)} continues. Head to head: ${hh[0]} won, ${hh[1]} drawn, ${hh[2]} lost.`):G.pair(`${b.n} is waiting on the touchline. ${L(n.feud)} continues. Head to head: ${hh[0]} won, ${hh[1]} drawn, ${hh[2]} lost.`,`${b.n} bíður á hliðarlínunni. ${L(n.feud)} heldur áfram. Innbyrðis: ${hh[0]} sigrar, ${hh[1]} jafntefli, ${hh[2]} töp.`)))}</div>`+card}
  const mk='<div class="grid g2">',i=h.indexOf(mk);return i>=0?h.slice(0,i)+card+h.slice(i):h+card};
 // eftir leik: hvernig leikplanið fór
 const basePost=G.postmatch;
 if(basePost)G.postmatch=()=>{const h=basePost(),s=S(),k=s&&s.lastMatch&&s.lastMatch.f2s;if(!h||!k||k.ch!=='weak')return h;
- const txt=k.ok?(is()?`Njósnarinn hafði rétt fyrir sér um veikleikann (${G.t(LN[k.said]).toLowerCase()}). Hann biður um launahækkun. Svarið er nei.`:`The scout was right about the weak spot (${G.t(LN[k.said]).toLowerCase()}). He asks for a pay rise. The answer is no.`)
-  :(is()?'Njósnarinn biðst afsökunar: veikleikinn var allt annars staðar. Hann segist hafa verið með minnisbókina á hvolfi.':'The scout apologises: the weak spot was somewhere else entirely. He says he had his notebook upside down.');
+ const txt=k.ok?((is()?G.pair(`Njósnarinn hafði rétt fyrir sér um veikleikann (${G.t(LN[k.said]).toLowerCase()}). Hann biður um launahækkun. Svarið er nei.`,`The scout was right about the weak spot (${G.t(LN[k.said]).toLowerCase()}). He asks for a pay rise. The answer is no.`):G.pair(`The scout was right about the weak spot (${G.t(LN[k.said]).toLowerCase()}). He asks for a pay rise. The answer is no.`,`Njósnarinn hafði rétt fyrir sér um veikleikann (${G.t(LN[k.said]).toLowerCase()}). Hann biður um launahækkun. Svarið er nei.`)))
+  :((is()?G.pair('Njósnarinn biðst afsökunar: veikleikinn var allt annars staðar. Hann segist hafa verið með minnisbókina á hvolfi.','The scout apologises: the weak spot was somewhere else entirely. He says he had his notebook upside down.'):G.pair('The scout apologises: the weak spot was somewhere else entirely. He says he had his notebook upside down.','Njósnarinn biðst afsökunar: veikleikinn var allt annars staðar. Hann segist hafa verið með minnisbókina á hvolfi.')));
  const b=`<div class="banner ${k.ok?'ok':'warn'}" style="margin:10px 0"><b>${G.t('Scout report')}:</b> ${esc(txt)}</div>`;
  const mk='<div class="ftGrid">',i=h.indexOf(mk);return i>=0?h.slice(0,i)+b+h.slice(i):h+b};
 // heimaskjár: erkióvinurinn
@@ -551,13 +550,13 @@ function historyHtml(){
  const n=G.f2Nemesis();
  return `<div class="grid g2 f2hist"><div class="card"><h3>${G.t('Hall of fame')}</h3>${hof?`<ul style="list-style:none;margin:0;padding:0">${hof}</ul>`:`<p class="small mut">${G.t('No one yet. Legends need 60 games or 25 goals.')}</p>`}
  <div class="grid g2" style="margin-top:10px"><div><div class="k">${G.t('Most appearances')}</div><table>${top(0)}</table></div><div><div class="k">${G.t('Top scorers (all time)')}</div><table>${top(1)}</table></div></div></div>
- <div class="card"><h3>${G.t('End-of-season gala')}</h3>${galas||`<p class="small mut">${is()?'Fyrsta lokahófið verður haldið í lok tímabilsins.':'The first gala is held at the end of the season.'}</p>`}
+ <div class="card"><h3>${G.t('End-of-season gala')}</h3>${galas||`<p class="small mut">${(is()?G.pair('Fyrsta lokahófið verður haldið í lok tímabilsins.','The first gala is held at the end of the season.'):G.pair('The first gala is held at the end of the season.','Fyrsta lokahófið verður haldið í lok tímabilsins.'))}</p>`}
  <div class="k" style="margin-top:12px">${G.t('Nemesis')}</div>${n?`<p class="small" style="margin:4px 0"><b>${esc(n.boss.n)}</b> (${esc(n.club.name)}) · ${esc(L(n.feud))} · ${G.t('Head to head')} ${n.h2h.join('–')}</p>`:`<p class="small mut" style="margin:4px 0">${G.t('No nemesis yet. Give it time.')}</p>`}</div></div>`
 }
 G.f2HistoryHtml=()=>on()?historyHtml():'';
 function galaCard(rec){
  const medal=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2h4l1 5-3 0zM13 2h4l-2 5h-3z" fill="var(--club)"/><circle cx="12" cy="15" r="7" fill="#e0b84a" stroke="#a87400" stroke-width="1.5"/><path d="M12 11l1.2 2.5 2.7.3-2 1.8.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#fff6d0"/></svg>`;
- return `<div class="card f2gala"><h2>${G.t('End-of-season gala')} · ${esc(rec.season)}</h2><p class="small mut">${is()?'Lokahófið í félagsheimilinu: hlaðborð, of langar ræður og verðlaun sem enginn bað um.':'The clubhouse gala: a buffet, overlong speeches and awards nobody asked for.'}</p>
+ return `<div class="card f2gala"><h2>${G.t('End-of-season gala')} · ${esc(rec.season)}</h2><p class="small mut">${(is()?G.pair('Lokahófið í félagsheimilinu: hlaðborð, of langar ræður og verðlaun sem enginn bað um.','The clubhouse gala: a buffet, overlong speeches and awards nobody asked for.'):G.pair('The clubhouse gala: a buffet, overlong speeches and awards nobody asked for.','Lokahófið í félagsheimilinu: hlaðborð, of langar ræður og verðlaun sem enginn bað um.'))}</p>
  <div class="f2tiles">${rec.items.map(it=>{const g=galaInfo(it,rec.cn);if(!g)return '';return `<div class="f2tile">${medal}<div><div class="k">${esc(L(g.a.sub))}</div><b>${esc(L(g.a.nm))}</b><div>${esc(g.who)}</div>${g.stat?`<div class="small mut">${esc(g.stat)}</div>`:''}${g.joke?`<div class="small"><i>${esc(g.joke)}</i></div>`:''}</div></div>`}).join('')}</div></div>`
 }
 const baseRender=G.render;

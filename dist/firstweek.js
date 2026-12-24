@@ -5,7 +5,7 @@
 (function(G){
 'use strict';
 if(!G)return;
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'',esc=s=>G.esc(String(s??'')),T=(a,b)=>is()?a:b;
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):'',esc=s=>G.esc(String(s??'')),T=(a,b)=>is()?G.pair(a,b):G.pair(b,a);
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&s.fw&&!s.fw.off)};
 
 const TASKS=[
@@ -65,6 +65,7 @@ G.evMsgAct=m=>{
  if(m.evDone)return `<div class="banner ok" style="margin-top:8px"><b>${G.t('Your decision')}:</b> ${esc(m.evRes||'')}</div>`;
  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">${LETTER.o.map((o,i)=>`<button data-act="fw:ans:${i}" style="text-align:left;white-space:normal">${esc(L(o.l))}</button>`).join('')}</div>`
 };
+G.fwLetter=(m,k)=>L(k==='title'?LETTER.t:LETTER.b);
 const baseSender=G.dashSender;
 if(baseSender)G.dashSender=m=>m&&m.fw?{...baseSender({type:'welcome'}),name:is()?'Hreiðar, á hrífunni':'Hreiðar, on the rake'}:baseSender(m);
 // framhaldið: valið skilar sér í frétt um þremur vikum síðar

@@ -93,3 +93,9 @@ if(typeof document!=='undefined'){const c=document.createElement('style');c.text
 @media (max-width:760px){.sbGrid{grid-template-columns:minmax(0,1fr)}.sbT{width:64px}.sbT .nm{max-width:72px;font-size:11px}.sbT .c{width:34px;height:34px}.sbT .c b{width:27px;height:27px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.sbT .c{transition:none}}`;document.head.append(c)}
 })(globalThis.G);
+// Örlítil hreyfing í smelli er ekki dráttur: ef sleppt er innan 10 px frá byrjun er það talið venjulegur smellur (bæði skiptingar og Leikkerfi).
+if(typeof document!=='undefined'){let D=null;
+ const near=e=>D&&D.el&&Math.hypot(e.clientX-D.x,e.clientY-D.y)<10,asClick=e=>{const el=D.el;D=null;e.preventDefault();e.stopImmediatePropagation();el.classList.remove('dragging');for(const o of document.querySelectorAll('.over'))o.classList.remove('over');el.click()};
+ document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[draggable=true]');D=el?{el,x:e.clientX,y:e.clientY}:null},true);
+ document.addEventListener('drop',e=>{if(near(e))asClick(e)},true);
+ document.addEventListener('dragend',e=>{if(near(e)&&document.contains(D.el))asClick(e);D=null},true)}

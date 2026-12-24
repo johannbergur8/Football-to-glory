@@ -16,7 +16,7 @@ G.intlDay=()=>{
   const picked=[];
   for(const p of G.squad(s.user)){if(p.inj||p.age<18||p.loan&&p.loan.from!==s.user)continue;const bar=p.nat==='oth'?66:(BAR[p.nat]||66),ca=G.caOf(p);
    if(ca>=bar&&G.rand()<G.clamp(.55+(ca-bar)*.08,.55,.97)){p.intl=s.day+br[2];picked.push(p)}}
-  if(picked.length)G.inbox({type:'news',title:is()?'Landsliðsval':'International call-ups',body:(is()?'Valdir í landsliðsverkefni: ':'Called up for international duty: ')+picked.map(p=>`${p.n} (${natName(p)})`).join(', ')+(is()?'. Þeir eru frá í um viku.':'. They will be away for about a week.')});
+  if(picked.length)G.inbox({type:'news',title:(is()?G.pair('Landsliðsval','International call-ups'):G.pair('International call-ups','Landsliðsval')),body:((is()?G.pair('Valdir í landsliðsverkefni: ','Called up for international duty: '):G.pair('Called up for international duty: ','Valdir í landsliðsverkefni: ')))+picked.map(p=>`${p.n} (${natName(p)})`).join(', ')+((is()?G.pair('. Þeir eru frá í um viku.','. They will be away for about a week.'):G.pair('. They will be away for about a week.','. Þeir eru frá í um viku.')))});
  }
  // önnur félög missa líka menn í landsliðsverkefni (annars væru tölvuliðin alltaf fullmönnuð)
  if(br)for(const p of s.players){if(p.c<0||p.c===s.user||p.inj||p.age<18||busy.has(p.c))continue;const bar=p.nat==='oth'?66:(BAR[p.nat]||66),ca=G.caOf(p);if(ca>=bar&&G.rand()<G.clamp(.55+(ca-bar)*.08,.55,.97))p.intl=s.day+br[2]}
@@ -26,9 +26,9 @@ G.intlDay=()=>{
  if(back.length){const lines=[];
   for(const p of back){p.caps=(p.caps||0)+G.ri(1,2);p.cond=Math.max(40,p.cond-G.ri(12,26));p.morale=Math.min(100,(p.morale||70)+4);
    let note='';if(G.rand()<.06){G.makeInjury(p);note=is()?` meiddist (${G.injName(p)}, ${p.inj} dagar)`:` picked up an injury (${G.injName(p)}, ${p.inj} days)`}
-   else if(G.rand()<.15&&['FW','MF'].includes(G.POS_GROUP[p.pos])){p.intlGoals=(p.intlGoals||0)+1;note=is()?' skoraði í landsleik':' scored for his country'}
+   else if(G.rand()<.15&&['FW','MF'].includes(G.POS_GROUP[p.pos])){p.intlGoals=(p.intlGoals||0)+1;note=(is()?G.pair(' skoraði í landsleik',' scored for his country'):G.pair(' scored for his country',' skoraði í landsleik'))}
    if(note)lines.push(p.n+note);p.intl=0}
   // aðeins skilaboð ef eitthvað gerðist (meiðsli eða mark), annars koma menn bara heim
-  if(lines.length)G.inbox({type:'news',title:is()?'Fréttir úr landsliðsverkefnum':'News from international duty',body:lines.join(', ')+(is()?'. Hinir eru komnir heim, sumir þreyttir.':'. The rest are back, some of them tired.')})}
+  if(lines.length)G.inbox({type:'news',title:(is()?G.pair('Fréttir úr landsliðsverkefnum','News from international duty'):G.pair('News from international duty','Fréttir úr landsliðsverkefnum')),body:lines.join(', ')+((is()?G.pair('. Hinir eru komnir heim, sumir þreyttir.','. The rest are back, some of them tired.'):G.pair('. The rest are back, some of them tired.','. Hinir eru komnir heim, sumir þreyttir.')))})}
 };
 })(globalThis.G);

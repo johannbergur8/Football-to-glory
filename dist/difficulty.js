@@ -9,7 +9,7 @@
 (function(G){
 'use strict';
 if(!G)return;
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?o.is:o.en):'';
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>o?(is()?G.pair(o.is,o.en):G.pair(o.en,o.is)):'';
 const esc=s=>G.esc?G.esc(s):String(s);
 const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const on=()=>{const s=S();return !!(s&&!s.net&&s.user>=0&&me())};
@@ -38,11 +38,10 @@ if(baseNew)G.newGame=o=>{const s=baseNew(o);if(s){s.difNew=1;if(!(o&&o.preview))
 function ask(){
  const s=S();if(!on()||!s.difNew||s.difAsked)return;
  s.difAsked=true;
- const c=me(),fm=G.OFFICE_PEOPLE&&G.OFFICE_PEOPLE.for,boss=fm?fm.n+(is()?' stjórnarformaður':', the chairman,'):is()?'Stjórnarformaðurinn':'The chairman';
+ const c=me(),fm=G.OFFICE_PEOPLE&&G.OFFICE_PEOPLE.for,boss=fm?fm.n+((is()?G.pair(' stjórnarformaður',', the chairman,'):G.pair(', the chairman,',' stjórnarformaður'))):(is()?G.pair('Stjórnarformaðurinn','The chairman'):G.pair('The chairman','Stjórnarformaðurinn'));
  G.inbox({type:'board',action:'ev',dif:1,important:true,
-  who:'for',title:is()?'Formaðurinn: hversu heitt á sætið að vera?':'The chairman: how hot should the seat be?',
-  body:is()?`${boss} hallar sér aftur í leðurstólnum sem ${c.name} keypti á uppboði.\n„Áður en við byrjum: ég þarf að vita hvers konar stjóra ég réð. Þann sem vill frið og ró, þann venjulega, eða þann sem nærist á pressu?“\n\nEf þú svarar ekki er það Venjulegt. Þú getur breytt þessu síðar í Stillingum. Leikirnir sjálfir eru eins á öllum stigum.`
-   :`${boss} leans back in the leather chair ${c.name} bought at an auction.\n"Before we start: I need to know what kind of manager I hired. The one who wants peace and quiet, the normal one, or the one who feeds on pressure?"\n\nNo answer means Normal. You can change this later in Settings. The matches themselves are the same on every level.`});
+  who:'for',title:(is()?G.pair('Formaðurinn: hversu heitt á sætið að vera?','The chairman: how hot should the seat be?'):G.pair('The chairman: how hot should the seat be?','Formaðurinn: hversu heitt á sætið að vera?')),
+  body:(is()?G.pair(`${boss} hallar sér aftur í leðurstólnum sem ${c.name} keypti á uppboði.\n„Áður en við byrjum: ég þarf að vita hvers konar stjóra ég réð. Þann sem vill frið og ró, þann venjulega, eða þann sem nærist á pressu?“\n\nEf þú svarar ekki er það Venjulegt. Þú getur breytt þessu síðar í Stillingum. Leikirnir sjálfir eru eins á öllum stigum.`,`${boss} leans back in the leather chair ${c.name} bought at an auction.\n"Before we start: I need to know what kind of manager I hired. The one who wants peace and quiet, the normal one, or the one who feeds on pressure?"\n\nNo answer means Normal. You can change this later in Settings. The matches themselves are the same on every level.`):G.pair(`${boss} leans back in the leather chair ${c.name} bought at an auction.\n"Before we start: I need to know what kind of manager I hired. The one who wants peace and quiet, the normal one, or the one who feeds on pressure?"\n\nNo answer means Normal. You can change this later in Settings. The matches themselves are the same on every level.`,`${boss} hallar sér aftur í leðurstólnum sem ${c.name} keypti á uppboði.\n„Áður en við byrjum: ég þarf að vita hvers konar stjóra ég réð. Þann sem vill frið og ró, þann venjulega, eða þann sem nærist á pressu?“\n\nEf þú svarar ekki er það Venjulegt. Þú getur breytt þessu síðar í Stillingum. Leikirnir sjálfir eru eins á öllum stigum.`))});
  return true
 }
 // kaupfé: setBudgets reiknar grunninn upp á nýtt í hverjum mánuði, svo stuðullinn safnast ekki upp. Aldrei meira en 90% af sjóðnum.
@@ -58,7 +57,7 @@ function choose(k,first){
  const r={easy:{is:'„Frábært. Ég panta púða í stjórastólinn.“',en:'"Great. I will order a cushion for the dugout."'},
   normal:{is:'„Gott. Hvorki of heitt né of kalt. Eins og kaffið á skrifstofunni.“',en:'"Good. Not too hot, not too cold. Like the office coffee."'},
   hard:{is:'„Hressandi. Ég er þegar búinn að skrifa uppsagnarbréfið, svona til öryggis.“',en:'"Refreshing. I have already drafted your dismissal letter, just in case."'}}[k];
- return (first?'':(is()?`Erfiðleikastig: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `:`Difficulty: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `))+L(r)
+ return (first?'':((is()?G.pair(`Erfiðleikastig: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `,`Difficulty: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `):G.pair(`Difficulty: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `,`Erfiðleikastig: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `))))+L(r)
 }
 G.setDifficulty=k=>choose(k,false);
 // valið á byrjunarskjánum (start.js): formaðurinn spyr þá ekki aftur
@@ -97,9 +96,8 @@ if(baseSack)G.sack=()=>{
  if(c&&G.diff()==='easy'){
   const lg=G.leagueOf(c),key=c.id+':'+(lg?lg.season:'');s.difLife=s.difLife||{};
   if(!s.difLife[key]){s.difLife[key]=1;c.conf=Math.max(c.conf,24);c.warned=true;
-   G.inbox({type:'board',important:true,title:is()?'Síðasti séns':'Last chance',
-    body:is()?`Stjórnin hittist í kjallaranum undir stúkunni og greiddi atkvæði um framtíð þína. Niðurstaðan var jafntefli, og formaðurinn ákvað að kasta pening. Þú vannst.\n\nÞetta gerist ekki aftur á þessu tímabili.`
-     :`The board met in the cellar under the stand and voted on your future. It was a tie, so the chairman tossed a coin. You won.\n\nThis will not happen again this season.`});
+   G.inbox({type:'board',important:true,title:(is()?G.pair('Síðasti séns','Last chance'):G.pair('Last chance','Síðasti séns')),
+    body:(is()?G.pair(`Stjórnin hittist í kjallaranum undir stúkunni og greiddi atkvæði um framtíð þína. Niðurstaðan var jafntefli, og formaðurinn ákvað að kasta pening. Þú vannst.\n\nÞetta gerist ekki aftur á þessu tímabili.`,`The board met in the cellar under the stand and voted on your future. It was a tie, so the chairman tossed a coin. You won.\n\nThis will not happen again this season.`):G.pair(`The board met in the cellar under the stand and voted on your future. It was a tie, so the chairman tossed a coin. You won.\n\nThis will not happen again this season.`,`Stjórnin hittist í kjallaranum undir stúkunni og greiddi atkvæði um framtíð þína. Niðurstaðan var jafntefli, og formaðurinn ákvað að kasta pening. Þú vannst.\n\nÞetta gerist ekki aftur á þessu tímabili.`))});
    return}
  }
  return baseSack()
@@ -115,7 +113,7 @@ G.render=(...a)=>{
   if(on()&&G.UI&&G.UI.view==='settings'){
    const main=document.getElementById('main');if(main&&!main.querySelector('#difCard')){
     const cur=G.diff(),box=document.createElement('div');box.className='card';box.id='difCard';
-    box.innerHTML=`<h2>${esc(G.t('Difficulty'))}</h2><div class="grid g3">${Object.keys(LEVELS).map(k=>`<button data-act="difset:${k}" aria-pressed="${k===cur}" class="${k===cur?'pri':''}" style="text-align:left;white-space:normal"><b>${esc(L(LEVELS[k].name))}</b><br><span class="small">${esc(L(LEVELS[k].d))}</span></button>`).join('')}</div><div class="small mut">${is()?'Breytir aðeins þolinmæði stjórnar og kaupfé (kaupféð við næsta mánaðarlega endurmat). Leikirnir eru eins á öllum stigum: boltinn er alltaf jafn hringlaga.':'Only changes the board\'s patience and your transfer money (the money from the next monthly review). Matches are the same on every level: the ball is always equally round.'}</div>`;
+    box.innerHTML=`<h2>${esc(G.t('Difficulty'))}</h2><div class="grid g3">${Object.keys(LEVELS).map(k=>`<button data-act="difset:${k}" aria-pressed="${k===cur}" class="${k===cur?'pri':''}" style="text-align:left;white-space:normal"><b>${esc(L(LEVELS[k].name))}</b><br><span class="small">${esc(L(LEVELS[k].d))}</span></button>`).join('')}</div><div class="small mut">${(is()?G.pair('Breytir aðeins þolinmæði stjórnar og kaupfé (kaupféð við næsta mánaðarlega endurmat). Leikirnir eru eins á öllum stigum: boltinn er alltaf jafn hringlaga.','Only changes the board\'s patience and your transfer money (the money from the next monthly review). Matches are the same on every level: the ball is always equally round.'):G.pair('Only changes the board\'s patience and your transfer money (the money from the next monthly review). Matches are the same on every level: the ball is always equally round.','Breytir aðeins þolinmæði stjórnar og kaupfé (kaupféð við næsta mánaðarlega endurmat). Leikirnir eru eins á öllum stigum: boltinn er alltaf jafn hringlaga.'))}</div>`;
     {const f=main.firstElementChild;if(f)f.after(box);else main.append(box)}}
   }
  }catch(e){console.error(e)}

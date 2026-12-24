@@ -2,9 +2,9 @@
 // Raunverulegir leikmenn fá aðeins hlutlausar lýsingar, aldrei uppspunnar tilvitnanir eða lygar.
 (function(G){
 'use strict';
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?o.is:o.en);
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?G.pair(o.is,o.en):G.pair(o.en,o.is));
 const pick=a=>a[Math.floor(G.rand()*a.length)];
-const fill=(s,v)=>G.isFix(s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:''));
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 const fresh=(k,a)=>G.pickFresh?G.pickFresh(k,a):pick(a);
 
 const RANT=[
@@ -61,29 +61,29 @@ G.playerReaction=(p,kind)=>{
  const s=S(),w=wantsOut(p),nm=p.n;
  let mood=w>.6?'angry':w>.3?'meh':'happy';if(kind==='reject'&&mood==='happy')mood='meh';
  if(mood==='happy'){p.morale=Math.min(100,p.morale+8);
-  const q=quote(p,HAPPY,'happy');G.inbox({type:'news',title:is()?`${nm} er ánægður`:`${nm} is delighted`,body:q||(is()?'Hann er ánægður með að vera metinn og einbeitir sér að næsta leik.':'He is pleased to be valued and is focused on the next match.')});return 'happy'}
- if(mood==='meh'){const q=quote(p,MEH,'meh');G.inbox({type:'news',title:is()?`${nm} er alveg sama`:`${nm} doesn’t care`,body:q||(is()?'Hann tekur fréttunum með ró.':'He takes the news calmly.')});return 'meh'}
+  const q=quote(p,HAPPY,'happy');G.inbox({type:'news',title:(is()?G.pair(`${nm} er ánægður`,`${nm} is delighted`):G.pair(`${nm} is delighted`,`${nm} er ánægður`)),body:q||((is()?G.pair('Hann er ánægður með að vera metinn og einbeitir sér að næsta leik.','He is pleased to be valued and is focused on the next match.'):G.pair('He is pleased to be valued and is focused on the next match.','Hann er ánægður með að vera metinn og einbeitir sér að næsta leik.')))});return 'happy'}
+ if(mood==='meh'){const q=quote(p,MEH,'meh');G.inbox({type:'news',title:(is()?G.pair(`${nm} er alveg sama`,`${nm} doesn’t care`):G.pair(`${nm} doesn’t care`,`${nm} er alveg sama`)),body:q||((is()?G.pair('Hann tekur fréttunum með ró.','He takes the news calmly.'):G.pair('He takes the news calmly.','Hann tekur fréttunum með ró.')))});return 'meh'}
  p.morale=Math.max(0,p.morale-25);p.sulk=s.day+G.ri(21,60);
- if(p.real||p.age<18){G.inbox({type:'news',title:is()?`${nm} er ósáttur`:`${nm} is unhappy`,body:is()?'Hann er ósáttur við ákvörðunina og vill ræða framtíð sína. Hann virðist ekki einbeittur á æfingum.':'He is unhappy with the decision and wants to discuss his future. He looks distracted in training.'});return 'angry'}
+ if(p.real||p.age<18){G.inbox({type:'news',title:(is()?G.pair(`${nm} er ósáttur`,`${nm} is unhappy`):G.pair(`${nm} is unhappy`,`${nm} er ósáttur`)),body:(is()?G.pair('Hann er ósáttur við ákvörðunina og vill ræða framtíð sína. Hann virðist ekki einbeittur á æfingum.','He is unhappy with the decision and wants to discuss his future. He looks distracted in training.'):G.pair('He is unhappy with the decision and wants to discuss his future. He looks distracted in training.','Hann er ósáttur við ákvörðunina og vill ræða framtíð sína. Hann virðist ekki einbeittur á æfingum.'))});return 'angry'}
  const q=L(fresh('rant',RANT));
- G.inbox({type:'gossip',action:'rant',pid:p.id,title:is()?`${nm} er brjálaður út í þig`:`${nm} is furious with you`,body:(is()?`${nm} strunsaði inn á skrifstofuna og öskraði: `:`${nm} stormed into your office and shouted: `)+q});
+ G.inbox({type:'gossip',action:'rant',pid:p.id,title:(is()?G.pair(`${nm} er brjálaður út í þig`,`${nm} is furious with you`):G.pair(`${nm} is furious with you`,`${nm} er brjálaður út í þig`)),body:((is()?G.pair(`${nm} strunsaði inn á skrifstofuna og öskraði: `,`${nm} stormed into your office and shouted: `):G.pair(`${nm} stormed into your office and shouted: `,`${nm} strunsaði inn á skrifstofuna og öskraði: `)))+q});
  s.grudges=s.grudges||[];if(G.rand()<.7)s.grudges.push({pid:p.id,day:s.day+G.ri(4,20)});
  return 'angry'
 };
 G.toggleNotForSale=p=>{
- if(p.nfs){p.nfs=false;return {msg:is()?`${p.n} er ekki lengur merktur „ekki til sölu“.`:`${p.n} is no longer marked not for sale.`}}
+ if(p.nfs){p.nfs=false;return {msg:(is()?G.pair(`${p.n} er ekki lengur merktur „ekki til sölu“.`,`${p.n} is no longer marked not for sale.`):G.pair(`${p.n} is no longer marked not for sale.`,`${p.n} er ekki lengur merktur „ekki til sölu“.`))}}
  p.nfs=true;p.listed=false;
  // hafna opnum tilboðum í hann
  for(const b of S().bids)if(b.dir==='in'&&b.pid===p.id&&['pending','countered'].includes(b.status))b.status='rejected';
  const r=G.playerReaction(p,'nfs');
- return {msg:is()?`${p.n} er nú ekki til sölu.`+(r==='angry'?' Hann tók því illa.':r==='happy'?' Hann er ánægður.':''):`${p.n} is now not for sale.`+(r==='angry'?' He did not take it well.':r==='happy'?' He is happy.':'')}
+ return {msg:(is()?G.pair(`${p.n} er nú ekki til sölu.`+(r==='angry'?' Hann tók því illa.':r==='happy'?' Hann er ánægður.':''),`${p.n} is now not for sale.`+(r==='angry'?' He did not take it well.':r==='happy'?' He is happy.':'')):G.pair(`${p.n} is now not for sale.`+(r==='angry'?' He did not take it well.':r==='happy'?' He is happy.':''),`${p.n} er nú ekki til sölu.`+(r==='angry'?' Hann tók því illa.':r==='happy'?' Hann er ánægður.':'')))}
 };
 G.answerRant=(pid,choice)=>{
  const s=S(),p=s.players.find(x=>x.id===pid);if(!p||p.c!==s.user)return {msg:''};if(p.rantDone===s.day)return {msg:''};p.rantDone=s.day;
- if(choice==='talk'){if(G.rand()<.55){p.morale=Math.min(100,p.morale+15);p.sulk=0;s.grudges=(s.grudges||[]).filter(g=>g.pid!==pid);return {msg:is()?`Þið áttuð gott spjall. ${p.n} hefur róast.`:`You had a good chat. ${p.n} has calmed down.`}}
-  return {msg:is()?`${p.n} setti upp heyrnartólin á meðan þú talaðir.`:`${p.n} put his headphones on while you were talking.`}}
- if(choice==='fine'){p.morale=Math.max(0,p.morale-10);return {msg:is()?`Þú sektaðir ${G.nm(p.n,'þf')} um vikulaun. Hann skellti hurðinni.`:`You fined ${p.n} a week’s wages. He slammed the door.`}}
- if(choice==='list'){p.nfs=false;p.listed=true;p.morale=Math.min(100,p.morale+10);return {msg:is()?`${p.n} er kominn á sölulista. Hann brosir í fyrsta sinn í viku.`:`${p.n} is on the transfer list. He smiles for the first time in a week.`}}
+ if(choice==='talk'){if(G.rand()<.55){p.morale=Math.min(100,p.morale+15);p.sulk=0;s.grudges=(s.grudges||[]).filter(g=>g.pid!==pid);return {msg:(is()?G.pair(`Þið áttuð gott spjall. ${p.n} hefur róast.`,`You had a good chat. ${p.n} has calmed down.`):G.pair(`You had a good chat. ${p.n} has calmed down.`,`Þið áttuð gott spjall. ${p.n} hefur róast.`))}}
+  return {msg:(is()?G.pair(`${p.n} setti upp heyrnartólin á meðan þú talaðir.`,`${p.n} put his headphones on while you were talking.`):G.pair(`${p.n} put his headphones on while you were talking.`,`${p.n} setti upp heyrnartólin á meðan þú talaðir.`))}}
+ if(choice==='fine'){p.morale=Math.max(0,p.morale-10);return {msg:(is()?G.pair(`Þú sektaðir ${G.nm(p.n,'þf')} um vikulaun. Hann skellti hurðinni.`,`You fined ${p.n} a week’s wages. He slammed the door.`):G.pair(`You fined ${p.n} a week’s wages. He slammed the door.`,`Þú sektaðir ${G.nm(p.n,'þf')} um vikulaun. Hann skellti hurðinni.`))}}
+ if(choice==='list'){p.nfs=false;p.listed=true;p.morale=Math.min(100,p.morale+10);return {msg:(is()?G.pair(`${p.n} er kominn á sölulista. Hann brosir í fyrsta sinn í viku.`,`${p.n} is on the transfer list. He smiles for the first time in a week.`):G.pair(`${p.n} is on the transfer list. He smiles for the first time in a week.`,`${p.n} er kominn á sölulista. Hann brosir í fyrsta sinn í viku.`))}}
  return {msg:''}
 };
 // daglegt: fýlupúkar dreifa lygum (aðeins skáldaðir leikmenn)
@@ -92,8 +92,8 @@ G.squadRelDay=()=>{
  const due=s.grudges.filter(g=>g.day<=s.day);s.grudges=s.grudges.filter(g=>g.day>s.day);
  for(const g of due){const p=s.players.find(x=>x.id===g.pid);if(!p||p.real||p.age<18||p.c!==s.user||!(p.sulk>s.day))continue;
   const body=fill(L(fresh('lies',LIES)),{player:p.n});
-  if(G.media)G.media({kind:'gossip',pic:'phone',outlet:'Slúðurhornið',author:pick((G.JOKERS||['Magga Mýta'])),role:is()?'slúðurpenni':'gossip columnist',title:is()?`${p.n} lætur gamminn geysa`:`${p.n} lets rip`,body});
-  G.inbox({type:'gossip',action:'rant',pid:p.id,title:is()?`${p.n} er að bulla um þig`:`${p.n} is spreading rumours about you`,body});
+  if(G.media)G.media({kind:'gossip',pic:'phone',outlet:'Slúðurhornið',author:pick((G.JOKERS||['Magga Mýta'])),role:(is()?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:(is()?G.pair(`${p.n} lætur gamminn geysa`,`${p.n} lets rip`):G.pair(`${p.n} lets rip`,`${p.n} lætur gamminn geysa`)),body});
+  G.inbox({type:'gossip',action:'rant',pid:p.id,title:(is()?G.pair(`${p.n} er að bulla um þig`,`${p.n} is spreading rumours about you`):G.pair(`${p.n} is spreading rumours about you`,`${p.n} er að bulla um þig`)),body});
   if(G.rand()<.35)s.grudges.push({pid:p.id,day:s.day+G.ri(10,30)});
  }
 };

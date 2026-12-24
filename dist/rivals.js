@@ -1,9 +1,9 @@
 // Aðrir stjórar (skáldaðir), rígur milli félaga og blaðamannafundir fyrir leiki.
 (function(G){
 'use strict';
-const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?o.is:o.en);
+const S=()=>G.S,is=()=>G.lang==='is',L=o=>(is()?G.pair(o.is,o.en):G.pair(o.en,o.is));
 function hash(str){let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
-const fill=(s,v)=>G.isFix(s.replace(/\{(\w+)\}/g,(_,k)=>v[k]!=null?v[k]:''));
+const fill=(s,v)=>G.isFix(G.fill(s,v));
 const pick=a=>G.pickNew(a);
 
 // skáldaður stjóri hvers tölvuliðs (fast út frá nafni félags)
@@ -61,8 +61,8 @@ G.pressAnswer=(f,kind)=>{
  if(kind==='praise'){for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1)}
  const v={boss:pc.boss.n,opp:pc.opp.name};
  if(G.media){
-  G.media({kind:'news',pic:'press',outlet:is()?'Blaðamannafundur':'Press conference',author:s.manager.name||'',role:is()?'stjóri':'manager',title:is()?`Fyrir leikinn gegn ${pc.opp.name}`:`Ahead of ${pc.opp.name}`,body:said});
-  if(kind!=='calm'){const r=kind==='dig'?REPLY.dig[pc.boss.mood]:REPLY.praise;G.media({kind:'news',pic:'press',outlet:is()?'Hliðarlínan':'The Touchline',author:pc.boss.n,role:(is()?'stjóri ':'manager, ')+pc.opp.name,title:is()?`${pc.boss.n} svarar`:`${pc.boss.n} responds`,body:fill(L(r),v)})}
+  G.media({kind:'news',pic:'press',outlet:(is()?G.pair('Blaðamannafundur','Press conference'):G.pair('Press conference','Blaðamannafundur')),author:s.manager.name||'',role:is()?'stjóri':'manager',title:(is()?G.pair(`Fyrir leikinn gegn ${pc.opp.name}`,`Ahead of ${pc.opp.name}`):G.pair(`Ahead of ${pc.opp.name}`,`Fyrir leikinn gegn ${pc.opp.name}`)),body:said});
+  if(kind!=='calm'){const r=kind==='dig'?REPLY.dig[pc.boss.mood]:REPLY.praise;G.media({kind:'news',pic:'press',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:pc.boss.n,role:(is()?'stjóri ':'manager, ')+pc.opp.name,title:(is()?G.pair(`${pc.boss.n} svarar`,`${pc.boss.n} responds`):G.pair(`${pc.boss.n} responds`,`${pc.boss.n} svarar`)),body:fill(L(r),v)})}
  }
  return said;
 };
@@ -72,7 +72,7 @@ G.rivalAfterMatch=(f,m)=>{
  const rival=G.isRival(f.h,f.a),heat=(s.heat||{})[oppId]||0;if(!rival&&f.pc!=='dig'&&heat<3)return;
  const [a,b]=m.score,my=u?b:a,th=u?a:b;if(my===th&&!rival)return;
  const boss=G.bossOf(opp),r=my>th?REPLY.win[boss.mood]:my<th?REPLY.loss[boss.mood]:null;
- if(r&&G.media)G.media({kind:'news',pic:my>th?'celebrate':'sad',outlet:is()?'Hliðarlínan':'The Touchline',author:is()?'Fréttastofa':'Newsdesk',role:'',title:rival?(is()?(my>th?`Grannaslagurinn er ykkar!`:`Tap í grannaslagnum`):(my>th?'Derby day glory!':'Derby day defeat')):(is()?`${boss.n} eftir leik`:`${boss.n} after the game`),body:fill(L(r),{boss:boss.n,opp:opp.name})});
+ if(r&&G.media)G.media({kind:'news',pic:my>th?'celebrate':'sad',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:(is()?G.pair('Fréttastofa','Newsdesk'):G.pair('Newsdesk','Fréttastofa')),role:'',title:rival?(is()?(my>th?`Grannaslagurinn er ykkar!`:`Tap í grannaslagnum`):(my>th?'Derby day glory!':'Derby day defeat')):((is()?G.pair(`${boss.n} eftir leik`,`${boss.n} after the game`):G.pair(`${boss.n} after the game`,`${boss.n} eftir leik`))),body:fill(L(r),{boss:boss.n,opp:opp.name})});
  if(rival&&my>th)for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+4);
  if(rival){const c=s.clubs[s.user];c.conf=G.clamp((c.conf||50)+(my>th?3:my<th?-3:0),0,100)}
 };
@@ -83,7 +83,7 @@ const DIGS=[{is:'{boss}, stjóri {opp}, segir í viðtali að þú „kunnir ekk
 G.rivalWeekly=()=>{
  const s=S();if(s.net||s.user<0||G.rand()>.07)return;const r=G.rivalsOf(s.user);if(!r.length)return;
  const opp=s.clubs[r[Math.floor(G.rand()*r.length)]],boss=G.bossOf(opp);
- if(G.media)G.media({kind:'gossip',pic:'press',outlet:is()?'Hliðarlínan':'The Touchline',author:boss.n,role:(is()?'stjóri ':'manager, ')+opp.name,title:is()?`${boss.n} skýtur á þig`:`${boss.n} takes a swipe`,body:fill(L(pick(DIGS)),{boss:boss.n,opp:opp.name})});
+ if(G.media)G.media({kind:'gossip',pic:'press',outlet:(is()?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:boss.n,role:(is()?'stjóri ':'manager, ')+opp.name,title:(is()?G.pair(`${boss.n} skýtur á þig`,`${boss.n} takes a swipe`):G.pair(`${boss.n} takes a swipe`,`${boss.n} skýtur á þig`)),body:fill(L(pick(DIGS)),{boss:boss.n,opp:opp.name})});
  s.heat=s.heat||{};s.heat[opp.id]=(s.heat[opp.id]||0)+1;
 };
 })(globalThis.G);
