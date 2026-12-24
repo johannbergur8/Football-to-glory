@@ -61,6 +61,8 @@ function choose(k,first){
  return (first?'':(is()?`Erfiðleikastig: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `:`Difficulty: ${L(LEVELS[prev].name)} → ${L(LEVELS[k].name)}. `))+L(r)
 }
 G.setDifficulty=k=>choose(k,false);
+// valið á byrjunarskjánum (start.js): formaðurinn spyr þá ekki aftur
+G.startDifficulty=k=>{const s=S();if(!s||!LEVELS[k])return;s.difAsked=true;choose(k,true)};
 
 // takkar í pósthólfinu: msgView í ui.js kallar evMsgAct fyrir action 'ev', svo spurningin fær action 'ev' og merkið dif
 // (events.js og features2.js snerta hana ekki því við grípum hana fyrst)

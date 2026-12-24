@@ -802,3 +802,4 @@ nav.side .ng{display:none}.subnav{display:none}
  .subnav button:hover{color:var(--tx);background:var(--soft)}
  .subnav button[aria-current=true]{color:var(--tx);border-bottom-color:var(--clubA,var(--acc));font-weight:700}
 }
+.nsTog button,.nsSeg button{transition:none}

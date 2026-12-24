@@ -33,8 +33,6 @@ G.clubColors=()=>{
  let col=c?(ok(c.col[0])?c.col[0]:dark&&lum(c.col[0])>.85?chalk(c.col[0]):ok(c.col[1])?c.col[1]:dark&&lum(c.col[1])>.85?chalk(c.col[1]):null):null;col=col||(dark?'#3FC28A':'#1F8A57');if(G.tuneClub)col=G.tuneClub(col,dark);
  root.style.setProperty('--club',col);root.style.setProperty('--clubt',lum(col)>.24?'#13231C':'#fff');root.style.setProperty('--clubs',col+(dark?'40':'26'))
 };
-// Heimurinn á upphafsskjánum er alltaf sá sami þar til þú byrjar nýjan feril (áður breyttust lið og peningar við hverja endurhleðslu)
-function worldSeed(){try{let v=+localStorage.getItem('vs2seed');if(!v){v=Math.floor(Math.random()*1e9)+1;localStorage.setItem('vs2seed',String(v))}return v}catch{return 20260101}}
 
 // ---- Samantekt tímabilsins ----
 const CUP_SVG=(col)=>`<svg class="trophy" viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe082"/><stop offset="1" stop-color="#a87400"/></linearGradient></defs>
@@ -205,14 +203,14 @@ function home(){
   g.push(G.dashGauge(Math.min(100,wp),t('Wage bill'),wp+'%',`${G.money(wb)}/${t('wk')}`,wp>100?1:wp>95?2:4));
   gauges=`<section class="card dGauges" aria-label="${t('Dashboard')}"><div class="gRow">${g.join('')}</div><div class="dMoney"><div><span class="k">${t('Balance')}</span><b class="${c.bal<0?'neg':''}">${G.money(c.bal)}</b></div><div><span class="k">${t('Transfer budget')}</span><b>${G.money(c.tbud)}</b></div><button class="ghost small" data-act="nav:finances">${t('Finances')}</button></div></section>`}
  const med=(s.media||[]).slice(0,3).map(n=>mediaCard(n)).join('');
- const chal=c&&s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s challenges')}</h3><ul class="chal">${s.challenges.list.map(x=>`<li class="small ${x.done?'done':x.failed?'failed':''}"><i aria-hidden="true">${x.done?'✓':x.failed?'✕':''}</i><span>${esc(G.challengeText(x.k))}</span></li>`).join('')}</ul></div>`:'';
+ const chal=c&&s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s tasks')}</h3><ul class="chal">${s.challenges.list.map(x=>`<li class="small ${x.done?'done':x.failed?'failed':''}"><i aria-hidden="true">${x.done?'✓':x.failed?'✕':''}</i><span>${esc(G.challengeText(x.k))}</span></li>`).join('')}</ul></div>`:'';
  const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(G.isFix(n.text))}</li>`).join('');
  const un=s.inbox.filter(m=>!m.read).length;
  const item=m=>{const sd=G.dashSender?G.dashSender(m):{k:'window',name:'',ico:''};return `<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" data-k="${sd.k}" aria-current="${m.id===UI.msg}"><span class="mIco" aria-hidden="true">${sd.ico}</span><span class="mTx"><span class="mFrom">${esc(sd.name)}${needsReply(m)?` <em>${t('Needs your answer')}</em>`:''}</span><b>${esc(m.title)}</b></span><span class="mDay">${G.fmtDate(m.day,{day:'numeric',month:'short'})}</span><span class="ic"></span></button>`};
  const inbox=`<section class="card dInbox"><div class="row sp"><h2>${t('Inbox')}${un?` <span class="cnt">${un} ${t('unread')}</span>`:''}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="dIn"><div class="mList">${msgs.map(item).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div class="mRead">${sel?msgView(sel):''}</div></div></section>`;
- return `<div class="dash">${next||stand?`<div class="grid homeTop">${next}${stand}</div>`:''}${gauges}<div class="grid gs"><div class="dMain">${inbox}${med?`<section class="card dPress"><div class="row sp"><h2>${t('Press & pundits')}</h2><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></section>`:''}</div>
+ return `<div class="dash">${next||stand?`<div class="grid homeTop">${next}${stand}</div>`:''}${G.SCEN&&G.SCEN.homeCard?G.SCEN.homeCard():''}${gauges}<div class="grid gs"><div class="dMain">${inbox}${med?`<section class="card dPress"><div class="row sp"><h2>${t('Press & pundits')}</h2><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></section>`:''}</div>
   <div class="dSide">${G.evHomeCard?G.evHomeCard(1):''}${chal}${news?`<div class="card"><h3>${t('World news')}</h3><ul class="wnews">${news}</ul></div>`:''}</div></div></div>`
 }
 function msgView(m){
@@ -632,39 +630,8 @@ function settings(){
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}`
 }
 
-// ---- Nýr leikur ----
-function renderNew(){
- document.querySelector('.layout').hidden=false;document.querySelector('.top').hidden=false;
- $('#nav').innerHTML='';$('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}</b></div>`;$('#topDate').textContent='';$('#topMoney').textContent='';$('#topWindow').textContent='';$('#continue').hidden=true;
- const st=UI.newState=UI.newState||{country:'eng',tier:0,club:null,name:''};
- const c=G.country(st.country);
- if(!UI.preview||UI.preview.country!==st.country){UI.preview={country:st.country};G.newGame({country:st.country,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=worldSeed())});UI.preview.S=G.S;G.S=null}
- const PS=UI.preview.S,lg=PS.leagues.find(l=>l.country===st.country&&l.tier===st.tier);
- const prev=G.S;G.S=PS;
- const clubs=lg.clubs.map(id=>PS.clubs[id]).sort((a,b)=>G.clubStrength(b.id)-G.clubStrength(a.id));const started=lg.clubs.some(id=>(lg.table[id]||{}).p>0);
- const html=`<div class="card" style="max-width:980px;margin:0 auto;width:100%"><div class="k">${t('New manager career')} · ${t('New season, new job')}</div><h1>${t('Choose your first job')}</h1>
- <div class="small mut">${t('You take over just before the season starts: in August in most countries, in spring in the Nordic countries and Iceland. The transfer window is open.')}</div>
- <div class="grid g3"><label class="small">${t('Your name')}<input id="nName" value="${esc(st.name)}" placeholder="${t('Manager')}"></label>
- <label class="small">${t('Country')}<select id="nCountry">${G.COUNTRIES.map(x=>`<option value="${x.id}" ${x.id===st.country?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label>
- <label class="small">${t('League')}<select id="nTier">${c.tiers.map((x,i)=>`<option value="${i}" ${i===st.tier?'selected':''}>${esc(t(x.name))}</option>`).join('')}</select></label></div>
- <div class="scroll"><table><tr><th>${t('Club')}</th><th class="n">${t('Position')}</th><th class="n">${t('Squad rating')}</th><th class="n">${t('Transfer budget')}</th><th>${t('Board target')}</th><th></th></tr>
- ${clubs.map(cl=>{const rank=G.standings(lg).findIndex(r=>r.id===cl.id)+1,bt=G.boardTarget(cl);return `<tr class="${st.club===cl.id?'me':''}"><td>${G.crest(cl,26)} <b>${esc(cl.name)}</b></td><td class="n">${started?rank+'.':'—'}</td><td class="n">${Math.round(G.clubStrength(cl.id))}</td><td class="n">${G.money(cl.tbud)}</td><td class="small">${t(bt.target)}</td><td><button class="${st.club===cl.id?'pri':''}" data-act="nclub:${cl.id}">${st.club===cl.id?t('Selected'):t('Choose')}</button></td></tr>`}).join('')}</table></div>
- <div class="row"><button class="pri" data-act="nstart" ${st.club===null?'disabled':''}>${t('Start career')}</button><button data-act="netlobby">${t('Friends league')}</button><button data-act="svopen">${t('Load a saved game')}</button></div></div>`;
- G.S=prev;
- $('#main').innerHTML=html;
- $('#nCountry').onchange=e=>{st.country=e.target.value;st.tier=0;st.club=null;renderNew()};
- $('#nTier').onchange=e=>{st.tier=+e.target.value;st.club=null;renderNew()};
- $('#nName').oninput=e=>{st.name=e.target.value};
-}
-function startCareer(){
- const st=UI.newState,PS=UI.preview.S;G.S=PS;
- const club=PS.clubs[st.club];PS.manager.name=st.name.trim()||t('Manager');
- PS.user=club.id;PS.manager.club=club.id;PS.manager.joined=PS.day;if(G.markJoin)G.markJoin(club);PS.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
- PS.inbox=[];G.autoLineup(club);G.boardSetup(club);
- G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
- const w=G.windowAt(club.country,PS.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
- UI.preview=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();G.render()
-}
+// ---- Nýr leikur: byrjunarskjárinn er í start.js ----
+const renderNew=()=>G.startScreen();
 
 // ---- Atburðir ----
 // „Meira“-blaðið í síma lokast ef smellt er utan við hnappana
@@ -726,8 +693,6 @@ document.addEventListener('click',e=>{
  if(a==='buy'){buy(x);return}
  if(a==='newgame'){modal(`<h2>${t('Start a new career? Your current save will be replaced.')}</h2><div class="row"><button class="dang" data-act="newyes">${t('Yes, start over')}</button><button data-act="close">${t('Cancel')}</button></div>`);return}
  if(a==='newyes'){closeModal();G.clearSave();G.S=null;UI.newState=null;UI.preview=null;try{localStorage.removeItem('vs2seed')}catch{};UI.seed=null;G.render();return}
- if(a==='nclub'){UI.newState.club=+x;renderNew();return}
- if(a==='nstart'){startCareer();return}
  if(a==='theme'){G.setTheme(x);return}
 });
 // prompt og confirm virka ekki alls staðar: einfaldir gluggar í staðinn

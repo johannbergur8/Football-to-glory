@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.85 – áskorunarferlar og nýr byrjunarskjár
+- 30 áskoranir áður en þú velur lið, í fimm flokkum: Stórveldin, Litla liðið, Íslenskt, Sérreglur og Grín. Til dæmis þrennan eða fernan með Liverpool, Meistaradeildarkvöld á Íslandi með Víkingi, Toulouse með tólf stig í mínus og innkaupabann hjá Fulham.
+- Hver áskorun hefur markmið, áfanga, tímamörk og medalíu (gull, silfur, brons). Medalíurnar geymast og sjást á byrjunarskjánum.
+- Áskorunin sést á heimaskjánum með því sem er eftir. Leikurinn hindrar reglubrot með skýringu.
+- Deildabikarinn er kominn í Liverpool- og Manchester City-áskorununum.
+- Frjáls ferill: land, deild og félag á einum skjá með styrk, kaupfé og kröfum stjórnar.
+- Erfiðleikastig og tungumál valin á byrjunarskjánum.
+- „Áskoranir vikunnar“ heita nú „Verkefni vikunnar“.
+- Lagað: ferlar í Danmörku hrundu í lok ágúst, og danska deildin gat fest í ferlum sem hófust á Íslandi eða í Svíþjóð.
+
 ## 2.84 – nýjar skiptingar, einfaldari valmynd og raunhæfari leikir
 - Skiptingar í leik: þínir ellefu á velli og bekkurinn til hliðar. Smelltu á leikmann og svo á varamann (eða dragðu). Tölurnar sýna muninn, þreyta sést á hringnum og þú getur raðað upp nokkrum skiptingum og staðfest þær í einu. Aðstoðarþjálfarinn stingur upp á skiptingu.
 - Hálfleikur kemst fyrir á einum skjá.

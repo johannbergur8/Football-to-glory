@@ -18,7 +18,9 @@ function simulateDay(){
  const s=S(),day=s.day;
  for(const lg of s.leagues){
   for(const f of lg.fixtures){
-   if(f.d!==day||f.hg!==null)continue;
+   // líka leikir sem lentu í fortíðinni: danska deildin skiptist í tvennt um miðjan mars og í ferlum sem hefjast síðar (Svíþjóð, Ísland)
+   // var fyrsta umferðin eftir skiptingu aldrei leikin, svo deildin festist á 2025/26 út ferilinn
+   if(f.d>day||f.hg!==null)continue;
    if(f.h===s.user||f.a===s.user)continue;
    const [hg,ag]=G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg);
    for(const id of [f.h,f.a])G.matchIncome(s.clubs[id],id===f.h)
@@ -45,10 +47,10 @@ G.checkChallenges=(f,m,uT)=>{const s=S(),ch=s.challenges;if(!ch)return;const gf=
  const ok={win:gf>ga,clean:ga===0,score3:gf>=3,youth:m.p.some(o=>o.t===uT&&o.pl.age<=21&&(o.mins||0)>=45),unbeaten:gf>=ga,comeback:behind&&gf>=ga};
  for(const x of ch.list){if(x.done||x.k==='unbeaten'||!ok[x.k])continue;x.done=true;const rw=CH[x.k][1];
   if(rw.conf)c.conf=Math.min(100,(c.conf||50)+rw.conf);if(rw.morale)for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+rw.morale);
-  if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText(x.k)}))}
+  if(G.toast)G.toast(G.t('Weekly task done: {c}',{c:G.challengeText(x.k)}))}
  if(gf<ga){const u=ch.list.find(x=>x.k==='unbeaten');if(u)u.failed=true}};
 function endChallenges(){const s=S(),ch=s.challenges,c=me();if(!ch||!c)return;const u=ch.list.find(x=>x.k==='unbeaten'&&!x.failed&&!x.done);
- if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1);if(G.toast)G.toast(G.t('Challenge completed: {c}',{c:G.challengeText('unbeaten')}))}}
+ if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1);if(G.toast)G.toast(G.t('Weekly task done: {c}',{c:G.challengeText('unbeaten')}))}}
 function weekly(){
  endChallenges();newChallenges();
  const s=S();

@@ -8,7 +8,7 @@ const EURO=[
  {id:'uel',is:'Evrópudeildin',en:'Europa League',wd:4,alloc:{eng:4,esp:4,ger:4,ita:4,fra:4,den:3,nor:3,swe:4,isl:2},prize:[9e5,6e5]},
  {id:'uecl',is:'Sambandsdeildin',en:'Conference League',wd:4,alloc:{eng:3,esp:3,ger:3,ita:3,fra:3,den:5,nor:5,swe:4,isl:3},prize:[4e5,3e5]}
 ];
-G.cupName=c=>c.kind==='playoff'&&c.nm?(is()?c.nm[0]:c.nm[1]):c.kind==='euro'?(is()?EURO.find(e=>e.id===c.eid).is:EURO.find(e=>e.id===c.eid).en):c.name;
+G.cupName=c=>c.nm?(is()?c.nm[0]:c.nm[1]):c.kind==='euro'?(is()?EURO.find(e=>e.id===c.eid).is:EURO.find(e=>e.id===c.eid).en):c.name;
 G.roundName=(c,ri)=>{const r=c.rounds[ri];if(r&&r.lab)return is()?r.lab[0]:r.lab[1];if(r&&r.type==='group')return is()?'Riðlakeppni':'Group stage';const left=r&&r.left?r.left:c.size>>ri;if(left===2)return is()?'Úrslitaleikur':'Final';if(left===4)return is()?'Undanúrslit':'Semi-finals';if(left===8)return is()?'8-liða úrslit':'Quarter-finals';if(left===16)return is()?'16-liða úrslit':'Round of 16';
  if(c.pre&&ri===0)return is()?'Forkeppni':'Preliminary round';return is()?`${ri+1-(c.pre?1:0)}. umferð`:`Round ${ri+1-(c.pre?1:0)}`};
 
@@ -225,9 +225,14 @@ G.cupsNewSeason=(country,startYear)=>{
  const s=S();if(s.net||!s.cups)return;s.cups=s.cups.filter(c=>!((c.kind==='cup'||c.kind==='playoff')&&c.country===country&&c.done));
  const {start,end}=G.seasonDates(country,startYear);const c=domestic(country,start+20,end-10);s.cups.push(c);draw(c);
 };
+// aukabikar (t.d. deildabikarinn í áskorunum, sjá scenarios.js); quiet: engin skilaboð um dráttinn
+G.addCup=(o,quiet)=>{const s=S();if(s.net||!s.cups)return null;const c=makeComp({kind:'cup',...o});if(o.nm)c.nm=o.nm;if(o.lc)c.lc=1;s.cups.push(c);
+ const q=G._quietCups;G._quietCups=quiet||q;try{draw(c)}finally{G._quietCups=q}return c};
 // Evrópukeppnir hefjast 1. ágúst ár hvert
 G.cupsEuroSeason=()=>{
  const s=S();if(s.net||!s.cups)return;const y=G.ymd(s.day)[0];
+ // danskur ferill hefst í júlí: keppnir haustsins eru þá þegar til (cupsInit). Tvöfalt sett ruglaði riðladráttinn og felldi leikinn í lok ágúst
+ if(s.cups.some(c=>c.kind==='euro'&&c.season===y&&c.rounds.some(r=>r.type==='group')))return;
  s.cups=s.cups.filter(c=>!(c.kind==='euro'&&c.done));
  const comps=euroComps(y,true);s.cups.push(...comps);for(const c of comps)draw(c);
  const u=s.user,mine=comps.find(c=>c.entrants.includes(u));
