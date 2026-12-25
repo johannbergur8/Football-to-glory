@@ -21,7 +21,9 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 
 // ---------- Líkur ----------
 // skot (1–20), úthald (ástand 0–100) og mórall (0–100). Dæmigerð skytta er um 75%.
-const base=p=>.7+((p.a.sho||8)-10)*.019+((p.cond??100)-75)*.0018+((p.morale??70)-70)*.0018;
+// leikstaðan telur líka: markverðir æfa ekki víti og miðverðir sjaldan, sóknarmenn á hverjum degi
+const PP={GK:-.17,DC:-.045,DL:-.02,DR:-.02,DM:-.01,AM:.02,ST:.03};
+const base=p=>.7+(PP[p.pos]||0)+((p.a.sho||8)-10)*.019+((p.cond??100)-75)*.0018+((p.morale??70)-70)*.0018;
 const odds=p=>G.clamp(base(p),.42,.93);
 // spyrna sem getur ráðið úrslitum: þá telur mórallinn meira
 const oddsHot=p=>G.clamp(base(p)-.02+((p.morale??70)-75)*.003,.4,.93);
@@ -69,7 +71,7 @@ function lock(pn,mine){
 // skráir úrslitin í keppnina og hreinsar s.pens
 function settle(watched){
  const s=S(),pn=s&&s.pens;if(!pn)return;
- lock(pn);const t=tieOf(pn);delete s.pens;pick=null;stopAnim();
+ lock(pn);if(G.MOM)G.MOM.miss=pn.log.filter(k=>k[0]===pn.u&&k[2]!=='g').length;const t=tieOf(pn);delete s.pens;pick=null;stopAnim();
  if(!t)return;
  t.pen=pn.score;const w=pn.win===0?t.h:t.a,from=s.nextMsg;
  G.cupSettle(t,w);
@@ -236,7 +238,7 @@ function chooseHtml(pn){
  const row=p=>{const i=pick.indexOf(p.id),on=i>=0;return `<li class="${on?'on':''}"><button class="pkP" data-act="pk:t:${p.id}" aria-pressed="${on}"><span class="no">${on?i+1:''}</span><span class="nm"><b>${esc(p.n)}</b> <span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span><small>${T('Skot','Shot')} ${Math.round(p.a.sho)} · ${T('úthald','energy')} ${Math.round(p.cond??100)}% · ${T('mórall','morale')} ${esc(morale(p).toLowerCase())}</small></span><span class="od" title="${T('Líkur á marki','Chance of scoring')}">${Math.round(odds(p)*100)}%</span></button><button class="pkUp" data-act="pk:u:${p.id}" aria-label="${T('Færa framar','Move earlier')}: ${esc(p.n)}" ${i>0?'':'disabled'}>▲</button></li>`};
  const full=pick.length===need;
  return `<div class="card pkPick"><h2>${T('Hverjir taka spyrnurnar?','Who takes the kicks?')}</h2>
- <p class="small mut">${T('Smelltu til að velja eða taka út. Talan er röðin. Skot, úthald og mórall ráða líkunum, og mórallinn telur mest í spyrnu sem getur ráðið úrslitum. Sömu reglur gilda um hitt liðið.','Tap to add or remove. The number is the order. Shooting, energy and morale decide the odds, and morale counts most on a kick that can settle it. The other team plays by the same rules.')}</p>
+ <p class="small mut">${T('Smelltu til að velja eða taka út. Talan er röðin. Skot, leikstaða, úthald og mórall ráða líkunum, og mórallinn telur mest í spyrnu sem getur ráðið úrslitum. Sömu reglur gilda um hitt liðið.','Tap to add or remove. The number is the order. Shooting, position, energy and morale decide the odds, and morale counts most on a kick that can settle it. The other team plays by the same rules.')}</p>
  <ol class="pkList">${rows.map(row).join('')}</ol>
  <div class="row pkAct"><button data-act="pk:auto">${T('Sjálfgefin röð','Default order')}</button><span style="flex:1"></span><button data-act="pk:quick" ${full?'':'disabled'}>${T('Fljót úrslit','Quick result')}</button><button class="pri pkMain" data-act="pk:go" ${full?'':'disabled'}>${mainLbl(pn)}</button></div></div>`
 }

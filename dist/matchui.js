@@ -97,7 +97,7 @@ function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
  const wx=G.weatherFor?G.weatherFor(f,H.country):null,att=G.attendanceFor?G.attendanceFor(f):null;
- const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
+ const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(s.mom&&G.MOM)G.MOM.apply(m,G.SCEN.def(s.mom.id));if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;try{localStorage.vs2last=watch?'w':'q'}catch(e){}
@@ -115,7 +115,7 @@ function startMatch(watch){
  record();
  m.on(e=>{const k=live.fr.length;live.q.push({e,k});if(G.M3)G.M3.ev(live,e,k);if(e.type==='penalty'){live.penAt=k;live.penUntil=k+Math.round(18/DT)}if(qualifies(e,view)&&live.hit<0)live.hit=k;else if(qualifies(e,view))live.hit=Math.min(live.hit,k)});
  $('#main').innerHTML=liveHtml(H,A);
- if(G.commentary){G.commentaryReset&&G.commentaryReset();const c0=G.commentary('kickoff',{});if(c0){live.feed.unshift(feedLi('card kick','1′ '+t('Kick-off'),c0));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
+ if(G.commentary){G.commentaryReset&&G.commentaryReset();const mf=G.MOM&&G.MOM.feed?G.MOM.feed(m):null;if(mf){live.feed.unshift(feedLi('card kick',mf.min+'′ '+mf.head,mf.txt));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}const c0=mf?null:G.commentary('kickoff',{});if(c0){live.feed.unshift(feedLi('card kick','1′ '+t('Kick-off'),c0));const el=$('#lFeed');if(el)el.innerHTML=live.feed.join('')}}
  if(G.Mood)G.Mood.start(live,f);
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx){G.sfx.start(m.att?m.att.fill:.6);G.sfx.whistle(1)}

@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.93 – Hliðin: safnaðu medalíum og bikurum til að komast lengra
+- **Sex hlið.** Áskoranirnar skiptast nú á sex hlið. Hlið 1 er alltaf opið. Medalíur, gull og bikarar opna hin og áskoranirnar verða erfiðari og skrýtnari eftir því sem lengra er komið. Medalíur sem þú átt telja með.
+- **19 nýjar áskoranir**, flestar stuttar: fyrsti sigurinn, hreint búr, tíu mörk, þrír í röð, varamaður sem skorar og fleira.
+- **Stakir leikir:** taktu við í hálfleik marki undir, haltu út manni færri, eða spilaðu bara vítakeppnina. Þeir vistast ekki og ferillinn þinn bíður á meðan.
+- **Byrjað í miðju tímabili:** sex umferðir eftir í fallsæti eða í öðru sæti.
+- **Bikaraskápurinn** geymir alla bikara úr öllum ferlum í vafranum.
+- **Skoða áskoranir úr ferlinum:** undir Ferill. Ef þú byrjar nýjan feril er sá gamli geymdur í Vistunum fyrst.
+- **Rauð spjöld skipta nú máli.** Lið sem var manni færri hélt boltanum jafn mikið og skoraði næstum jafn oft. Nú skorar það um þriðjungi minna. Sama regla fyrir bæði lið.
+- **Vítaskyttur:** leikstaðan telur. Markvörðurinn er ekki lengur sjálfgefin þriðja skytta.
+- **Lagað:** takkarnir undir vellinum klemmdust saman í 1280 punkta breidd.
+
 ## 2.92 – Nýjar hreyfingar í 3D og nálægari myndavél
 - **Skallaeinvígi:** tveir menn stökkva saman upp í boltann í stað þess að annar standi og horfi á.
 - **Móttaka á lofti:** boltinn er tekinn niður með bringu, læri, fæti eða skalla og dettur fyrir fæturna.

@@ -36,7 +36,7 @@ G.xgAt=xgAt;
 class Match{
  constructor(home,away,opts={}){
   this.X=G.EXP||EXD;this.clubs=[home,away];this.t=0;this.half=1;this.over=false;this.events=[];this.listeners=[];
-  this.score=[0,0];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
+  this.score=[0,0];this.shA=[1,1];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
   this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
   this.boost=[home,away].map((c,t)=>{const mo=G.clubMorale(c);return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1700,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
@@ -82,14 +82,16 @@ class Match{
     b.v=G.clamp(1-Math.max(0,att-3.2)*.09-Math.max(0,1-hold)*.08,.72,1)}
    sm*=b.v}
   const raw=o.pl.a[k],av=this.lvAvg||raw,val=this.lvCmp&&this.lvCmp<1?av+(raw-av)*this.lvCmp:raw;
-  return val*sm*(o.injured?.8:1)*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
+  return val*sm*(this.shA[o.t]<1&&(k==='pas'||k==='dri'||k==='sho')?this.shA[o.t]:1)*(o.injured?.8:1)*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
  homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
  dirOf(t){return t?-1:1}
  nx(o,x=o.x){return o.t?PW-x:x} // x séð frá liði o (0 eigið mark .. 105 mark mótherja)
  on(f){this.listeners.push(f)}
  emit(type,data={}){const e={type,min:this.minute(),t:this.t,...data};this.events.push(e);for(const f of this.listeners)f(e);return e}
  minute(){return Math.min(this.half===1?45:90,Math.floor(this.t/60)+1)}
- team(t){const v=this.p.length*100+this.offN;if(!this._tc||this._tcv!==v){this._tc=[0,1].map(k=>this.p.filter(o=>o.t===k&&!o.off));this._tcv=v}return this._tc[t]}
+ team(t){const v=this.p.length*100+this.offN;if(!this._tc||this._tcv!==v){this._tc=[0,1].map(k=>this.p.filter(o=>o.t===k&&!o.off));this._tcv=v;
+  // manni færri: færri sendingarleiðir og lengra á milli manna, svo sóknin dofnar (vörnin finnur fyrir auða svæðinu af sjálfri sér). Gildir eins fyrir bæði lið
+  for(const k of [0,1])this.shA[k]=1-Math.max(0,11-this._tc[k].length)*((G.EXP||EXD).shA??.08)}return this._tc[t]}
  get offN(){let n=0;const p=this.p;for(let i=0;i<p.length;i++)if(p[i].off)n++;return n}
  koTaker(t){const tm=this.team(t),f=tm.filter(o=>G.POS_GROUP[o.pos]==='FW'||o.pos==='AM').sort((a,b)=>Math.abs(a.by-.5)-Math.abs(b.by-.5));return f[0]||tm[tm.length-1]}
  kickoff(t){

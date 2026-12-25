@@ -419,15 +419,20 @@ const COND={
 const nowSame=set=>{const lg=myLg(),y=lg?lg.season:null;return Math.max(set.filter(k=>won[k](y).length).length,0)};
 const check=c=>{const f=COND[c[0]];return f?f(...c.slice(1)):[false,'',0,1]};
 G.SCEN.check=check;
+G.SCEN._={COND,ev,push,won,season,row,pos,myLg,rankTxt,cupNow,bestRank,MED,MRANK,keepMedal:(...a)=>keepMedal(...a),win:()=>win(),lose:(...a)=>lose(...a)};
 
 // ================================================================= Tímaramminn
 // tímabil: haust–vor löndin enda 1. júlí, hin um áramót (umspil og úrslitaleikir rúmast innan þess)
 const endDay=(c,n)=>c.x?G.day(c.y0+n,7,1):G.day(c.y0+n,1,1);
 const seasonNo=(c,d=S().day)=>{let n=1;while(d>=endDay(c,n)&&n<60)n++;return n};
 G.SCEN.seasonNo=seasonNo;
-const medalOf=(D,c)=>{const n=seasonNo(c);if(D.medal)return D.medal(c,n);const f=D.fast||[1,2];return n<=f[0]?'g':n<=f[1]?'s':'b'};
-G.SCEN.medalText=D=>{if(D.mt)return D.mt.map(L);const f=D.fast||[1,2],w=n=>T(n===1?'Á fyrsta tímabili':`Innan ${n} tímabila`,n===1?'In the first season':`Within ${n} seasons`);return [w(f[0]),w(f[1]),w(D.yrs)]};
+// mx: tímarammi í leikjum · fastm: [gull, silfur] í leikjum
+const gamesNo=c=>(c.log||[]).length;
+const medalOf=(D,c)=>{const n=seasonNo(c);if(D.medal)return D.medal(c,n);if(D.mx){const f=D.fastm||[1,2],k=gamesNo(c);return k<=f[0]?'g':k<=f[1]?'s':'b'}const f=D.fast||[1,2];return n<=f[0]?'g':n<=f[1]?'s':'b'};
+G.SCEN.medalText=D=>{if(D.mt)return D.mt.map(x=>x?L(x):'');if(D.mx){const f=D.fastm||[1,2],w=n=>n===1?T('Strax í fyrsta leik','In the very first match'):T(`Í fyrstu ${n} leikjunum`,`Within ${n} matches`);return [w(f[0]),w(f[1]),f[1]<D.mx?w(D.mx):'']}const f=D.fast||[1,2],w=n=>T(n===1?'Á fyrsta tímabili':`Innan ${n} tímabila`,n===1?'In the first season':`Within ${n} seasons`);return [w(f[0]),w(f[1]),w(D.yrs)]};
 G.SCEN.yrsText=n=>T(`${n} tímabil`,`${n} season${n===1?'':'s'}`);
+// lengd áskorunar í orðum: „3 tímabil“, „5 leikir“, „1 hálfleikur“
+G.SCEN.timeText=D=>D.len?L(D.len):D.mx?T(`${D.mx} ${D.mx%10===1&&D.mx%100!==11?'leikur':'leikir'}`,`${D.mx} match${D.mx===1?'':'es'}`):G.SCEN.yrsText(D.yrs);
 
 // ================================================================= Framvindan
 // medalíur á milli ferla
@@ -439,23 +444,25 @@ const keepMedal=(id,m,n)=>{try{const all=G.SCEN.medals(),o=all[id];if(!o||MRANK[
 G.SCEN.start=id=>{
  const s=S(),D=def(id),c=s&&s.user>=0?s.clubs[s.user]:null;if(!D||!c)return null;
  const lg=G.leagueOf(c);
- s.scen={id,st:'on',start:s.day,club:c.id,y0:lg.season,x:G.country(c.country).season.cross?1:0,hon:[],ms:{},rec:[0,0,0],cur:{c:c.id,y:lg.season,t:c.tier}};
+ s.scen={id,st:'on',start:s.day,club:c.id,log:[],y0:lg.season,x:G.country(c.country).season.cross?1:0,hon:[],ms:{},rec:[0,0,0],cur:{c:c.id,y:lg.season,t:c.tier}};
  if(D.lc)s.lcup=1;
  if(D.setup)D.setup(s,c);
  return s.scen
 };
 G.SCEN.letter=()=>{const s=S(),c=cur(),D=c&&def(c.id);if(!D)return;const r=G.SCEN.ruleText(D);
  G.inbox({type:'board',scn:1,important:true,title:T('Áskorunin: ','The challenge: ')+L(D.n),
-  body:`${L(D.b)}\n\n${T('Markmið','Goal')}: ${L(D.g)}.\n${T('Tími','Time')}: ${G.SCEN.yrsText(D.yrs)}.${r?`\n${T('Regla','Rule')}: ${r}`:''}\n\n${T('Áfangarnir og staðan eru á heimaskjánum. Mistakist þetta heldur ferillinn samt áfram.','The milestones and your progress are on the home screen. If you fail, the career carries on anyway.')}`})};
+  body:`${L(D.b)}\n\n${T('Markmið','Goal')}: ${L(D.g)}.\n${T('Tími','Time')}: ${G.SCEN.timeText(D)}.${D.brief?`\n${D.brief(s,s.clubs[c.club])}`:''}${r?`\n${T('Regla','Rule')}: ${r}`:''}\n\n${T('Áfangarnir og staðan eru á heimaskjánum. Mistakist þetta heldur ferillinn samt áfram.','The milestones and your progress are on the home screen. If you fail, the career carries on anyway.')}`})};
 
 const WHY={
- time:()=>T('Tíminn rann út.','Time ran out.'),
+ time:()=>{const D=cur()&&def(cur().id);return D&&D.mx?T('Leikirnir kláruðust.','You ran out of matches.'):T('Tíminn rann út.','Time ran out.')},
+ goal:()=>T('Markmiðið náðist ekki.','The goal was not reached.'),
  sacked:()=>T('Stjórnin sagði þér upp áður en verkið var búið.','The board let you go before the job was done.'),
  moved:()=>T('Þú tókst við öðru félagi.','You took over another club.'),
  down:()=>T('Liðið féll um deild.','The team was relegated.'),
  rule:()=>T('Regla áskorunarinnar var brotin.','The rule of the challenge was broken.'),
  quit:()=>T('Þú hættir við áskorunina.','You gave up the challenge.')};
 const LOSE={
+ goal:{is:'Þetta slapp ekki í þetta sinn. Það má reyna aftur strax, völlurinn er enn á sínum stað.',en:'Not this time. You can try again right away, the pitch is still where you left it.'},
  time:{is:'Klukkan á vellinum er ágæt en hún er ekki þolinmóð. Ferillinn heldur áfram, bara án medalíu.',en:'The stadium clock is a fine clock, but it is not patient. The career goes on, just without a medal.'},
  sacked:{is:'Skrifborðið er tómt og plantan farin með. Finndu þér nýtt félag og sýndu þeim hvað þau misstu.',en:'The desk is empty and the plant has gone too. Find a new club and show them what they lost.'},
  moved:{is:'Nýtt félag, nýir litir, nýtt kaffi. Áskorunin varð eftir á gamla staðnum.',en:'New club, new colours, new coffee. The challenge stayed behind at the old place.'},
@@ -463,7 +470,7 @@ const LOSE={
  rule:{is:'Reglan var skýr og nú er hún brotin. Ferillinn heldur áfram án hennar.',en:'The rule was clear and now it is broken. The career goes on without it.'},
  quit:{is:'Það þarf kjark til að hætta við. Ekki jafn mikinn og til að klára, en samt.',en:'It takes courage to walk away. Not as much as it takes to finish, but still.'}};
 function lose(why,extra){
- const s=S(),c=live();if(!c)return;const D=def(c.id);c.st='lost';c.why=why;c.extra=extra||'';c.day=s.day;c.n=Math.min(D.yrs,seasonNo(c));
+ const s=S(),c=live();if(!c)return;const D=def(c.id);c.st='lost';c.why=why;c.extra=extra||'';c.day=s.day;c.n=Math.min(D.yrs||1,seasonNo(c));
  G.inbox({type:'board',scn:1,important:true,title:T('Áskorunin mistókst: ','Challenge failed: ')+L(D.n),body:WHY[why]()+(extra?' '+extra:'')+'\n\n'+L(LOSE[why])})
 }
 function win(){
@@ -499,7 +506,10 @@ function scan(){
  if(fresh.length&&!done)G.inbox({type:'board',scn:1,important:true,title:T(fresh.length>1?'Áfangar náðust: ':'Áfangi náðist: ',fresh.length>1?'Milestones reached: ':'Milestone reached: ')+fresh.join(', '),body:L(CHEER[Object.keys(c.ms).length%CHEER.length])+`\n\n${T('Næst','Next')}: ${(D.ms.map((m,i)=>c.ms[i]?null:L(m[1])).find(Boolean))||L(D.g)}.`});
  if(done){win();return}
  if(D.fail==='down'&&ev('end',h=>h.b>h.a).length){lose('down');return}
- if(s.day>=endDay(c,D.yrs)){lose('time');return}
+ if(D.bust&&D.bust(c)){lose('goal');return}
+ if(D.mx&&gamesNo(c)>=D.mx){lose('time');return}
+ if(D.ss&&ev('lg').length){lose('goal');return}
+ if(s.day>=endDay(c,D.yrs||1)){lose('time');return}
 }
 G.SCEN.scan=scan;
 const safe=f=>{try{f()}catch(e){console.error(e)}};
@@ -512,6 +522,10 @@ const safe=f=>{try{f()}catch(e){console.error(e)}};
  let broke='';
  safe(()=>{const c=live(),s=S();if(!c)return;const h=f.h===s.user,my=m.score[h?0:1],th=m.score[h?1:0],x=f.cup&&G.cupOf?G.cupOf(f):null,y=x?x.season:myLg().season;
   c.rec[my>th?0:my===th?1:2]++;
+  {// hver leikur skráður: mörk, mótherji, varamenn og yngsti markaskorari (stuttu áskoranirnar lesa þetta)
+   const uT=h?0:1,subs=new Set(m.events.filter(e=>e.type==='sub'&&e.t===uT).map(e=>e.in)),gs=m.events.filter(e=>e.type==='goal'&&e.t===uT&&!e.own&&e.by!=null),by={};for(const e of gs)by[e.by]=(by[e.by]||0)+1;
+   const ages=gs.map(e=>{const p=P(e.by);return p?p.age:99});
+   (c.log=c.log||[]).push({my,th,h:h?1:0,op:h?f.a:f.h,lg:f.cup?0:1,sg:gs.filter(e=>subs.has(e.by)).length,kid:ages.length?Math.min(...ages):99,hat:Math.max(0,...Object.values(by))});if(c.log.length>80)c.log.shift()}
   if(my>=3&&th===0)push({k:'res',a:Math.min(my,9),b:0,y});
   if(x&&x.kind==='euro'&&f.g!=null){if(h)push({k:'hg',e:x.eid,y});if(h&&my>th)push({k:'hw',e:x.eid,y});if(my>=th)push({k:'pt',e:x.eid,y})}
   // öryggisnet fyrir regluna um hópinn: liðið er skoðað áður en leikur hefst, en ef leikmaður slapp samt í gegn fellur áskorunin
@@ -529,7 +543,7 @@ const addLC=(y,quiet)=>{const s=S();if(!s||!s.lcup||!G.addCup||(s.cups||[]).some
 
 // ================================================================= Skiltið: punktaskilti fjórða dómarans (út í rauðu, inn í grænu)
 const F={'0':'01110 10001 10011 10101 11001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00110 01000 10000 11111','3':'11111 00010 00100 00010 00001 10001 01110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100',
- '-':'00000 00000 00000 11111 00000 00000 00000','?':'01110 10001 00001 00110 00100 00000 00100',X:'10001 10001 01010 00100 01010 10001 10001',O:'01110 10001 10001 10001 10001 10001 01110',K:'10001 10010 10100 11000 10100 10010 10001',E:'11111 10000 10000 11110 10000 10000 11111',U:'10001 10001 10001 10001 10001 10001 01110',I:'01110 00100 00100 00100 00100 00100 01110',S:'01111 10000 10000 01110 00001 00001 11110',C:'01110 10001 10000 10000 10000 10001 01110',L:'10000 10000 10000 10000 10000 10000 11111'};
+ '-':'00000 00000 00000 11111 00000 00000 00000','?':'01110 10001 00001 00110 00100 00000 00100',X:'10001 10001 01010 00100 01010 10001 10001',O:'01110 10001 10001 10001 10001 10001 01110',K:'10001 10010 10100 11000 10100 10010 10001',E:'11111 10000 10000 11110 10000 10000 11111',U:'10001 10001 10001 10001 10001 10001 01110',I:'01110 00100 00100 00100 00100 00100 01110',S:'01111 10000 10000 01110 00001 00001 11110',C:'01110 10001 10000 10000 10000 10001 01110',L:'10000 10000 10000 10000 10000 10000 11111',R:'11110 10001 10001 11110 10100 10010 10001',D:'11100 10010 10001 10001 10001 10010 11100'};
 const COLS=11; // tveir stafir og bil í hvorum glugga; þrír stafir (−12) fá þrengra bil
 function dots(txt){let x=0,on='';const ch=[...txt],glyph=ch.map(k=>{let g=(F[k]||F['?']).split(' ');if(k==='1'||k==='-'){const w=k==='1'?[1,3]:[1,3];g=g.map(r=>r.slice(w[0],w[1]+1))}return g});
  const W=glyph.reduce((a,g)=>a+g[0].length+1,-1),pad=Math.max(0,(COLS-W)/2)|0;x=pad;
@@ -546,12 +560,16 @@ if(!DOM)return;
 
 // ================================================================= Í leiknum: kort á heimaskjá, reglustrik, lokaskjár
 const tick='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.8 2.8L10 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// áskoranir sem byrja í miðju tímabili: umferðir eftir, eða dagar í stóra leikinn
+const toGo=(D,c)=>{const lg=myLg(),u=S().user;if(!lg)return null;const f=lg.fixtures.filter(q=>q.hg==null&&(q.h===u||q.a===u)&&(c.opp==null||q.h===c.opp||q.a===c.opp)).sort((a,b)=>a.d-b.d);return c.opp!=null?(f[0]?{n:Math.max(0,f[0].d-S().day),k:'d'}:null):{n:f.length,k:'r'}};
+const toGoTxt=q=>q.k==='d'?(q.n%10===1&&q.n%100!==11?T('dagur í leikinn','day to the match'):T('dagar í leikinn',q.n===1?'day to the match':'days to the match')):(q.n%10===1&&q.n%100!==11?T('umferð eftir','round left'):T('umferðir eftir',q.n===1?'round left':'rounds left'));
+const ffTime=(D,c)=>{const q=toGo(D,c);return q?`<b>${q.n}</b><span>${toGoTxt(q)}</span>`:''};
 function homeCard(){
  const c=cur();if(!c||c.hide)return '';const D=def(c.id);if(!D)return '';
  if(c.st!=='on')return '';
- const n=seasonNo(c),[,now,v,m]=check(D.goal),left=D.yrs-n,r=G.SCEN.ruleText(D);
+ const [,now,v,m]=check(D.goal),n=D.mx?gamesNo(c):seasonNo(c),all=D.mx||D.yrs||1,left=all-n,r=G.SCEN.ruleText(D);
  return `<section class="card scCard" aria-label="${T('Áskorunin','The challenge')}"><div class="scHead">${G.SCEN.board(D.led)}<div class="scT"><span class="k">${T('Áskorunin','The challenge')}</span><h2>${esc(L(D.n))}</h2><p>${esc(L(D.g))}</p>${now?`<p class="scNow">${esc(cap(now))}</p>`:''}</div>
-  <div class="scTime"><b>${n}/${D.yrs}</b><span>${T('tímabil','season')}</span><span class="small mut">${left>0?T(`${left} eftir`,`${left} left`):T('síðasti séns','last chance')}</span></div></div>
+  <div class="scTime">${D.ff?ffTime(D,c):`<b>${n}/${all}</b><span>${D.mx?T('leikir búnir','matches played'):T('tímabil','season')}</span><span class="small mut">${left>(D.mx?1:0)?T(`${left} eftir`,`${left} left`):T('síðasti séns','last chance')}</span>`}</div></div>
   <ol class="scMs">${D.ms.map((x,i)=>{const ok=c.ms[i],q=ok?null:check(x[0]);return `<li class="${ok?'ok':''}"><i aria-hidden="true">${ok?tick:''}</i><span>${esc(L(x[1]))}${ok?`<span class="sr"> (${T('náð','done')})</span>`:q&&q[3]>1&&q[3]<1e3?` <em>${q[2]}/${q[3]}</em>`:''}</span></li>`}).join('')}<li class="goal"><i aria-hidden="true"></i><span>${T('Markið','The goal')}${m>1&&m<1e3?` <em>${v}/${m}</em>`:''}</span></li></ol>
   ${r?`<p class="scRule"><b>${T('Regla','Rule')}</b> ${esc(r)}</p>`:''}</section>`
 }
@@ -560,7 +578,7 @@ G.SCEN.homeCard=homeCard;
 // ferilsíðan: staða áskorunar og leiðin út
 function careerCard(){
  const c=cur();if(!c)return '';const D=def(c.id);if(!D)return '';
- const st=c.st==='won'?`${G.SCEN.medalSvg(c.medal,30)}<b>${esc(L(MED[c.medal]))}</b>`:c.st==='lost'?`<b>${T('Mistókst','Failed')}</b> <span class="mut">${esc(WHY[c.why]()+(c.extra?' '+c.extra:''))}</span>`:`<b>${T('Í gangi','In progress')}</b> <span class="mut">${T(`tímabil ${seasonNo(c)} af ${D.yrs}`,`season ${seasonNo(c)} of ${D.yrs}`)}</span>`;
+ const st=c.st==='won'?`${G.SCEN.medalSvg(c.medal,30)}<b>${esc(L(MED[c.medal]))}</b>`:c.st==='lost'?`<b>${T('Mistókst','Failed')}</b> <span class="mut">${esc(WHY[c.why]()+(c.extra?' '+c.extra:''))}</span>`:`<b>${T('Í gangi','In progress')}</b> <span class="mut">${D.ff&&toGo(D,c)?toGo(D,c).n+' '+toGoTxt(toGo(D,c)):D.mx?T(`${gamesNo(c)} af ${D.mx} leikjum búnir`,`${gamesNo(c)} of ${D.mx} matches played`):T(`tímabil ${seasonNo(c)} af ${D.yrs||1}`,`season ${seasonNo(c)} of ${D.yrs||1}`)}</span>`;
  return `<section class="card scCar" id="scCar"><div class="row sp"><h2>${T('Áskorunin','The challenge')}: ${esc(L(D.n))}</h2>${c.st==='on'?`<button class="ghost small" data-sc="quit">${T('Hætta við áskorunina','Give up the challenge')}</button>`:''}</div><p style="margin:0">${esc(L(D.g))}</p><div class="row">${st}</div></section>`
 }
 // strik efst á síðum þar sem reglan skiptir máli
@@ -580,8 +598,9 @@ function endScreen(force){
  dl.innerHTML=`<div class="scEndTop">${w?G.SCEN.medalSvg(c.medal,132):G.SCEN.board(D.led,'big')}</div>
   <div class="scEndB"><h2 id="scEndH">${w?T(`${L(MED[c.medal])}: áskorun lokið`,`${L(MED[c.medal])}: challenge completed`):T('Áskorunin mistókst','Challenge failed')}</h2>
   <p class="scEndN">${esc(L(D.n))}${w?'':'. '+esc(WHY[c.why]()+(c.extra?' '+c.extra:''))}</p><p>${esc(w?L(D.win):L(LOSE[c.why]))}</p>${next}
-  <dl class="scEndS"><div><dt>${T('Tímabil','Seasons')}</dt><dd>${c.n}</dd></div><div><dt>${T('Sigrar, jafntefli, töp','Won, drawn, lost')}</dt><dd>${c.rec.join('–')}</dd></div><div><dt>${T('Bikarar','Trophies')}</dt><dd>${hon}</dd></div><div><dt>${T('Áfangar','Milestones')}</dt><dd>${ms}/${D.ms.length}</dd></div></dl>
-  <div class="row"><button class="pri" data-sc="go">${T('Halda ferlinum áfram','Carry on with the career')}</button><button data-sc="again">${w?T('Velja nýja áskorun','Pick a new challenge'):T('Reyna aftur','Try again')}</button></div></div>`;
+  ${G.GATES?G.GATES.endHtml(w):''}
+  <dl class="scEndS"><div><dt>${D.mx?T('Leikir','Matches'):T('Tímabil','Seasons')}</dt><dd>${D.mx?gamesNo(c):c.n}</dd></div><div><dt>${T('Sigrar, jafntefli, töp','Won, drawn, lost')}</dt><dd>${c.rec.join('–')}</dd></div><div><dt>${T('Bikarar','Trophies')}</dt><dd>${hon}</dd></div><div><dt>${T('Áfangar','Milestones')}</dt><dd>${ms}/${D.ms.length}</dd></div></dl>
+  <div class="row">${(D.mx||D.ff?['again','go']:['go','again']).map((k,i)=>`<button ${i?'':'class="pri"'} data-sc="${k}">${k==='go'?T('Halda ferlinum áfram','Carry on with the career'):w?T('Áfram að hliðunum','On to the gates'):T('Reyna aftur','Try again')}</button>`).join('')}${w||!(D.mx||D.ff)?'':`<button data-sc="other">${T('Velja aðra áskorun','Pick another challenge')}</button>`}</div></div>`;
  document.body.append(dl);dl.addEventListener('cancel',e=>{e.preventDefault();closeEnd()});
  if(dl.showModal)dl.showModal();else dl.setAttribute('open','');
 }
@@ -624,9 +643,10 @@ document.addEventListener('click',e=>{
  if(k==='fixplay'){unbox();G.SCEN.fixTeam();G.save();G.render();G.toast&&G.toast(T('Liðið er löglegt. Nú má flauta.','The team is legal. Ready for kick-off.'));return}
  if(k==='tac'){unbox();G.UI.view='tactics';G.render();return}
  if(k==='go'){closeEnd();return}
- if(k==='again'){const c=cur(),id=c.st==='lost'?c.id:null;
-  if(!el.dataset.sure){el.dataset.sure='1';el.classList.add('dang');el.textContent=T('Já, og hætta með þennan feril','Yes, and leave this career');return}
-  const d=document.getElementById('scEnd');if(d)d.remove();G.clearSave();G.S=null;G.UI.view='home';G.UI.preview=null;G.UI.seed=null;try{localStorage.removeItem('vs2seed')}catch(e){}G.UI.newState=id?{sc:id}:null;G.render();return}
+ if(k==='again'||k==='other'){const c=cur(),id=c.st==='lost'&&k==='again'?c.id:null;
+  // stuttu áskoranirnar: enginn ferill að sjá á eftir, svo ekki er spurt
+  const D=def(c.id);if(!el.dataset.sure&&!(D&&(D.mx||D.ff))){el.dataset.sure='1';el.classList.add('dang');el.textContent=T('Já, og hætta með þennan feril','Yes, and leave this career');return}
+  const d=document.getElementById('scEnd');if(d)d.remove();G.clearSave();G.S=null;G.UI.view='home';G.UI.preview=null;G.UI.seed=null;try{localStorage.removeItem('vs2seed')}catch(e){}G.UI.newState=id?{mode:'sc',sc:id}:{mode:'sc'};G.render();window.scrollTo(0,0);return}
  if(k==='quit'){if(!el.dataset.sure){el.dataset.sure='1';el.classList.remove('ghost');el.classList.add('dang');el.textContent=T('Já, hætta við áskorunina','Yes, give it up');return}
   G.SCEN.quit();const c=cur();if(c)c.seen=1;G.save();G.render();G.toast&&G.toast(T('Áskoruninni er lokið. Ferillinn heldur áfram.','The challenge is over. The career goes on.'));return}
 });

@@ -21,7 +21,7 @@ function table(L,min,sc){const s=G.S,o=L.mood,f=o.f,lg=G.leagueOf(s.clubs[s.user
  const add=(h,a,x,y)=>{const H=T[h],A=T[a];if(!H||!A)return;H.gf+=x;H.ga+=y;A.gf+=y;A.ga+=x;if(x>y)H.pts+=3;else if(y>x)A.pts+=3;else{H.pts++;A.pts++}};
  add(f.h,f.a,sc[0],sc[1]);for(const m of o.o){const n=t=>m.g.filter(q=>q.t===t&&q.m<=min).length;add(m.h,m.a,n(0),n(1))}
  return G.standings({...lg,table:T})}
-M.card=L=>{const el=document.getElementById('lLive'),o=L.mood;if(!el||!o)return;const s=G.S,f=o.f;if(f.cup||s.net||!o.rank0){el.hidden=true;return}
+M.card=L=>{const el=document.getElementById('lLive'),o=L.mood;if(!el||!o)return;const s=G.S,f=o.f;if(f.cup||s.net||s.mom||!o.rank0){el.hidden=true;return}
  const F=L.fr[Math.floor(L.pos)]||L.fr[0],min=F.h===2&&F.t>=5400?93:Math.floor(F.t/60)+1,key=min+'|'+F.sc.join();if(o.key===key)return;const first=o.key==null;o.key=key;el.hidden=false;
  const T=table(L,min,F.sc),me=T.findIndex(r=>r.id===s.user),d=o.rank0-(me+1),nm=c=>esc(c.name.length>17&&c.short?c.short:c.name),n=T.length,a=cl(me-2,0,Math.max(0,n-5));
  const rows=T.slice(a,a+5).map((r,i)=>`<tr class="${r.id===s.user?'me':''}"><td>${a+i+1}</td><td>${nm(s.clubs[r.id])}</td><td>${r.pts}</td></tr>`).join('');

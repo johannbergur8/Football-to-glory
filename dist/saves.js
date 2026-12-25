@@ -16,6 +16,7 @@ const meta=()=>{const S=G.S,c=S.user>=0?S.clubs[S.user]:null;return {club:c?c.na
 async function pack(){return await gz(G.saveData())}
 async function refreshLocal(){try{const all=await tx('readonly',st=>st.getAll());SV.local=(all||[]).map(x=>({id:x.id,name:x.name,club:x.club,mgr:x.mgr,day:x.day,ts:x.ts,size:x.data.length})).sort((a,b)=>b.ts-a.ts)}catch{SV.local=[];SV.localErr=true}}
 async function saveLocal(name,id){const data=await pack();const rec={id:id||sid(),name:name||'',...meta(),data};await tx('readwrite',st=>st.put(rec,rec.id));await refreshLocal()}
+SV.keep=name=>saveLocal(name);
 async function getLocal(id){return await tx('readonly',st=>st.get(id))}
 async function delLocal(id){await tx('readwrite',st=>st.delete(id));await refreshLocal()}
 // ---- Á netinu (claude.ai, innskráður): data/users/<id>/… er bara sýnilegt þér ----
