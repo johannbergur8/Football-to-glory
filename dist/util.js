@@ -71,6 +71,8 @@ const fillT=(r,vars)=>{for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);re
 // Síðustu textar á báðum málum: [á núverandi máli, á hinu málinu]. Pósthólfið notar þetta til að geyma bréf á báðum málum.
 const PAIR=[];let pairN=0;
 G.pair=(a,b)=>{if(typeof a==='string'&&typeof b==='string'&&a!==b&&a.length>1)PAIR[pairN++%240]=[a,b];return a};
+// velur úr tveimur samhliða listum (íslenska, enska) og skráir hvort tveggja svo bréf fylgi tungumálinu
+G.pick2=(A,B)=>{const l=G.lang==='is',X=l?A:B,Y=l?B:A,x=G.pickNew(X);return G.pair(x,Y[Math.min(X.indexOf(x),Y.length-1)])};
 G.t=(s,vars)=>{const d=G.dict[s]??s,en=G.lang==='en';let r=en?s:d;if(vars)r=G.isFix(fillT(r,vars));if(d!==s)G.pair(r,vars?fillT(en?d:s,vars):en?d:s);return r};
 const tplC=new Map(),tplRx=x=>{let r=tplC.get(x);if(!r){const seen={};r=new RegExp('^'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\{(\w+)\\\}/g,(m,k)=>seen[k]?'\\k<'+k+'>':(seen[k]=1,'(?<'+k+'>.+?)'))+'$','s');tplC.set(x,r)}return r};
 // fyllir {breytur} í texta og skráir útkomuna á báðum málum ef textinn sjálfur er til á báðum

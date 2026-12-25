@@ -131,10 +131,10 @@ G.potTxt=p=>{const r=G.potRange(p);return !r?'?':r.t==='down'?'↘':r.t==='peak'
 G.potTip=p=>{const r=G.potRange(p);return !r?(is()?'Óþekkt. Sendu njósnara.':'Unknown. Send a scout.'):r.t==='down'?(is()?'Á niðurleið vegna aldurs.':'Declining with age.'):r.t==='peak'?(is()?'Kominn á toppinn sinn.':'At his peak.'):
  (is()?`Líklegt þak: ${r.lo}–${r.hi}. Betri yfirnjósnari þrengir bilið.`:`Likely ceiling: ${r.lo}–${r.hi}. A better chief scout narrows the range.`)};
 G.potSort=p=>{const r=G.potRange(p);return !r?0:r.t==='down'?G.caOf(p)-1:r.t==='peak'?G.caOf(p):(r.lo+r.hi)/2};
-G.potNews=(p,up)=>{const n=p.n,s=S();if(s._potN&&s.day-s._potN<25)return;s._potN=s.day;
- G.inbox({type:'youth',title:up?(is()?`${n} tekur stórt stökk`:`${n} takes a big leap`):(is()?`${n} hefur staðnað`:`${n} has stalled`),
-  body:up?(is()?'Þjálfararnir telja nú að hann geti náð lengra en áður var haldið. Spilatími í hverri viku heldur honum á réttri leið.':'The coaches now believe he can go further than they first thought. Regular minutes will keep him on track.')
-   :(is()?'Þjálfararnir hafa lækkað matið á því hversu langt hann nær. Reglulegur spilatími, líka að láni, er besta lyfið.':'The coaches have lowered their view of how far he can go. Regular minutes, on loan if need be, are the best medicine.')})};
+G.potNews=(p,up)=>{const n=p.n,s=S(),T=(a,b)=>is()?G.pair(a,b):G.pair(b,a);if(s._potN&&s.day-s._potN<25)return;s._potN=s.day;
+ G.inbox({type:'youth',title:up?T(`${n} tekur stórt stökk`,`${n} takes a big leap`):T(`${n} hefur staðnað`,`${n} has stalled`),
+  body:up?T('Þjálfararnir telja nú að hann geti náð lengra en áður var haldið. Spilatími í hverri viku heldur honum á réttri leið.','The coaches now believe he can go further than they first thought. Regular minutes will keep him on track.')
+   :T('Þjálfararnir hafa lækkað matið á því hversu langt hann nær. Reglulegur spilatími, líka að láni, er besta lyfið.','The coaches have lowered their view of how far he can go. Regular minutes, on loan if need be, are the best medicine.')})};
 
 // ---------- Eldri vistanir: þak sem stenst ekki aldur er lagað einu sinni ----------
 G.fixPots=()=>{

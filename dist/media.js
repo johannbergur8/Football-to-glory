@@ -155,7 +155,7 @@ function weekly(){
   // slúður nefnir aldrei raunverulega leikmenn, bara skáldaða leikmenn og þjálfarann (þig)
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18);const v={mgr:s.manager.name||((G.lang==='is'?G.pair('Þjálfarinn','The manager'):G.pair('The manager','Þjálfarinn'))),club:c.name,player:sq.length?pick(sq).n:''};
   const pool=T.gossip.concat((G.MORE&&G.MORE.gossip)||[]).filter(g=>v.player||!L(g).includes('{player}'));
-  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:pick(G.lang==='is'?['Slúður vikunnar','Slúðurpakkinn','Heyrt á kaffistofunni','Kjaftasögur helgarinnar','Úr slúðurhorninu']:['Gossip of the week','Rumour mill','Heard in the canteen','Weekend whispers','From the gossip corner']),body:fill(L(G.pickFresh?G.pickFresh('gossip',pool):pick(pool)),v)})}
+  G.media({kind:'gossip',pic:'misc',outlet:GOSSIP_OUTLET.name,author:pick(JOKERS),role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:G.pick2(['Slúður vikunnar','Slúðurpakkinn','Heyrt á kaffistofunni','Kjaftasögur helgarinnar','Úr slúðurhorninu'],['Gossip of the week','Rumour mill','Heard in the canteen','Weekend whispers','From the gossip corner']),body:fill(L(G.pickFresh?G.pickFresh('gossip',pool):pick(pool)),v)})}
  // greiðslutilboð frá foreldri (aðeins skáldaðir leikmenn, 18 ára og eldri, sem spila lítið)
  if(!s.bribe&&G.rand()<.05){
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18&&p.age<=24&&!(c.lineup?.xi||[]).includes(p.id));

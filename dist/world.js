@@ -22,6 +22,8 @@ function makeAttrs(target,pos){
 let pid=1;
 // raunverulegir leikmenn fá alltaf sömu getu og eiginleika, sama hvenær nýr leikur er byrjaður
 // (slembitölurnar fyrir hvern leikmann eru dregnar af nafni hans og félagi; restin af heiminum er áfram slembin)
+// Fræið fylgir upphaflega nafninu svo einkunnir breytist ekki þótt nafn sé leiðrétt.
+let OLDN=null;const seedName=n=>{if(!OLDN){OLDN={};for(const k in G.ISL_NOFN||{})OLDN[G.ISL_NOFN[k]]=k.split('|')[0]}return OLDN[n]||n};
 function fixedRng(key,fn){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
  const keep=G.rngState();G.seedRng(h%2147483645+1);try{return fn()}finally{G.seedRng(keep)}}
 G.newPlayer=(country,pos,target,age,clubId)=>{
@@ -29,7 +31,7 @@ G.newPlayer=(country,pos,target,age,clubId)=>{
  const p={id:pid++,n:G.pick(c.first.split(' '))+' '+G.pick(c.last.split(' ')),nat:country,pos,pos2:null,age,a,
   pot:0,c:clubId,cond:100,morale:70,inj:0,ban:0,ce:0,wage:0,listed:false,st:{apps:0,g:0,as:0,rt:0}};
  const g=G.POS_GROUP[pos];
- if(g!=='GK'&&G.chance(.35)){const alt={DF:['DC','DL','DR','DM'],MF:['DM','MC','ML','MR','AM'],FW:['ST','AM','ML','MR']}[g].filter(x=>x!==pos);p.pos2=G.pick(alt)}
+ if(g!=='GK'&&G.chance(.35)){p.pos2=G.pick({DC:['DR','DL','DM'],DL:['DC','ML'],DR:['DC','MR'],DM:['MC','DC','MC/DC'],MC:['DM','AM','DM/AM'],AM:['MC','ML','MR','ST'],ML:['MR','AM','DL','MR/ST'],MR:['ML','AM','DR','ML/ST'],ST:['AM','ML','MR','AM/MR']}[pos])}
  if(G.tune)G.tune(p,target); // getan verður nákvæmlega sú sem beðið var um (ratings.js)
  const ca=G.caOf(p);
  p.pot=G.potFor?G.potFor(p,ca):G.clamp(Math.round(ca+Math.max(0,G.gauss(age<=19?18:age<=21?12:age<=24?6:1,5))),ca,99);
@@ -95,9 +97,12 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   if(real2){
    for(const row of real2.split('|')){
     const [n,pos,pos2,ag,nat,ca]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
-    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
+    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
     players.push(p)
    }
+   // litlir hópar (menn sem heimildir vantar um): fylltir með skálduðum uppöldum leikmönnum svo alltaf séu tveir markverðir og nóg á bekknum
+   {const own=players.filter(p=>p.c===id),lo=Math.min(...own.map(p=>G.caOf(p)));let g=2-own.filter(p=>p.pos==='GK').length,m=20-own.length;const F=['DC','MC','ST','DR','DL'];
+    while(g>0||m>0){const pos=g>0?'GK':F[m%5];g--;m--;players.push(G.newPlayer(country,pos,G.clamp(lo+(pos==='GK'&&!own.some(p=>p.pos==='GK')?8:3),20,60),G.ri(18,23),id))}}
    continue
   }
   const real=fx&&G.REAL_SQUADS&&G.REAL_SQUADS[name];
@@ -107,7 +112,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
    for(const [n,pos,pos2,age,nat,bonus] of real){
     const gkPen=pos==='GK'&&!bonus?(gks++>0?6:2):0;
     const oth=nat.startsWith('oth'),off=(strength-eco.caMean)*.7;
-    const p=fixedRng(n+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
+    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.clamp(Math.round(eco.caMean+off-1+bonus*1.45+G.gauss(0,2)-(bonus?0:age<21?4:age<23?2:age>33?3:0)-gkPen),20,91),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
     players.push(p)
    }
    continue
@@ -438,14 +443,30 @@ const unpackF=f=>Array.isArray(f)?{d:f[0],r:f[1],h:f[2],a:f[3],hg:f[4],ag:f[5]}:
 function packS(){const {_sq,_sqv,...rest}=G.S;return {...rest,pk:1,players:rest.players.map(packP),leagues:rest.leagues.map(l=>({...l,fixtures:l.fixtures.map(packF)}))}}
 function unpackS(S){if(S.pk){S.players=S.players.map(unpackP);for(const l of S.leagues)l.fixtures=l.fixtures.map(unpackF);delete S.pk}return migrate(S)}
 // eldri vistanir: lægri laun á Íslandi (launin voru um tvöfalt of há miðað við tekjur íslenskra félaga)
+// eldri vistanir: raunverulegar stöður, full nöfn og þjóðerni í íslensku deildunum (2.90). Getan breytist ekki, bara staðan og eiginleikar sem henni fylgja.
+function islFix(){const S=G.S,T=(a,b)=>G.lang==='is'?G.pair(a,b):G.pair(b,a);if(S.isl290||S.net)return;S.isl290=1;try{
+ const R=new Map(),NF=G.ISL_NOFN||{};
+ for(const k in G.REAL_SQUADS2||{})if(k.startsWith('isl|'))for(const r of G.REAL_SQUADS2[k].split('|')){const [n,pos,pos2,,nat]=r.split(';');R.set(n,[pos,pos2||null,nat])}
+ for(const c in G.REAL_SQUADS||{})for(const [n,pos,pos2,,nat] of G.REAL_SQUADS[c])R.set(n,[pos,pos2||null,nat]);
+ let mine=0;const seen=[];
+ for(const p of S.players){if(!p.real)continue;const cl=p.c>=0?S.clubs[p.c]:null,nn=NF[p.n]||cl&&NF[p.n+'|'+cl.name]||p.n,t=R.get(nn);if(!t||!(p.nat==='isl'||p.nat==='oth'||cl&&cl.country==='isl'))continue;
+  p.n=nn;const oth=t[2].startsWith('oth');p.nat=oth?'oth':t[2];if(oth){if(t[2].length>4)p.natName=t[2].slice(4)}else delete p.natName;
+  if(p.pos!==t[0]){const ca=G.caOf(p),q=fixedRng(nn+'|290',()=>G.newPlayer('isl',t[0],ca,p.age,p.c));p.a=q.a;p.pos=t[0];if(G.tune)G.tune(p,ca);p.pot=Math.max(p.pot,G.caOf(p));if(p.c===S.user){mine++;seen.push(p.n)}}
+  p.pos2=t[1]}
+ for(const c of S.clubs)if(c.country==='isl'){const sq=S.players.filter(p=>p.c===c.id);if(sq.length&&!sq.some(p=>p.pos==='GK')){const p=G.newPlayer('isl','GK',G.clamp(Math.round(sq.reduce((a,x)=>a+G.caOf(x),0)/sq.length),20,60),G.ri(19,24),c.id);p.wage=Math.min(...sq.map(x=>x.wage));p.ce=S.day+500;S.players.push(p)}}
+ G.touch();const u=S.clubs[S.user];
+ if(mine&&u){G.autoLineup(u);G.inbox({type:'staff',title:T('Stöður leikmanna leiðréttar','Player positions corrected'),
+  body:T(`Stöður í íslensku deildunum voru yfirfarnar og leiðréttar. Hjá okkur breyttist staðan hjá ${mine===1?'einum leikmanni':mine+' leikmönnum'} (${seen.slice(0,4).join(', ')}${seen.length>4?' og fleirum':''}). Ég stillti liðinu upp á nýtt, en kíktu endilega á Leikkerfi og breyttu því sem þú vilt.`,
+   `Positions in the Icelandic leagues have been reviewed and corrected. At our club ${mine} changed (${seen.slice(0,4).join(', ')}${seen.length>4?' and more':''}). I picked a new line-up, but have a look at Tactics and change whatever you like.`)})}
+ }catch(e){console.warn('islFix',e)}}
 function migrate(S){for(const p of S.players)if(p.n.endsWith(' De'))p.n+='\u00a0Luca'; // gömul villa: „De Luca“ klofnaði
  if(!S.wfix){S.wfix=1;for(const p of S.players){const c=p.c>=0?S.clubs[p.c]:null;if(c&&c.country==='isl')p.wage=Math.max(50,Math.round(p.wage*.6/50)*50)}
  for(const l of S.leagues)if(l.country==='isl')l.wf=(l.wf||1)*.6;for(const c of S.clubs)if(c.country==='isl'){c.wbud=Math.round(c.wbud*.66/100)*100}}return S}
 G.packSave=()=>JSON.stringify({S:packS(),pid,rng:G.rngState()});
 G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{localStorage.setItem(KEY,G.packSave())}catch(e){console.warn('save failed',e);if(!G._saveWarned&&G.toast){G._saveWarned=true;G.toast(G.t('Could not save in this browser (storage full). Use Saves to keep a copy.'))}}};
-G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();return true}catch(e){console.warn('load failed',e);return false}};
+G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();islFix();return true}catch(e){console.warn('load failed',e);return false}};
 G.saveData=()=>G.packSave();
-G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();return true};
+G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();islFix();return true};
 G.clearSave=()=>{try{localStorage.removeItem(KEY)}catch{}};
 G.nextPid=()=>pid++;
 })(globalThis.G=globalThis.G||{});

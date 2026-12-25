@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.90 – Íslensku deildirnar yfirfarnar
+
+- **Rangar stöður lagaðar.** Í Lengjudeild og neðar voru stöðurnar ágiskun út frá mörkum og leikjum. Nú koma þær úr heimildum (KSÍ, FotMob, Sofascore). Dæmi: Orri Sveinn Segatta er miðvörður, Ólafur Íshólm markvörður og Damir Muminovic miðvörður.
+- **Margar stöður á hvern leikmann.** Leikmaður getur nú átt allt að fimm aukastöður, líka í erlendu deildunum. Þær sjást í Hópnum, Leikkerfi, á bekknum og í skiptingum.
+- Full nöfn í Bestu deildinni (Karl Friðleifur Gunnarsson, Eiður Gauti Sæbjörnsson o.s.frv.).
+- 57 tvískráningar fjarlægðar: enginn er lengur í tveimur liðum. Þjóðerni leiðrétt.
+- Markverðir sem vantaði komnir inn, t.d. Ingvar Jónsson, Dino Hodžić og Ásgeir Orri Magnússon.
+- Í 2.–4. deild er oft aðeins vitað hvort menn eru í vörn, miðju eða sókn. Þar er nákvæm staða enn áætluð.
+- **Eldri vistanir lagast sjálfkrafa** þegar þær eru opnaðar. Getan helst óbreytt og liðinu er stillt upp á nýtt.
+- Slúðurfyrirsagnir og fréttir af þróun leikmanna fylgja nú tungumálinu.
+
 ## 2.89 – Meira bil á vellinum og frosnir leikir lagaðir
 
 - **Frosinn leikur lagaður:** skot alveg við endalínu gat flogið út í buskann og leikurinn fraus þá fram að hálfleik. Mjög sjaldgæft, en það gerðist.

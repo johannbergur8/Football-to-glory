@@ -28,7 +28,7 @@ const ACH=[
 G.ACH=ACH;
 G.achUnlock=id=>{
  const s=S();if(!s||s.net)return;s.ach=s.ach||{};if(s.ach[id])return;s.ach[id]=s.day;const a=ACH.find(x=>x.id===id);if(!a)return;
- G.inbox({type:'news',important:true,title:(is()?'Afrek: ':'Achievement: ')+L(a),body:L(a.d)});if(G.toast)try{G.toast((is()?'Afrek: ':'Achievement: ')+L(a))}catch(e){}
+ G.inbox({type:'news',important:true,title:is()?G.pair('Afrek: '+L(a),'Achievement: '+a.en):G.pair('Achievement: '+L(a),'Afrek: '+a.is),body:L(a.d)});if(G.toast)try{G.toast((is()?'Afrek: ':'Achievement: ')+L(a))}catch(e){}
 };
 function ms(){const s=S();return s.mstats||(s.mstats={w:0,d:0,l:0,unb:0,cs:0})}
 G.achAfterMatch=(f,m)=>{

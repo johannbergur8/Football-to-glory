@@ -110,10 +110,15 @@ G.FORMATIONS={
 const FIT={DM:{MC:.96,AM:.88,DC:.87},MC:{DM:.96,AM:.94,ML:.86,MR:.86,DC:.8},AM:{MC:.94,DM:.88,ST:.88,ML:.9,MR:.9},
  ML:{MR:.92,AM:.9,ST:.86,MC:.86,DL:.85},MR:{ML:.92,AM:.9,ST:.86,MC:.86,DR:.85},ST:{AM:.88,ML:.86,MR:.86},
  DC:{DM:.87,DL:.86,DR:.86,MC:.8},DL:{DR:.9,ML:.87,DC:.86},DR:{DL:.9,MR:.87,DC:.86}};
+// Leikmaður getur átt margar stöður: pos er aðalstaðan og pos2 aukastöðurnar, sterkasta fyrst („MC/DM/AM“)
+const P2={};
+G.pos2s=p=>p.pos2?P2[p.pos2]||(P2[p.pos2]=p.pos2.split('/')):[];
+const FC={};
 G.posFit=(player,pos)=>{
  if(player.pos===pos)return 1;if(pos==='GK'||player.pos==='GK')return .2;
- const f=Math.max((FIT[player.pos]||{})[pos]||0,player.pos2===pos?.95:0,player.pos2&&(FIT[player.pos2]||{})[pos]?(FIT[player.pos2][pos]-.04):0);
- if(f)return f;
- return G.POS_GROUP[player.pos]===G.POS_GROUP[pos]?.85:.62
+ const key=player.pos+(player.pos2||'')+'>'+pos;if(FC[key])return FC[key];
+ let f=(FIT[player.pos]||{})[pos]||0;
+ G.pos2s(player).forEach((q,i)=>{f=Math.max(f,q===pos?.96-.01*Math.min(i,3):((FIT[q]||{})[pos]||0)-.04)});
+ return FC[key]=f>.5?f:G.POS_GROUP[player.pos]===G.POS_GROUP[pos]?.85:.62
 };
 })(globalThis.G=globalThis.G||{});

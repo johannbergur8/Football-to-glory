@@ -99,7 +99,7 @@ const COL=/^#[0-9a-fA-F]{3,8}$/,POS=['GK','DC','DL','DR','DM','MC','ML','MR','AM
 function clean(c){c.id=+c.id|0;c.col=(Array.isArray(c.col)?c.col:[]).slice(0,2).map(x=>COL.test(x)?x:'#888888');while(c.col.length<2)c.col.push('#ffffff');
  if(c.alt&&Array.isArray(c.alt))c.alt=c.alt.map(x=>COL.test(x)?x:'#888888');
  if(!G.FORMATIONS[c.formation])c.formation=Object.keys(G.FORMATIONS)[0];c.style=+c.style||0;c.name=String(c.name||'');c.short=String(c.short||'').slice(0,4)}
-function cleanP(p){p.id=+p.id|0;p.c=+p.c|0;if(!POS.includes(p.pos))p.pos='MC';if(p.pos2&&!POS.includes(p.pos2))p.pos2=null;p.n=String(p.n||'');p.nat=String(p.nat||'').replace(/[^a-z]/g,'').slice(0,4)||'isl';
+function cleanP(p){p.id=+p.id|0;p.c=+p.c|0;if(!POS.includes(p.pos))p.pos='MC';if(p.pos2&&!String(p.pos2).split('/').every(x=>POS.includes(x)))p.pos2=null;p.n=String(p.n||'');p.nat=String(p.nat||'').replace(/[^a-z]/g,'').slice(0,4)||'isl';
  for(const k in p.a)p.a[k]=+p.a[k]||1;p.age=+p.age||20;p.st=p.st||{apps:0,g:0,as:0,rt:0}}
 // ---- Ganga inn í deild: byggja heiminn úr gögnunum og skipta yfir ----
 async function loadWorld(lid){
