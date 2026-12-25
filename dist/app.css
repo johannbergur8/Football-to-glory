@@ -814,3 +814,10 @@ nav.side .ng{display:none}.subnav{display:none}
 .cfT{width:100%;margin-top:8px}.cfT td{padding:8px 6px;vertical-align:top}.cfT td:first-child{white-space:nowrap;width:1%;padding-right:14px}
 .pmTired{display:flex;gap:12px;align-items:center;justify-content:space-between}.pmTired button{flex:none}
 .pcNone{font-style:italic}
+
+/* nálægð myndavélar í 3D */
+.camZ{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;flex-direction:column;line-height:1;border-radius:10px;overflow:hidden;background:rgba(8,20,15,.62);opacity:.55;transition:opacity .15s}
+.camZ[hidden],#lPitch[data-st=rep]~.camZ,#lPitch[data-st=celeb]~.camZ,#lPitch[data-ph=ff]~.camZ{display:none}.mvPitch:hover .camZ,.camZ:focus-within{opacity:1}
+.camZ button{all:unset;box-sizing:border-box;width:34px;height:32px;display:grid;place-items:center;font:700 20px/1 Barlow,sans-serif;color:#EDF2EC;cursor:pointer}
+.camZ button+button{border-top:1px solid rgba(237,242,236,.18)}.camZ button:hover:not(:disabled){background:rgba(237,242,236,.16)}
+.camZ button:focus-visible{outline:2px solid #EDF2EC;outline-offset:-3px}.camZ button:disabled{opacity:.35;cursor:default}

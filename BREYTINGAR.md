@@ -2,6 +2,18 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.92 – Nýjar hreyfingar í 3D og nálægari myndavél
+- **Skallaeinvígi:** tveir menn stökkva saman upp í boltann í stað þess að annar standi og horfi á.
+- **Móttaka á lofti:** boltinn er tekinn niður með bringu, læri, fæti eða skalla og dettur fyrir fæturna.
+- **Tæklingar:** ný rennitækling og ný blokkering. Sá sem brotið er á dettur, liggur og stendur upp aftur á sínum stað. Rennitæklingum var fækkað, þær voru allt of margar.
+- **Markvörður:** tekur upp lág skot, slær háa bolta yfir, lokar á menn í dauðafæri, stekkur upp í fyrirgjafir, stígur til hliðar á línunni og bendir veggnum á sinn stað.
+- **Markvörður með boltann:** heldur honum í 2–4 sekúndur og rúllar honum, kastar eða sparkar út. Enginn má tækla hann á meðan; áður gat það gerst.
+- **Varnarmenn** fara í varnarstöðu nálægt þeim sem er með boltann.
+- **Endursýning á góðum vörslum**, hægt og oftast aftan úr markinu.
+- **Aðalvélin er nær vellinum** og hægt er að færa hana nær eða fjær með + og − á vellinum. Stillingin geymist.
+- **Lagað:** vélin missti af boltanum á hröðu spili (6% af tímanum, nú undir 1%).
+- **Lagað:** vélin gat fest við vítapunktinn út leikinn eftir vítaspyrnu.
+
 ## 2.91 – Blaðamaðurinn man, traustið útskýrt og þreyta sem skiptir máli
 
 - **Dísa Diktafónn** (skálduð) skrifar niður það sem þú segir fyrir leiki og rifjar það upp síðar. Þú getur staðið við orð þín, dregið þau til baka eða þóst ekki muna. Þá mætir hún með upptökuna. Í lok tímabils koma „Ummæli ársins“.

@@ -40,17 +40,24 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
  // ---- dauður bolti hefst ----
  if(dead&&(q.bs!=='dead'||evs.some(e=>['offside','foul'].includes(e.type)))){tl.dk=k;tl.wait=has('card')?4.4:tl.shot||has('miss')||has('save')?3.1:1.9;put(tl.segs,{k,end:null})}
  if(has('penalty'))tl.pen=1;if(!dead)tl.pen=0;
- if(dead&&tl.segs.length){const s=tl.segs[tl.segs.length-1];s.kind=tl.pen?'pen':m.spKind;s.tk=f.tk;s.b=[f.b[0],f.b[1]];s.dir=f.b[0]>PW/2?1:-1;if(s.kind==='free'&&m.spTaker){const gx=((m.spTaker.t===0)!==mir)?PW:0;s.gx=gx;s.d=Math.hypot(gx-f.b[0],CY-f.b[1])}}
- if(!dead&&q.bs==='dead'&&tl.segs.length)tl.segs[tl.segs.length-1].end=k;
+ if(dead&&tl.segs.length){const s=tl.segs[tl.segs.length-1];s.kind=tl.pen?'pen':m.spKind;s.tk=f.tk;s.b=[f.b[0],f.b[1]];s.dir=f.b[0]>PW/2?1:-1;if(s.kind==='free'&&m.spTaker){const gx=((m.spTaker.t===0)!==mir)?PW:0;s.gx=gx;s.d=Math.hypot(gx-f.b[0],CY-f.b[1]);s.gi=m.p.findIndex(o=>!o.off&&o.pos==='GK'&&o.t!==m.spTaker.t)}}
+ if(!dead&&q.bs==='dead'&&tl.segs.length){const s=tl.segs[tl.segs.length-1];s.end=k;
+  // markvörðurinn bendir veggnum á sinn stað rétt áður en spyrnan er tekin
+  if(s.kind==='free'&&s.d<33&&s.gi>=0)act('direct',0,k-6.5,{idx:s.gi})}
  if(dead&&tl.dk>=0)f.d3=m.pauseFor>1.6&&(k-tl.dk)*DT>tl.wait?1:0;else f.d3=0;
  if(dead)tl.sp=tl.pen||has('penalty')?null:{kind:m.spKind,i:f.tk};else if(tl.sp&&!(b.state==='owned'&&b.owner===tl.sp.i))tl.sp=has('pass')||has('shot')?tl.sp:null;
  if(tl.sp&&tl.sp.kind==='throw'&&b.state==='owned'&&tl.sp.i>=0){const s=tl.segs[tl.segs.length-1],p=pos(tl.sp.i);if(s&&s.b&&Math.hypot(p[0]-s.b[0],p[1]-s.b[1])>1.3)tl.sp=null}
  if(tl.sp&&tl.sp.kind==='throw'&&tl.sp.i>=0&&b.state!=='pass'){const p=pos(tl.sp.i);if(Math.hypot(p[0]-f.b[0],p[1]-f.b[1])<1.4&&(k-tl.dk)*DT>1.4)f.hold=tl.sp.i}
+ // næsti mótherji stekkur með í skallaeinvígi
+ const duel=(id,kk)=>{const i=idxOf(L,id);if(i<0)return;const a=pos(i),t=m.p[i].t;let bi=-1,bd=2.5;m.p.forEach((o,j)=>{if(o.off||o.t===t||o.pos==='GK'||j>=f.n)return;const b=pos(j),d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<bd){bd=d;bi=j}});if(bi>=0)act('jump',0,kk+(hash(k,bi)-.35)*.7,{idx:bi})};
+ // markvörður heldur á boltanum þar til hann losar sig við hann
+ if(tl.gh&&(f.own!==tl.gh.i||f.h!==q.h)){if(!evs.some(e=>e.type==='pass'&&idxOf(L,e.by)===tl.gh.i))tl.gh.x.kb=Math.min(tl.gh.x.kb,k);if(!evs.some(e=>e.type==='pass'))tl.gh=null}
+ if(tl.ctl&&f.own!==tl.ctl.i){tl.ctl.x.kb=Math.min(tl.ctl.x.kb,k);tl.ctl=null}
  const S0=has('shot');
  // ---- skot byrjar ----
  if(S0){const i=idxOf(L,S0.by),tech=S0.tech||(has('header')?'header':has('volley')?'volley':has('bicycle')?'bicycle':null),z0={header:1.86,bicycle:1.55,volley:.62}[tech]||.11;
   f.b[2]=z0;tl.shot={k0:k,e:S0,p:[f.b[0],f.b[1],z0],v:V,i,tech};
-  act(S0.pen?'pen':tech==='header'?'head':tech==='bicycle'?'bike':'strike',S0.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1,vol:tech==='volley'})}
+  act(S0.pen?'pen':tech==='header'?'head':tech==='bicycle'?'bike':'strike',S0.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1,vol:tech==='volley'});if(tech==='header')duel(S0.by,k)}
  else if(tl.shot&&b.state!=='shot'){
   // ---- skot endar: mark, varsla, framhjá eða blokk ----
   const s=tl.shot,v=s.v,gx=((s.e.t===0)!==mir)?PW:0,dir=gx?1:-1,goal=has('goal'),save=has('save'),miss=has('miss'),blk=has('block');tl.shot=null;
@@ -68,11 +75,14 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
   else{end=[...q.b];tc=Math.max(.1,(k-1-s.k0)*DT);kind='x'}
   const k1=Math.min(k+1,s.k0+tc/DT),x=fly({k0:s.k0,k1,p0:s.p,p1:end,arc:s.tech==='chip'?1.25:s.tech==='header'?.35:.75,curl:(s.e.pen?0:(r-.5)*1.1*cl(tc,0,1)),kind,aft:aft&&aft.pts,net:aft&&aft.net?{k:k1+aft.net.i/50/DT,...aft.net,side:dir}:null,kb:k1,keep:kind==='goal',shot:s,gi});
   if(aft)x.kb=k+(goal?Math.max(20,m.pauseFor/DT):Math.max(4,(m.pauseFor-2.9)/DT));
-  if(save&&b.state==='owned'){x.hands=gi;x.kb=k+9}
+  if(save&&b.state==='owned'){x.hands=gi;x.kb=k+400;tl.gh={x,i:gi}}
   if(goal&&goal.own)x.arc=.3;
   // markvörðurinn: ver, nær ekki til boltans eða fylgist með honum fara framhjá
   if(gi>=0&&kind!=='x'&&kind!=='block'){const lat=end[1]-gp[1],hi=end[2],near=Math.abs(lat)<.75;
-   if(kind==='save')act(near?(hi>1?'high':'catch'):'dive',0,k1,{idx:gi,lat,z:hi,ok:1});
+   const sd=Math.hypot(s.p[0]-gp[0],s.p[1]-gp[1]),own=b.state==='owned';
+   if(kind==='save')act(sd<11&&hi<1.15&&Math.abs(lat)<2&&!(own&&near)?'spread':near?(!own&&hi>1.6?'tip':hi>1.35?'high':hi<.6?'scoop':'catch'):'dive',0,k1,{idx:gi,lat,z:hi,ok:1,end:!own&&near&&hi>1.6?1.55:0});
+   else if(kind==='goal'&&sd<9&&hi<1.2&&Math.abs(lat)<2.4)act('spread',0,k1+.25,{idx:gi,lat,z:hi,ok:0});
+   else if(near&&hi>1.6&&hi<3.6)act('tip',0,k1+.1,{idx:gi,lat,z:hi,ok:0,end:kind==='goal'?0:1.55});
    else if(kind==='goal'){if(!(near&&r<.3))act('dive',0,k1+.35,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2.1),z:Math.min(1.6,hi),ok:0})}
    else if(Math.abs(end[1]-CY)<5.2&&hi<3)act('dive',0,k1+.2,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2),z:Math.min(1.5,hi),ok:0})}
   put(tl.outs,{kind,k:k1,shot:s.k0,i:s.i,xg:s.e.xg,pen:s.e.pen,dead,t:s.e.t});
@@ -95,17 +105,30 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
  // ---- hreyfingar við önnur atvik ----
  for(const e of evs){
   if(e.type==='pass'){const thr=tl.sp&&tl.sp.kind==='throw'&&m.p[tl.sp.i]&&m.p[tl.sp.i].pl.id===e.by,L0=b.target?Math.hypot(b.target.x-b.x,b.target.y-b.y):10;
-   {const i=idxOf(L,e.by);for(const x of tl.fl)if(x.hands===i&&x.kb>k-3)x.kb=Math.max(x.k1+1,k-3)}
-   act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9});if(thr)f.b[2]=1.9;tl.sp=null}
-  else if(e.type==='tackle'){const i=idxOf(L,e.by);if(i>=0){const slide=f.own!==i&&hash(k,e.by)<.6;act(slide?'slide':'poke',e.by,k,{at:[q.b[0],q.b[1]],face:1})}}
+   const gh=tl.gh&&tl.gh.i===idxOf(L,e.by)?tl.gh:null;tl.gh=null;
+   if(gh){ // markvörður losar boltann úr höndunum: rúllar stutt, kastar meðallangt, sparkar langt
+    const gk=L0<15?'gkroll':L0<34?'gkthrow':'dropkick',gp=pos(gh.i),z0={gkroll:.2,gkthrow:2.05,dropkick:.5}[gk];f.b[2]=z0;gh.x.kb=k;act(gk,e.by,k,{ang:Math.atan2(V[0],V[1])});
+    if(gk==='dropkick'){gh.x.kb=k-1.5;const u=Math.hypot(V[0],V[1])||1;fly({k0:k-1.5,k1:k,p0:[gp[0]+V[0]/u*.45,gp[1]+V[1]/u*.45,1.15],p1:[f.b[0],f.b[1],z0],arc:.2,kb:k,kind:'drop'})}}
+   else act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9});if(thr)f.b[2]=1.9;tl.sp=null}
+  else if(e.type==='tackle'){const i=idxOf(L,e.by);if(i>=0){const a=pos(i),g=pos(i,q),sp=Math.hypot(a[0]-g[0],a[1]-g[1])/DT,slide=f.own!==i&&hash(k,e.by)<(sp>4?.3:sp>2.2?.17:.08);act(slide?'slide':'poke',e.by,k,{at:[q.b[0],q.b[1]],face:1})}}
   else if(e.type==='interception')act('poke',e.by,k,{});
   else if(e.type==='foul'){act(hash(k,e.by)<.6?'slide':'poke',e.by,k,{face:1,at:[f.b[0],f.b[1]]});if(e.on!=null)act('trip',e.on,k+.6,{})}
-  else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim)act('high',e.by,k,{ok:1});else act(q.b[2]>.8||q.bs==='cross'?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1})}
+  else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim){const gi=idxOf(L,e.by),gp=pos(gi);act('high',e.by,k,{ok:1,face:1});if(gi>=0&&f.own===gi){const x=fly({k0:k-1,k1:k,p0:[...q.b],p1:[gp[0],gp[1],2.25],arc:.2,kind:'claim',hands:gi,kb:k+400});tl.gh={x,i:gi}}}else{const hd=q.b[2]>.8||q.bs==='cross';act(hd?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1});if(hd)duel(e.by,k)}}
   else if(e.type==='skill')act('skill',e.by,k,{});
+  else if(e.type==='injury'&&e.by!=null)act('trip',e.by,k,{long:1});
   else if(e.type==='place'&&tl.sp&&tl.sp.kind!=='throw')act('place',e.by,k+3,{});
   else if(e.type==='card')put(tl.cards,{k,i:idxOf(L,e.by),red:e.card==='red'});
   if(e.type==='goal')tl.goalK=k;
  }
+ // ---- móttaka á lofti: lærið eða bringan drepur boltann og hann dettur fyrir fæturna ----
+ if((q.bs==='pass'||q.bs==='cross')&&b.state==='owned'&&f.own>=0&&q.b[2]>.55&&!evs.length&&m.p[f.own].pos!=='GK'){const i=f.own,a=pos(i),g=F[k-1],j0=Math.max(0,k-3),o0=F[j0].h===f.h&&F[j0].b?F[j0].b:q.b,dx=o0[0]-a[0],dy=o0[1]-a[1],l=Math.hypot(dx,dy)||1,v=[(a[0]-pos(i,g)[0])/DT,(a[1]-pos(i,g)[1])/DT];
+  let nd=9;m.p.forEach((o,j)=>{if(!o.off&&o.t!==m.p[i].t&&j<f.n){const b=pos(j);nd=Math.min(nd,Math.hypot(a[0]-b[0],a[1]-b[1]))}});
+  // maður í bakinu: skallaeinvígi. Annars bringa, læri eða fótur
+  const h=hash(k,i),kind=nd<2.3&&q.b[2]>1.1&&h<.8?'head':h<.34?'chest':h<.58?'knee':'foot',cz={head:1.98,chest:1.28,knee:.92,foot:.2}[kind],off=kind==='head'?.18:.38,c=[a[0]+dx/l*off,a[1]+dy/l*off,cz];
+  // síðustu rammar flugsins (enn ósýndir) eru sveigðir svo boltinn komi niður í rétta hæð
+  const ex=q.b[2]-cz-(kind==='foot'?.25:0);for(let j=1;j<=7;j++){const r=F[k-j];if(!r||r.h!==f.h||!/pass|cross/.test(r.bs))break;r.b[2]=Math.max(.11,r.b[2]-ex*Math.pow(1-(j-1)/7,1.4))}
+  if(kind==='foot')act('trap',0,k,{idx:i,ang:Math.atan2(dx,dy)});
+  else{act(kind,0,k,{idx:i,ang:Math.atan2(dx,dy)});if(kind==='head')duel(m.p[i].pl.id,k);tl.ctl={i,x:fly({k0:k-1,k1:k,p0:[...q.b],p1:c,arc:.2,kind:'ctl',aft:fall(c,[v[0],v[1],kind==='head'?.2:.9],{}).pts,kb:k+(kind==='knee'?2.5:2.9)})}}}
 };
 // ---- hvar er boltinn? hold = sekúndur sem leikurinn hefur staðið kyrr (fögnuður) ----
 M.ball=(L,p,hold=0)=>{const tl=tlOf(L),F=L.fr;
@@ -175,10 +198,14 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
  const cut=key!==c.key||st.snap;if(cut){c.key=key;c.mode=mode;c.t0=now;for(const k in c)if(k[0]==='_')c[k]=0}
  const age=(now-c.t0)/1000;let pos,look,fov,near=true;
  if(mode==='main'||!mode){near=false;
-  const f=st.focus||b,q=st.focus?f:(M.ball(L,Math.min(F.length-2,p+3.5),0)||f);let fx=mix(f.x,q.x,.55),fy=mix(f.y,q.y,.55);if(b.mode==='aft'||cel){fx=cl(b.x,6,PW-6);fy=mix(CY,cl(b.y,0,PH),.7)}
-  const dz=sm(22,42,Math.abs(fx-52.5)),H0=mix(27.5,22.5,dz*(rm?.4:1))*(aspect<1.3?1.12:1),tx=cl(fx+Math.sign(fx-52.5)*2.5*dz,13,PW-13),ty=mix(CY-1,fy,.7)-1.5;
+  // á hröðu spili horfir vélin lengra fram og fylgir hraðar, annars missir hún af boltanum
+  const rt=cl((st.rate||1)/1.25,1,9),la=Math.min(8,3.5*Math.sqrt(rt)),rf=Math.pow(rt,.85),f=st.focus||b,q=st.focus?f:(M.ball(L,Math.min(F.length-2,p+la),0)||f);let fx=mix(f.x,q.x,.55),fy=mix(f.y,q.y,.55);if(b.mode==='aft'||cel){fx=cl(b.x,6,PW-6);fy=mix(CY,cl(b.y,0,PH),.7)}
+  const dz=sm(22,42,Math.abs(fx-52.5)),bx=sm(24,14,Math.min(f.x,PW-f.x))*sm(26,17,Math.abs(f.y-CY)),
+   // nær þegar leikurinn er við teiginn, aðeins utar á meðan löng sending er á lofti
+   fast=cl((Math.hypot(q.x-f.x,q.y-f.y)/(la*DT)-13)*.4,0,5)*(st.focus?0:1),H0=(mix(27.5,22.5,dz*(rm?.4:1))-bx*2.2*(rm?0:1)+fast*(rm?0:1))*M.zoom()*(rt>4?1.2:rt>1.8?1.08:1)*(aspect<1.3?1.12:1),hw=Math.min(20,H0*aspect/2),tx=cl(fx+Math.sign(fx-52.5)*2.5*dz,hw-5.5,PW+5.5-hw), // markið og netið eru alltaf í mynd
+   ty=mix(CY-1,fy,.7)-1.5;
   if(cut||c.mx==null){c.mx=tx;c.my=ty;c.mh=H0}
-  damp(c,'mx',tx,rm?1.5:.95,dt);damp(c,'my',ty,rm?2:1.25,dt);damp(c,'mh',H0,2.2,dt);
+  damp(c,'mx',tx,(rm?1.5:.95)/rf,dt);damp(c,'my',ty,(rm?2:1.25)/rf,dt);damp(c,'mh',H0,1.6,dt);
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
  else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
   if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
@@ -196,6 +223,19 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   else if(mode==='net'){const s=(sh[1]>CY?-1:1);pos=[gx+dir*3.6,2.15,CY+s*2.6];look=[mix(gx-dir*7,c.lx,.7),mix(.9,c.lz,.6),mix(CY,c.ly,.75)];fov=44;d=18}
   else{const s=uy>0?-1:1;pos=[sh[0]-ux/l*6.8-uy/l*s*1.9,1.9,sh[1]-uy/l*6.8+ux/l*s*1.9];pos[2]=cl(pos[2],-3,PH+3);look=[mix(sh[0],gx,.75),mix(1,c.lz,.5),mix(sh[1],fl?fl.p1[1]:CY,.75)];fov=mix(38,33,sm(0,4,age));d=20}}
  return {pos,look,fov,near,mode,cut,half:d||24}};
+// ---- nálægð aðalvélarinnar: stillanleg og geymd í vafranum ----
+let ZM=null;const ZS=[1.12,1,.86,.74,.63];
+M.zoom=()=>{if(ZM==null){let i=2;try{const v=localStorage.vs2cam;if(v!=null&&ZS[+v])i=+v}catch(e){}ZM=i}return ZS[ZM]};
+M.zoomBy=d=>{M.zoom();ZM=cl(ZM+d,0,ZS.length-1);try{localStorage.vs2cam=ZM}catch(e){}return {i:ZM,min:ZM===0,max:ZM===ZS.length-1}};
+// ---- endursýning af góðri markvörslu (ein, úr einu sjónarhorni). Aðeins þegar leikurinn bíður hvort sem er ----
+M.saveRep=L=>{const p=L.pos,tl=tlOf(L),R=M.out(L,p);if(!R||R.kind!=='save'||R.rp||p<R.k+8||p>R.k+22)return null;
+ const fl=tl.fl.find(x=>x.kind==='save'&&Math.abs(x.k1-R.k)<1.5);if(!fl){R.rp=1;return null}
+ const A=L.fr[Math.floor(p)],held=!R.dead&&A&&A.own===fl.gi;if(!R.dead&&!held){R.rp=1;return null}
+ if(R.dead&&p<R.k+14)return null;
+ const a=tl.act.find(x=>x.i===fl.gi&&/^(dive|tip|spread|high)$/.test(x.kind)&&Math.abs(x.k-R.k)<2);R.rp=1;
+ if(!a||!(R.pen||R.xg>.06)||tl.nrep>=5)return null;tl.nrep=(tl.nrep||0)+1;
+ const gx=fl.p1[0]>PW/2?PW:0,h=A&&A.h;let from=Math.floor(fl.k1-2.1/DT);while(from<fl.k1&&(!L.fr[from]||L.fr[from].h!==h))from++;
+ return {from,to:fl.k1+1.5/DT,rate:.46,ang:a.kind!=='high'&&hash(R.k,3)<.6?'net':'side',gx,fl,by:fl.gi}};
 // ---- endursýning af marki: tvö sjónarhorn ----
 M.replays=(L,kk,by,drama)=>{const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'&&Math.abs(x.k1-kk)<4),F=L.fr,k1=fl?fl.k1:kk,k0=fl?fl.k0:kk-5,gx=fl?(fl.p1[0]>50?PW:0):null;if(gx==null)return null;
  const dist=Math.hypot(fl.p0[0]-gx,fl.p0[1]-CY),h=hash(kk,by),tech=fl.shot.tech,second=dist>17&&!tech?'behind':tech==='bicycle'||tech==='header'?'behind':h<.6?'net':'behind',lo=n=>{let k=Math.floor(n);while(k<kk&&(!F[k]||F[k].h!==F[kk].h))k++;return k};

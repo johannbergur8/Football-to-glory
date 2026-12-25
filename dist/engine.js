@@ -97,7 +97,9 @@ class Match{
   const k=this.koTaker(t);k.x=PW/2-this.dirOf(t)*.5;k.y=PH/2;
   this.giveBall(k,.6)
  }
- giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*1.0;o.touches++;o.drib=null}
+ // markvörður með boltann í höndunum: enginn má tækla hann og mótherjarnir bakka á meðan hann leitar að samherja
+ keep(gk,t){this.giveBall(gk,t);gk.hand=this.t+9}
+ giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*1.0;o.touches++;o.drib=null;o.hand=0}
  owner(){return this.ball.owner>=0&&this.ball.state!=="dead"?this.p[this.ball.owner]:null}
  opp(t){return this.team(1-t)}
  nearestOpp(o,x=o.x,y=o.y){let best=null,d=1e9;for(const q of this.opp(o.t)){const k=dist(q.x,q.y,x,y);if(k<d){d=k;best=q}}return [best,d]}
@@ -302,7 +304,7 @@ class Match{
    if(scored)return this.goal(t,shooter);
    this.st[1-t].saves++;if(gk)gk.sv++;
    this.emit('save',{by:gk?.pl.id,t:1-t,shooter:shooter?.pl.id,pen:b.pen});
-   const rr=R();if(rr<.4&&gk){this.giveBall(gk,1.2);return}
+   const rr=R();if(rr<.4&&gk){this.keep(gk,G.rf(3,4.2));return}
    if(rr<.72)return this.corner(t);
    b.state='loose';b.x=gx+(t?2:-2);b.vx=-this.dirOf(t)*G.rf(4,9);b.vy=G.rf(-6,6);b.vz=1;return
   }
@@ -313,7 +315,7 @@ class Match{
  header(o){
   const [q,d]=this.nearestOpp(o),t=o.t,AE=(G.EXP||EXD).aerial;
   // markvörðurinn grípur fyrirgjafir sem koma inn í markteiginn
-  if(AE){const gk=this.opp(t).find(z=>z.pos==='GK');if(gk&&this.nx(o)>PW-7&&Math.abs(o.y-PH/2)<11&&R()<.2+this.at(gk,'gk')/20*.25){this.emit('clear',{by:gk.pl.id,t:gk.t,claim:true});this.giveBall(gk,1.4);return}}
+  if(AE){const gk=this.opp(t).find(z=>z.pos==='GK');if(gk&&this.nx(o)>PW-7&&Math.abs(o.y-PH/2)<11&&R()<.2+this.at(gk,'gk')/20*.25){this.emit('clear',{by:gk.pl.id,t:gk.t,claim:true});this.keep(gk,G.rf(2.2,3.2));return}}
   // skallaeinvígi: sá sem er dekkaður þarf að vinna varnarmanninn í loftinu
   const win=this.at(o,'sho')*.35+this.at(o,'pac')*.15-(AE?(d<4.5?this.at(q,'def')*.62*Math.min(1,(4.5-d)/2.2):0):(d<2.6?this.at(q,'def')*.62:0))+G.gauss(0,3.5)-((G.EXP||EXD).hdrK??1.5);
   if(win>.5){
@@ -393,7 +395,7 @@ class Match{
  }
  // ---- Návígi: tæklingar og brot ----
  duels(){
-  const o=this.owner();if(!o)return;
+  const o=this.owner();if(!o||o.hand>this.t)return;
   for(const q of this.opp(o.t)){
    const d=dist(q.x,q.y,o.x,o.y);if(d>1.7)continue;
    if(R()>K.tackleRate*DT*(.5+this.at(q,'def')/30))continue;
@@ -436,7 +438,7 @@ class Match{
    if(this.pauseFor<=0){const f=this.afterPause;this.afterPause=null;for(const o of this.p)o.sp=null;f&&f()}}
   const bnx=[b.x,PW-b.x];
   const offLine=[0,1].map(t=>{let a=-1e9,c=-1e9;for(const q of this.opp(t)){const v=t?PW-q.x:q.x;if(v>a){c=a;a=v}else if(v>c)c=v}return Math.max(PW/2,c,t?PW-b.x:b.x)});
-  const DFX=X.dfx,pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose')return [];if(DFX&&this.style[t]<0&&b.state!=='loose'&&(t?PW-b.x:b.x)>X.dfPr)return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==="loose"?2:1).map(x=>x[0])});
+  const DFX=X.dfx,pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose'||own&&own.hand>this.t)return [];if(DFX&&this.style[t]<0&&b.state!=='loose'&&(t?PW-b.x:b.x)>X.dfPr)return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==="loose"?2:1).map(x=>x[0])});
   const taken=X.sep?[[],[]]:null,open=X.sep&&!(this.pauseFor>0)&&b.state!=='dead';
   if(open&&(!this._nr||(this._nk=(this._nk+1)%3)===0)){ // pör: hverjir eru nálægt hverjum. Reiknað þriðja hvert skref (0,6 s) til að spara tíma
    this._nk=0;const P=this.p,N=this._nr=[];for(const o of P)o.sx=o.sy=0;

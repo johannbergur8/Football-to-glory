@@ -553,3 +553,5 @@ Object.assign(G.dict,{"The press have a field day":"Blöðin fá veislu","The pa
 Object.assign(G.dict,{"The players nod politely. Hard to tell if anyone was listening.":"Leikmennirnir kinka kurteislega kolli. Erfitt að segja hvort nokkur hafi hlustað.","Maybe too calm. The players look like they are already in the shower.":"Kannski aðeins of rólegt. Leikmennirnir líta út fyrir að vera þegar komnir í sturtu."});
 Object.assign(G.dict,{"Balance":"Sjóður","Balance over time":"Sjóðurinn yfir tíma"}); // „Staða“ er líka deildarsæti og leikstaða
 Object.assign(G.dict,{"Click a position for {player}. The numbers show the difference.":"Smelltu á stöðu fyrir leikmanninn: {player}. Tölurnar sýna muninn.","Choose a player for {pos}. The list is sorted by ability in that position.":"Veldu leikmann í stöðuna {pos}. Listinn raðast eftir getu í henni."});
+
+Object.assign(G.dict,{"Move the camera closer":"Færa myndavélina nær","Move the camera further away":"Færa myndavélina fjær"});
