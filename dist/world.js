@@ -433,7 +433,7 @@ G.inbox=msg=>{const S=G.S,ot=G.otherLang(msg.title),ob=G.otherLang(msg.body);msg
 // ---- Vistun ----
 const KEY='vs2save';
 // Þjöppuð vistun: sjálfgefin gildi leikmanna sleppt, eiginleikar sem fylki og leikjaplan sem fylki (um 40% minna)
-const PDEF={pos2:null,cond:100,morale:70,inj:0,ban:0,listed:false};
+const PDEF={pos2:null,ld:0,cond:100,morale:70,inj:0,ban:0,listed:false};
 const FK=['d','r','h','a','hg','ag'];
 function packP(p){const o={};for(const k in p){const v=p[k];if(k==='_new'||v===undefined||(k in PDEF&&v===PDEF[k])||(k==='intl'&&!v)||(k==='injName'&&!p.inj))continue;
  if(k==='a'){o.a=A.map(x=>v[x]);continue}if(k==='st'&&!v.apps&&!v.g&&!v.as&&!v.rt)continue;o[k]=v}return o}

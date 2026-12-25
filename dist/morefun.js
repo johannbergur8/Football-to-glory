@@ -406,7 +406,55 @@ const PQ=[
  {tags:['winStreak','top','unbeaten'],q:{is:'{boss} segir að heppnin hafi verið með ykkur undanfarið. Er það rétt?',en:'{boss} says luck has been on your side lately. Is that right?'},a:{
   dig:{is:'„Heppni? Við höfum æft heppni í allt sumar. Það kallast vinnusemi.“',en:'"Luck? We have been practising luck all summer. It is called hard work."'},
   praise:{is:'„{boss} veit hvað hann syngur og liðið hans er sterkt. Við tökum þessu sem hrósi.“',en:'"{boss} knows what he is talking about and his team is strong. We will take it as a compliment."'},
-  calm:{is:'„Ef þetta er heppni ætla ég að kaupa lottómiða á leiðinni heim.“',en:'"If this is luck I am buying a lottery ticket on the way home."'}}}
+  calm:{is:'„Ef þetta er heppni ætla ég að kaupa lottómiða á leiðinni heim.“',en:'"If this is luck I am buying a lottery ticket on the way home."'}}},
+ {tags:['any'],q:{is:'Hvernig er stemningin í klefanum fyrir leikinn gegn {opp}?',en:'What is the mood in the dressing room before the game against {opp}?'},a:{
+  dig:{is:'„Svo góð að ég þurfti að lækka í tónlistinni. {opp} fær að heyra hana í kvöld.“',en:'"So good I had to turn the music down. {opp} will get to hear it tonight."'},
+  praise:{is:'„Góð. Allir vita að {opp} er alvöru lið og enginn vogar sér að mæta of seint.“',en:'"Good. Everyone knows {opp} are a proper team and nobody dares to be late."'},
+  calm:{is:'„Einhver kláraði sjampóið. Það er verið að rannsaka málið.“',en:'"Somebody used up the shampoo. An investigation is under way."'}}},
+ {tags:['any'],q:{is:'Hvað borða leikmennirnir fyrir svona leik?',en:'What do the players eat before a game like this?'},a:{
+  dig:{is:'„Pasta. {opp} má fá afganginn eftir leik.“',en:'"Pasta. {opp} can have the leftovers afterwards."'},
+  praise:{is:'„Það sama og {opp}, sýnist mér á hlaupatölunum þeirra. Við tökum þetta alvarlega.“',en:'"The same as {opp}, judging by their running numbers. We take this seriously."'},
+  calm:{is:'„Ég veit það ekki. Kokkurinn talar ekki við mig eftir fiskibollumálið.“',en:'"I do not know. The chef stopped talking to me after the fishcake affair."'}}},
+ {tags:['any'],q:{is:'Er einhver í liði andstæðinganna sem þú óttast sérstaklega?',en:'Is there anyone at {opp} you particularly fear?'},a:{
+  dig:{is:'„Bara rútubílstjórinn. Hann leggur alltaf í stæðið mitt.“',en:'"Only the bus driver. He always parks in my space."'},
+  praise:{is:'„Þeir eru með gæði um allan völl. Ég gæti talið þá upp en þá verðum við hér í allan dag.“',en:'"They have quality all over the pitch. I could list them, but we would be here all day."'},
+  calm:{is:'„Ég óttast bara köngulær og aðalfundi.“',en:'"I only fear spiders and annual general meetings."'}}},
+ {tags:['any'],q:{is:'Hvert er leynivopnið í dag?',en:'What is the secret weapon today?'},a:{
+  dig:{is:'„Ef ég segi það er það ekki leyndarmál. {opp} kemst að því eftir tíu mínútur.“',en:'"If I told you it would not be secret. {opp} will find out after ten minutes."'},
+  praise:{is:'„Vinnusemi. Það dugar ekkert minna gegn {opp}.“',en:'"Hard work. Nothing less will do against {opp}."'},
+  calm:{is:'„Kaffið hennar Gerðu. Það er líka hálfgert vopn.“',en:'"Gerða\'s coffee. It is also something of a weapon."'}}},
+ {tags:['any'],q:{is:'Þú varst með trefil í síðasta viðtali en ekki núna. Hvað gerðist?',en:'You wore a scarf in the last interview but not today. What happened?'},a:{
+  dig:{is:'„Hann er í þvotti. {opp} verður það líka eftir leik.“',en:'"It is in the wash. So will {opp} be after the game."'},
+  praise:{is:'„Ég gaf stuðningsmanni hann. Þau eiga það skilið, og það er kalt í stúkunni þegar mótherjinn er svona góður.“',en:'"I gave it to a supporter. They deserve it, and it will be cold watching {opp} press us."'},
+  calm:{is:'„Ég týndi honum. Ef þið finnið hann, hann er grænn og lyktar af grasi.“',en:'"I lost it. If you find it, it is green and smells of grass."'}}},
+ {tags:['any'],q:{is:'Hversu vel hefurðu undirbúið þig fyrir leikinn gegn {opp}?',en:'How much have you studied {opp}?'},a:{
+  dig:{is:'„Nóg til að sofna tvisvar yfir upptökunum.“',en:'"Enough to fall asleep twice during the videos."'},
+  praise:{is:'„Mjög mikið. Þeir eru erfiðir að lesa og enn erfiðari að stoppa.“',en:'"A great deal. They are hard to read and even harder to stop."'},
+  calm:{is:'„Ég horfði á rangan leik í klukkutíma. Hann var samt ágætur.“',en:'"I watched the wrong match for an hour. It was quite good, though."'}}},
+ {tags:['any'],q:{is:'Hvað þarf til að vinna þennan leik?',en:'What does it take to win this game?'},a:{
+  dig:{is:'„Eitt mark meira en {opp}. Ég hef gert þetta áður.“',en:'"One goal more than {opp}. I have done this before."'},
+  praise:{is:'„Okkar besta dag. {opp} gefur engum neitt.“',en:'"Our best day. {opp} give nothing away."'},
+  calm:{is:'„Mörk. Ég hef lesið mér til um þetta.“',en:'"Goals. I have read up on it."'}}},
+ {tags:['any'],q:{is:'Aðstoðarþjálfarinn segist hafa valið liðið. Er það rétt?',en:'Your assistant claims he picked the team. Is that true?'},a:{
+  dig:{is:'„Hann valdi vatnsflöskurnar. Ég valdi liðið sem vinnur leikinn.“',en:'"He picked the water bottles. I picked the team that beats {opp}."'},
+  praise:{is:'„Við gerum þetta saman. Gegn {opp} þarf að minnsta kosti tvo heila.“',en:'"We do it together. Against {opp} you need at least two brains."'},
+  calm:{is:'„Ef við vinnum valdi ég það. Ef við töpum var það hann.“',en:'"If we win, I did. If we lose, he did."'}}},
+ {tags:['any'],q:{is:'Hvað ætlarðu að segja við liðið rétt fyrir leik?',en:'What will you tell the team right before kick-off?'},a:{
+  dig:{is:'„Að {opp} hafi sofið illa. Ég heyrði það í gegnum vegginn.“',en:'"That {opp} are nervous. I heard it through the wall."'},
+  praise:{is:'„Að bera virðingu fyrir mótherjanum og hlaupa samt hraðar.“',en:'"To respect {opp} and still run faster."'},
+  calm:{is:'„Að reima skóna. Þú trúir ekki hvað það gleymist oft.“',en:'"To tie their boots. You would not believe how often they forget."'}}},
+ {tags:['any'],q:{is:'Áhorfendur kvarta yfir löngum röðum í sjoppunni. Hvað segirðu við þá?',en:'Fans complain about long queues at the kiosk. What do you say to them?'},a:{
+  dig:{is:'„Farið í röðina þegar {opp} er með boltann. Þið missið af engu.“',en:'"Queue when {opp} have the ball. You will not miss anything."'},
+  praise:{is:'„Mætið snemma. Leikur gegn {opp} á skilið fulla stúku og heitar pylsur.“',en:'"Come early. A game against {opp} deserves a full stand and hot hot dogs."'},
+  calm:{is:'„Ég er sjálfur búinn að standa þar síðan á þriðjudag.“',en:'"I have been standing there myself since Tuesday."'}}},
+ {tags:['any'],q:{is:'Ertu með einhverja hjátrú á leikdegi?',en:'Do you have any superstitions on match day?'},a:{
+  dig:{is:'„Já, ég trúi því að {opp} tapi. Það hefur reynst vel.“',en:'"Yes, I believe {opp} will lose. It has worked well."'},
+  praise:{is:'„Ég banka í við þegar einhver hrósar mótherjanum. Hann er góður, svo hurðin er orðin ansi þunn.“',en:'"I knock on wood when somebody mentions {opp}. My door is getting very thin."'},
+  calm:{is:'„Vinstri sokkinn fyrst. Einu sinni gleymdi ég hægri og við gerðum jafntefli.“',en:'"Left sock first. Once I forgot the right one and we drew."'}}},
+ {tags:['any'],q:{is:'Hvernig sofnar þjálfari kvöldið fyrir leik gegn {opp}?',en:'How does a manager fall asleep the night before facing {opp}?'},a:{
+  dig:{is:'„Eins og barn. Það er {boss} sem vakir.“',en:'"Like a baby. It is {boss} who is awake."'},
+  praise:{is:'„Illa. {opp} er þannig lið. Ég teiknaði þrjú leikkerfi á koddaverið.“',en:'"Badly. {opp} are that kind of team. I drew three formations on the pillowcase."'},
+  calm:{is:'„Ég tel varnarmenn sem hoppa yfir girðingu. Einn þeirra datt.“',en:'"I count defenders jumping over a fence. One of them fell."'}}}
 ];
 G.MORE.press=PQ;
 const teamStatus=()=>{
@@ -436,14 +484,19 @@ const statusQ=f=>{
  const h=hash((f.d??f.day??'')+'|'+f.h+'|'+f.a+'|morefun');if(h%100>=55)return null;
  const st=teamStatus();if(!st)return null;
  let cand=PQ.filter(q=>q.tags.some(t=>st.tags.includes(t)));if(!cand.length)cand=PQ.filter(q=>q.tags.includes('any'));
- if(!cand.length)return null;return {q:cand[(h>>>8)%cand.length],st};
+ if(!cand.length)return null;
+ // sama spurning kemur ekki aftur fyrr en eftir tíu fundi; valið er geymt á leiknum svo hún breytist ekki þótt skjárinn sé teiknaður aftur
+ const g=G.S;if(f.pq!=null&&PQ[f.pq])return {q:PQ[f.pq],st};
+ const rec=g.pqR=g.pqR||[],fresh=cand.filter(q=>!rec.includes(PQ.indexOf(q))),any=PQ.filter(q=>q.tags.includes('any')&&!rec.includes(PQ.indexOf(q))),src=fresh.length?fresh:any.length?any:cand,q=src[(h>>>8)%src.length];
+ f.pq=PQ.indexOf(q);rec.push(f.pq);if(rec.length>10)rec.shift();return {q,st};
 };
 if(G.pressFor&&G.pressAnswer&&!G.pressFor._more){
  const oFor=G.pressFor,oAns=G.pressAnswer;
  const varsOf=(pc,st)=>({opp:pc.opp.name,boss:pc.boss.n,pos:st.rank,ga:st.ga,inj:st.inj});
  const pf=f=>{const pc=oFor(f);if(!pc)return pc;try{const x=statusQ(f);if(x){pc.q=fill(Lx(x.q.q),varsOf(pc,x.st));pc.status=x.q.tags}}catch(e){}return pc};
  pf._more=1;G.pressFor=pf;
- G.pressAnswer=(f,kind)=>{
+ G.pressAnswer=(f,kind,own)=>{
+  if(own)return oAns(f,kind,own); // svar úr minni blaðamannsins (pressmem.js)
   let item=null;
   try{const pc=!f.pc&&oFor(f),x=pc&&statusQ(f);if(x){const a=x.q.a[kind]||x.q.a.calm,v=varsOf(pc,x.st);item={is:fill(a.is,v),en:fill(a.en,v)}}}catch(e){}
   if(!item)return oAns(f,kind);

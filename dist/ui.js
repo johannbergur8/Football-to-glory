@@ -200,6 +200,7 @@ function home(){
  if(c&&G.dashGauge){const sq=G.squad(c.id),mor=sq.length?G.avg(sq.map(p=>p.morale??70)):70,wb=G.clubWages(c.id),wp=Math.round(wb/Math.max(1,c.wbud)*100),cf=Math.round(c.conf??50),fans=s.ev&&G.evState().fans;
   const bt=cf>=75?5:cf>=55?4:cf>=35?3:cf>=18?2:1;
   const g=[G.dashGauge(cf,t('Board trust'),cf,t(cf>=75?'Delighted':cf>=55?'Satisfied':cf>=35?'Watching closely':cf>=18?'Losing patience':'Clearing your desk?'),bt)];
+  if(G.trustHtml){const td=G.trustDelta(),il=G.lang==='is';g[0]=`<button class="gBtn" data-act="trust" title="${il?'Af hverju breyttist þetta?':'Why did this change?'}">${g[0].replace(/<\/div>\s*$/,`<div class="gWhy">${td?`<b class="${td>0?'up':'dn'}">${td>0?'+':'−'}${Math.abs(td)}</b> `:''}${il?'Af hverju?':'Why?'}</div></div>`)}</button>`}
   if(fans!=null)g.push(G.dashGauge(fans,t('Fans'),Math.round(fans),t(fans>=80?'Ecstatic':fans>=62?'Happy':fans>=44?'Hopeful':fans>=28?'Restless':fans>=15?'Angry':'Furious'),fans>=62?5:fans>=44?4:fans>=28?3:fans>=15?2:1));
   g.push(G.dashGauge(mor,t('Dressing room'),Math.round(mor),t(mor>75?'Good':mor<45?'Poor':'OK'),mor>75?5:mor>=60?4:mor>=45?3:2));
   g.push(G.dashGauge(Math.min(100,wp),t('Wage bill'),wp+'%',`${G.money(wb)}/${t('wk')}`,wp>100?1:wp>95?2:4));
@@ -321,7 +322,7 @@ G.openPlayer=id=>{
 const interestText=p=>{const i=G.interest(p,me());return i>.75?t('High'):i>.45?t('Medium'):i>.15?t('Low'):t('None')};
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m)}
 function closeModal(){const m=$('#modal');if(m)m.remove()}
-G.closeModal=closeModal;
+G.closeModal=closeModal;G.modal=modal;
 
 // ---- Samningaviðræður ----
 function openTalks(pid,renew){

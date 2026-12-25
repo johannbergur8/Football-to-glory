@@ -804,3 +804,13 @@ nav.side .ng{display:none}.subnav{display:none}
  .subnav button[aria-current=true]{color:var(--tx);border-bottom-color:var(--clubA,var(--acc));font-weight:700}
 }
 .nsTog button,.nsSeg button{transition:none}
+
+/* 2.91: traust stjórnar útskýrt, þreyttir menn, blaðamenn */
+.gBtn{all:unset;display:block;cursor:pointer;border-radius:14px;min-width:0;padding:4px 2px;transition:background .15s}
+.gBtn:hover{background:var(--soft)}.gBtn:focus-visible{outline:2px solid var(--clubA,var(--acc));outline-offset:2px}
+.gWhy{font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mut) 45%,transparent);margin-top:2px}
+.gWhy b{text-decoration:none;font-variant-numeric:tabular-nums}
+.gWhy .up,.cfT .up{color:var(--acc)}.gWhy .dn,.cfT .dn{color:var(--red)}
+.cfT{width:100%;margin-top:8px}.cfT td{padding:8px 6px;vertical-align:top}.cfT td:first-child{white-space:nowrap;width:1%;padding-right:14px}
+.pmTired{display:flex;gap:12px;align-items:center;justify-content:space-between}.pmTired button{flex:none}
+.pcNone{font-style:italic}

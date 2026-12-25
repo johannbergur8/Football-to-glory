@@ -54,9 +54,9 @@ G.pressFor=f=>{
  const h=hash(f.d+'|'+oppId);const q=Q[h%Q.length];
  return {opp,boss,q:fill(L(q),{boss:boss.n,opp:opp.name}),qb:/\{boss\}/.test(q.en),rival:G.isRival(f.h,f.a)};
 };
-G.pressAnswer=(f,kind)=>{
+G.pressAnswer=(f,kind,item)=>{
  const s=S(),pc=G.pressFor(f);if(!pc)return '';f.pc=kind;
- const said=L(pick(ANS[kind].filter(a=>pc.qb||!a.b)));s.heat=s.heat||{};
+ const said=L(item||pick(ANS[kind].filter(a=>pc.qb||!a.b)));s.heat=s.heat||{};
  if(kind==='dig'){s.heat[pc.opp.id]=(s.heat[pc.opp.id]||0)+2;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+3);f.pcBoost=1.012;f.pcOpp=1.012;f.pcDig=1} // mótherjinn fær líka eldmóð, og tap á eftir kostar
  if(kind==='praise'){for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1)}
  const v={boss:pc.boss.n,opp:pc.opp.name};

@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.91 – Blaðamaðurinn man, traustið útskýrt og þreyta sem skiptir máli
+
+- **Dísa Diktafónn** (skálduð) skrifar niður það sem þú segir fyrir leiki og rifjar það upp síðar. Þú getur staðið við orð þín, dregið þau til baka eða þóst ekki muna. Þá mætir hún með upptökuna. Í lok tímabils koma „Ummæli ársins“.
+- 12 nýjar spurningar á blaðamannafundum og sama spurningin kemur ekki aftur og aftur. Stundum mætir enginn.
+- **Traust stjórnar:** smelltu á mælinn á heimasíðunni til að sjá hvað hækkaði það og lækkaði, og hve mikið.
+- **Leikjaálag:** þegar leikir eru þéttir jafna menn sig hægar, sérstaklega 32 ára og eldri. Sömu reglur gilda um mótherjana.
+- **Þreyta fyrir leik:** aðvörun sem nefnir þreytta menn í byrjunarliðinu og takki sem hvílir þá ef nógu góðir ferskir menn eru til.
+- Leikmenn hoppa ekki lengur til á vellinum við upphafsspyrnu, innköst, horn eða skiptingar.
+- Innkast eða horn sem var í gangi þegar flautað var til hálfleiks er ekki lengur tekið í byrjun seinni hálfleiks.
+- Skot og xG uppfærast strax, líka í miðju marki og fagni.
+
 ## 2.90 – Íslensku deildirnar yfirfarnar
 
 - **Rangar stöður lagaðar.** Í Lengjudeild og neðar voru stöðurnar ágiskun út frá mörkum og leikjum. Nú koma þær úr heimildum (KSÍ, FotMob, Sofascore). Dæmi: Orri Sveinn Segatta er miðvörður, Ólafur Íshólm markvörður og Damir Muminovic miðvörður.

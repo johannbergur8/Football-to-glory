@@ -35,9 +35,19 @@ const gkCol=(kits)=>{const pool=['#22d3ee','#f97316','#111827','#a3e635','#e879f
 
 // ---- Fyrir leik ----
 function pressCard(f){
- if(!G.pressFor)return '';if(f.pc)return `<div class="small mut" style="margin:8px 0">${t('Press conference done.')}</div>`;const pc=G.pressFor(f);if(!pc)return '';
- return `<div class="card" style="box-shadow:none;background:var(--soft);margin:10px 0"><div class="k">${t('Press conference')}${pc.rival?' · '+t('Derby'):''}</div><p style="margin:6px 0 10px">${esc(pc.q)}</p><div class="row"><button data-act="pc:dig">${t('Fire back')}</button><button data-act="pc:praise">${t('Praise them')}</button><button data-act="pc:calm">${t('Keep it calm')}</button></div></div>`
+ if(!G.pressFor)return '';if(f.pc)return `<div class="small mut" style="margin:8px 0">${t('Press conference done.')}</div>`;const pc=G.pressFor(f);if(!pc){const n=G.pressNone?G.pressNone(f):'';return n?`<div class="small mut pcNone" style="margin:10px 0">${esc(n)}</div>`:''}
+ const B=(k,d)=>`<button data-act="pc:${k}">${esc(pc.lb?pc.lb[k][G.lang==='is'?'is':'en']:t(d))}</button>`;
+ return `<div class="card" style="box-shadow:none;background:var(--soft);margin:10px 0"><div class="k">${t('Press conference')}${pc.rival?' · '+t('Derby'):''}${pc.by?' · '+esc(pc.by)+', '+(G.lang==='is'?'Hliðarlínan':'The Touchline'):''}</div><p style="margin:6px 0 10px">${esc(pc.q)}</p><div class="row">${B('dig','Fire back')}${B('praise','Praise them')}${B('calm','Keep it calm')}</div></div>`
 }
+// ---- Þreyttir menn í byrjunarliðinu ----
+const eff=(p,pos)=>G.ratingIn(p,pos)*(.62+.38*(p.cond??100)/100); // sama formúla og vélin notar
+const tired=c=>{const sh=G.shapeOf(c);return c.lineup.xi.map((id,i)=>({p:S().players.find(x=>x.id===id),pos:sh[i][0],i})).filter(x=>x.p&&x.pos!=='GK'&&(x.p.cond??100)<90)};
+const freshFor=(c,x,taken)=>G.squad(c.id).filter(p=>!c.lineup.xi.includes(p.id)&&!taken.has(p.id)&&!p.inj&&!p.ban&&!(p.intl>S().day)&&p.pos!=='GK'&&(p.cond??100)>=95).map(p=>[p,eff(p,x.pos)]).sort((a,b)=>b[1]-a[1])[0];
+const restPlan=c=>{const tk=new Set(),out=[];for(const x of tired(c).sort((a,b)=>a.p.cond-b.p.cond)){const f=freshFor(c,x,tk);if(f&&f[1]>=eff(x.p,x.pos)-2.5){tk.add(f[0].id);out.push({...x,n:f[0]})}}return out};
+function tiredHtml(c){
+ const L=tired(c);if(!L.length)return '';const isl=G.lang==='is',pl=restPlan(c),nm=L.slice().sort((a,b)=>a.p.cond-b.p.cond).slice(0,4).map(x=>`${esc(G.sn(x.p.n))} ${Math.round(x.p.cond)}%`).join(', ')+(L.length>4?'…':'');
+ return `<div class="banner warn pmTired"><span>${isl?`${L.length===1?'Einn í byrjunarliðinu er':L.length+' í byrjunarliðinu eru'} ekki búnir að jafna sig: ${nm}.`.replace('Einn í byrjunarliðinu er ekki búnir','Einn í byrjunarliðinu er ekki búinn'):`${L.length===1?'One starter has':L.length+' starters have'} not recovered: ${nm}.`} ${pl.length?(isl?`Ferskir menn sem eru næstum jafn góðir: ${pl.map(x=>esc(G.sn(x.n.n))).join(', ')}.`:`Fresh players who are nearly as good: ${pl.map(x=>esc(G.sn(x.n.n))).join(', ')}.`):(isl?'Enginn á bekknum er nógu góður til að leysa þá af.':'Nobody on the bench is good enough to replace them.')}</span>${pl.length?` <button class="small" data-act="mrest">${isl?'Hvíla þreytta':'Rest them'}</button>`:''}</div>`}
+G.restTired=()=>{const c=S().clubs[S().user],pl=restPlan(c),L=c.lineup;for(const x of pl){L.xi[x.i]=x.n.id;const b=L.bench.indexOf(x.n.id);if(b>=0)L.bench[b]=x.p.id;else if(L.bench.length<7)L.bench.push(x.p.id)}return pl};
 G.prematch=()=>{
  const s=S(),f=G.todayUserFixture();if(!f){G.UI.view='home';return ''}
  if(live&&live.f===f){setTimeout(G.returnToMatch);return ''}
@@ -73,7 +83,7 @@ G.prematch=()=>{
   return `<div class="pmProb" aria-label="${t('Win probability')}"><div class="lbl"><span><b>${pc(pH)}%</b>${esc(H.name)}</span><span><b>${pc(pD)}%</b>${t('Draw')}</span><span><b>${pc(pA)}%</b>${esc(A.name)}</span></div><div class="bar3"><i style="width:${pc(pH)}%;background:${vc(kh.main)}"></i><i style="width:${pc(pD)}%;background:var(--mut);opacity:.5"></i><i style="width:${pc(pA)}%;background:${vc(ka.main)}"></i></div></div>`})()}
  ${acts}
  ${facts}
- ${better>=12?`<div class="banner warn">${t('Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick "Assistant picks the team" under Tactics.',{n:Math.round(better)})} <button class="small" data-act="bestxi">${t('Best XI')}</button></div>`:''}
+ ${tiredHtml(mine)}${better>=12?`<div class="banner warn">${t('Your assistant thinks a stronger team is available (+{n} rating points). Press Best XI or tick "Assistant picks the team" under Tactics.',{n:Math.round(better)})} <button class="small" data-act="bestxi">${t('Best XI')}</button></div>`:''}
  <div class="grid g2"><div><h3>${esc(H.name)} · ${H.formation} <span class="small mut">${t('Strength')} ${Math.round(sH)}</span></h3><table>${list(H)}</table></div><div><h3>${esc(A.name)} · ${A.formation} <span class="small mut">${t('Strength')} ${Math.round(sA)}</span></h3><table>${list(A)}</table></div></div>
  ${pressCard(f)}${acts}</div>`
 };
@@ -445,7 +455,9 @@ function hud(){
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 // liðin skipta um vallarhelming í hálfleik: vélin heldur sömu stefnu, en það sem sést er speglað í seinni hálfleik
 function record(){const m=live.m,n=m.p.length,P=new Float32Array(n*2),f=new Uint8Array(n),mir=m.half===2;m.p.forEach((o,i)=>{P[i*2]=mir?PW-o.x:o.x;P[i*2+1]=mir?PH-o.y:o.y;f[i]=(o.off?1:0)|(o.yc&&!o.sentOff?2:0)});
- if(!live.stS||live.fr.length%5===0)live.stS=m.st.map(o=>({...o}));
+ // tölfræðin í hverjum ramma: uppfærð fimmta hvern ramma og strax við skot eða mark (annars sýndi fagnið gamlar tölur)
+ const sk=m.st[0].shots+m.st[1].shots+100*(m.score[0]+m.score[1])+1e4*(m.st[0].ot+m.st[1].ot);
+ if(!live.stS||live.fr.length%5===0||sk!==live.stK){live.stK=sk;live.stS=m.st.map(o=>({...o}))}
  // sá sem tekur útspark/aukaspyrnu/horn leggur boltann niður rétt áður en hann tekur spyrnuna
  if(m.spTaker&&m.pauseFor>1.4&&m.pauseFor<2.4&&m.spKind&&m.spKind!=='throw'&&live.placed!==m.spTaker){live.placed=m.spTaker;live.q.push({e:{type:'place',by:m.spTaker.pl.id,t:m.spTaker.t},k:live.fr.length})}
  if(!(m.pauseFor>0))live.placed=null;
@@ -591,7 +603,7 @@ G.postmatch=()=>{
  return `<div class="ft">${hero}<div class="ftGrid">${chart}<div class="ftSide">${motmC}${coach}</div></div><div class="ftGrid c">${stats}${rat(r.ratings[0],H)}${rat(r.ratings[1],A)}</div>
  <div class="row"><span style="flex:1"></span><button class="pri ftGo" data-act="nav:home">${t('Continue')} →</button></div></div>`
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('m3d:')){is3d=a==='m3d:1';try{localStorage.vs2three=is3d?'1':'0'}catch{}if(is3d&&G.R3)G.R3.load();document.querySelectorAll('[data-act^="m3d:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===a))}if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;if(a==='mrest'){const n=G.restTired().length;G.toast(G.lang==='is'?(n===1?'Einn ferskur maður kominn inn.':n+' ferskir menn komnir inn.'):n+' fresh legs in.');G.save();G.render();return}if(a==='mwatch')startMatch(true);if(a==='mquick')startMatch(false);if(a.startsWith('m3d:')){is3d=a==='m3d:1';try{localStorage.vs2three=is3d?'1':'0'}catch{}if(is3d&&G.R3)G.R3.load();document.querySelectorAll('[data-act^="m3d:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===a))}if(a.startsWith('pc:')){const f=G.todayUserFixture();if(f){const said=G.pressAnswer(f,a.slice(3));if(said)G.toast(said);G.save();G.render()}}});
 // Ef farið er af leikskjánum heldur leikurinn sér í hléi og hægt er að fara aftur inn
 G.liveMatch=()=>live&&!live.done?live:null;
 G.returnToMatch=()=>{if(live&&live.r3){try{live.r3.dispose()}catch(e){}live.r3=null}

@@ -91,10 +91,10 @@ class Match{
  minute(){return Math.min(this.half===1?45:90,Math.floor(this.t/60)+1)}
  team(t){const v=this.p.length*100+this.offN;if(!this._tc||this._tcv!==v){this._tc=[0,1].map(k=>this.p.filter(o=>o.t===k&&!o.off));this._tcv=v}return this._tc[t]}
  get offN(){let n=0;const p=this.p;for(let i=0;i<p.length;i++)if(p[i].off)n++;return n}
+ koTaker(t){const tm=this.team(t),f=tm.filter(o=>G.POS_GROUP[o.pos]==='FW'||o.pos==='AM').sort((a,b)=>Math.abs(a.by-.5)-Math.abs(b.by-.5));return f[0]||tm[tm.length-1]}
  kickoff(t){
   for(const o of this.p){o.x=this.homeX(o);o.y=o.by*PH;if(this.nx(o)>PW/2-1)o.x=o.t?PW/2+1:PW/2-1;o.vx=o.vy=0;o.run=null}
-  const takers=this.team(t).filter(o=>G.POS_GROUP[o.pos]==='FW'||o.pos==='AM').sort((a,b)=>Math.abs(a.by-.5)-Math.abs(b.by-.5));
-  const tm=this.team(t),k=takers[0]||tm[tm.length-1];k.x=PW/2-this.dirOf(t)*.5;k.y=PH/2;
+  const k=this.koTaker(t);k.x=PW/2-this.dirOf(t)*.5;k.y=PH/2;
   this.giveBall(k,.6)
  }
  giveBall(o,delay=0){const b=this.ball;b.owner=this.p.indexOf(o);b.state='owned';b.x=o.x+this.dirOf(o.t)*.6;b.y=o.y;b.z=0;b.vx=b.vy=b.vz=0;b.lastTouch=o.t;o.dec=delay||G.rf(...K.decision)*1.0;o.touches++;o.drib=null}
@@ -107,7 +107,7 @@ class Match{
   if(this.over)return;
   this.t+=DT;
   if((G.EXP||EXD).gs&&!(this._gsT>this.t)){this._gsT=this.t+30;this._st0=this._st0||[...this.style];for(const t of [0,1]){if(t===this.user&&!this.autoUser)continue;const df=this.score[t]-this.score[1-t],mn=this.t/60;let s=this._st0[t];if(df<0&&mn>(df<-1?55:65))s=1;else if(df===1&&mn>78)s=-1;else if(df>=2&&mn>60)s=Math.min(s,0);this.style[t]=s}}
-  if(this.half===1&&this.t>=45*60+this.added1){this.half=2;this.t=45*60;this.emit('half');this.kickoff(1);return}
+  if(this.half===1&&this.t>=45*60+this.added1){this.half=2;this.t=45*60;this.emit('half');this.pauseFor=0;this.afterPause=null;this.spTaker=null;for(const o of this.p)o.sp=null;this.kickoff(1);return}
   if(this.half===2&&this.t>=90*60+this.added2){this.end();return}
   const own=this.owner();if(own)this.st[own.t].poss+=DT;
   this.moveBall();
@@ -334,6 +334,7 @@ class Match{
   this.emit('goal',{t,by:ownBy?ownBy.pl.id:scorer?.pl.id,own:!!ownBy,assist:pass&&pass.t===t&&pass!==scorer?pass.pl.id:null,score:[...this.score],pen:!!this.ball.pen,tech:this.ball.tech||null,sp:!this.ball.pen&&this._spTeam===t&&(this.spKind==='corner'||this.spKind==='free')&&this.t-(this._spT??-99)<25?this.spKind:null});
   this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
   for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
+  {const k=this.koTaker(1-t);if(k)k.sp={x:PW/2-this.dirOf(1-t)*.5,y:PH/2}} // sá sem hefur leik gengur sjálfur að miðjunni
   this.afterPause=()=>this.kickoff(1-t)
  }
  outSide(){
@@ -368,7 +369,7 @@ class Match{
   const b=this.ball;b.state="dead";b.owner=-1;b.vx=b.vy=b.vz=0;b.z=0;b.x=x;b.y=y;
   // raunhæfur tími þar til boltinn fer aftur í leik (boltinn er úr leik um þriðjung leiktímans í alvöru)
   this.pauseFor=kind==='free'?(this.nx(o,x)>70?G.rf(20,32):G.rf(10,18)):kind==='corner'?G.rf(18,28):kind==='goalkick'?G.rf(12,20):kind==='throw'?G.rf(6,12):2;
-  this.spTaker=o;this.spKind=kind;this._spT=this.t;this._spTeam=o.t;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
+  this.spTaker=o;this.spKind=kind;this._w=0;this._spT=this.t;this._spTeam=o.t;o.sp={x:x-this.dirOf(o.t)*.6,y:y};
   // aukaspyrna nálægt marki: varnarveggur 9,15 m frá boltanum, hinir raða sér í teiginn
   if(kind==='free'){const d=this.dirOf(o.t),gx=d>0?PW:0,dist=Math.hypot(gx-x,PH/2-y);
    if(dist<36){const ux=(gx-x)/dist,uy=(PH/2-y)/dist,cx=x+ux*9.15,cy=y+uy*9.15,n=dist<22?5:dist<29?4:3;
@@ -377,7 +378,7 @@ class Match{
     for(const q of opp.slice(n))q.sp={x:gx-d*G.rf(4,13),y:PH/2+G.rf(-11,11)};
     for(const q of this.team(o.t))if(q!==o&&q.pos!=='GK'&&(G.POS_GROUP[q.pos]!=='DF'||q.pos==='DC'))q.sp={x:gx-d*G.rf(7,16),y:PH/2+G.rf(-10,10)}}}
   if(this.X.sep&&(kind==='corner'||kind==='free'))this.spread(o);
-  this.afterPause=()=>{o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);
+  this.afterPause=()=>{if(o.off&&this.spTaker&&!this.spTaker.off)o=this.spTaker;o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);
    if(kind==='corner'){const targets=this.team(o.t).filter(q=>q!==o&&this.nx(q)>85);if(targets.length)this.pass(o,G.pick(targets),true)}
    if(kind==='free'&&this.nx(o)>72&&xgAt(x,y,o.t)>.02&&R()<.45){this._fk=true;this.shoot(o,xgAt(x,y,o.t)*((G.EXP||EXD).fkwall?.75:.6))}
   }
@@ -429,7 +430,10 @@ class Match{
  // ---- Hreyfing leikmanna ----
  movePlayers(){
   const X=this.X,POS=G.POS_GROUP,b=this.ball,own=this.owner(),pt=own?own.t:b.state==='pass'||b.state==='cross'||b.state==='shot'?b.lastTouch:-1;
-  if(this.pauseFor>0){this.pauseFor-=DT;if(this.pauseFor<=0){const f=this.afterPause;this.afterPause=null;for(const o of this.p)o.sp=null;f&&f()}}
+  if(this.pauseFor>0){this.pauseFor-=DT;
+   // leikurinn bíður eftir þeim sem tekur spyrnuna eða innkastið (mest 9 s) svo hann hoppi ekki á staðinn
+   if(this.pauseFor<=0&&X.wait!==0){const o=this.spTaker;if(o&&!o.off&&o.sp&&b.state==='dead'&&this._w<45&&dist(o.x,o.y,o.sp.x,o.sp.y)>1.2){this._w++;this.pauseFor=DT}}
+   if(this.pauseFor<=0){const f=this.afterPause;this.afterPause=null;for(const o of this.p)o.sp=null;f&&f()}}
   const bnx=[b.x,PW-b.x];
   const offLine=[0,1].map(t=>{let a=-1e9,c=-1e9;for(const q of this.opp(t)){const v=t?PW-q.x:q.x;if(v>a){c=a;a=v}else if(v>c)c=v}return Math.max(PW/2,c,t?PW-b.x:b.x)});
   const DFX=X.dfx,pressers=[0,1].map(t=>{if(pt===t||pt<0&&b.state!=='loose')return [];if(DFX&&this.style[t]<0&&b.state!=='loose'&&(t?PW-b.x:b.x)>X.dfPr)return [];const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,b.x,b.y)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,b.state==="loose"?2:1).map(x=>x[0])});
@@ -502,7 +506,7 @@ class Match{
   const idx=this.p.indexOf(outO);if(idx<0)return false;
   bench.splice(bench.indexOf(inP),1);this.subs[t]++;
   outO.off=true;outO.subbedOff=true;
-  const n=this.addPlayer(inP,t,[outO.pos,outO.bx,outO.by]);n.x=outO.x;n.y=outO.y;
+  const n=this.addPlayer(inP,t,[outO.pos,outO.bx,outO.by]);n.x=outO.x;n.y=outO.y;if(outO.sp)n.sp={...outO.sp};if(this.spTaker===outO)this.spTaker=n;
   if(this.ball.owner===idx){this.ball.owner=this.p.indexOf(n)}
   this.emit('sub',{t,out:outO.pl.id,in:inP.id});return true
  }

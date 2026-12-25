@@ -94,7 +94,8 @@ function daily(){
 
  const s=S();
  for(const p of s.players){
-  if(p.cond<100)p.cond=Math.min(100,p.cond+(p.c===s.user&&s.user>=0?({light:9,hard:5}[(s.clubs[s.user].training||{}).int]||7):10));
+  if(p.ld)p.ld=p.ld<.06?0:Math.round(p.ld*90)/100;
+  if(p.cond<100)p.cond=Math.min(100,Math.round((p.cond+(p.c===s.user&&s.user>=0?G.recover(p,{light:9,hard:5}[(s.clubs[s.user].training||{}).int]||7):10))*10)/10);
   if(p.inj>0&&p.c===s.user&&p.inj<=1){p.inj=0;p.injName=null;G.inbox({type:'news',title:G.t('{player} is fit again',{player:p.n}),body:''})}
  }
 }
@@ -416,12 +417,12 @@ G.finishUserMatch=(f,m)=>{
  if(m&&m.p)G.checkChallenges(f,m,uT);
  if(f.pcDig&&res<0){const c=me();for(const p of G.squad(s.user))p.morale=Math.max(0,(p.morale||70)-6);c.conf=Math.max(0,(c.conf||50)-2);
   {const V=[['Your words came back to bite you','After the digs at the press conference, the loss hits harder. Morale and board trust drop.'],['The press have a field day','The papers print your pre-match quotes next to the final score. The dressing room is quiet and the board is not amused.'],['Big talk, small result','Your confident words before kick-off are now a meme. The players are sheepish and the chairman sighs.'],['Eating your words','A fan sends you a cake shaped like your press-conference quote. Morale and board trust drop.']],k=G.pickNew?G.pickNew(V):V[G.ri(0,V.length-1)];
-  G.inbox({type:'news',title:G.t(k[0]),body:G.t(k[1])})}}
+  G.inbox({type:'news',title:G.t(k[0]),body:(()=>{const q=f.pcSaid,b=G.t(k[1]);if(!q)return b;const o=G.lang==='is'?k[1]:(G.dict[k[1]]||k[1]),sc=uT?ag+'–'+hg:hg+'–'+ag;return G.lang==='is'?G.pair(`${q.is} ${sc}.\n\n${b}`,`${q.en} ${sc}.\n\n${o}`):G.pair(`${q.en} ${sc}.\n\n${b}`,`${q.is} ${sc}.\n\n${o}`)})()})}}
  // tölfræði leikmanna
  for(const o of m.p){
   const p=o.pl;if(o.mins<1)continue;
   p.st.apps++;p.st.g+=o.g;p.st.as+=o.as;p.st.rt+=m.rate(o);
-  p.cond=Math.round(G.clamp(o.e,30,100));
+  p.cond=Math.round(G.clamp(o.e,30,100));p.ld=(p.ld||0)+Math.min(1,o.mins/90);
   if(o.injured){G.makeInjury(p);if(p.c===s.user)G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('He will be out for about {days} days.',{days:p.inj})})}
   if(o.sentOff){p.ban=o.yc>=2?1:G.ri(1,3);if(p.c===s.user)G.inbox({type:'news',title:G.t('{player} is suspended',{player:p.n}),body:G.t('Red card: banned for {n} match(es).',{n:p.ban})})}
   if(p.c===s.user)p.morale=G.clamp(p.morale+(res>0?4:res<0?-3:0)+(m.rate(o)>7.2?2:m.rate(o)<6?-2:0),0,100)
@@ -439,5 +440,15 @@ G.finishUserMatch=(f,m)=>{
  G.autoLineupIfNeeded();G.save()
 };
 G.autoLineupIfNeeded=()=>{const c=me();if(!c)return;if(c.autoXI){G.autoLineup(c);return}if(!G.validLineup(c))G.fillLineup(c)};
-G.prepareOpponent=club=>{G.autoLineup(club)};
+// ---- Leikjaálag: því fleiri leikir á tveimur vikum, því hægar jafna menn sig (ld = leikir undanfarið, dofnar um 10% á dag)
+G.recover=(p,base)=>base*(1-.5*G.clamp(((p.ld||0)-1.2)/1.6,0,1))*(p.age>=32?.85:1);
+G.clubGames=(club,from)=>{const s=S(),lg=G.leagueOf(club),mine=x=>x.h===club.id||x.a===club.id;
+ return [...(lg?lg.fixtures:[]),...(s.cups||[]).flatMap(c=>(c.rounds||[]).flatMap(r=>r.ties||[])),...(s.cups||[]).flatMap(c=>c.fixtures||[])].filter(x=>x&&x.hg!=null&&x.d>=from&&x.d<s.day&&mine(x)).map(x=>x.d).sort((a,b)=>a-b)};
+// mótherjinn er jafn þreyttur og leikjaplan hans segir til um: sömu reglur og hjá þér
+G.prepareOpponent=club=>{
+ if(!S().net){const days=G.clubGames(club,S().day-16);if(days.length&&club.lineup){const v={cond:100,ld:0,age:26};let d=days[0];
+  const go=n=>{for(let i=0;i<n;i++){v.ld*=.9;v.cond=Math.min(100,v.cond+G.recover(v,7))}};
+  for(const x of days){go(x-d);d=x;v.cond-=19;v.ld+=.92}go(S().day-d);
+  for(const id of club.lineup.xi){const p=id&&S().players.find(q=>q.id===id);if(p&&p.pos!=='GK'){p.cond=Math.min(p.cond??100,Math.round(v.cond));p.ld=Math.max(p.ld||0,v.ld)}}}}
+ G.autoLineup(club)};
 })(globalThis.G=globalThis.G||{});
