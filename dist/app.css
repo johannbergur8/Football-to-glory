@@ -454,6 +454,7 @@ th{letter-spacing:.02em}
 .mvScreen .mvPitch{border-radius:0 0 14px 14px}
 /* stjórnstikan: alltaf sýnileg (límd neðst í tölvu) */
 .mvCtl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;background:var(--panel);border-radius:14px;box-shadow:var(--sh);position:sticky;bottom:8px;z-index:6}
+@media(min-width:821px) and (max-width:1500px){.mvCtl{flex-wrap:nowrap;gap:6px}.mvSel>span{display:none}.mvSel select{max-width:128px}.mvPlay{min-width:96px}.mvSeg button{min-width:36px}.mvSpd button{padding:4px 8px}}
 :root.dark .mvCtl{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(8px)}
 .mvGrp{display:flex;align-items:center;gap:6px}
 .mvCtl button{min-height:40px}

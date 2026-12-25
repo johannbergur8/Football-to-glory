@@ -438,7 +438,8 @@ const unpackF=f=>Array.isArray(f)?{d:f[0],r:f[1],h:f[2],a:f[3],hg:f[4],ag:f[5]}:
 function packS(){const {_sq,_sqv,...rest}=G.S;return {...rest,pk:1,players:rest.players.map(packP),leagues:rest.leagues.map(l=>({...l,fixtures:l.fixtures.map(packF)}))}}
 function unpackS(S){if(S.pk){S.players=S.players.map(unpackP);for(const l of S.leagues)l.fixtures=l.fixtures.map(unpackF);delete S.pk}return migrate(S)}
 // eldri vistanir: lægri laun á Íslandi (launin voru um tvöfalt of há miðað við tekjur íslenskra félaga)
-function migrate(S){if(!S.wfix){S.wfix=1;for(const p of S.players){const c=p.c>=0?S.clubs[p.c]:null;if(c&&c.country==='isl')p.wage=Math.max(50,Math.round(p.wage*.6/50)*50)}
+function migrate(S){for(const p of S.players)if(p.n.endsWith(' De'))p.n+='\u00a0Luca'; // gömul villa: „De Luca“ klofnaði
+ if(!S.wfix){S.wfix=1;for(const p of S.players){const c=p.c>=0?S.clubs[p.c]:null;if(c&&c.country==='isl')p.wage=Math.max(50,Math.round(p.wage*.6/50)*50)}
  for(const l of S.leagues)if(l.country==='isl')l.wf=(l.wf||1)*.6;for(const c of S.clubs)if(c.country==='isl'){c.wbud=Math.round(c.wbud*.66/100)*100}}return S}
 G.packSave=()=>JSON.stringify({S:packS(),pid,rng:G.rngState()});
 G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{localStorage.setItem(KEY,G.packSave())}catch(e){console.warn('save failed',e);if(!G._saveWarned&&G.toast){G._saveWarned=true;G.toast(G.t('Could not save in this browser (storage full). Use Saves to keep a copy.'))}}};

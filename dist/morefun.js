@@ -224,7 +224,6 @@ const C={
   {is:'„Leik lokið. Vallarstarfsmennirnir eru farnir að raka teiginn og hálfsjálfvirka sláttuvélin bíður óþolinmóð við hliðarlínuna.“',en:'"It is over. The groundstaff are raking the box and the robot mower is waiting impatiently by the touchline."'}
  ],
  kickoff:[
-  {is:'„Gott kvöld! Hiti við frostmark, vindur úr öllum áttum og Siggi Súpa í fjórum peysum. Fullkomið fótboltaveður.“',en:'"Good evening! Temperature around freezing, wind from every direction and Siggi Soup in four jumpers. Perfect football weather."'},
   {is:'„Velkomin! Sjoppan opnaði fyrir hálftíma og pylsurnar eru þegar hálfnaðar. Það segir allt um stemninguna.“',en:'"Welcome! The kiosk opened half an hour ago and the hot dogs are already half gone. That tells you everything about the atmosphere."'},
   {is:'„Leikurinn er hafinn! Siggi Súpa spáir 2–1. Ég spái því að Siggi Súpa spái 2–1 aftur í næstu viku.“',en:'"We are under way! Siggi Soup predicts 2–1. I predict Siggi Soup will predict 2–1 again next week."'}
  ],
@@ -239,6 +238,23 @@ const C={
   {is:'„Gult spjald. Hann tekur því eins og stöðumælasekt: með djúpu andvarpi og engri iðrun.“',en:'"Yellow card. He takes it like a parking ticket: a deep sigh and no remorse."'},
   {is:'„Gult. Dómarinn skrifar nafnið í bókina og leiðréttir stafsetninguna tvisvar.“',en:'"Yellow. The referee writes the name in his book and corrects the spelling twice."'}
  ]
+};
+// upphafsorð sem passa við veðrið á vellinum
+C.wx={
+ cold:[{is:'„Velkomin! Hitinn er {t} °C og Siggi Súpa er í fjórum peysum. Fullkomið fótboltaveður.“',en:'"Welcome! It is {t}°C and Siggi Soup is wearing four jumpers. Perfect football weather."'},
+  {is:'„Það er svo kalt að aðstoðardómarinn spurði hvort hann mætti veifa rangstöðu að innan. Velkomin!“',en:'"It is so cold the assistant referee asked if he could flag offside from indoors. Welcome!"'}],
+ hot:[{is:'„Velkomin! {t} stiga hiti. Siggi Súpa pantaði kalda súpu og neitar að ræða málið frekar.“',en:'"Welcome! {t} degrees. Siggi Soup has ordered cold soup and refuses to discuss it further."'},
+  {is:'„{t} stiga hiti í dag. Eina hreyfingin í heiðursstúkunni er í viftunni.“',en:'"{t} degrees today. The only movement in the directors\' box is the fan."'}],
+ rain:[{is:'„Velkomin í rigninguna! Völlurinn er rennblautur og hárgreiðslurnar eiga um sárt að binda.“',en:'"Welcome to the rain! The pitch is soaked and the hairstyles are suffering."'},
+  {is:'„Það rignir. Siggi Súpa setti lok á súpuna. Fagmaður fram í fingurgóma.“',en:'"It is raining. Siggi Soup has put a lid on the soup. A true professional."'}],
+ sleet:[{is:'„Slydda! Veður sem gat ekki ákveðið sig, rétt eins og Siggi Súpa í kjötborðinu.“',en:'"Sleet! Weather that could not make up its mind, just like Siggi Soup at the deli counter."'}],
+ snow:[{is:'„Það snjóar! Vallarstjórinn mokar línurnar og Siggi Súpa mokar í sig.“',en:'"It is snowing! The groundsman is shovelling the lines and Siggi Soup is shovelling it in."'},
+  {is:'„Snjókoma! Ef hornfáninn hverfur látum við vita. Hann er ágætis viðmið.“',en:'"Snow! If the corner flag disappears we will let you know. It is a useful landmark."'}],
+ fog:[{is:'„Þoka! Ég lýsi því sem ég sé. Þetta verður stutt lýsing.“',en:'"Fog! I will describe what I can see. This will be a short broadcast."'},
+  {is:'„Þokan er svo þétt að Siggi Súpa heilsaði hornfánanum með handabandi.“',en:'"The fog is so thick that Siggi Soup shook hands with the corner flag."'}],
+ wind:[{is:'„Hávaðarok! Næsta markspyrna gæti endað í öðru sveitarfélagi.“',en:'"A howling gale! The next goal kick could end up in another postcode."'},
+  {is:'„Það er rok. Boltinn fer þangað sem hann vill og derhúfan hans Sigga er þegar farin.“',en:'"It is blowing hard. The ball will go where it likes and Siggi\'s cap has already left."'}],
+ nice:[{is:'„Heiðskírt og {t} stig! Engar afsakanir í dag, segir Siggi Súpa, og er strax kominn með þrjár.“',en:'"Clear skies and {t} degrees! No excuses today, says Siggi Soup, who already has three."'}]
 };
 G.MORE.commentary=C;
 
@@ -286,6 +302,8 @@ if(G.commentary&&!G.commentary._more){
     }
     return orig(kind,vars,rand);
    }
+   if(kind==='kickoff'){const lv=G.liveMatch&&G.liveMatch(),w=lv&&lv.m&&lv.m.wxInfo;
+    if(w&&r()<.6){const k=C.wx[w.kind]?w.kind:w.wind>.5?'wind':w.temp<=3?'cold':w.temp>=22?'hot':w.temp>=9?'nice':null;if(k)return say(C.wx[k],{t:w.temp<0?'−'+-w.temp:w.temp,...vars},r)}}
    if(kind==='save'){const c=cur();if(c&&c.e.type==='save'&&c.e.pen)return say(C.pensave,vars,r);return mix('save','save',vars,rand,r)}
    if(kind==='end'){const c=cur(),sc=c&&c.m&&c.m.score;
     if(sc&&sc[0]===sc[1]&&r()<.6)return say(C.endDraw,vars,r);

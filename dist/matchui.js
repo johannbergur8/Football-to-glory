@@ -56,7 +56,7 @@ G.prematch=()=>{
  const pD=G.clamp(.29-Math.abs(dd)*.045,.14,.3),pH=(1-pD)/(1+Math.exp(-dd*1.1)),pA=1-pD-pH,nrm=1,odd=x=>(1/(x/nrm)*.93).toFixed(2).replace('.',G.lang==='is'?',':'.');
  const key=c=>{const ps=c.lineup.xi.map(id=>s.players.find(x=>x.id===id)).filter(Boolean);return ps.sort((a,b)=>((b.st&&b.st.apps>2?b.st.rt/b.st.apps:6.5)*8+G.caOf(b))-((a.st&&a.st.apps>2?a.st.rt/a.st.apps:6.5)*8+G.caOf(a)))[0]};
  const keyTxt=c=>{const p=key(c);if(!p)return '';const st=p.st||{};return `<b>${esc(p.n)}</b> <span class="small mut">${p.pos}${st.apps?' · '+st.g+' '+G.goalsW(st.g)+' · '+G.dec(st.rt/st.apps,2):''}</span>`};
- const out=c=>G.squad(c.id).filter(p=>p.inj||p.ban||(p.intl>s.day)).sort((a,b)=>G.caOf(b)-G.caOf(a)).slice(0,4).map(p=>`${esc(p.n.split(' ').slice(-1)[0])} <span class="small mut">(${p.inj?t('injured'):p.ban?t('suspended'):t('national team')})</span>`).join(', ')||`<span class="mut">${t('None')}</span>`;
+ const out=c=>G.squad(c.id).filter(p=>p.inj||p.ban||(p.intl>s.day)).sort((a,b)=>G.caOf(b)-G.caOf(a)).slice(0,4).map(p=>`${esc(G.sn(p.n))} <span class="small mut">(${p.inj?t('injured'):p.ban?t('suspended'):t('national team')})</span>`).join(', ')||`<span class="mut">${t('None')}</span>`;
  const meet=[...(G.leagueOf(H)?G.leagueOf(H).fixtures:[]),...(s.cups||[]).flatMap(c=>c.rounds.flatMap(r=>r.ties||[]))].filter(x=>x.hg!=null&&((x.h===H.id&&x.a===A.id)||(x.h===A.id&&x.a===H.id))).slice(-3);
  const wx=G.weatherFor?G.weatherFor(f,H.country):null;
  const info=`${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round {n}',{n:f.r})}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}`;
@@ -139,8 +139,8 @@ function liveHtml(H,A){
   <div class="tog mvSeg" role="group" aria-label="${t('Broadcast camera')}"><button id="l2d" aria-pressed="${!is3d}">2D</button><button id="l3d" aria-pressed="${is3d}" title="${t('Broadcast camera')}">3D</button></div>
   <button id="lSnd" class="mvIco" aria-pressed="${G.sfx&&G.sfx.on}" title="${t('Sound')}" aria-label="${t('Sound')}">${ICO.snd}<span class="mvLbl">${t('Sound')}</span></button></div>
   <div class="tog mvSpd" role="group" aria-label="${t('Match speed')}">${SPEEDS.map(([n,v])=>`<button data-sp="${v}" aria-pressed="${v===speed}" title="${t(n)}"><span class="spL">${t(n)}</span><span class="spS">${'›'.repeat(v+1)}</span></button>`).join('')}</div>
-  <label class="mvSel"><span>${t('View')}</span><select id="lView">${VIEWS.map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${t(n)}</option>`).join('')}</select></label>
-  <label class="mvSel"><span>${t('Mentality')}</span><select id="lStyle"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label>
+  <label class="mvSel"><span>${t('View')}</span><select id="lView" aria-label="${t('View')}">${VIEWS.map(([k,n])=>`<option value="${k}" ${k===view?'selected':''}>${t(n)}</option>`).join('')}</select></label>
+  <label class="mvSel"><span>${t('Mentality')}</span><select id="lStyle" aria-label="${t('Mentality')}"><option value="-1">${t('Defensive')}</option><option value="0">${t('Balanced')}</option><option value="1">${t('Attacking')}</option></select></label>
   <button id="lSubBtn" class="mvIco">${ICO.sub}<span class="mvLbl">${t('Substitutions')}</span></button>
   <button id="lRef" class="mvIco" title="${t('Argue with the referee')}">${ICO.whistle}<span class="mvLbl">${t('Argue with the referee')}</span></button>
   <span class="mvFlex"></span><button id="lBig" class="mvIco" aria-pressed="false">${ICO.big}<span class="mvLbl"></span></button><button id="lSkip" class="mvIco ghost" title="${t('Skip to result')}">${ICO.skip}<span class="mvLbl">${t('Skip to result')}</span></button>
@@ -306,7 +306,7 @@ function draw(alpha){
   if(yc){c.fillStyle='#facc15';c.fillRect(X0+r*.6,Y0-r*1.3,.7*S8,1*S8)}
   {const nc=cdist(gk?live.gk[o.t]:kit.main,'#ffffff')>60000?'#fff':'#0f172a';c.font='700 '+Math.round(1.35*S8)+'px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';
   const num=String(m_num(o));if(!gk&&kit.pat&&kit.pat!=='plain'){c.lineWidth=Math.max(1,.3*S8);c.strokeStyle=nc==='#fff'?'#0f172a':'#fff';c.strokeText(num,X0,Y0+.05*S8-jump)}c.fillStyle=nc;c.fillText(num,X0,Y0+.05*S8-jump)}
-  if(o===own){const nm=o.pl.n.split(' ').slice(-1)[0];c.font='700 '+Math.round(1.25*S8)+'px Barlow,sans-serif';const w=c.measureText(nm).width+.9*S8;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(X0-w/2,Y0-3.3*S8,w,1.8*S8,.5*S8);c.fill();c.fillStyle='#fff';c.fillText(nm,X0,Y0-2.4*S8)}
+  if(o===own){const nm=G.sn(o.pl.n);c.font='700 '+Math.round(1.25*S8)+'px Barlow,sans-serif';const w=c.measureText(nm).width+.9*S8;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(X0-w/2,Y0-3.3*S8,w,1.8*S8,.5*S8);c.fill();c.fillStyle='#fff';c.fillText(nm,X0,Y0-2.4*S8)}
  }
  const b={z:lerp(A.b[2],B.b[2])},bx=X(lerp(A.b[0],B.b[0])),by=Y(lerp(A.b[1],B.b[1])),lift=b.z*S8*.6;
  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(bx+.2*S8,by+.3*S8,.55*S8,.4*S8,0,0,7);c.fill();
@@ -364,7 +364,7 @@ function draw3d(c,cv,list,own,ball,focus){
   if(live.r3&&live.phase==='ff'&&!live.gag&&live.r3n>0&&!live.replay){c.clearRect(0,0,W,H);live.r3.resize(W,H);if(live.r3w===W+'x'+H)return}
   if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3w=W+'x'+H;live.r3n++;const holdT=live.celeb&&live.celeb.hold?(performance.now()-live.celeb.t0)/1000+.001:0,rt=live.replay?0:rateOf();
    live.r3.render({L:live,pos:live.dpos,list,kits:live.kits,gk:live.gk,focus,num:m_num,snap:live.snap,hold:holdT,idle:holdT>0||!!live.gag,fast:rt>2.2?2:0,exc:live.exc,pen:!live.replay&&live.penAt!=null&&live.pos>=live.penAt&&live.pos<live.penUntil});live.snap=false;live.P3=live.r3.project;
-   if(own&&!live.replay&&!holdT&&live.cam3&&live.cam3.mode==='main'){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=own.pl.n.split(' ').slice(-1)[0],fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
+   if(own&&!live.replay&&!holdT&&live.cam3&&live.cam3.mode==='main'){const q=live.r3.project(list.find(i=>i.o===own)?.x??ball.x,list.find(i=>i.o===own)?.y??ball.y,2.3);if(q){const nm=G.sn(own.pl.n),fs=Math.max(11,Math.min(16,q[2]*.5));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.8)';c.beginPath();c.roundRect(q[0]-w/2,q[1]-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,q[0],q[1]-fs*.9*dpr)}}
    return}
  }
  // Eins og aðalmyndavél í sjónvarpsútsendingu: föst hátt uppi í aðalstúkunni við miðlínu,
@@ -423,7 +423,7 @@ function draw3d(c,cv,list,own,ball,focus){
   c.beginPath();c.roundRect(sx-s1*.27,sy-s1*1.55,s1*.54,s1*.58,s1*.12);c.strokeStyle=gk?'#fff':kit.trim;c.lineWidth=Math.max(.8,s1*.05);c.stroke();
   c.fillStyle=SKIN[idx%5];c.beginPath();c.arc(sx,sy-s1*1.72,s1*.15,0,7);c.fill();
   if(s1>9){const nc=cdist(shirt,'#ffffff')>60000?'#fff':'#0f172a';c.font='800 '+Math.round(s1*.3)+'px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';if(!gk&&kit.pat&&kit.pat!=='plain'){c.lineWidth=Math.max(1,s1*.06);c.strokeStyle=nc==='#fff'?'#0f172a':'#fff';c.strokeText(String(m_num(o)),sx,sy-s1*1.27)}c.fillStyle=nc;c.fillText(String(m_num(o)),sx,sy-s1*1.27)}
-  if(o===own){const nm=o.pl.n.split(' ').slice(-1)[0];const fs=Math.max(11,Math.min(18,s1*.4));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(sx-w/2,sy-s1*2.1-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,sx,sy-s1*2.1-fs*.9*dpr)}
+  if(o===own){const nm=G.sn(o.pl.n);const fs=Math.max(11,Math.min(18,s1*.4));c.font='700 '+Math.round(fs*dpr)+'px Barlow,sans-serif';const w=c.measureText(nm).width+10*dpr;c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(sx-w/2,sy-s1*2.1-fs*1.6*dpr,w,fs*1.4*dpr,4*dpr);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,sx,sy-s1*2.1-fs*.9*dpr)}
  }
 }
 function m_idx(o){return live.m.p.indexOf(o)}
@@ -432,7 +432,7 @@ function hud(){
  const m=live.m,F=live.fr[Math.floor(live.pos)]||live.fr[0];
  const st=(F&&F.st&&!(m.over&&live.pos>=live.fr.length-1.01))?F.st:m.st,tot=st[0].poss+st[1].poss||1,pos=Math.round(st[0].poss/tot*100);
  $('#lScore').textContent=F.sc.join(' – ');$('#lClock').textContent=clockText(F);
- const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);const gl=t0=>ev.filter(e=>e.t===t0).map(e=>{live.nm=live.nm||{};if(e.by!=null&&!(e.by in live.nm)){const p=S().players.find(x=>x.id===e.by);live.nm[e.by]=p?p.n.split(' ').slice(-1)[0]:''}const n=e.by!=null?live.nm[e.by]:'';return (n?n+' ':'')+e.min+'′'+(e.pen?' ('+t('pen.')+')':'')}).join(', ');$('#lgA').textContent=gl(0);$('#lgB').textContent=gl(1);
+ const ev=m.events.filter(e=>e.type==='goal'&&e.k<=live.pos);const gl=t0=>ev.filter(e=>e.t===t0).map(e=>{live.nm=live.nm||{};if(e.by!=null&&!(e.by in live.nm)){const p=S().players.find(x=>x.id===e.by);live.nm[e.by]=p?G.sn(p.n):''}const n=e.by!=null?live.nm[e.by]:'';return (n?n+' ':'')+e.min+'′'+(e.pen?' ('+t('pen.')+')':'')}).join(', ');$('#lgA').textContent=gl(0);$('#lgB').textContent=gl(1);
  const kA=live.kits[0].main,kB=live.kits[1].main,vis=c=>cdist(c,'#ffffff')<12000?'#94a3b8':c;
  const rows=[['Possession',pos+'%',(100-pos)+'%',pos,100-pos],['Shots',st[0].shots,st[1].shots],['On target',st[0].ot,st[1].ot],['xG',G.dec(st[0].xg,2),G.dec(st[1].xg,2)],['Corners',st[0].corners,st[1].corners],['Fouls',st[0].fouls,st[1].fouls],['Yellow cards',st[0].yel,st[1].yel],['Red cards',st[0].red,st[1].red]];
  {const mi=$('#lMini');if(mi){const r3=[['Shots',st[0].shots+' ('+st[0].ot+')',st[1].shots+' ('+st[1].ot+')'],['xG',G.dec(st[0].xg,2),G.dec(st[1].xg,2)]];
@@ -440,7 +440,7 @@ function hud(){
  if(live.tab&&live.tab!=='st'&&live._hs&&performance.now()-live._hs<2000){}else{live._hs=performance.now();
  $('#lStats').innerHTML=rows.map(([n,a,b,x=+a,y=+b])=>{const T=(+x)+(+y)||1;return `<div class="mstat"><div><b>${a}</b><span>${t(n)}</span><b>${b}</b></div><div class="mbar"><i style="width:${x/T*100}%;background:${vis(kA)}"></i><i style="width:${y/T*100}%;background:${vis(kB)}"></i></div></div>`}).join('')}
  const mc=$('#lMom');if(mc&&mc.clientWidth){const w=mc.clientWidth||260;mc.width=w*dpr;mc.height=64*dpr;const g=mc.getContext('2d');g.scale(dpr,dpr);const mx=Math.max(3,...live.momentum.map(Math.abs)),bw=w/19;g.fillStyle='#8884';g.fillRect(0,32,w,1);live.momentum.forEach((v,i)=>{if(!v)return;const h=Math.abs(v)/mx*30;g.fillStyle=v>0?vis(kA):vis(kB);g.fillRect(i*bw+2,v>0?32-h:33,bw-4,h)});g.fillStyle='#16a34a';g.fillRect(Math.min(w-2,m.t/5400*w),0,2,64)}
- const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr${o.off?'':` class="click" data-psub="${m.p.indexOf(o)}" title="${t('Make a substitution')}"`}><td class="small">${o.pos}</td><td class="small">${esc(o.pl.n.split(' ').slice(-1)[0])}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${G.dec(m.rate(o),1)}</span></td></tr>`).join('')}</table>`
+ const u=live.uT;$('#lRatings').innerHTML=`<table>${m.p.filter(o=>o.t===u&&(o.mins>0||!o.off)).map(o=>`<tr${o.off?'':` class="click" data-psub="${m.p.indexOf(o)}" title="${t('Make a substitution')}"`}><td class="small">${o.pos}</td><td class="small">${esc(G.sn(o.pl.n))}${o.g?' ('+o.g+')':''}${o.off&&!o.sentOff?' ↓':''}${o.sentOff?' ('+t('red')+')':''}</td><td style="width:70px"><div class="bar"><i style="width:${o.e}%;background:${o.e>70?'var(--acc)':o.e>50?'var(--amb)':'var(--red)'}"></i></div></td><td class="n"><span class="rt ${m.rate(o)>=7.5?'hi':m.rate(o)<6?'lo':''}" data-t="${G.mrTier?G.mrTier(m.rate(o)):3}">${G.dec(m.rate(o),1)}</span></td></tr>`).join('')}</table>`
 }
 function clockText(F){const half=F.h===1?45:90,mn=Math.floor(F.t/60)+1;return mn>half?half+'+'+(mn-half)+'′':mn+'′'}
 // liðin skipta um vallarhelming í hálfleik: vélin heldur sömu stefnu, en það sem sést er speglað í seinni hálfleik
@@ -519,7 +519,7 @@ G.matchAnalysis=(st,ev,u,score,ratings,style,half)=>{const o=1-u,gf=score[u],ga=
  if(st[o].shots>=Math.max(6,st[u].shots*1.6))L.push(t('They got too much space: {a} shots against our {b}.',{a:st[o].shots,b:st[u].shots}));
  if(spC)L.push(t('{n} of the goals we conceded came from set pieces.',{n:spC}));
  if(st[u].shots>=10&&st[u].ot<=Math.round(st[u].shots*.28))L.push(t('Poor finishing: only {a} of {b} shots on target.',{a:st[u].ot,b:st[u].shots}));
- if(ratings){const low=ratings[u].filter(r=>r.mins>=45).sort((a,b)=>a.r-b.r)[0];if(low&&low.r<6)L.push(t('{name} had a difficult day ({r}).',{name:low.name.split(' ').slice(-1)[0],r:f2(low.r)}))}
+ if(ratings){const low=ratings[u].filter(r=>r.mins>=45).sort((a,b)=>a.r-b.r)[0];if(low&&low.r<6)L.push(t('{name} had a difficult day ({r}).',{name:G.sn(low.name),r:f2(low.r)}))}
  let tip;
  if(style>0&&ga>=(half?2:3))tip=t('Try Balanced: going all out left us open at the back.');
  else if(st[o].shots>=Math.max(6,st[u].shots*1.6))tip=t('Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.');
@@ -533,7 +533,7 @@ G.matchAnalysis=(st,ev,u,score,ratings,style,half)=>{const o=1-u,gf=score[u],ga=
 {const D={"Win":"Sigur","Draw":"Jafntefli","Loss":"Tap","Half-time {a}–{b}":"Hálfleikur {a}–{b}","How the match went":"Gangur leiksins","Expected goals (xG) over the match. Dots are goals.":"Vænt mörk (xG) yfir leikinn. Punktarnir eru mörk.","Your best player":"Bestur í þínu liði","goal":"mark","goals":"mörk","assist":"stoðsending","assists":"stoðsendingar","Fireworks!":"Flugeldasýning!","The comeback! Nobody left at half-time.":"Endurkoman! Enginn fór heim í hálfleik.","Winner at the death.":"Sigurmark á elleftu stundu.","Goalless. Extra cake for the goalkeepers.":"Markalaust. Markverðirnir fá aukaköku.","This one stays out of the autobiography.":"Þessi fer ekki í ævisöguna.","The ball just would not go in.":"Boltinn vildi bara ekki inn.","Snatched a point at the end.":"Stigi bjargað í blálokin.","Three points in the bag.":"Þrjú stig í hús.","Points shared.":"Stigunum deilt.","A loss. Onwards.":"Tap. Áfram gakk.","A clean sheet and three points.":"Hreint mark og þrjú stig.","Your team":"Þitt lið","min":"mín."};if(G.dict)for(const k in D)if(!(k in G.dict))G.dict[k]=D[k]}
 G.postmatch=()=>{
  const s=S(),r=s.lastMatch;if(!r)return '';
- const H=s.clubs[r.home],A=s.clubs[r.away],u=r.home===s.user?0:1,o=1-u,name=id=>{const p=s.players.find(x=>x.id===id);return p?p.n:''},last=n=>esc(String(n||'').split(' ').slice(-1)[0]);
+ const H=s.clubs[r.home],A=s.clubs[r.away],u=r.home===s.user?0:1,o=1-u,name=id=>{const p=s.players.find(x=>x.id===id);return p?p.n:''},last=n=>esc(G.sn(n));
  const f2=v=>v.toFixed(2).replace('.',G.lang==='is'?',':'.'),f1=v=>v.toFixed(1).replace('.',G.lang==='is'?',':'.');
  const goals=r.events.filter(e=>e.type==='goal'),reds=r.events.filter(e=>e.type==='card'&&e.card==='red');
  const all=[...r.ratings[0].map(x=>({...x,tm:0})),...r.ratings[1].map(x=>({...x,tm:1}))].sort((a,b)=>b.r-a.r),motm=all[0],myBest=all.find(x=>x.tm===u);

@@ -104,4 +104,7 @@ G.num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?
  const key=x=>typeof x==='string'?x.slice(0,40):JSON.stringify(x).slice(0,40);const pool=a.filter(x=>!rec.includes(key(x)));
  const v=(pool.length?pool:a)[Math.floor(G.rand()*(pool.length||a.length))];rec.push(key(v));if(rec.length>60)rec.splice(0,rec.length-60);return v}})(globalThis.G);
 G.dec=(v,n)=>(+v||0).toFixed(n).replace('.',G.lang==='is'?',':'.');
+// eftirnafn eins og það er notað á vellinum: „Van Dijk“, „De Bruyne“, „Mac Allister“, „Vinícius Júnior“
+G.sn=n=>{const w=String(n||'').trim().split(/\s+/);if(w.length<2)return w[0]||'';if(/^(jr\.?|j[úu]nior|filho|neto)$/i.test(w[w.length-1]))return w.slice(-2).join(' ');
+ let i=w.length-1;while(i>1&&/^(van|von|vom|de|der|den|del|della|di|da|do|dos|das|du|el|al|le|la|ter|ten|te|mac|mc|st\.?|saint|ben|bin|abu|san|'t|van't)$/i.test(w[i-1]))i--;const r=w.slice(i).join(' ');return r[0].toUpperCase()+r.slice(1)};
 G.coarse=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};

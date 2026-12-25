@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.89 – Meira bil á vellinum og frosnir leikir lagaðir
+
+- **Frosinn leikur lagaður:** skot alveg við endalínu gat flogið út í buskann og leikurinn fraus þá fram að hálfleik. Mjög sjaldgæft, en það gerðist.
+- Leikmenn standa ekki lengur ofan í hver öðrum. Aðeins einn varnarmaður eltir hvern sóknarmann og sá sem pressar stendur á milli boltans og marksins.
+- Horn: tveir bíða við vítateigsbogann og einn varnarmegin bíður frammi eftir skyndisókn. Aukaspyrnur: betra bil í teignum.
+- Eftirnöfn rétt á vellinum: Van Dijk, De Bruyne, Mac Allister (áður „Dijk“ og „Allister“).
+- 24 ítalskir leikmenn hétu óvart „Luca De“, „Marco De“ o.s.frv. Þeir heita nú De Luca, líka í eldri vistunum.
+- Lýsandinn talar um rétt veður: nýjar upphafslínur fyrir kulda, hita, rigningu, slyddu, snjó, þoku og rok.
+- Takkarnir í leiknum haldast í einni línu á minni tölvuskjám.
+
 ## 2.88 – einkunnir, þak og metnaður leikmanna
 - Þak leikmanna er raunhæfara: 44 í heiminum með þak 90+ (áður 208) og aðeins ungir leikmenn eiga mikið inni. Eldri leikmenn hækka ekki lengur um mörg stig.
 - Á leikmannaspjaldinu sést líklegt þak sem bil og hvort hann er sáttur við stærð félagsins.

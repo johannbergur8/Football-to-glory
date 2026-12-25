@@ -61,7 +61,7 @@ const SC={
 };
 // Kynning á nýjum leikmanni: heldur á treyju félagsins, þjálfarinn við hliðina
 SC.unveil=(r)=>{const k=(CTX&&CTX.club)||{main:'#1d4ed8',trim:'#ffffff',short:'FC',name:''},pl=(CTX&&CTX.pl)||{n:'',num:9,real:1,seed:'x'};
- const sur=(pl.n||'').split(' ').slice(-1)[0].toUpperCase().slice(0,12),wel=G.lang==='is'?'VELKOMINN':'WELCOME';
+ const sur=G.sn(pl.n).toUpperCase().slice(0,12),wel=G.lang==='is'?'VELKOMINN':'WELCOME';
  const player=pl.real?G.silhouetteFigure(150,196,128,'hold'):G.avatarFigure(G.randomAvatar(pl.seed),150,196,128,'hold');
  return `<rect width="320" height="200" fill="${k.main}"/><rect width="320" height="200" fill="#000" opacity=".35"/>
  ${[...Array(9)].map((_,i)=>`<rect x="${i*36}" y="0" width="18" height="200" fill="${k.trim}" opacity=".06"/>`).join('')}

@@ -6,7 +6,7 @@
 const is=()=>G.lang==='is',T=(a,b)=>is()?a:b,esc=s=>G.esc(String(s??''));
 let Q=null; // {m, sel (index í m.p) , pick (id varamanns), q:[{o,p}]}
 const st=m=>{if(!Q||Q.m!==m)Q={m,sel:null,pick:null,q:[]};return Q};
-const last=n=>{const a=String(n).trim().split(' ');return a.length>1?a.slice(1).join(' ').replace(/^(.{13}).+/,'$1…'):n};
+const last=n=>G.sn(n).replace(/^(.{13}).+/,'$1…');
 const grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
 const eCol=e=>e>=75?'var(--good,#3CC48A)':e>=55?'#e8b23a':'#e5484d';
 const now=o=>Math.round(G.caOf(o.pl,o.pos)*G.posFit(o.pl,o.pos)*(.72+.28*Math.min(1,o.e/85))); // hversu góður er hann núna, þreyttur

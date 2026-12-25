@@ -54,6 +54,7 @@ G.weatherFor=(f,country)=>{
  const sun=(SUN[country]||SUN.eng)[mo-1],night=ko+1.9>sun-.3;
  const kickoff=String(Math.floor(ko)).padStart(2,'0')+':'+String(Math.round((ko%1)*60)).padStart(2,'0');
  const temp=Math.round(({isl:[0,0,1,3,7,10,12,11,8,4,1,0],nor:[-3,-3,0,5,10,14,16,15,11,6,1,-2],swe:[-2,-2,1,6,11,15,18,17,12,7,3,0],den:[1,1,3,8,12,15,18,18,14,10,5,2],eng:[5,5,7,10,13,16,18,18,15,12,8,6],ger:[1,2,5,10,14,17,19,19,15,10,5,2],fra:[5,6,9,12,16,19,22,21,18,13,8,6],ita:[7,8,11,15,19,24,27,27,22,17,12,8],esp:[9,10,13,15,19,24,27,27,23,18,13,10]}[country]||[10,10,10,10,10,10,10,10,10,10,10,10])[mo-1]+r()*6-3);
+ if(kind==='fog'&&temp>14)kind='clear'; // ekki þoka í sumarhita
  return {kind,wind,night,temp,kickoff,dir:r()<.5?1:-1};
 };
 G.weatherFx=w=>{

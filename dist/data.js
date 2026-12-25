@@ -41,7 +41,7 @@ G.COUNTRIES=[
   windows:[{open:[6,29],close:[9,1],name:'Summer'},{open:[1,2],close:[2,2],name:'Winter'}],
   tiers:[{name:'Serie Prima',teams:20},{name:'Serie Seconda',teams:20},{name:'Serie Terza',teams:20}],
   first:'Alessandro Andrea Antonio Christian Daniele Davide Edoardo Emanuele Federico Filippo Francesco Gabriele Giacomo Giorgio Giovanni Leonardo Lorenzo Luca Manuel Marco Matteo Mattia Michele Nicolò Paolo Pietro Riccardo Simone Stefano Tommaso',
-  last:'Barbieri Bianchi Bruno Caruso Colombo Conte Costa De Luca Esposito Fabbri Ferrari Ferri Fontana Galli Gallo Giordano Greco Leone Lombardi Mancini Marino Mariani Martini Monti Moretti Pellegrini Ricci Rinaldi Rizzo Romano Rossi Russo Santoro Sala Serra Vitale',
+  last:'Barbieri Bianchi Bruno Caruso Colombo Conte Costa De\u00a0Luca Esposito Fabbri Ferrari Ferri Fontana Galli Gallo Giordano Greco Leone Lombardi Mancini Marino Mariani Martini Monti Moretti Pellegrini Ricci Rinaldi Rizzo Romano Rossi Russo Santoro Sala Serra Vitale',
   place:['Acqua','Alba','Borgo','Castel','Colle','Fonte','Lago','Monte','Ponte','Porto','Prato','Rocca','San','Torre','Valle','Villa'],
   suffix:['azzurra','bella','chiara','d’oro','fiorita','franca','grande','nova','rossa','serena','verde','vecchia'],
   type:['AC','US','Calcio','Sporting','Virtus','Atletico','FC','Juventina']},
