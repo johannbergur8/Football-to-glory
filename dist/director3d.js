@@ -156,14 +156,22 @@ M.reset=L=>{tlOf(L).pass++};
 M.celeb=(L,list,h)=>{const c=L.celeb;if(!c)return null;let C=c.C;
  if(!C){const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'),gx=(fl?fl.p1[0]:((L.fr[Math.floor(L.pos)]||{b:[52]}).b[0]))>52.5?PW:0,dir=gx?1:-1,mates=list.filter(i=>i.o.t===c.team&&i.o.pos!=='GK');
   let s=mates.find(i=>i.o.pl.id===c.by);if(!s)s=mates.slice().sort((a,b)=>Math.abs(a.x-gx)-Math.abs(b.x-gx))[0]||list[0];if(!s)return null;
-  const up=s.y<CY?-1:1,to=[gx-dir*5.5,CY+up*(23+hash(L.fr.length,3)*5)],d=Math.hypot(to[0]-s.x,to[1]-s.y),len=Math.min(d,13+hash(s.i,9)*4),ux=(to[0]-s.x)/(d||1),uy=(to[1]-s.y)/(d||1);
-  C=c.C={gx,dir,up,s:s.i,from:[s.x,s.y],spot:[s.x+ux*len,s.y+uy*len],ta:len/6.4+.35,all:{}};
-  const near=mates.filter(i=>i!==s).sort((a,b)=>Math.hypot(a.x-C.spot[0],a.y-C.spot[1])-Math.hypot(b.x-C.spot[0],b.y-C.spot[1])),ring=[[.95,-.75],[1.05,.8],[1.6,0],[.1,-1.5],[.15,1.55],[2.1,-1.2],[2.2,1.2]];
-  near.forEach((it,j)=>{const q=ring[j];if(q&&j<5&&!RM()){const dx=it.x-C.spot[0],dy=it.y-C.spot[1],l=Math.hypot(dx,dy),mx=9+j*2.2;C.fr=C.fr||{};C.fr[it.i]=l>mx?[C.spot[0]+dx/l*mx,C.spot[1]+dy/l*mx]:[it.x,it.y]}
-   C.all[it.i]=q?{to:[C.spot[0]+dir*q[0],C.spot[1]+q[1]],v:6.1+hash(it.i,1),d:.25+j*.12,near:1}:{to:[C.spot[0]-dir*(4+j*1.5),mix(it.y,C.spot[1],.5)],v:3.4,d:.6,near:0}})}
+  // fjórar gerðir: dans við hornið, rennt á hnjánum, hlaupið til þjálfarans, eða allir í einn hnapp
+  const r0=hash(L.fr.length,17),bn=L.r3&&L.r3.bench&&!RM(),mineT=c.team===L.uT,kind=c.kind||(bn&&(c.drama&&mineT||r0<(mineT?.3:.16))?'bench':r0<.56?'knees':r0<.76?'huddle':'corner');
+  let up=s.y<CY?-1:1,to=[gx-dir*5.5,CY+up*(23+hash(L.fr.length,3)*5)],fr=[s.x,s.y];
+  if(kind==='bench'){up=-1;const bx=G.R3benchX[c.team];to=[bx+(gx?1.6:-1.6),1.15];const ax=gx?1:-1,a=[to[0]+ax*11.5,to[1]+8];fr=a} // klippt er yfir á hann þegar hann er kominn langleiðina
+  const d=Math.hypot(to[0]-fr[0],to[1]-fr[1]),len=kind==='bench'?d:Math.min(d,13+hash(s.i,9)*4),ux=(to[0]-fr[0])/(d||1),uy=(to[1]-fr[1])/(d||1);
+  C=c.C={gx,dir:kind==='bench'?(gx?1:-1):dir,up,kind,s:s.i,from:fr,spot:[fr[0]+ux*len,fr[1]+uy*len],ta:len/6.4+.35,all:{}};
+  const near=mates.filter(i=>i!==s).sort((a,b)=>Math.hypot(a.x-C.spot[0],a.y-C.spot[1])-Math.hypot(b.x-C.spot[0],b.y-C.spot[1])),ring=kind==='huddle'?[0,1,2,3,4,5,6].map(j=>{const a=j*Math.PI*2/6+.5;return j<6?[Math.cos(a)*.82,Math.sin(a)*.82]:[1.9,.3]}):kind==='bench'?[[.8,.3],[.3,1.0],[1.3,.95],[1.05,-.5],[1.95,.35],[.95,1.75],[2.1,1.5]]:[[.95,-.75],[1.05,.8],[1.6,0],[.1,-1.5],[.15,1.55],[2.1,-1.2],[2.2,1.2]];C.near=kind==='huddle'?6:5;
+  near.forEach((it,j)=>{const q=ring[j];if(q&&j<C.near&&!RM()){const dx=it.x-C.spot[0],dy=it.y-C.spot[1],l=Math.hypot(dx,dy),mx=9+j*2.2;C.fr=C.fr||{};C.fr[it.i]=l>mx?[C.spot[0]+dx/l*mx,C.spot[1]+dy/l*mx]:[it.x,it.y]}
+   C.all[it.i]=q?{to:[C.spot[0]+(kind==='huddle'?1:kind==='bench'?(c.team?-1:1):C.dir)*q[0],C.spot[1]+q[1]],v:6.1+hash(it.i,1),d:.25+j*.12,near:1}:{to:[C.spot[0]-dir*(4+j*1.5),mix(it.y,C.spot[1],.5)],v:3.4,d:.6,near:0}})}
  const run=(f,to,v,t)=>{const d=Math.hypot(to[0]-f[0],to[1]-f[1]);if(d<.05)return [to[0],to[1],1];const T=d/v+.3,u=cl(t/T,0,1),e=u<.15?u*u/.3:u>.85?1-(1-u)**2/.3:(u-.075);const w=cl(e/.85,0,1);return [mix(f[0],to[0],w),mix(f[1],to[1],w),u]};
- for(const it of list){const f=[it.x,it.y];if(it.i===C.s){const r=run(C.from,C.spot,6.4,h);it.x=r[0];it.y=r[1];it.cel=r[2]>=1?3:2;it.face=r[2]>=1?Math.atan2(-C.dir,-C.up*.55):null}
-  else if(it.o.t===c.team&&C.all[it.i]){const q=C.all[it.i],r=run(C.fr&&C.fr[it.i]||f,q.to,q.v,Math.max(0,h-q.d));it.x=r[0];it.y=r[1];it.cel=1;if(r[2]>=1)it.face=Math.atan2(C.spot[0]-C.dir*1-it.x,C.spot[1]-it.y)}
+ for(const it of list){const f=[it.x,it.y];if(it.i===C.s){const r=run(C.from,C.spot,6.4,h);it.x=r[0];it.y=r[1];const done=r[2]>=1;if(!C.t1&&done)C.t1=h;
+    if(C.kind==='knees'){it.cel=r[2]>.62?5:2;it.face=r[2]>.62?(C.fa??(C.fa=Math.atan2(C.spot[0]-C.from[0],C.spot[1]-C.from[1]))):null;if(C.t1&&h>C.t1+1.5){it.cel=1;it.face=Math.atan2(-C.dir,-C.up*.55)}}
+    else if(C.kind==='huddle'){it.cel=done?1:2;it.face=done?Math.atan2(-C.dir,-C.up*.55):null}
+    else if(C.kind==='bench'){it.cel=done?h<C.t1+1.5?4:1:2;it.face=done?Math.atan2((c.team?1:-1)*.6,-.75):null}
+    else{it.cel=done?3:2;it.face=done?Math.atan2(-C.dir,-C.up*.55):null}}
+  else if(it.o.t===c.team&&C.all[it.i]){const q=C.all[it.i],r=run(C.fr&&C.fr[it.i]||f,q.to,q.v,Math.max(0,h-q.d));it.x=r[0];it.y=r[1];it.cel=!q.near||r[2]<.9?1:C.kind==='huddle'?4:hash(it.i,6)<.3?4:hash(it.i,6)<.62?6:1;if(r[2]>=1)it.face=Math.atan2(C.spot[0]-(C.kind==='corner'||C.kind==='knees'?C.dir:0)-it.x,C.spot[1]-it.y)}
   else if(it.o.t===c.team)it.cel=it.o.pos==='GK'?1:0;
   else{it.sad=1;if(it.o.pos!=='GK'&&h>1.1){const w=(h-1.1)*(.7+hash(it.i,2)*.6);it.x+=-C.dir*Math.min(4,w);it.y+=(hash(it.i,5)-.5)*w*.6;it.face=Math.atan2(-C.dir,(hash(it.i,5)-.5)*.6)}}}
  // enginn stendur á milli myndavélarinnar og þeirra sem fagna
@@ -181,13 +189,13 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
  const aspect=st.aspect||1.5;let mode='main',key='main',d=null;
  const cel=L.celeb&&L.celeb.hold&&L.celeb.C;
  if(L.replay&&L.replay.ang)mode=L.replay.ang;
- else if(cel)mode=rm?'main':'celeb';
+ else if(cel)mode=rm?'main':L.celeb.cut&&st.hold>L.celeb.cut&&st.bench?'coach':'celeb';
  else if(st.focus&&L.gag)mode='main';
  else if(st.pen)mode='pen';
  else if(!rm&&(L.phase!=='ff')){
   const R=M.out(L,p),cd=M.cardAt(L,p),sg=M.seg(L,p),soon=sg&&sg.end!=null&&p>=sg.end-13,D=A.bs==='dead';
   if(cd&&p>=cd.k+4&&p<cd.k+20&&D&&st.fast<2)mode='card';
-  else if(R&&R.dead&&(R.kind==='miss'||R.kind==='save')&&p>=R.k+6&&p<R.k+14.5&&D&&st.fast<2&&(R.xg>.07||R.pen)){mode='react';c.R=R}
+  else if(R&&R.dead&&(R.kind==='miss'||R.kind==='save')&&p>=R.k+6&&p<R.k+(c.mk===R.k&&c.mc?23:14.5)&&D&&st.fast<2&&(R.xg>.07||R.pen)){if(c.mk!==R.k){const it=L.m.p[R.i];c.mk=R.k;c.mc=!!(st.bench&&it&&it.t===L.uT&&R.xg>.11&&hash(R.k,8)<.72&&(!sg||sg.end==null||sg.end>R.k+26))}mode=c.mc?'coach':'react';c.R=R}
   else if(sg&&soon&&st.fast<2&&sg.kind==='corner'&&p<sg.end+3.5){mode='corner';c.S=sg}
   else if(sg&&soon&&st.fast<2&&sg.kind==='free'&&sg.d<31&&p<sg.end+8){mode='free';c.S=sg}
   else if(sg&&soon&&st.fast<2&&(sg.kind==='throw'||sg.kind==='goalkick'||sg.kind==='free')&&p<sg.end+2.5&&L.cutAt===sg.end){mode='spot';c.S=sg}
@@ -209,6 +217,7 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
  else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
   if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
+ else if(mode==='coach'){const q=st.bench.co[st.bench.u],sd=st.bench.u?-1:1;if(cut){c.lx=q.rx;c.ly=q.ry}damp(c,'lx',q.rx,.35,dt);damp(c,'ly',q.ry,.35,dt);pos=[c.lx+sd*((cel&&L.celeb.C.kind==='bench'&&L.celeb.team===st.bench.u?3.3:2.1)-age*.16),1.62,c.ly+4.7-age*.22];look=[c.lx-sd*.12,1.28,c.ly];fov=27;d=10}
  else if(mode==='pen'){const gx=b.x>52.5?PW:0,s=gx?-1:1;if(cut)c.gx=gx;pos=[c.gx+(c.gx?-1:1)*mix(24.5,22.5,sm(0,6,age)),2.6,CY+3];look=[c.gx,1.25,CY+.25];fov=29;d=20}
  else if(mode==='corner'){const C=c.S,s=C.b[1]>CY?1:-1;pos=[(C.dir>0?PW:0)+C.dir*4.1,2.5,(s>0?PH:0)+s*3.1];if(cut){c.lx=(C.dir>0?PW:0)-C.dir*16;c.ly=CY+s*9;c.lh=.6}const far=b.mode==='dead'||b.mode==='own'||b.mode==='held';damp(c,'lx',far?(C.dir>0?PW:0)-C.dir*16:cl(b.x,C.dir>0?70:4,C.dir>0?101:35),1,dt);damp(c,'ly',far?CY+s*8:mix(CY,b.y,.5),1,dt);look=[c.lx,1,c.ly];fov=41;d=26}
  else if(mode==='free'){const C=c.S,ux=C.gx-C.b[0],uy=CY-C.b[1],l=Math.hypot(ux,uy);pos=[C.b[0]-ux/l*8.2-uy/l*2.1,2.3,C.b[1]-uy/l*8.2+ux/l*2.1];look=[C.gx,1.3,CY];fov=34;d=24}

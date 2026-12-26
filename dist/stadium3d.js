@@ -88,7 +88,8 @@ G.R3env=(T_,S,o)=>{
  // ---- auglýsingaskilti ----
  const ads=(x,z,w,ry,off,par)=>{const t=adTex().clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
   const b=new T.Mesh(new T.BoxGeometry(w,.96,.2),std(0x15191d));b.position.y=.48;b.castShadow=hq;g.add(f,b);g.position.set(x,0,z);g.rotation.y=ry;par.add(g)};
- ads(0,-HZ-3.6,PW+7,0,.02,S);ads(-HX-4.6,0,PH+6,Math.PI/2,.31,S);ads(HX+4.6,0,PH+6,-Math.PI/2,.66,S);ads(0,HZ+3.6,PW+7,Math.PI,.5,near);
+ // í bestu gæðum standa varamannaskýlin í röðinni fjær (bench3d.js) og skiltin eru rofin við þau
+ if(o.bench&&!o.lite&&G.R3bench){const cut=[-HX-3.5,-14.1,-4.9,4.9,14.1,HX+3.5];for(let i=0;i<6;i+=2){const a=cut[i],b=cut[i+1];ads((a+b)/2,-HZ-3.6,b-a,0,.02+(a+HX+3.5)/84,S)}}else ads(0,-HZ-3.6,PW+7,0,.02,S);ads(-HX-4.6,0,PH+6,Math.PI/2,.31,S);ads(HX+4.6,0,PH+6,-Math.PI/2,.66,S);ads(0,HZ+3.6,PW+7,Math.PI,.5,near);
  // ---- stúkur ----
  const home=[o.home&&o.home[0]||'#c8102e',o.home&&o.home[1]||'#ffffff'],away=[o.away&&o.away[0]||'#1d4ed8',o.away&&o.away[1]||'#ffffff'];
  const seatC=new T.Color(home[0]).lerp(new T.Color('#2b3138'),lum(home[0])>.75?.78:.5),conc=night?0x4a525c:0x8d959d;

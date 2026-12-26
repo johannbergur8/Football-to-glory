@@ -2,6 +2,20 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.94 – Líf á hliðarlínunni, ný fögn og skotgeta eftir stöðum
+- **Þjálfararnir eru mættir.** Þinn lítur út eins og á ferilsíðunni, með sama hár, skegg, gleraugu og föt. Hann eltir boltann, bendir, krossleggur hendur, klappar og grípur um höfuðið. Þjálfari hins liðsins er skáldaður.
+- **Varamannaskýli og varamenn** hinum megin við völlinn. Bekkurinn stekkur upp þegar liðið hans skorar.
+- **Fjögur ólík fögn:** rennt á hnjánum, allir í einn hnapp, dans við hornið, eða hlaupið beint í fangið á þjálfaranum. Sigurmörk í lokin enda oftast hjá þjálfaranum.
+- **Klippt á þjálfarann þinn** eftir mörk og sum klúðruð dauðafæri, með nafnborða og stuttri lýsingu á líðan hans. Bilsláin sleppir því eins og áður.
+- **Eiginleikar fara nú eftir stöðu.** Miðverðir verjast vel en skjóta illa, kantmenn eru fljótir og leiknir, framherjar skora en tækla ekki. Heildareinkunnir eru óbreyttar.
+- **Eldri vistanir uppfærast sjálfkrafa** og enginn leikmaður breytir um heildareinkunn. Kíktu samt á hverjir taka aukaspyrnur og víti.
+- **Leikkerfin eru loksins jöfn.** Lið með einn framherja (4-2-3-1 og 4-3-3) töpuðu með 0,7–0,8 mörkum að meðaltali gegn 4-4-2 þótt liðin væru jafn sterk. Nú munar innan við 0,3 mörkum á öllum fimm kerfunum. Þrennt var lagað:
+  - Dekkning: sá sem er næstur tekur manninn, og þeir sem eru næst markinu ganga fyrir. Áður fór það eftir röð í liðinu.
+  - Kantframherjar koma inn í teiginn og miðjumenn mæta seint. Áður áttu framherjar um 80% allra skota.
+  - Vörn sem leikstíll fækkar mörkum í báða enda.
+- **Jafnvægið stillt upp á nýtt.** Um 2,85 mörk í leik og 45% heimasigrar, nær óbreytt frá því sem var.
+- Hliðarlínan sést aðeins í bestu gæðum. Með stillingunni „minni hreyfing“ er ekki klippt á þjálfarann.
+
 ## 2.93 – Hliðin: safnaðu medalíum og bikurum til að komast lengra
 - **Sex hlið.** Áskoranirnar skiptast nú á sex hlið. Hlið 1 er alltaf opið. Medalíur, gull og bikarar opna hin og áskoranirnar verða erfiðari og skrýtnari eftir því sem lengra er komið. Medalíur sem þú átt telja með.
 - **19 nýjar áskoranir**, flestar stuttar: fyrsti sigurinn, hreint búr, tíu mörk, þrír í röð, varamaður sem skorar og fleira.

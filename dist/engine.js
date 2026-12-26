@@ -19,14 +19,16 @@ G.clubMorale=c=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??7
  try{const lg=G.leagueOf(c),f=lg&&lg.table[c.id]&&lg.table[c.id].form||'';if(f.length<3)return mo;const pt=[...f].reduce((a,x)=>a+(x==='W'?3:x==='D'?1:0),0)/f.length;return mo+G.clamp((pt-1.35)*10,-14,16)}catch(e){return mo}};
 // 2.78: skotblokkir á leið boltans (blkR m frá leið, blkP líkur, blkFk í veggnum, blkOG í eigið net, blkC í horn), missC skot framhjá sem gefur horn,
 //  ld2/ld3/ldB: lið sem er 2 / 3+ mörkum yfir slakar á og hitt lætur vaða (sama regla fyrir bæði lið),
+//  2.94: gmk = dekkun (sá næsti tekur manninn; talan er hve mikið nálægð við markið vegur), wfi = kantframherjar koma inn í teiginn (0–1),
+//  mcr = líkur á að miðjumaður mæti seint í teiginn, amr = hlaup framliggjandi miðjumanns
 //  sep: bil milli manna. prD: hve langt frá boltamanni sá sem pressar stendur (m), sepR/sepK: samherjar sem eru nær en sepR færa sig í sundur,
 //  shoot/fin skotvilji og nýting, cmpT þjöppun getumunar í efstu deildum, gcT hvenær veikara liðið berst meira, lgF deildarbragur [skotvilji, nýting]
 // stillingar leikvélarinnar (2.63): kvarðaðar við raunverulega tölfræði; G.EXP má yfirskrifa í prófunum
 // 2.77: dfx = Vörn/Sókn kosta (dfD varnarstyrkur í Vörn, dfPr pressa aðeins innan dfPr m frá eigin marki, dfB dýpri lína,
 //  dfP/dfR/dfS minni framsókn, færri hlaup og skot, dfC fleiri hreinsanir, dfF fleiri brot, dfQ þéttur teigur: skot á Vörn eru síðri;
 //  atP/atS/atR: Sókn sækir meira, bakverðir fram), og = sjálfsmörk eftir fyrirgjöf, lsK = langskot skora sjaldnar (raun ~3–4% nýting)
-const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.02,boxFoul:2,gs:1,xgfix:.55,added:1,fkwall:1,wfb:.52,dfx:1,dfD:1.06,dfP:-.003,dfR:.6,dfS:.05,dfB:.05,dfPr:62,atP:.008,atS:.1,atR:1.5,og:.07,dfC:.25,dfF:1.15,lsK:.8,dfQ:.68,
- blkR:.9,blkP:.5,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.16,fin:1.36,cmpT:.95,sep:1,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{ger:[1.08,1.1],esp:[.98,.98],isl:[.88,.93]}};G.EXD=EXD;
+const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.027,boxFoul:2.5,gs:1,xgfix:.55,added:1,fkwall:1,wfb:.52,dfx:1,dfD:1.14,dfP:-.003,dfR:.75,dfS:.05,dfB:.05,dfPr:62,atP:.008,atS:.1,atR:1.5,og:.07,dfC:.25,dfF:1.15,lsK:.8,dfQ:.68,
+ blkR:.9,blkP:.42,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.42,fin:1.62,cmpT:.95,sep:1,gmk:.25,wfi:.8,mcr:.012,amr:1.2,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{eng:[1.1,1.12],ger:[1.14,1.18],esp:[.98,.96],isl:[.86,.85]}};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
  const E=G.EXP||EXD;return Math.min(.75,((E.xgA??.85)*Math.exp(-d/(E.xgD??7.2))+.12*ang)*K.xgScale)
@@ -448,6 +450,12 @@ class Match{
     if(ex<3&&ex>-3&&ey<3&&ey>-3)N.push(o,q);
     if(o.t!==q.t||o.pos==='GK'||q.pos==='GK')continue;
     const R0=o.t===pt?X.sepR:X.sepR*.6,e2=ex*ex+ey*ey;if(e2>=R0*R0)continue;const e=Math.sqrt(e2)||.01,k=(R0-e)/e,ny=e<.02?(o.by>=q.by?1:-1):0;o.sx+=ex*k;o.sy+=ey*k+ny;q.sx-=ex*k;q.sy-=ey*k+ny}}}
+  // dekkun: sá sem er næstur tekur manninn, og þeir sem eru næstir markinu ganga fyrir. Raðað upp á nýtt á 0,6 s fresti.
+  if(X.gmk&&pt>=0&&(this._mt!==pt||(this._mk=(this._mk+1)%3)===0)){this._mt=pt;this._mk=0;const t=1-pt,ownG=t?PW:0,Q=[],st=this.style[t],bx=bnx[t]/PW;for(const o of this.p)o.mk=null;
+   for(const o of this.team(t)){if(o.pos==='GK'||POS[o.pos]==='FW'||pressers[t].includes(o))continue;const db=(o.pos==='ML'||o.pos==='MR'||X.wfbAM&&o.pos==='AM')&&o.bx>(X.wfb??.58)?.47:o.bx,stp=DFX&&st<0?X.dfB*st:st*.02;
+    let zx=clamp((db*.62+.03+stp+bx*.32)*PW,1,PW-1);if(t)zx=PW-zx;const zy=o.by*PH+(b.y-o.by*PH)*.32,md=POS[o.pos]==='DF'?16:11;
+    for(const q of this.team(pt)){if(q.pos==='GK')continue;const gd=Math.abs(q.x-ownG);if(gd>=62)continue;const k=dist(q.x,q.y,zx,zy);if(k<md)Q.push([k+gd*X.gmk,o,q])}}
+   Q.sort((a,c)=>a[0]-c[0]);const u=new Set();for(const [,o,q] of Q){if(o.mk||u.has(q))continue;o.mk=q;u.add(q)}}
   for(const o of this.p){
    if(o.off)continue;
    const t=o.t,d=this.dirOf(t),poss=pt===t,bx=bnx[t]/PW,st=this.style[t];
@@ -460,7 +468,7 @@ class Match{
    // svæðisdekkun: varnarmenn fylgja næsta sóknarmanni í sínu svæði, alltaf nær eigin marki
    if(!poss&&pt>=0&&o.pos!=='GK'&&!pressers[t].includes(o)&&(POS[o.pos]!=='FW')){
     const ownG=t?PW:0;let mk=null,md=POS[o.pos]==='DF'?16:11;
-    for(const q of this.team(1-t)){if(q.pos==='GK'||taken&&taken[t].includes(q))continue;const k=dist(q.x,q.y,tx,ty);if(k<md&&Math.abs(q.x-ownG)<62){md=k;mk=q}}
+    if(X.gmk)mk=o.mk&&!o.mk.off?o.mk:null;else for(const q of this.team(1-t)){if(q.pos==='GK'||taken&&taken[t].includes(q))continue;const k=dist(q.x,q.y,tx,ty);if(k<md&&Math.abs(q.x-ownG)<62){md=k;mk=q}}
     // fjarlægð frá manninum fer eftir því hvar hann er: þétt við teiginn, laust úti á velli (og svæðið togar á móti)
     if(mk){if(taken)taken[t].push(mk);const gx=ownG,gy=PH/2,L=dist(mk.x,mk.y,gx,gy)||1,gap=clamp(1.6+(L-16)/12,1.6,4.2),w=L<24?.92:L<40?.75:.6;
      const mx=mk.x+(gx-mk.x)/L*gap,my=mk.y+(gy-mk.y)/L*gap;tx=tx*(1-w)+mx*w;ty=ty*(1-w)+my*w}
@@ -468,8 +476,11 @@ class Match{
    // hlaup inn fyrir
    // vængbakverðir í þriggja hafsenta kerfi sækja upp kantinn eins og kantmenn
    const wb=(o.pos==='DL'||o.pos==='DR')&&(this._wb??=[0,1].map(k=>this.team(k).filter(z=>z.pos==='DC').length>=3))[t];
-   if(poss&&own&&own!==o&&(POS[o.pos]==='FW'||o.pos==='AM'||(o.pos==='ML'||o.pos==='MR'||wb)&&this.style[t]>=0)){
-    if(!o.run&&this.nx(own)>40&&R()<(wb?.02:.03)*(X.runs??1)*(X.att?1+.5*this.style[t]:DFX?(this.style[t]<0?X.dfR:this.style[t]>0?X.atR:1):1)){const line=offLine[t],wide=o.pos==='ML'||o.pos==='MR'||wb;o.run={x:t?PW-Math.min(PW-6,line+G.rf(3,10)):Math.min(PW-6,line+G.rf(3,10)),y:wide?(o.by<.5?G.rf(4,12):PH-G.rf(4,12)):clamp(o.y+G.rf(-10,10),8,PH-8),until:this.t+G.rf(2.5,5)}}
+   // kantframherjar (4-3-3, 4-2-3-1) koma inn í teiginn þegar sótt er, sérstaklega á fjærstöng, og miðjumenn mæta seint í teiginn
+   const wf=X.wfi&&(o.pos==='ML'||o.pos==='MR')&&o.bx>=.5,late=X.mcr&&(o.pos==='MC')&&o.bx>=.46&&bnx[t]>72;
+   if(wf&&poss&&own!==o&&!o.run&&bnx[t]>64){const far=(b.y-PH/2)*(o.by-.5)<0;ty+=(PH/2+(o.by<.5?-1:1)*(far?7:15)-ty)*X.wfi*(far?.75:.35)}
+   if(poss&&own&&own!==o&&(POS[o.pos]==='FW'||o.pos==='AM'||late||(o.pos==='ML'||o.pos==='MR'||wb)&&this.style[t]>=0)){
+    if(!o.run&&this.nx(own)>40&&R()<(wb?.02:late?X.mcr:o.pos==='AM'?.03*(X.amr??1):.03)*(X.runs??1)*(X.att?1+.5*this.style[t]:DFX?(this.style[t]<0?X.dfR:this.style[t]>0?X.atR:1):1)){const line=offLine[t],wide=o.pos==='ML'||o.pos==='MR'||wb;o.run={x:t?PW-Math.min(PW-6,line+G.rf(3,10)):Math.min(PW-6,line+G.rf(3,10)),y:wide?wf&&R()<X.wfi?PH/2+(o.by<.5?-1:1)*G.rf(3,14):(o.by<.5?G.rf(4,12):PH-G.rf(4,12)):clamp(o.y+G.rf(-10,10),8,PH-8),until:this.t+G.rf(2.5,5)}}
     if(o.run){if(this.t>o.run.until)o.run=null;else{tx=o.run.x;ty=o.run.y}}
    }else o.run=null;
    if(o===own){if(o.drib){tx=o.drib.x;ty=o.drib.y}else{tx=o.x+d*.5;ty=o.y}}

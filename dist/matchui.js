@@ -244,6 +244,24 @@ function subsPanel(){
  for(const b of el.querySelectorAll('[data-talk]'))b.onclick=()=>{teamTalk(b.dataset.talk);subsPanel()};
  G.subsBind(live,el,!!live.halfBreak,subsPanel,resumeLive);
 }
+// eftir fagnið: klippt á þjálfarann þinn, glaðan eða ekki
+const LOW={
+ glad:[{is:'hleypur hraðar en báðir kantmennirnir',en:'runs faster than both wingers'},{is:'lætur eins og þetta hafi verið æft',en:'acts as if they practised this'},{is:'reynir að faðma fjórða dómarann',en:'tries to hug the fourth official'},{is:'man ekki hvað leikkerfið heitir, en það virkar',en:'cannot remember the name of the formation, but it works'},{is:'segir bekknum að setjast. Enginn hlýðir',en:'tells the bench to sit down. Nobody listens'},{is:'heldur andlitinu, næstum því',en:'keeps a straight face, almost'},{is:'þakkar grasinu persónulega',en:'thanks the grass in person'},{is:'missti kaffið og er alveg sama',en:'dropped the coffee and does not care'},{is:'teiknar þetta upp á eftir og segir að það hafi verið planið',en:'will draw this up later and say it was the plan'}],
+ sad:[{is:'skoðar skóna sína vandlega',en:'is studying those shoes very carefully'},{is:'telur upp að tíu og er á fjórum',en:'is counting to ten and has reached four'},{is:'spyr hvað klukkan sé. Hún er það sem hún er',en:'asks for the time. The time is what it is'},{is:'lætur eins og þetta sé hluti af planinu',en:'pretends this is part of the plan'},{is:'skrifar í bókina. Það er teikning af húsi',en:'writes in the notebook. It is a drawing of a house'},{is:'horfir á varamennina. Þeir horfa á loftið',en:'looks at the substitutes. They look at the ceiling'},{is:'spyr hvort það sé til kaffi',en:'asks if there is any coffee'},{is:'vill fá að sjá þetta aftur. Nei annars',en:'would like to see that again. On second thoughts, no'}],
+ hug:[{is:'er kominn inn á völlinn og ætlar ekki út af',en:'is on the pitch and has no plans to leave'},{is:'fékk faðmlag, og svitann með',en:'got a hug, and the sweat that came with it'},{is:'er hluti af byrjunarliðinu í smástund',en:'is part of the starting eleven for a moment'},{is:'heldur að þetta telji sem stoðsending',en:'thinks this counts as an assist'}],
+ miss:[{is:'fagnaði aðeins of snemma',en:'celebrated slightly too early'},{is:'hefði skorað úr þessu, að eigin sögn',en:'would have scored that, apparently'},{is:'grípur um höfuðið, sem er enn á sínum stað',en:'checks that the head is still in place'},{is:'sagði eitthvað sem við þýðum ekki',en:'said something we are not going to translate'}]};
+let lowI=0;const lowPick=k=>{const a=LOW[k];return a[(lowI++*5+live.fr.length)%a.length]};
+function coachCut(t2,drama){if(!is3d||!live.r3||!live.r3.bench||live.phase==='ff'||matchMedia('(prefers-reduced-motion: reduce)').matches)return {};
+ const mine=t2===live.uT,d=drama?6200:4700;live.low=lowPick(mine?'glad':'sad');return {cut:d/1000,dur:d+2600}}
+// nafnborði neðst á skjánum þegar þjálfarinn er í mynd
+function lowerThird(c,cv){const m=live.cam3&&live.cam3.mode;if(m!=='coach'||live.replay){live.lowT=0;return}const n=performance.now();if(!live.lowT){live.lowT=n;if(!live.celeb)live.low=lowPick('miss');else if(live.celeb.team===live.uT&&live.celeb.C&&live.celeb.C.kind==='bench')live.low=lowPick('hug')}
+ const a=G.clamp((n-live.lowT-260)/380,0,1),e=a*a*(3-2*a);if(!e||!live.low)return;const W=cv.width,H=cv.height,u=Math.max(11,W/60),nm=S().manager.name||t('Manager'),tx=G.lang==='is'?live.low.is:live.low.en,h=u*4.3,y=H-h-u*1.7;
+ c.save();c.textBaseline='middle';c.textAlign='left';c.font='900 '+Math.round(u*1.75)+'px BSD,"Barlow Condensed",sans-serif';const w1=c.measureText(nm).width;c.font='600 '+Math.round(u*1.08)+'px Barlow,sans-serif';const w=Math.min(W*.86,Math.max(w1,c.measureText(tx).width)+u*2.6);
+ c.beginPath();c.rect(u*1.5,y,w*e+u*.5,h);c.clip();c.fillStyle='rgba(8,20,15,.9)';c.fillRect(u*1.5,y,w,h);c.fillStyle=live.kits[live.uT].main;c.fillRect(u*1.5,y,u*.45,h);
+ c.fillStyle='#EDF2EC';c.font='900 '+Math.round(u*1.75)+'px BSD,"Barlow Condensed",sans-serif';c.fillText(nm,u*2.7,y+h*.33,w-u*1.6);c.fillStyle='#C5D3CB';c.font='600 '+Math.round(u*1.08)+'px Barlow,sans-serif';c.fillText(tx,u*2.7,y+h*.74,w-u*1.6);c.restore()}
+// útlit þjálfaranna á hliðarlínunni: þú, og skáldaður þjálfari mótherjanna
+function benchOpt(H,A){const s=S(),m=s.manager;if(!G.randomAvatar)return null;const own=m.avatar||(m.avatar=G.randomAvatar(m.name)),av=c=>c.id===s.user?own:G.randomAvatar('þjálfari|'+c.name),b=live.m;
+ return {u:live.uT,av:[av(H),av(A)],real:[0,1].map(k=>b.p.some(o=>o.t===k&&o.pl.real))}}
 function onEvent(e){
  const m=live.m,name=id=>{const p=S().players.find(x=>x.id===id);return p?p.n:''},club=t2=>S().clubs[t2===0?live.f.h:live.f.a].name;
  let txt='',cls='';
@@ -255,6 +273,7 @@ function onEvent(e){
   if(drama){live.flash={text:drama,sub:t('{min}th minute',{min:e.min})+' · '+name(e.by),col:live.kits[e.t].main,until:performance.now()+3800};live.drama={text:drama,until:performance.now()+9000}}
   const kk=e.k??Math.floor(live.pos);
   live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:is3d&&G.M3&&live.r3?(drama?6200:4700):drama?4300:3000,hold:true,drama:!!drama,
+   ...coachCut(e.t,!!drama),
    rep:live.phase==='ff'?null:is3d&&G.M3&&live.r3?((simTo(kk+8),G.M3.replays(live,kk,e.by,!!drama))||[]).map(r=>({...r,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')})):{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((drama?7:5.5)/DT)),to:kk+Math.round(.8/DT),rate:drama?.32:.42,label:t('Replay'),sub:name(e.by)+(e.pen?' ('+t('penalty')+')':'')}};
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.16,home?(drama?6:4):2.2,home?950:800);if(!home)setTimeout(()=>G.sfx.boo&&G.sfx.boo(1.4),600)}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500};if(G.sfx&&e.t===0)G.sfx.boo(e.card==='red'?2.6:1.6)}
@@ -339,7 +358,7 @@ function drawGag(c,cv){
  const o={P,d3:is3d,cs:is3d?W/110:S8,W,H,p,now,gag:g,kits:live.kits,ball};try{G.funnyDraw(c,o)}catch(e){console.warn(e)}live.gagFocus=o.focus||null;
 }
 function overlays(c,cv,ff){
-c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.height,live.m.wxInfo,performance.now(),is3d&&live.r3?'r3':is3d);drawGag(c,cv);
+c.globalAlpha=1;if(G.drawWeather&&live.m.wxInfo)G.drawWeather(c,cv.width,cv.height,live.m.wxInfo,performance.now(),is3d&&live.r3?'r3':is3d);drawGag(c,cv);if(is3d&&live.r3)lowerThird(c,cv);
  // róleg skjámynd í hraðspólun: dökknar mjúklega (engin blikk), klukka og mjó lína sem sýnir hvar í leiknum spólunin er
  const nowT=performance.now();
  if(ff&&!live.m.over&&!live.paused){const W=cv.width,H=cv.height,a=Math.min(1,(nowT-(live.ffT0||nowT))/350);
@@ -370,7 +389,7 @@ function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
  if(G.R3&&G.R3.ok()&&!live.r3fail){
   const kA=live.kits,hsN=c=>[...c.name].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
-  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h],Ac=s.clubs[live.f.a];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,home:[kA[0].main,kA[0].trim],away:[kA[1].main,kA[1].trim],gk:live.gk,name:Hc.name,sp:[hsN(Hc)%7,(hsN(Ac)%7+(hsN(Ac)%7===hsN(Hc)%7?1:0))%7],country:Hc.country,seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true;live.r3n=0;live.snap=true}
+  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h],Ac=s.clubs[live.f.a];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,home:[kA[0].main,kA[0].trim],away:[kA[1].main,kA[1].trim],gk:live.gk,name:Hc.name,sp:[hsN(Hc)%7,(hsN(Ac)%7+(hsN(Ac)%7===hsN(Hc)%7?1:0))%7],country:Hc.country,bench:benchOpt(Hc,Ac),seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true;live.r3n=0;live.snap=true}
   // í hraðspólun stendur síðasta myndin kyrr: ekkert er teiknað aftur og hermirinn fær allan tímann
   if(live.r3&&live.phase==='ff'&&!live.gag&&live.r3n>0&&!live.replay){c.clearRect(0,0,W,H);live.r3.resize(W,H);if(live.r3w===W+'x'+H)return}
   if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3w=W+'x'+H;live.r3n++;const holdT=live.celeb&&live.celeb.hold?(performance.now()-live.celeb.t0)/1000+.001:0,rt=live.replay?0:rateOf();

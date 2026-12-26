@@ -21,9 +21,9 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 
 // ---------- Líkur ----------
 // skot (1–20), úthald (ástand 0–100) og mórall (0–100). Dæmigerð skytta er um 75%.
-// leikstaðan telur líka: markverðir æfa ekki víti og miðverðir sjaldan, sóknarmenn á hverjum degi
-const PP={GK:-.17,DC:-.045,DL:-.02,DR:-.02,DM:-.01,AM:.02,ST:.03};
-const base=p=>.7+(PP[p.pos]||0)+((p.a.sho||8)-10)*.019+((p.cond??100)-75)*.0018+((p.morale??70)-70)*.0018;
+// skotgetan fer eftir stöðu (world.js, PROF), svo aðeins markverðir fá frádrátt: þeir æfa ekki víti
+const PP={GK:-.08,ST:.01};
+const base=p=>.7+(PP[p.pos]||0)+((p.a.sho||8)-10)*.015+((p.cond??100)-75)*.0018+((p.morale??70)-70)*.0018;
 const odds=p=>G.clamp(base(p),.42,.93);
 // spyrna sem getur ráðið úrslitum: þá telur mórallinn meira
 const oddsHot=p=>G.clamp(base(p)-.02+((p.morale??70)-75)*.003,.4,.93);
