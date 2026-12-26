@@ -2,6 +2,29 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.96 – Söngur í stúkunni, æfingaleikir og sanngjarnari áskoranir
+**Hljóð**
+- **Stúkan syngur.** Sjö stef, samin fyrir leikinn. Heimamenn syngja þegar vel gengur, og gestirnir (hægra megin í hátölurunum) taka við þegar þeir eru yfir.
+- **Víkingaklappið** heyrist í heimaleikjum íslenskra liða: tromma, klapp og „húh“, hægt fyrst og svo hraðar.
+- **Lófatak** við skiptingar, góðar vörslur, í hálfleik og í leikslok.
+- **Dómarinn flautar** á brot og rangstöðu. Stúkan baular á spjöld heimamanna og fagnar spjöldum gestanna.
+- **Upphafsatriðið:** niðurinn rís á meðan myndavélin sígur og flautað er til leiks þegar því lýkur.
+- **Mörk:** dýpri fagnaðarlæti og söngur á eftir. Þegar gestirnir skora heyrist fagn þeirra megin og andvarp frá heimamönnum.
+- Allt hljóð fer nú um þjöppu og fær smá bergmál af leikvanginum, svo ekkert bjagast þegar mikið gengur á.
+
+**Æfingaleikir**
+- Fyrir hvert tímabil (frá og með öðru tímabili) eru bókaðir fjórir æfingaleikir, fimm á Íslandi þar sem vetrarhléið er langt: upphitun gegn neðrideildarliði, æfingaferð til útlanda, stórleikur gegn sterkara liði og leikur við nágranna.
+- Úrslitin telja hvergi: engin stig, engin bönn, engin meiðsli og stjórnin skiptir sér ekki af. Leikmenn sem spila fá smá leikgleði.
+- Leikirnir birtast á dagatalinu og eru spilaðir eins og aðrir leikir, í 2D, 3D eða með fljótum úrslitum.
+
+**Áskoranir**
+- **Lokaspretturinn (Napoli):** liðið gat byrjað í 3. eða 4. sæti þótt textinn segði 2. sæti. Nú byrjar það alltaf í 2. sæti, mest einu stigi á eftir, og toppliðið er jafningi en ekki ofurefli. Áskorunin tekst í um þriðjungi tilrauna með sjálfvirkri spilun (var 15%).
+- **Slökkviliðið (Leeds):** bilið upp í öruggt sæti er minnst þrjú stig. Tekst í um 35% tilrauna (var 50%).
+
+**Annað**
+- Félög með fleirtöluheiti fá sögn í fleirtölu: „Haukar unnu“, ekki „Haukar vann“.
+- Leikvélin er óbreytt. Endurkomur voru mældar og reyndust raunhæfar: liðið sem skorar fyrst vinnur 69% leikja, gerir jafntefli í 18% og tapar 13%.
+
 ## 2.95 – Útsendingin: upphafsatriði, lokaflaut og meira líf á vellinum
 - **Upphafsatriði.** 3D-leikir byrja eins og sjónvarpsútsending: myndavélin sígur úr stúkunni niður að miðjuhringnum og borði sýnir keppnina, liðin og sæti þeirra. Bilsláin sleppir því.
 - **Lokaflautið.** Eftir leik er klippt á þjálfarann þinn. Hann fagnar, stendur með hendur á mjöðmum eða grípur um höfuðið eftir úrslitunum, og borðinn segir frá líðan hans. Sigurliðið og bekkurinn fagna með.

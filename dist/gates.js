@@ -123,7 +123,7 @@ const NEW=[
  b:{is:'Allir segjast trúa á unga leikmenn. Fæstir þora að setja þá inn á. Skoðaðu aldurinn í Hópnum, kauptu einn eða treystu þeim sem þú átt.',en:'Everybody says they believe in young players. Few dare to pick them. Check the ages in the squad, sign one or trust the ones you have.'},
  goal:['kid',20,1],ms:[[['pl',1],{is:'Spila fyrsta leikinn',en:'Play the first match'}],[['w',1],{is:'Vinna leik',en:'Win a match'}]],
  win:{is:'Hann skoraði. Mamma hans er búin að hringja í alla sem hún á númerið hjá.',en:'He scored. His mother has phoned everyone she has a number for.'}},
-{id:'q_fire',gate:3,t:'small',cc:'eng',tier:0,club:'Leeds United',hard:3,yrs:1,ss:1,ff:{left:6,pos:'down'},len:{is:'6 umferðir',en:'6 rounds'},led:['18','17'],
+{id:'q_fire',gate:3,t:'small',cc:'eng',tier:0,club:'Leeds United',hard:3,yrs:1,ss:1,ff:{left:6,pos:'down',min:3},len:{is:'6 umferðir',en:'6 rounds'},led:['18','17'],
  cap:{is:'sæti: sex umferðir til að færast upp um eitt',en:'place: six rounds to move up one'},n:{is:'Slökkviliðið',en:'The fire brigade'},
  g:{is:'Bjargaðu Leeds United frá falli á síðustu sex umferðunum',en:'Save Leeds United from relegation in the last six rounds'},
  b:{is:'Liðið er í fallsæti, sex umferðir eru eftir og stóllinn þinn er enn volgur eftir síðasta stjóra. Slökkvitækið er í anddyrinu og það er tómt. Staðan í deildinni er skálduð.',en:'The team is in the drop zone, six rounds remain and your chair is still warm from the last manager. The fire extinguisher is in the lobby and it is empty. The league table is made up.'},
@@ -146,7 +146,7 @@ const NEW=[
  mom:{opp:'FC St. Pauli',home:1,min:30,sc:[0,0],off:[2,0],j:(a,b)=>a>b?'g':a===b?'s':''},
  mt:[{is:'Vinna leikinn',en:'Win the match'},{is:'Ná jafntefli',en:'Get a draw'},null],
  win:{is:'Níu menn og stig í húsi. Hinir tveir horfðu á úr sturtunni.',en:'Nine men and a result. The other two watched from the shower.'}},
-{id:'q_title',gate:3,t:'big',cc:'ita',tier:0,club:'Napoli',hard:3,yrs:1,ss:1,ff:{left:6,pos:'second'},len:{is:'6 umferðir',en:'6 rounds'},led:['2','1'],
+{id:'q_title',gate:3,t:'big',cc:'ita',tier:0,club:'Napoli',hard:3,yrs:1,ss:1,ff:{left:6,pos:'second',gap:1,clear:4,soft:1},len:{is:'6 umferðir',en:'6 rounds'},led:['2','1'],
  cap:{is:'sæti þegar sex umferðir eru eftir',en:'place with six rounds to go'},n:{is:'Lokaspretturinn',en:'The final sprint'},
  g:{is:'Náðu toppliðinu á síðustu sex umferðunum og gerðu Napoli að Ítalíumeisturum',en:'Catch the leaders in the last six rounds and make Napoli champions of Italy'},
  b:{is:'Þú ert í öðru sæti, rétt á eftir toppliðinu, og sex umferðir eru eftir. Hallvarður formaður segist vera sallarólegur og er búinn með allar neglurnar. Staðan í deildinni er skálduð.',en:'You are second, just behind the leaders, with six rounds to go. Hallvarður the chairman says he is perfectly calm and has run out of fingernails. The league table is made up.'},
@@ -248,11 +248,20 @@ GT.forward=async(D,club,tell)=>{
  if(F.pos){
   const rk=()=>G.standings(lg).map(r=>r.id),pt=id=>lg.table[id].pts,n=lg.clubs.length;
   if(F.pos==='down'){const safeN=n-3;swapIds(lg,club.id,rk()[safeN]);rebuild(lg); // fyrsta fallsætið
-   nudge(lg,club.id,true,()=>pt(rk()[safeN-1])-pt(club.id)<=4);
-   if(rk().indexOf(club.id)<safeN)nudge(lg,club.id,false,()=>rk().indexOf(club.id)>=safeN)}
-  if(F.pos==='second'){swapIds(lg,club.id,rk()[1]);rebuild(lg);const top=rk()[0];
-   if(top!==club.id)nudge(lg,top,false,()=>pt(top)-pt(club.id)<=3);
-   if(rk()[0]===club.id)nudge(lg,club.id,false,()=>rk()[0]!==club.id)}
+   nudge(lg,club.id,true,()=>pt(rk()[safeN-1])-pt(club.id)<=(F.gap??4));
+   if(rk().indexOf(club.id)<safeN)nudge(lg,club.id,false,()=>rk().indexOf(club.id)>=safeN);
+   if(F.min)nudge(lg,club.id,false,()=>pt(rk()[safeN-1])-pt(club.id)>=F.min)} // F.min: minnsta bil upp í öruggt sæti
+  if(F.pos==='second'){swapIds(lg,club.id,rk()[1]);rebuild(lg);const gap=F.gap??3;
+   // sniðið þar til liðið er í raun í 2. sæti og bilið í toppliðið innan marka (áður gat það lent í 3. eða 4. sæti)
+   for(let g=0;g<24;g++){const r=rk(),i=r.indexOf(club.id),top=r[0];
+    if(i===0){nudge(lg,club.id,false,()=>rk()[0]!==club.id);continue}
+    if(i>1){const x=r[1];nudge(lg,x,false,()=>rk().indexOf(x)>rk().indexOf(club.id));continue}
+    if(pt(top)-pt(club.id)>gap){nudge(lg,top,false,()=>pt(top)-pt(club.id)<=gap||rk()[0]!==top);continue}
+    // F.clear: tveggja liða barátta, liðin fyrir neðan eru minnst þetta mörgum stigum á eftir
+    if(F.clear&&r[2]!=null&&pt(club.id)-pt(r[2])<F.clear){const x=r[2];nudge(lg,x,false,()=>pt(club.id)-pt(x)>=F.clear);continue}
+    break}
+   // F.soft: toppliðið er það veikasta af efstu sex (sætum víxlað), svo einvígið sé við jafningja en ekki ofurefli
+   if(F.soft){const r=rk(),top=r[0],weak=r.slice(0,6).filter(id=>id!==club.id).sort((a,b)=>G.clubStrength(a)-G.clubStrength(b))[0];if(weak!=null&&weak!==top&&top!==club.id){swapIds(lg,top,weak);rebuild(lg)}}}
  }
  s.inbox=[];s.bids=[];if(s.manager.offers)s.manager.offers=[];s.manager.sacked=false;
  G.touch&&G.touch();return {opp:opp?opp.id:null}

@@ -123,6 +123,7 @@ function settle(c,t,w){
 }
 function advance(c){
  const s=S(),r=c.rounds[c.ri];if(!r.ties||r.ties.some(t=>t.hg===null||t.pend))return;
+ if(c.kind==='friendly'){if(c.ri>=c.rounds.length-1)c.done=true;else c.ri++;return} // æfingaleikir (friendly.js): engin umferð á eftir, enginn sigurvegari
  if(r.type==='group'){c.qual=r.groups.map((g,gi)=>G.groupTable(c,r,gi).slice(0,2).map(x=>x.id));c.alive=c.qual.flat();
   const u=s.user;if(r.groups.some(g=>g.clubs.includes(u))&&!G._quietCups)G.inbox({type:'news',title:G.cupName(c),body:c.alive.includes(u)?((is()?G.pair('Þið eruð komin áfram úr riðlinum!','You are through from the group!'):G.pair('You are through from the group!','Þið eruð komin áfram úr riðlinum!'))):((is()?G.pair('Þið eruð úr leik eftir riðlakeppnina.','You are out after the group stage.'):G.pair('You are out after the group stage.','Þið eruð úr leik eftir riðlakeppnina.')))})}
  if(r.type==='qual'){ // tapliðin fara í Evrópudeildina; fyllt upp í 32 lið með sterkustu liðunum þaðan
@@ -161,7 +162,7 @@ G.makePlayoff=(country,kind,teams,day0,lgs)=>{
 G.cupsDay=day=>{
  const s=S();if(!s.cups||s.net)return;
  for(const c of s.cups){if(c.done)continue;const r=c.rounds[c.ri];if(r&&!r.ties&&r.type==='group'&&day>=r.dates[0]-21)draw(c);if(!r||!r.ties)continue;
-  for(const t of r.ties){if(t.d!==day||t.hg!==null)continue;if(t.h===s.user||t.a===s.user)continue;
+  for(const t of r.ties){if(t.d!==day||t.hg!==null)continue;if(t.h===s.user||t.a===s.user)continue;if(c.kind==='friendly'){t.hg=t.ag=0;continue} // stjórinn er farinn: leiknum aflýst
    const [hg,ag]=G.quickResult(t.h,t.a);G.cupResult(t,hg,ag);G.creditGoals(t.h,hg,ag);G.creditGoals(t.a,ag,hg)}
   advance(c)}
 };

@@ -49,7 +49,8 @@ const REPLY={
  win:{fiery:{is:'{boss} neitaði að taka í höndina á þér eftir leik og sparkaði í vatnsflösku.',en:'{boss} refused to shake your hand after the game and kicked a water bottle.'},calm:{is:'{boss} óskaði þér til hamingju: „Þeir voru betri í dag.“',en:'{boss} congratulated you: "They were better today."'},arrogant:{is:'{boss} kenndi dómaranum, vindinum og grasinu um tapið.',en:'{boss} blamed the referee, the wind and the grass for the defeat.'},joker:{is:'{boss} sagðist hafa tapað viljandi „til að gefa ykkur sjálfstraust“.',en:'{boss} claimed he lost on purpose "to give you some confidence".'}},
  loss:{fiery:{is:'{boss} fagnaði sigrinum með því að hlaupa að varamannaskýlinu þínu og öskra.',en:'{boss} celebrated by running to your dugout and screaming.'},calm:{is:'{boss} var hógvær: „Góður sigur, en þeir eru gott lið.“',en:'{boss} was modest: "A good win, but they are a good side."'},arrogant:{is:'{boss} eftir leik: „Ég sagði ykkur það. Ég hef alltaf rétt fyrir mér.“',en:'{boss} after the game: "I told you so. I am always right."'},joker:{is:'{boss} bauð þér upp á pylsu eftir leik „til að hugga þig“.',en:'{boss} offered you a hot dog after the game "to cheer you up".'}}
 };
-G.pressFor=f=>{
+G.pressFor=f=>{if(f&&f.fr)return null; // enginn blaðamannafundur fyrir æfingaleiki
+
  const s=S();if(s.net||f.pc)return null;const oppId=f.h===s.user?f.a:f.h,opp=s.clubs[oppId],boss=G.bossOf(opp);
  const h=hash(f.d+'|'+oppId);const q=Q[h%Q.length];
  return {opp,boss,q:fill(L(q),{boss:boss.n,opp:opp.name}),qb:/\{boss\}/.test(q.en),rival:G.isRival(f.h,f.a)};

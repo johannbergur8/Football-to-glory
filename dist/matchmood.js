@@ -29,6 +29,17 @@ M.card=L=>{const el=document.getElementById('lLive'),o=L.mood;if(!el||!o)return;
  const list=gs.map(({m,x,l})=>`<li class="${!first&&l&&min-l.m<=2?'new':''}"><span>${nm(s.clubs[m.h])}</span><b>${x[0]}–${x[1]}</b><span>${nm(s.clubs[m.a])}</span></li>`).join('');
  el.innerHTML=`<div class="lvHead"><b>${is()?'Deildin í beinni':'League table, live'}</b><span class="lvPos ${d>0?'up':d<0?'dn':''}">${is()?`${me+1}. sæti`:ord(me+1)}${d?` <i>${d>0?'▲':'▼'} ${Math.abs(d)}</i>`:''}</span></div><table>${rows}</table>${list?`<ul>${list}</ul>`:''}`};
 // ---- áhorfendur og hljóð ----
+// hvað stúkan tekur sér fyrir hendur í rólegum köflum: klapp í takt, söngur heimamanna, söngur gestanna eða víkingaklappið
+M.sing=(L,F,late,tight,now)=>{const sx=G.sfx,m=L.mood,d=F.sc[0]-F.sc[1],r=Math.random(),k=m.tune=((m.tune??Math.floor(Math.random()*8))+1+Math.floor(Math.random()*2))%(sx.tunes||1);
+ if(!sx.chant)return sx.claps(.35+late*.4);
+ let isl=false;try{isl=G.S.clubs[L.f.h].country==='isl'}catch(e){}
+ if(isl&&sx.viking&&!m.vk&&d>=0&&F.t>18*60&&r<.34){m.vk=1;const len=sx.viking(.5+late*.15);m.clap=now+len*1000+12000;return}
+ if(d<=-2)return r<.55?sx.chant(k,.3,.55):0;          // heimamenn þagna, gestirnir syngja
+ if(d<0&&r<.3)return sx.chant(k,.26,.55);
+ if(r<.3)return sx.claps(.35+late*.4);
+ if(r<.4&&d<=0)return sx.chant(k,.2,.55);
+ if(r>.86&&!late)return 0; // stundum er bara niður
+ sx.chant(k,.3+(d>0?.12:0)+late*tight*.12)};
 M.tick=(L,now,dt,o)=>{const m=L.mood;if(!m)return;const M3=G.M3,p=L.pos,F=L.fr[Math.floor(p)];if(!F)return;const tl=L.tl||{},sx=G.sfx||{},quiet=L.phase==='ff'||L.paused;
  const D=quiet||L.replay?{v:0,t:0}:M3.danger(L,p),late=F.h===2?sm(78*60,90*60,F.t):0,tight=Math.abs(F.sc[0]-F.sc[1])<=1?1:0;
  // sprengingar (mark, dauðafæri) dvína hægt
@@ -41,7 +52,7 @@ M.tick=(L,now,dt,o)=>{const m=L.mood;if(!m)return;const M3=G.M3,p=L.pos,F=L.fr[M
  const base=.05+late*tight*.16;for(const t of [0,1])m.exc[t]=cl(base+(D.t===t?D.v*.42:0)+m.burst[t],0,1.15);
  if(sx.level)sx.level(quiet?.05:cl(base+D.v*(D.t===0?.75:.5)+late*tight*.3+Math.max(m.burst[0],m.burst[1]*.35)*.6,0,1.3));
  // klapp og trommur í rólegum köflum og þegar líður að lokum
- if(!quiet&&!L.replay&&now>m.clap){m.clap=now+(late&&tight?9000:24000)+Math.random()*9000;if(sx.claps&&D.v<.6)sx.claps(.35+late*.4)}
+ if(!quiet&&!L.replay&&now>m.clap){m.clap=now+(late&&tight?14000:30000)+Math.random()*14000;if(sx.claps&&D.v<.6&&!L.intro&&!L.fin&&!(L.celeb&&L.celeb.hold))M.sing(L,F,late,tight,now)}
  // uppbótartími: skiltið fer upp
  if(F.h===2&&F.t>=89.2*60&&!m.added&&L.m._a2!=null&&!quiet&&!L.replay&&!(L.celeb&&L.celeb.hold)){m.added=1;const n=Math.round(L.m._a2/60);M.banner(L,is()?`+${n} mínútur`:`+${n} minutes`,is()?(tight?'Uppbótartími. Allt getur enn gerst.':'Uppbótartími'):(tight?'Added time. Anything can still happen.':'Added time'),'#eab308',3200)}
  if(now-(m.ct||0)>600){m.ct=now;M.card(L)}

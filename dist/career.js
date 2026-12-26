@@ -37,7 +37,7 @@ G.matchIncome=(club,home)=>{
 // ---- Áskoranir vikunnar: smá markmið með verðlaunum í leiknum (traust stjórnar og mórall, aldrei raunverulegt fé) ----
 const CH={win:['Win a match this week',{morale:1}],clean:['Keep a clean sheet',{morale:1}],score3:['Score 3 or more goals in a match',{morale:1}],youth:['Give a player aged 21 or under at least 45 minutes',{morale:1}],unbeaten:['Do not lose this week',{morale:1}],comeback:['Win or draw after going behind',{morale:2}]};
 function newChallenges(){const s=S(),c=me();if(!c)return;const lg=G.leagueOf(c);
- const has=(s.cups||[]).some(x=>x.rounds.some(r=>(r.ties||[]).some(t=>(t.h===s.user||t.a===s.user)&&t.d>=s.day&&t.d<s.day+7)))||(lg&&lg.fixtures.some(f=>(f.h===s.user||f.a===s.user)&&f.d>=s.day&&f.d<s.day+7));
+ const has=(s.cups||[]).some(x=>x.rounds.some(r=>(r.ties||[]).some(t=>(t.h===s.user||t.a===s.user)&&!t.fr&&t.d>=s.day&&t.d<s.day+7)))||(lg&&lg.fixtures.some(f=>(f.h===s.user||f.a===s.user)&&f.d>=s.day&&f.d<s.day+7));
  if(!has){s.challenges=null;return}
  const lm=s.lastMatch,ut=lm?(lm.home===s.user?0:1):0,easyY=lm&&(lm.ratings[ut]||[]).some(r=>{const p=s.players.find(q=>q.id===r.id);return p&&p.age<=21&&(r.mins||0)>=45});
  const keys=G.shuffle(Object.keys(CH).filter(k=>!(k==='youth'&&easyY))).slice(0,3);s.challenges={start:s.day,list:keys.map(k=>({k,done:false}))}}
