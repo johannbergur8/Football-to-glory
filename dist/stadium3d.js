@@ -86,7 +86,9 @@ G.R3env=(T_,S,o)=>{
  const pitch=new T.Mesh(new T.PlaneGeometry(PW,PH),pm);pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;S.add(pitch);
  const apC=snow?0xb9c4b8:night?0x3b642e:grey?0x436437:late?0x567338:0x476f35,apron=new T.Mesh(new T.PlaneGeometry(PW+40,PH+40),std(apC,wet?.74:.98));apron.rotation.x=-Math.PI/2;apron.position.y=-.03;apron.receiveShadow=true;S.add(apron);
  // ---- auglýsingaskilti ----
- const ads=(x,z,w,ry,off,par)=>{const t=adTex().clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
+ // skiltin eru ljósaskilti: textinn rennur hægt (stendur kyrr með stillingunni „minni hreyfing“)
+ const adT=[],adStill=o.lite||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ads=(x,z,w,ry,off,par)=>{const t=adTex().clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;adT.push(t);const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
   const b=new T.Mesh(new T.BoxGeometry(w,.96,.2),std(0x15191d));b.position.y=.48;b.castShadow=hq;g.add(f,b);g.position.set(x,0,z);g.rotation.y=ry;par.add(g)};
  // í bestu gæðum standa varamannaskýlin í röðinni fjær (bench3d.js) og skiltin eru rofin við þau
  if(o.bench&&!o.lite&&G.R3bench){const cut=[-HX-3.5,-14.1,-4.9,4.9,14.1,HX+3.5];for(let i=0;i<6;i+=2){const a=cut[i],b=cut[i+1];ads((a+b)/2,-HZ-3.6,b-a,0,.02+(a+HX+3.5)/84,S)}}else ads(0,-HZ-3.6,PW+7,0,.02,S);ads(-HX-4.6,0,PH+6,Math.PI/2,.31,S);ads(HX+4.6,0,PH+6,-Math.PI/2,.66,S);ads(0,HZ+3.6,PW+7,Math.PI,.5,near);
@@ -214,6 +216,6 @@ G.R3env=(T_,S,o)=>{
   aim(x,z,half){const s=G.clamp(half,14,52),c=key.shadow.camera,q=s*2/2048*8;x=Math.round(x/q)*q;z=Math.round(z/q)*q;key.target.position.set(x,0,z);key.position.set(x+keyOff.x,keyOff.y,z+keyOff.z);if(Math.abs(c.right-s)>4||c.right!==c._s){c.left=-s;c.right=s;c.top=s*.8;c.bottom=-s*.8;c._s=s;c.updateProjectionMatrix()}},
   net(side,y,z,a,now,hold){const n=goals[side>0?1:0];n.hit={t:now,y,z,a,hold}},
   relax(){for(const n of goals)if(n.hit)n.hit.hold=false},
-  tick(now,dt){uni.uT.value=now/1000%10000;for(const i of [0,1]){exc[i]+=(want[i]-exc[i])*Math.min(1,dt*(want[i]>exc[i]?4.5:.7));}uni.uExc.value.set(exc[0],exc[1]);for(const n of goals)n.upd(now)}}
+  tick(now,dt){uni.uT.value=now/1000%10000;if(!adStill)for(const t of adT)t.offset.x=(t.offset.x+Math.min(.1,dt)*.0042)%1;for(const i of [0,1]){exc[i]+=(want[i]-exc[i])*Math.min(1,dt*(want[i]>exc[i]?4.5:.7));}uni.uExc.value.set(exc[0],exc[1]);for(const n of goals)n.upd(now)}}
 };
 })(globalThis.G);

@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.95 – Útsendingin: upphafsatriði, lokaflaut og meira líf á vellinum
+- **Upphafsatriði.** 3D-leikir byrja eins og sjónvarpsútsending: myndavélin sígur úr stúkunni niður að miðjuhringnum og borði sýnir keppnina, liðin og sæti þeirra. Bilsláin sleppir því.
+- **Lokaflautið.** Eftir leik er klippt á þjálfarann þinn. Hann fagnar, stendur með hendur á mjöðmum eða grípur um höfuðið eftir úrslitunum, og borðinn segir frá líðan hans. Sigurliðið og bekkurinn fagna með.
+- **Upphitun.** Í seinni hálfleik skokka tveir varamenn úr hvoru liði meðfram hliðarlínunni, annar í vesti.
+- **Boltanum skýlt.** Sá sem stendur með boltann undir pressu beygir hnén, hallar sér yfir boltann og rúllar honum á milli fóta. Áður stóð hann teinréttur og kyrr.
+- **Ljósaskilti.** Auglýsingarnar renna hægt eftir skiltunum.
+- **Fagnað við bekkinn:** myndavélin var föst á bak við leikmennina og þjálfarinn sást ekki. Nú raða félagarnir sér bekkjarmegin, vélin er hinum megin og línuvörðurinn víkur frá.
+- **Lagað:** tveir borðatextar um þjálfarann gerðu ráð fyrir karlkyni.
+- Upphafsatriðið, lokaatriðið og rennandi skilti eru ekki sýnd með stillingunni „minni hreyfing“. Hliðarlínan sést áfram aðeins í bestu gæðum. Leikvélin er óbreytt.
+
 ## 2.94 – Líf á hliðarlínunni, ný fögn og skotgeta eftir stöðum
 - **Þjálfararnir eru mættir.** Þinn lítur út eins og á ferilsíðunni, með sama hár, skegg, gleraugu og föt. Hann eltir boltann, bendir, krossleggur hendur, klappar og grípur um höfuðið. Þjálfari hins liðsins er skáldaður.
 - **Varamannaskýli og varamenn** hinum megin við völlinn. Bekkurinn stekkur upp þegar liðið hans skorar.

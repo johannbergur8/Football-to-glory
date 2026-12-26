@@ -162,7 +162,7 @@ M.celeb=(L,list,h)=>{const c=L.celeb;if(!c)return null;let C=c.C;
   if(kind==='bench'){up=-1;const bx=G.R3benchX[c.team];to=[bx+(gx?1.6:-1.6),1.15];const ax=gx?1:-1,a=[to[0]+ax*11.5,to[1]+8];fr=a} // klippt er yfir á hann þegar hann er kominn langleiðina
   const d=Math.hypot(to[0]-fr[0],to[1]-fr[1]),len=kind==='bench'?d:Math.min(d,13+hash(s.i,9)*4),ux=(to[0]-fr[0])/(d||1),uy=(to[1]-fr[1])/(d||1);
   C=c.C={gx,dir:kind==='bench'?(gx?1:-1):dir,up,kind,s:s.i,from:fr,spot:[fr[0]+ux*len,fr[1]+uy*len],ta:len/6.4+.35,all:{}};
-  const near=mates.filter(i=>i!==s).sort((a,b)=>Math.hypot(a.x-C.spot[0],a.y-C.spot[1])-Math.hypot(b.x-C.spot[0],b.y-C.spot[1])),ring=kind==='huddle'?[0,1,2,3,4,5,6].map(j=>{const a=j*Math.PI*2/6+.5;return j<6?[Math.cos(a)*.82,Math.sin(a)*.82]:[1.9,.3]}):kind==='bench'?[[.8,.3],[.3,1.0],[1.3,.95],[1.05,-.5],[1.95,.35],[.95,1.75],[2.1,1.5]]:[[.95,-.75],[1.05,.8],[1.6,0],[.1,-1.5],[.15,1.55],[2.1,-1.2],[2.2,1.2]];C.near=kind==='huddle'?6:5;
+  const near=mates.filter(i=>i!==s).sort((a,b)=>Math.hypot(a.x-C.spot[0],a.y-C.spot[1])-Math.hypot(b.x-C.spot[0],b.y-C.spot[1])),ring=kind==='huddle'?[0,1,2,3,4,5,6].map(j=>{const a=j*Math.PI*2/6+.5;return j<6?[Math.cos(a)*.82,Math.sin(a)*.82]:[1.9,.3]}):kind==='bench'?[[1.05,.15],[1.2,-.85],[1.95,-.3],[.45,-1.7],[2.1,-1.3],[2.8,-.2],[1.5,-2.05]]:[[.95,-.75],[1.05,.8],[1.6,0],[.1,-1.5],[.15,1.55],[2.1,-1.2],[2.2,1.2]];C.near=kind==='huddle'?6:5;
   near.forEach((it,j)=>{const q=ring[j];if(q&&j<C.near&&!RM()){const dx=it.x-C.spot[0],dy=it.y-C.spot[1],l=Math.hypot(dx,dy),mx=9+j*2.2;C.fr=C.fr||{};C.fr[it.i]=l>mx?[C.spot[0]+dx/l*mx,C.spot[1]+dy/l*mx]:[it.x,it.y]}
    C.all[it.i]=q?{to:[C.spot[0]+(kind==='huddle'?1:kind==='bench'?(c.team?-1:1):C.dir)*q[0],C.spot[1]+q[1]],v:6.1+hash(it.i,1),d:.25+j*.12,near:1}:{to:[C.spot[0]-dir*(4+j*1.5),mix(it.y,C.spot[1],.5)],v:3.4,d:.6,near:0}})}
  const run=(f,to,v,t)=>{const d=Math.hypot(to[0]-f[0],to[1]-f[1]);if(d<.05)return [to[0],to[1],1];const T=d/v+.3,u=cl(t/T,0,1),e=u<.15?u*u/.3:u>.85?1-(1-u)**2/.3:(u-.075);const w=cl(e/.85,0,1);return [mix(f[0],to[0],w),mix(f[1],to[1],w),u]};
@@ -188,7 +188,9 @@ const fovFor=(H,d)=>2*Math.atan(H/2/d)*180/Math.PI;
 M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlOf(L),p=st.pos,F=L.fr,A=F[Math.floor(p)]||{},rm=RM(),b=st.vb||{x:52.5,y:34,z:0},at=i=>st.list.find(q=>q.i===i);
  const aspect=st.aspect||1.5;let mode='main',key='main',d=null;
  const cel=L.celeb&&L.celeb.hold&&L.celeb.C;
- if(L.replay&&L.replay.ang)mode=L.replay.ang;
+ if(L.intro)mode='intro';
+ else if(L.replay&&L.replay.ang)mode=L.replay.ang;
+ else if(L.fin&&st.bench)mode='coach';
  else if(cel)mode=rm?'main':L.celeb.cut&&st.hold>L.celeb.cut&&st.bench?'coach':'celeb';
  else if(st.focus&&L.gag)mode='main';
  else if(st.pen)mode='pen';
@@ -215,9 +217,12 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   if(cut||c.mx==null){c.mx=tx;c.my=ty;c.mh=H0}
   damp(c,'mx',tx,(rm?1.5:.95)/rf,dt);damp(c,'my',ty,(rm?2:1.25)/rf,dt);damp(c,'mh',H0,1.6,dt);
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
+ // upphafsatriði: kraninn sígur úr stúkunni niður að miðjuhringnum
+ else if(mode==='intro'){const a=cl((now-L.intro.t0)/Math.max(1,L.intro.len||5600),0,1),e=a*a*(3-2*a),sd=L.uT?-1:1;near=false;
+  pos=[52.5+sd*mix(47,12,e),mix(31,6.8,e),CY+mix(76,41,e)];look=[52.5-sd*mix(7,0,e),mix(8,1.3,e),mix(-10,CY-3,e)];fov=mix(46,34,e);d=60}
  else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
   if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
- else if(mode==='coach'){const q=st.bench.co[st.bench.u],sd=st.bench.u?-1:1;if(cut){c.lx=q.rx;c.ly=q.ry}damp(c,'lx',q.rx,.35,dt);damp(c,'ly',q.ry,.35,dt);pos=[c.lx+sd*((cel&&L.celeb.C.kind==='bench'&&L.celeb.team===st.bench.u?3.3:2.1)-age*.16),1.62,c.ly+4.7-age*.22];look=[c.lx-sd*.12,1.28,c.ly];fov=27;d=10}
+ else if(mode==='coach'){const q=st.bench.co[st.bench.u],sd=st.bench.u?-1:1;if(cut){c.lx=q.rx;c.ly=q.ry}damp(c,'lx',q.rx,.35,dt);damp(c,'ly',q.ry,.35,dt);const hug=cel&&L.celeb.C.kind==='bench'&&L.celeb.team===st.bench.u;pos=hug?[c.lx-sd*(2.9-age*.14),1.6,c.ly+5.2-age*.2]:[c.lx+sd*(2.1-age*.16),1.62,c.ly+4.7-age*.22];look=[c.lx+(hug?sd*.45:-sd*.12),1.28,c.ly+(hug?.3:0)];fov=hug?31:27;d=10}
  else if(mode==='pen'){const gx=b.x>52.5?PW:0,s=gx?-1:1;if(cut)c.gx=gx;pos=[c.gx+(c.gx?-1:1)*mix(24.5,22.5,sm(0,6,age)),2.6,CY+3];look=[c.gx,1.25,CY+.25];fov=29;d=20}
  else if(mode==='corner'){const C=c.S,s=C.b[1]>CY?1:-1;pos=[(C.dir>0?PW:0)+C.dir*4.1,2.5,(s>0?PH:0)+s*3.1];if(cut){c.lx=(C.dir>0?PW:0)-C.dir*16;c.ly=CY+s*9;c.lh=.6}const far=b.mode==='dead'||b.mode==='own'||b.mode==='held';damp(c,'lx',far?(C.dir>0?PW:0)-C.dir*16:cl(b.x,C.dir>0?70:4,C.dir>0?101:35),1,dt);damp(c,'ly',far?CY+s*8:mix(CY,b.y,.5),1,dt);look=[c.lx,1,c.ly];fov=41;d=26}
  else if(mode==='free'){const C=c.S,ux=C.gx-C.b[0],uy=CY-C.b[1],l=Math.hypot(ux,uy);pos=[C.b[0]-ux/l*8.2-uy/l*2.1,2.3,C.b[1]-uy/l*8.2+ux/l*2.1];look=[C.gx,1.3,CY];fov=34;d=24}
