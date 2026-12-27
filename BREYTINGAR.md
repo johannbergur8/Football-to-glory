@@ -2,6 +2,32 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.97 – Hreyfingar í 3D: alvöru ganga, sprettur og fætur sem standa í grasinu
+**Hlaup, ganga og staða**
+- **Fætur standa í grasinu.** Fóturinn sem stigið er í situr kyrr á sínum stað þar til honum er lyft, líka þegar leikmaðurinn snýr sér, tekur á rás eða bremsar. Áður runnu fæturnir til. Mælt í leik: skrið stöðufótar í skokki fór úr 1,85 m/s í 0,4, í göngu úr 0,56 í 0,13 og í kyrrstöðu úr 0,23 í 0,03.
+- **Alvöru ganga.** Leikmenn fjarri boltanum ganga uppréttir, stíga í hælinn og sveifla höndum. Áður skokkuðu þeir í hægagangi með bogin hné.
+- **Afslöppuð staða.** Þeir sem standa fjarri leiknum standa uppréttir með hendur niður með síðum og færa þungann á milli fóta. Sumir setja hendur á mjaðmir. Viðbragðsstaðan (bogin hné, hendur út) er aðeins notuð nálægt boltanum og er mildari en áður.
+- **Sprettur.** Lengri skref, lengra flug, búkurinn hallar fram og handleggirnir vinna með í stað þess að hanga fram.
+- **Átta áttir.** Hlaup á ská, fram og aftur, nota fjórar hreyfingar úr pakkanum þínum sem voru ónotaðar. Áður runnu leikmenn nánast á ská án þess að stíga (skrið í prófun 2,6 m/s, nú 0,1).
+- **Hröðun.** Leikmaður hallast fram þegar hann tekur á rás og réttir úr sér þegar hann bremsar.
+- **Hver með sinn takt.** Skreflengd fer eftir hæð leikmanns og smá einstaklingsmun, svo liðið stígur ekki í takt.
+
+**Snúningur og augu**
+- **Enginn snýst eins og skopparakringla.** Snúningshraði er takmarkaður og byrjar mjúklega. Sá sem snýr sér á staðnum stígur í fæturna.
+- **Horft á boltann.** Höfuð og herðar fylgja boltanum og augun fara niður þegar hann er við fæturna. Leikmaður fjarri boltanum snýr ekki öllum líkamanum eftir hverri sendingu.
+- **Litið um öxl.** Sá sem hleypur frá boltanum langt frá leiknum hleypur fram og lítur um öxl í stað þess að bakka yfir hálfan völlinn.
+
+**Boltinn og spyrnur**
+- **Rakning.** Boltinn fær eina snertingu á hverjum tveimur skrefum, með sterkari fætinum, og rúllar lengra frá á meiri ferð.
+- **Vinstrifótarmenn.** Um fimmtungur leikmanna sparkar og rekur boltann með vinstri (spyrnurnar eru speglaðar).
+
+**Annað**
+- Dómari, línuverðir, þjálfarar og varamenn í upphitun ganga og standa á sama hátt. Línuverðir horfa áfram inn á völlinn.
+- Þegar heill leikur er spilaður á miklum hraða er skrefatíðnin á skjánum takmörkuð svo fæturnir flökti ekki.
+- Ný skrá, `gait3d.js`, smíðar göngu, stöðu, skref á staðnum og hlaup úr beinagrindinni þegar 3D hleðst (um 40 ms). Skáhlaupin eru í `hq/moves2.js` (26 kB).
+- Vinna á hverjum ramma jókst um 0,4 ms á prófunarvélinni (1,3 í 1,7 ms). Óprófað á alvöru skjákorti.
+- Leikvélin er óbreytt.
+
 ## 2.96 – Söngur í stúkunni, æfingaleikir og sanngjarnari áskoranir
 **Hljóð**
 - **Stúkan syngur.** Sjö stef, samin fyrir leikinn. Heimamenn syngja þegar vel gengur, og gestirnir (hægra megin í hátölurunum) taka við þegar þeir eru yfir.
