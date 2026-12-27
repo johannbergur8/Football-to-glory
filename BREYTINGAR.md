@@ -2,6 +2,27 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.98 – Rétt rangstöðuregla og styttri bið eftir mörk
+**Rangstaða**
+- **Vandinn:** rangstaða var dæmd eftir því hvert boltinn var sendur, ekki hvar leikmaðurinn stóð. Mælt í 300 leikjum: 62% flagganna fóru á réttstæðan mann og 7% marka komu eftir að leikmaður tók við boltanum í rangstöðu, oft meira en metra fyrir innan. Fyrirgjafir voru alveg undanþegnar.
+- **Nú** er dæmt eftir stöðu mannsins þegar boltinn er sleginn. Hann er réttstæður á eigin vallarhelmingi, aftan við boltann og jafn næstaftasta mótherja (30 cm vafi sóknarmanni í hag).
+- Reglan gildir líka um fyrirgjafir, um þann sem tekur við bolta sem ætlaður var öðrum, og um þann sem hirðir frákast eftir skot samherja.
+- Engin rangstaða beint úr horni, markspyrnu eða innkasti.
+- Í aukaspyrnum við teiginn stilla sóknarmenn sér upp við varnarlínuna, ekki fyrir innan hana.
+- Sendandinn sér ekki línuna upp á sentimetra, svo tæp rangstaða fer stundum framhjá honum og þá er flaggað.
+- **Mælt eftir breytingu (160 leikir):** ekkert mark eftir móttöku meira en 30 cm fyrir innan. Rangstöður eru um 3,9 á leik (voru 5,0).
+- **Kvörðun (800 leikir, fjórar deildir):** skotvilji var hækkaður lítillega (1,42 í 1,47) til að vega á móti mörkunum sem hurfu. Mörk 2,82 á leik (var 2,85), heima/jafnt/úti 45/24/31 (var 45/25/30).
+- **Uppstillingar:** 3-5-2 græddi mest á gömlu villunni og er nú um 0,3 mörkum lakari í leik gegn 4-4-2 en áður (−0,27 í 400 leikjum, var +0,09). Færasköpun hennar (xG) er nær óbreytt. Aðrar gegn 4-4-2 í 200 leikjum hver: 4-2-3-1 +0,04, 4-3-3 −0,12, 5-3-2 +0,14. Þetta er ójafnað.
+- Nýtt próf, `tests/offside.cjs`, með 22 atriðum.
+
+**Styttri bið eftir mörk og atvik**
+- Hraðastillingin ræður nú líka senunni eftir mark. Tími frá marki þar til spólað er áfram (lykilatriði, 3D): Hægt 21 s (óbreytt), Venjulegt 11 s (var 20), Hratt 8 s, Mjög hratt 3,5 s.
+- Á „Venjulegt“ er ein endursýning í stað tveggja (tvær eftir dramatískt mark seint í leik) og þjálfaraklippan styttri. Á „Hratt“ er engin þjálfaraklippa og á „Mjög hratt“ engin endursýning.
+- Í 2D var endursýning marks 15 s. Nú er hún um 7 s á „Venjulegt“.
+- Eftir önnur atvik heldur leikurinn áfram í 3,8 leiksekúndur í stað 5 áður en spólað er (um 2,5 s á „Venjulegt“, var 3,3).
+- Endursýning af markvörslu er um 5 s (var 8), aðeins við stærri færi og ekki á „Hratt“ eða hraðar.
+- Heill leikur í lykilatriðum á „Venjulegt“ tók 253 s í prófun (var 289).
+
 ## 2.97 – Hreyfingar í 3D: alvöru ganga, sprettur og fætur sem standa í grasinu
 **Hlaup, ganga og staða**
 - **Fætur standa í grasinu.** Fóturinn sem stigið er í situr kyrr á sínum stað þar til honum er lyft, líka þegar leikmaðurinn snýr sér, tekur á rás eða bremsar. Áður runnu fæturnir til. Mælt í leik: skrið stöðufótar í skokki fór úr 1,85 m/s í 0,4, í göngu úr 0,56 í 0,13 og í kyrrstöðu úr 0,23 í 0,03.

@@ -247,9 +247,9 @@ M.saveRep=L=>{const p=L.pos,tl=tlOf(L),R=M.out(L,p);if(!R||R.kind!=='save'||R.rp
  const A=L.fr[Math.floor(p)],held=!R.dead&&A&&A.own===fl.gi;if(!R.dead&&!held){R.rp=1;return null}
  if(R.dead&&p<R.k+14)return null;
  const a=tl.act.find(x=>x.i===fl.gi&&/^(dive|tip|spread|high)$/.test(x.kind)&&Math.abs(x.k-R.k)<2);R.rp=1;
- if(!a||!(R.pen||R.xg>.06)||tl.nrep>=5)return null;tl.nrep=(tl.nrep||0)+1;
- const gx=fl.p1[0]>PW/2?PW:0,h=A&&A.h;let from=Math.floor(fl.k1-2.1/DT);while(from<fl.k1&&(!L.fr[from]||L.fr[from].h!==h))from++;
- return {from,to:fl.k1+1.5/DT,rate:.46,ang:a.kind!=='high'&&hash(R.k,3)<.6?'net':'side',gx,fl,by:fl.gi}};
+ if(!a||!(R.pen||R.xg>.1)||tl.nrep>=4)return null;tl.nrep=(tl.nrep||0)+1;
+ const gx=fl.p1[0]>PW/2?PW:0,h=A&&A.h;let from=Math.floor(fl.k1-1.7/DT);while(from<fl.k1&&(!L.fr[from]||L.fr[from].h!==h))from++;
+ return {from,to:fl.k1+1/DT,rate:.55,ang:a.kind!=='high'&&hash(R.k,3)<.6?'net':'side',gx,fl,by:fl.gi}};
 // ---- endursýning af marki: tvö sjónarhorn ----
 M.replays=(L,kk,by,drama)=>{const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'&&Math.abs(x.k1-kk)<4),F=L.fr,k1=fl?fl.k1:kk,k0=fl?fl.k0:kk-5,gx=fl?(fl.p1[0]>50?PW:0):null;if(gx==null)return null;
  const dist=Math.hypot(fl.p0[0]-gx,fl.p0[1]-CY),h=hash(kk,by),tech=fl.shot.tech,second=dist>17&&!tech?'behind':tech==='bicycle'||tech==='header'?'behind':h<.6?'net':'behind',lo=n=>{let k=Math.floor(n);while(k<kk&&(!F[k]||F[k].h!==F[kk].h))k++;return k};
