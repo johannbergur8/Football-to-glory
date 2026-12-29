@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.12 – Ný slóð: ahlidarlinunni.pages.dev
+- **Leikurinn er kominn á eigin slóð**, https://ahlidarlinunni.pages.dev. Hún uppfærist sjálf við hverja útgáfu. Gamla slóðin virkar áfram, en ferlar flytjast ekki sjálfkrafa á milli; til þess er „Sækja vistunarskrá“.
+- **Mynd og lýsing fylgja hlekknum** þegar honum er deilt.
+- **Lagað: íslenskan hélst ekki.** Upphafsskjárinn var á íslensku hjá þeim sem höfðu ekki valið tungumál, en leikurinn fór yfir á ensku þegar síðan var endurhlaðin. Íslenska er nú líka sjálfgefin þegar tölvan er stillt á íslenskan tíma.
+
 ## 3.11 – Sögulegu tímabilin réttari: sterku liðin sterk, landsliðsmenn koma heim og enginn hlustar á hlaðvarp 1994
 - **Lagað: landsliðsmenn hurfu fyrir fullt og allt.** Í ferlum sem hófust fyrir 2000 töldust leikmenn enn í landsliðsverkefni eftir fyrsta landsleikjahléið. Bestu liðin veiktust því mikið um haustið og deildirnar urðu jafnar. Sögulegir ferlar telja dagana nú frá 1979 svo þetta geti ekki gerst. Ferlar úr 3.10 lagast þegar þeir eru opnaðir.
 - **Styrkur liða fer eftir raunverulegum stigum** það ár (og að hluta árið á undan), reiknað úr úrslitum allra leikja í þremur efstu deildunum í báðum löndum. ÍA 1995 er nú langsterkast á Íslandi og Manchester City 2017 í Englandi. Lið í neðri deildum á Íslandi eftir 2002 eru líka í réttri röð; hún var áður áætluð.

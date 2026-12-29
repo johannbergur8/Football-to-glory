@@ -5,9 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Á hliðarlínunni</title>
 <meta name="claude:search" content="A football manager game in the browser. You take over a club in January 2026, pick your team and tactics, watch every match simulated live, trade players in realistic transfer windows and climb from small leagues to the biggest clubs. Floodlit night-pitch design that takes on your club's colours, with a daylight mode. Similar to Football Manager.">
+<meta name="description" content="Þú ert stjórinn. Fótboltaleikur á íslensku, beint í vafranum: allar íslensku deildirnar niður í 4. deild, England og fleiri lönd, og hægt að byrja hvaða ár sem er frá 1990. Ókeypis.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Á hliðarlínunni">
+<meta property="og:title" content="Á hliðarlínunni – fótboltaleikur á íslensku">
+<meta property="og:description" content="Þú ert stjórinn. Fótboltaleikur á íslensku, beint í vafranum: allar íslensku deildirnar niður í 4. deild, England og fleiri lönd, og hægt að byrja hvaða ár sem er frá 1990. Ókeypis.">
+<meta property="og:url" content="https://ahlidarlinunni.pages.dev/">
+<meta property="og:image" content="https://ahlidarlinunni.pages.dev/hq/deiling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leikmenn bíða eftir hornspyrnu í leiknum Á hliðarlínunni">
+<meta property="og:locale" content="is_IS">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=311">
+<link rel="stylesheet" href="app.css?v=312">
 <script>/* Flóðljós: dökkt (kvöldleikur) er sjálfgefið nema þú hafir valið ljóst í nýja útlitinu */try{if(localStorage.vs2look!=='light')document.documentElement.classList.add('dark')}catch{document.documentElement.classList.add('dark')}</script>
 </head>
 <body>
@@ -24,76 +36,76 @@
  <main id="main"><div class="empty">Loading…</div></main>
 </div>
 <script>window.addEventListener('error',e=>{const m=document.getElementById('main');if(m&&/Loading/.test(m.textContent))m.innerHTML='<div class="card"><h2>Villa við að hlaða leikinn</h2><p>Prófaðu að endurhlaða síðuna án minnis (Ctrl+Shift+R eða Cmd+Shift+R).</p><pre class="small mut" style="white-space:pre-wrap">'+String(e.message).replace(/</g,'&lt;')+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')</pre></div>'})</script>
-<script src="util.js?v=311"></script>
-<script src="i18n.js?v=311"></script>
-<script src="data.js?v=311"></script>
-<script src="realclubs.js?v=311"></script>
-<script src="rosters.js?v=311"></script>
-<script src="rosters2.js?v=311"></script>
-<script src="rosters3.js?v=311"></script>
-<script src="realtables.js?v=311"></script>
-<script src="world.js?v=311"></script>
-<script src="engine.js?v=311"></script>
-<script src="market.js?v=311"></script>
-<script src="career.js?v=311"></script>
-<script src="ratings.js?v=311"></script>
-<script src="funnynews.js?v=311"></script>
-<script src="media.js?v=311"></script>
-<script src="funny.js?v=311"></script>
-<script src="squadrel.js?v=311"></script>
-<script src="loans.js?v=311"></script>
-<script src="cups.js?v=311"></script>
-<script src="matchfx.js?v=311"></script>
-<script src="rivals.js?v=311"></script>
-<script src="staff.js?v=311"></script>
-<script src="awards.js?v=311"></script>
-<script src="intl.js?v=311"></script>
-<script src="stadium3d.js?v=311"></script>
-<script src="director3d.js?v=311"></script>
-<script src="gait3d.js?v=311"></script>
-<script src="bench3d.js?v=311"></script>
-<script src="render3d.js?v=311"></script>
+<script src="util.js?v=312"></script>
+<script src="i18n.js?v=312"></script>
+<script src="data.js?v=312"></script>
+<script src="realclubs.js?v=312"></script>
+<script src="rosters.js?v=312"></script>
+<script src="rosters2.js?v=312"></script>
+<script src="rosters3.js?v=312"></script>
+<script src="realtables.js?v=312"></script>
+<script src="world.js?v=312"></script>
+<script src="engine.js?v=312"></script>
+<script src="market.js?v=312"></script>
+<script src="career.js?v=312"></script>
+<script src="ratings.js?v=312"></script>
+<script src="funnynews.js?v=312"></script>
+<script src="media.js?v=312"></script>
+<script src="funny.js?v=312"></script>
+<script src="squadrel.js?v=312"></script>
+<script src="loans.js?v=312"></script>
+<script src="cups.js?v=312"></script>
+<script src="matchfx.js?v=312"></script>
+<script src="rivals.js?v=312"></script>
+<script src="staff.js?v=312"></script>
+<script src="awards.js?v=312"></script>
+<script src="intl.js?v=312"></script>
+<script src="stadium3d.js?v=312"></script>
+<script src="director3d.js?v=312"></script>
+<script src="gait3d.js?v=312"></script>
+<script src="bench3d.js?v=312"></script>
+<script src="render3d.js?v=312"></script>
 <script>try{if(localStorage.vs2three==='1')G.R3.load()}catch(e){}</script>
-<script src="avatar.js?v=311"></script>
-<script src="pics.js?v=311"></script>
-<script src="dash.js?v=311"></script>
-<script src="ui.js?v=311"></script>
-<script src="commentary.js?v=311"></script>
-<script src="subs.js?v=311"></script>
-<script src="matchmood.js?v=311"></script>
-<script src="matchui.js?v=311"></script>
-<script src="hlidarlina.js?v=311"></script>
-<script src="deila.js?v=311"></script>
-<script src="morefun.js?v=311"></script>
-<script src="saves.js?v=311"></script>
-<script src="p2p.js?v=311"></script>
-<script src="net.js?v=311"></script>
-<script src="events.js?v=311"></script>
-<script src="features2.js?v=311"></script>
-<script src="officemsg.js?v=311"></script>
-<script src="office.js?v=311"></script>
-<script src="difficulty.js?v=311"></script>
-<script src="markmid.js?v=311"></script>
-<script src="aaetlun.js?v=311"></script>
-<script src="profill.js?v=311"></script>
-<script src="pens.js?v=311"></script>
-<script src="firstweek.js?v=311"></script>
-<script src="whereabouts.js?v=311"></script>
-<script src="ambition.js?v=311"></script>
-<script src="pressmem.js?v=311"></script>
-<script src="trust.js?v=311"></script>
-<script src="scenarios.js?v=311"></script>
-<script src="gates.js?v=311"></script>
-<script src="friendly.js?v=311"></script>
-<script src="saga-eng.js?v=311"></script>
-<script src="saga-isl.js?v=311"></script>
-<script src="saga.js?v=311"></script>
-<script src="timi.js?v=311"></script>
-<script src="teljari.js?v=311"></script>
-<script src="start.js?v=311"></script>
+<script src="avatar.js?v=312"></script>
+<script src="pics.js?v=312"></script>
+<script src="dash.js?v=312"></script>
+<script src="ui.js?v=312"></script>
+<script src="commentary.js?v=312"></script>
+<script src="subs.js?v=312"></script>
+<script src="matchmood.js?v=312"></script>
+<script src="matchui.js?v=312"></script>
+<script src="hlidarlina.js?v=312"></script>
+<script src="deila.js?v=312"></script>
+<script src="morefun.js?v=312"></script>
+<script src="saves.js?v=312"></script>
+<script src="p2p.js?v=312"></script>
+<script src="net.js?v=312"></script>
+<script src="events.js?v=312"></script>
+<script src="features2.js?v=312"></script>
+<script src="officemsg.js?v=312"></script>
+<script src="office.js?v=312"></script>
+<script src="difficulty.js?v=312"></script>
+<script src="markmid.js?v=312"></script>
+<script src="aaetlun.js?v=312"></script>
+<script src="profill.js?v=312"></script>
+<script src="pens.js?v=312"></script>
+<script src="firstweek.js?v=312"></script>
+<script src="whereabouts.js?v=312"></script>
+<script src="ambition.js?v=312"></script>
+<script src="pressmem.js?v=312"></script>
+<script src="trust.js?v=312"></script>
+<script src="scenarios.js?v=312"></script>
+<script src="gates.js?v=312"></script>
+<script src="friendly.js?v=312"></script>
+<script src="saga-eng.js?v=312"></script>
+<script src="saga-isl.js?v=312"></script>
+<script src="saga.js?v=312"></script>
+<script src="timi.js?v=312"></script>
+<script src="teljari.js?v=312"></script>
+<script src="start.js?v=312"></script>
 <script>
 {
- try{G.lang=localStorage.vs2lang||'en';G.currency=localStorage.vs2cur||'EUR'}catch{}
+ try{G.lang=localStorage.vs2lang||(G.guessIs()?'is':'en');G.currency=localStorage.vs2cur||'EUR'}catch{}
  G.setTheme(document.documentElement.classList.contains('dark')?'dark':'light');
  document.getElementById('continue').onclick=()=>G.onContinue();
  // bilstöngin = Áfram (eða hlé/áfram í leik)

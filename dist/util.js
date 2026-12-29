@@ -16,6 +16,8 @@ G.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(G.rand()*(i+1));[
 G.sum=a=>a.reduce((s,x)=>s+x,0);
 G.avg=a=>a.length?G.sum(a)/a.length:0;
 
+// Íslenska er sjálfgefin ef vafrinn kann hana eða tölvan er stillt á íslenskan tíma
+G.guessIs=()=>{try{return (navigator.languages||[navigator.language]).some(l=>/^is\b/i.test(l))||/Reykjavik/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}};
 // Dagar: heiltala, dagar frá 1. janúar 2000 (UTC)
 const EPOCH=Date.UTC(2000,0,1);
 // Söguleg tímabil telja dagana frá eldri núllpunkti (S.ep dögum fyrr) svo dagatalan sé aldrei neikvæð: víða þýðir 0 „aldrei“.

@@ -121,7 +121,7 @@ const panel=()=>st().mode==='sc'?panelSc():panelFree(),list=()=>st().mode==='sc'
 let lastKey='';
 G.startScreen=()=>{
  const s=st();
- if(!ls.get('vs2lang')&&!UI._langGuess){UI._langGuess=1;try{if((navigator.languages||[navigator.language]).some(l=>/^is\b/i.test(l))){G.lang='is';s.country='isl'}}catch(e){}}
+ if(!ls.get('vs2lang')&&!UI._langGuess){UI._langGuess=1;try{if(G.guessIs()){G.lang='is';s.country='isl'}}catch(e){}}
  document.documentElement.lang=G.lang;document.body.dataset.view='new';
  $('.layout').hidden=false;$('.top').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;
  $('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${T('Á hliðarlínunni','On the Touchline')}</b></div>`;for(const k of ['topDate','topMoney','topWindow'])$('#'+k).textContent='';
