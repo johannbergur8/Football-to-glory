@@ -13,8 +13,10 @@ const painted=()=>new Promise(r=>{let ok=false;const go=()=>{if(!ok){ok=true;r()
 
 // næsta áskorun: sú fyrsta án medalíu í efsta opna hliðinu, annars í hliðunum fyrir neðan
 const nextUp=()=>{const m=SC.medals(),n=GT.openTo();for(let g=n;g>0;g--){const D=GT.of(g).find(D=>!m[D.id]);if(D)return D.id}return GT.of(1)[0].id};
+// brautirnar (timavelin.js): fyrsta opna áskorunin án medalíu
+const nextTr=k=>{if(!k)return nextUp();const m=SC.medals(),a=GT.ofTrack(k);return (a.find(D=>!m[D.id]&&GT.isOpen(D))||a[0]).id};
 const st=()=>{const s=UI.newState=UI.newState||{};
- if(!s.init){s.init=1;s.mode=s.mode||(G.spilaListi&&!UI.held&&!GT.counts().m?'q':'sc');s.sc=s.sc||nextUp();s.country=s.country||(is()?'isl':'eng');s.tier=s.tier||0;s.club=s.club??null;s.name=s.name||ls.get('vs2mgr')||'';s.diff=s.diff||'normal'}
+ if(!s.init){s.init=1;s.mode=s.mode||(G.spilaListi&&!UI.held&&!GT.counts().m?'q':'sc');s.sc=s.sc||(s.tr&&GT.tracks?nextTr(s.tr):nextUp());s.tr=s.tr??((SC.def(s.sc)||{}).tr||'');s.country=s.country||(is()?'isl':'eng');s.tier=s.tier||0;s.club=s.club??null;s.name=s.name||ls.get('vs2mgr')||'';s.diff=s.diff||'normal'}
  return s};
 
 // ---------- Heimurinn og yfirlit yfir félögin í landinu ----------
@@ -58,7 +60,7 @@ function hero(){
 function card(D,m,lock){
  const c=SC.clubOf(D),s=st(),o=m[D.id];
  return `<button class="nsC${lock?' lk':''}" data-ns="sc:${D.id}" aria-pressed="${s.sc===D.id}">${zone(c,shield(c,46)+SC.board(D.led))}
-  <span class="nsT"><b>${esc(L(D.n))}</b><span class="nsW">${esc(c.name)}<span>${esc(t(c.league))}</span></span><span class="nsG">${esc(L(D.g))}</span></span>
+  <span class="nsT"><b>${esc(L(D.n))}</b><span class="nsW">${esc(c.name)}<span>${esc(t(c.league))}${c.yr?' '+c.yr:''}</span></span><span class="nsG">${esc(L(D.g))}</span></span>
   <span class="nsF">${pips(D.hard)}<span>${esc(hardW(D.hard))}</span><span>${esc(SC.timeText(D))}</span>${lock?`<span class="sr">${T('Læst','Locked')}</span>`:o?SC.medalSvg(o.m,20):''}</span></button>`
 }
 // hliðin efst (flýtileið) og ein deild fyrir hvert hlið: opin hlið, næsta læsta hlið með sýnishorni, og hin með rimlana niðri
@@ -67,9 +69,20 @@ function gateBar(o,op){
  return `<nav class="gtBar" aria-label="${T('Hliðin','The gates')}">${GT.list.map(g=>{const a=GT.of(g.n),k=a.filter(D=>m[D.id]).length,lk=g.n>op;
   return `<button class="gtB${lk?' lk':''}${!lk&&k===a.length?' all':''}${UI.gateNew===g.n?' new':''}" data-ns="gate:${g.n}"><b>${g.n}</b><span><strong>${esc(L(g.nm))}</strong><small>${lk?(g.n===op+1?T('Vantar ','Needs ')+esc(GT.needText(g,o)):T('Lokað','Closed')):T(`${k} af ${a.length} búnar`,`${k} of ${a.length} done`)}</small></span></button>`}).join('')}</nav>`
 }
+// brautirnar þrjár efst: hliðin sex, Tímavélin og Malarvöllurinn
+function trackBar(){
+ const s=st(),m=SC.medals(),g=SC.list.filter(D=>!D.tr),n=k=>{const c=GT.trackCount(k);return T(`${c.done} af ${c.all} búnar`,`${c.done} of ${c.all} done`)};
+ const ys=GT.ofTrack('saga').map(D=>D.y),b=(k,nm,tx)=>`<button class="trB tr_${k||'gate'}" data-ns="tr:${k}" aria-pressed="${s.tr===k}"><b>${esc(nm)}</b><small>${esc(tx)}</small></button>`;
+ return `<nav class="trBar" aria-label="${T('Brautirnar','The tracks')}">${b('',T('Hliðin sex','The six gates'),T(`${g.filter(D=>m[D.id]).length} af ${g.length} búnar`,`${g.filter(D=>m[D.id]).length} of ${g.length} done`))}${b('saga',L(GT.track('saga').nm),`${Math.min(...ys)}–${Math.max(...ys)}, ${n('saga')}`)}${b('low',L(GT.track('low').nm),n('low'))}</nav>`
+}
+function listTr(k){
+ const tr=GT.track(k),m=SC.medals(),c=GT.trackCount(k),left=c.all-c.open;
+ return `${trackBar()}<div class="nsScr" id="nsScr"><section class="gtS"><div class="gtH trH"><div><h2>${esc(L(tr.nm))}</h2><p>${esc(L(tr.tx))}</p><p class="trO">${left>0?T(`${c.open} ${c.open%10===1&&c.open!==11?'áskorun er opin':'áskoranir eru opnar'}. Hver medalía hér opnar tvær í viðbót og telur líka fyrir hliðin sex.`,`${c.open} challenges are open. Every medal here opens two more and also counts towards the six gates.`):T('Allar áskoranirnar eru opnar.','Every challenge is open.')}</p></div></div><div class="nsGrid">${GT.ofTrack(k).map(D=>card(D,m,!GT.isOpen(D))).join('')}</div></section></div>`
+}
 function listSc(){
+ if(GT.tracks&&st().tr)return listTr(st().tr);
  const m=SC.medals(),o=GT.counts(),op=GT.openTo(o);
- return `${gateBar(o,op)}<div class="nsScr" id="nsScr">${GT.list.map(g=>{
+ return `${GT.tracks?trackBar():''}${gateBar(o,op)}<div class="nsScr" id="nsScr">${GT.list.map(g=>{
   const a=GT.of(g.n),lk=g.n>op,nx=g.n===op+1;
   if(lk&&!nx)return `<section class="gtS shut" id="gt${g.n}"><div class="gtH"><b class="gtN">${g.n}</b><div><h2>${esc(L(g.nm))}</h2><p>${T(`${a.length} ${a.length===1?'áskorun':'áskoranir'} á bak við rimlana.`,`${a.length} challenge${a.length===1?'':'s'} behind the shutters.`)}</p></div>${GT.needHtml(g,o)}</div></section>`;
   return `<section class="gtS${lk?' lk':''}" id="gt${g.n}"><div class="gtH"><b class="gtN">${g.n}</b><div><h2>${esc(L(g.nm))}</h2><p>${esc(L(g.tx))}</p></div>${lk?GT.needHtml(g,o):''}</div><div class="nsGrid">${a.map(D=>card(D,m,lk)).join('')}</div></section>`}).join('')}</div>`
@@ -77,12 +90,12 @@ function listSc(){
 function panelSc(){
  const D=SC.def(st().sc);if(!D)return `<div class="nsPB"><p>${T('Veldu áskorun í listanum.','Pick a challenge from the list.')}</p></div>`;
  const c=SC.clubOf(D),r=SC.ruleText(D),mt=SC.medalText(D),o=SC.medals()[D.id],g=GT.list[D.gate-1],lk=!GT.isOpen(D);
- return `${zone(c,shield(c,72)+SC.board(D.led,'big'))}<div class="nsPB" id="nsPB" tabindex="0" role="region" aria-label="${T('Nánar','Details')}"><div class="nsCap">${esc(L(D.cap))}</div><h2>${esc(L(D.n))}</h2><div class="nsW">${esc(c.name)}<span>${esc(t(c.league))}</span></div>
-  ${lk?`<div class="nsLock"><b>${T(`Hlið ${g.n} er lokað`,`Gate ${g.n} is closed`)}</b>${GT.needHtml(g)}</div>`:''}<p>${esc(L(D.b))}</p>
+ return `${zone(c,shield(c,72)+SC.board(D.led,'big'))}<div class="nsPB" id="nsPB" tabindex="0" role="region" aria-label="${T('Nánar','Details')}"><div class="nsCap">${esc(L(D.cap))}</div><h2>${esc(L(D.n))}</h2><div class="nsW">${esc(c.name)}<span>${esc(t(c.league))}${c.yr?' '+c.yr:''}</span></div>
+  ${lk?D.tr?`<div class="nsLock"><b>${T('Þessi er læst','This one is locked')}</b><p>${T('Til að opna hana þarftu ','To open it you need ')+esc(GT.trackNeedText(D).toLowerCase().replace('tímavélinni','Tímavélinni').replace('malarvellinum','Malarvellinum'))}.</p></div>`:`<div class="nsLock"><b>${T(`Hlið ${g.n} er lokað`,`Gate ${g.n} is closed`)}</b>${GT.needHtml(g)}</div>`:''}<p>${esc(L(D.b))}</p>
   <h3>${T('Markmið','Goal')}</h3><p class="nsGoal">${esc(L(D.g))}. ${D.mom||D.ff?'':`${T('Þú hefur','You have')} ${esc(SC.timeText(D).replace(/leikir$/,'leiki').replace(/leikur$/,'leik'))}.`}</p>
   ${r?`<div class="nsRule"><b>${T('Sérregla','Special rule')}</b> ${esc(r)}</div>`:''}
   ${D.ms.length?`<h3>${T('Áfangar á leiðinni','Milestones on the way')}</h3><ol class="nsMs">${D.ms.map(x=>`<li>${esc(L(x[1]))}</li>`).join('')}</ol>`:''}
-  <h3>${T('Medalíur','Medals')}</h3><ul class="nsMed">${['g','s','b'].map((k,i)=>mt[i]?`<li>${SC.medalSvg(k,20)}<span><b>${esc(L(SC.med[k]))}</b> ${esc(mt[i])}</span>${o&&o.m===k?`<em>${T('Komin í skápinn','In your cabinet')}</em>`:''}</li>`:'').join('')}</ul>${D.cup?`<p class="nsCup">${GT.cupSvg('cup',24)} ${T('Sigur skilar líka bikar í skápinn.','A win also puts a trophy in your cabinet.')}</p>`:''}</div>`
+  ${D.real?`<h3>${T('Í alvörunni','In real life')}</h3><p>${esc(L(D.real))}</p>`:''}<h3>${T('Medalíur','Medals')}</h3><ul class="nsMed">${['g','s','b'].map((k,i)=>mt[i]?`<li>${SC.medalSvg(k,20)}<span><b>${esc(L(SC.med[k]))}</b> ${esc(mt[i])}</span>${o&&o.m===k?`<em>${T('Komin í skápinn','In your cabinet')}</em>`:''}</li>`:'').join('')}</ul>${D.cup?`<p class="nsCup">${GT.cupSvg('cup',24)} ${T('Sigur skilar líka bikar í skápinn.','A win also puts a trophy in your cabinet.')}</p>`:''}</div>`
 }
 // ---------- Frjáls ferill ----------
 function listFree(){
@@ -114,7 +127,7 @@ function foot(){
   ${s.mode==='sc'&&SC.def(s.sc)&&SC.def(s.sc).mom?'':`<div class="nsDif"><span class="nsDt"><span id="nsDl">${T('Stjórnin','The board')}</span><span class="mut" id="nsDd">${mood(s.diff)}</span></span><div class="nsSeg" role="group" aria-labelledby="nsDl">${Object.keys(D).map(k=>`<button data-ns="diff:${k}" aria-pressed="${s.diff===k}" title="${esc(L(D[k].d))}">${esc(L(D[k].name))}</button>`).join('')}</div></div>`}
   <button class="nsStart" data-ns="go" ${canGo()?'':'disabled'}>${goLabel()}</button></div>`
 }
-const goLabel=()=>{const s=st(),D=s.mode==='sc'&&SC.def(s.sc);return D?!GT.isOpen(D)?T(`Hlið ${D.gate} er lokað`,`Gate ${D.gate} is closed`):D.mom?T('Inn í klefann','Into the dressing room'):T('Byrja áskorun','Start the challenge'):t('Start career')};
+const goLabel=()=>{const s=st(),D=s.mode==='sc'&&SC.def(s.sc);return D?!GT.isOpen(D)?D.tr?T('Læst','Locked'):T(`Hlið ${D.gate} er lokað`,`Gate ${D.gate} is closed`):D.mom?T('Inn í klefann','Into the dressing room'):T('Byrja áskorun','Start the challenge'):t('Start career')};
 const ball=()=>`<span class="nsBall" aria-hidden="true"><i></i></span>`;
 
 // ---------- Teikning ----------
@@ -126,7 +139,7 @@ G.startScreen=()=>{
  document.documentElement.lang=G.lang;document.body.dataset.view='new';
  $('.layout').hidden=false;$('.top').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;
  $('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${T('Á hliðarlínunni','On the Touchline')}</b></div>`;for(const k of ['topDate','topMoney','topWindow'])$('#'+k).textContent='';
- const main=$('#main'),key=[s.mode,s.country,s.tier].join(),y=($('#nsScr')||{}).scrollTop||0,same=key===lastKey&&!!$('#nsScr');lastKey=key;
+ const main=$('#main'),key=[s.mode,s.tr,s.country,s.tier].join(),y=($('#nsScr')||{}).scrollTop||0,same=key===lastKey&&!!$('#nsScr');lastKey=key;
  main.innerHTML=`<div class="nsRoot" data-mode="${s.mode}">${hero()}<div class="nsBody"><section class="nsList" id="nsList">${list()}</section><aside class="nsPanel" id="nsPanel" aria-label="${T('Það sem er valið','Your selection')}"><div class="nsSel" id="nsSel">${panel()}</div>${foot()}</aside></div></div>`;
  if(same&&$('#nsScr'))$('#nsScr').scrollTop=y;
  else if(innerWidth>980){const on=$('.nsScr [aria-pressed=true]'),sc=$('#nsScr');if(on&&sc){const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect(),h=on.closest('.gtS');if(h&&a.bottom>b.bottom){const q=h.getBoundingClientRect().top-b.top;sc.scrollTop+=a.bottom-b.top-q<b.height?q:a.bottom-b.bottom+28}else if(a.bottom>b.bottom)sc.scrollTop+=a.bottom-b.bottom+28}}
@@ -158,12 +171,13 @@ async function begin(Q){
  const s=st();if(busy||!Q&&!canGo())return;
  const D=!Q&&s.mode==='sc'?SC.def(s.sc):null;
  if(UI.held&&!(D&&D.mom)){const ok=await GT.askKeep(UI.held);if(!ok)return;UI.held=null}
- busy=true;const cc=Q?Q.cc:D?D.cc:s.country,yr=Q||D?0:yrOf(),q0=Q&&G.country(cc).tiers[0].clubs.find(c=>c[0]===Q.n),c0=Q?{name:Q.n,short:q0[1],col:[q0[2],q0[3]]}:D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
+ busy=true;const cc=Q?Q.cc:D?D.cc:s.country,yr=Q?0:D?D.y||0:yrOf(),q0=Q&&G.country(cc).tiers[0].clubs.find(c=>c[0]===Q.n),c0=Q?{name:Q.n,short:q0[1],col:[q0[2],q0[3]]}:D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
  const ov=document.createElement('div');ov.className='nsLoad';ov.setAttribute('role','status');document.body.append(ov);
  const say=async(k,a)=>{ov.innerHTML=`<div>${G.crest(c0,96)}<h2>${esc(D?L(D.n):c0.name)}</h2>${ball()}<p>${a}</p><ol>${[1,2,3].map(i=>`<li class="${i<=k?'on':''}"></li>`).join('')}</ol></div>`;await painted()};
  try{
   ls.set('vs2mgr',s.name.trim());UI.gateNew=0;
   await say(1,D&&D.mom?T('Kveiki á flóðljósunum','Switching on the floodlights'):T('Bý til heiminn: félög, leikmenn og leikjaplan','Building the world: clubs, players and fixtures'));
+  if(yr&&G.sagaLoad)await Promise.all(G.sagaCountries().map(c=>G.sagaLoad(c)));
   const W=world(cc,yr);G.S=W;
   const club=Q?W.clubs.find(c=>c.country===cc&&c.tier===0&&c.name===Q.n):D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
   if(D&&D.mom){W.manager.name=s.name.trim()||t('Manager');W.manager.club=club.id;await say(2,T('Leita að lyklinum að klefanum','Looking for the dressing room key'));
@@ -202,6 +216,7 @@ document.addEventListener('click',e=>{
  if(k==='diff'){s.diff=v;el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));$('#nsDd').innerHTML=mood(v);return}
  if(k==='lang'){G.lang=v;ls.set('vs2lang',v);if(G.setLang)G.setLang(v)}
  else if(k==='mode')s.mode=v;
+ else if(k==='tr'){if(s.tr!==v){s.tr=v;s.sc=nextTr(v)}}
  else if(k==='cc'){if(s.country!==v){s.country=v;s.tier=0;s.club=null}}
  else if(k==='tier'){s.tier=+v;s.club=null}
  else return;
@@ -278,6 +293,13 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
 .nsLoad ol{list-style:none;display:flex;gap:8px;margin:0;padding:0}.nsLoad li{width:46px;height:6px;border-radius:2px;background:#ffffff33}.nsLoad li.on{background:#f3f7f1}
 .nsSay{align-self:center;padding-bottom:10px}.nsSay p{margin:0}.nsRoot .nsTel{font-size:12.5px;opacity:.85;margin-top:3px;max-width:44ch}.nsRoot .nsTel button{background:none;border:0;padding:0 2px;min-height:24px;font:inherit;text-decoration:underline;color:inherit}
 .nsHeld{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.nsRoot .nsHeld button{background:var(--chk);color:#0f2a1d}
+.trBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:3px 3px 14px}
+.nsRoot .trB{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 16px 12px;border-radius:10px;font-weight:400;color:#f3f7f1;filter:none!important;overflow:hidden}.trB b{font:900 25px/1.02 var(--disp)}.trB small{font-size:13.5px;line-height:1.25;opacity:.92}
+.trB[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--chalk)}.trB[aria-pressed=false]:hover{box-shadow:0 0 0 2px var(--mut)}
+.nsRoot .tr_gate{background:repeating-linear-gradient(90deg,#0f4a2f 0 44px,#125a38 44px 88px)}
+.nsRoot .tr_saga{background:radial-gradient(circle at 3px 3px,#26302b 1.7px,transparent 2px) 0 0/8px 8px,#0b0f0d}.tr_saga b,.tr_saga small{background:#0b0f0d;box-shadow:0 0 0 4px #0b0f0d}.tr_saga small{color:#6cf0a0;opacity:1;font-variant-numeric:tabular-nums}
+.nsRoot .tr_low{background:radial-gradient(circle at 4px 5px,#b9785599 1.1px,transparent 1.5px) 0 0/13px 11px,radial-gradient(circle at 9px 2px,#4a251699 1.2px,transparent 1.6px) 0 0/17px 15px,#7d4229}
+.trH p{max-width:72ch}.trH .trO{color:var(--tx);margin-top:6px}
 .gtBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-bottom:12px}
 .nsRoot .gtB{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;background:var(--panel);color:var(--tx);padding:7px 10px 8px;min-height:58px;border-radius:9px 9px 3px 3px;box-shadow:0 0 0 1px var(--line);overflow:hidden;font-weight:400}
 .gtB>b{font:900 40px/1 var(--disp);font-variant-numeric:tabular-nums}.gtB span{min-width:0;display:flex;flex-direction:column;line-height:1.2}.gtB strong{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}.gtB small{font-size:12.5px;color:var(--mut)}
@@ -297,6 +319,7 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
 @media (min-width:981px) and (max-height:800px){.nsRoot h1{font-size:54px}.nsLow{margin-top:2px}.nsWays button{padding:7px 16px 11px}.nsPanel .nsZ{min-height:92px;padding-block:8px}.nsPanel .nsZ .crest{width:60px;height:60px}.nsPanel .led.big svg{width:84px}.nsGo{padding:9px 20px 12px;gap:6px}.nsRoot .nsStart{min-height:50px}}
 @media (max-width:1280px) and (min-width:981px){.gtB>b{font-size:30px!important}.nsRoot .gtB{padding:6px 7px;gap:0 7px}.gtB strong{font-size:13px}.gtB small{font-size:11.5px}}
 @media (max-width:980px){
+ .trBar{gap:8px;padding:3px 3px 12px}.nsRoot .trB{padding:9px 9px 10px}.trB b{font-size:17px}.trB small{font-size:12.5px}
  .gtBar{display:flex;overflow-x:auto;scrollbar-width:none}.nsRoot .gtB{flex:none;width:172px}.gtH{flex-wrap:wrap}
  .nsRoot{height:auto;display:block}.nsTop{padding:12px 16px 0}.nsBar{flex-direction:column;gap:8px}.nsTools{justify-content:flex-start;gap:6px}.nsTools>button{padding:6px 10px;font-size:14px}
  .nsLow{grid-template-columns:minmax(0,1fr);gap:10px}.nsLow>p{margin:0;font-size:16px}.nsShelf{justify-self:start;order:-1;margin:0}.nsShelf.tom{display:none}.nsWays{gap:8px}.nsWays button{flex:1;min-width:0;padding:9px 10px 12px}.nsWays b{font-size:22px}.nsWays span{font-size:13px}
@@ -305,8 +328,8 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
  .nsPanel{box-shadow:0 -1px 0 var(--line)}.nsPB{overflow:visible}.nsGo{position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
  .nsRow{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 6px}.nsRow.nsHd{display:none}.nsRow .sr2{grid-template-columns:auto;justify-self:end}.nsRow .sr2 i{display:none}.nsRow .mo{order:4}.nsRow .tg{order:3;padding-left:40px}.nsEmpty{padding:20px 16px}
 }
-@media (min-width:981px) and (max-width:1240px){.nsRoot h1{font-size:44px;white-space:nowrap}.nsTools>button{padding-inline:11px;font-size:14px}.nsTools{gap:6px}.nsShelf.tom{display:none}}
-@media (max-width:379px){.nsTools>button{padding:6px 8px!important;font-size:13.5px!important}.nsTools{gap:5px!important}}
+@media (min-width:981px) and (max-width:1240px){.nsRoot h1{font-size:44px;white-space:nowrap}.nsTools>button{padding-inline:11px;font-size:14px}.nsTools{gap:6px}.nsShelf.tom,.nsWays span{display:none}.nsWays button{padding-block:10px 13px}.nsRoot .nsShelf{padding:4px 10px;gap:9px}.nsShelf b{font-size:21px}}
+@media (max-width:379px){.trB b{font-size:15.5px!important}.nsTools>button{padding:6px 8px!important;font-size:13.5px!important}.nsTools{gap:5px!important}}
 @media (max-width:600px){.nsWays span{display:none}.nsWays b{font-size:21px;line-height:1}.nsWays button{padding:9px 10px 11px;justify-content:flex-end}}
 @media (max-width:1500px) and (min-width:981px){.nsWays{gap:10px}.nsWays button{min-width:0;padding-inline:14px}}
 `;document.head.append(css);

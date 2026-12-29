@@ -208,7 +208,7 @@ const openTo=(o=counts())=>{let n=1;for(const g of GATES){if(g.n===1)continue;if
 const of=n=>SC.list.filter(D=>D.gate===n);
 const fresh=()=>{const n=openTo(),o=+ls.get('vs2gate',0)||1;if(n>o){ls.set('vs2gate',n);return n}return 0};
 const GT=G.GATES={list:GATES,counts,openTo,of,cups,syncCups,met,
- isOpen:D=>D.gate<=openTo(),
+ isOpen:D=>D.tr?GT.trackOpen(D):D.gate<=openTo(),
  fresh // nýopnað hlið frá síðustu tilkynningu (geymt á milli heimsókna)
 };
 const NEED={m:{is:'Medalíur',en:'Medals'},g:{is:'Gull',en:'Gold'},c:{is:'Bikarar',en:'Trophies'}};
@@ -277,8 +277,11 @@ const MOM=G.MOM={};
 MOM.begin=(D,club)=>{
  const s=S(),M=D.mom,opp=s.clubs.find(c=>c.name===M.opp);if(!opp)throw new Error(M.opp);
  s.user=club.id;s.fw={d:{},off:1};s.difAsked=true;s.inbox=[];s.seed0=(Math.random()*2**31|0)||7; // nýtt fræ í hverri tilraun
- const f={h:club.id,a:opp.id,d:s.day,r:1,hg:null,ag:null,neutral:M.home===0};
+ if(M.d)s.day=G.day(...M.d); // raunverulegur leikdagur (Tímavélin)
+ const f={h:M.home<0?opp.id:club.id,a:M.home<0?club.id:opp.id,d:s.day,r:1,hg:null,ag:null,neutral:M.home===0}; // home: 1 heima, 0 hlutlaus völlur, -1 úti
  s.mom={id:D.id,f};G.autoLineup(club);if(G.prepareOpponent)G.prepareOpponent(opp);if(!opp.lineup||!opp.lineup.xi)G.autoLineup(opp);
+ // out: raunverulegur leikur, sá sem fékk rauða spjaldið í alvörunni (nöfn: [okkar megin, hinum megin]). Hann er settur í liðið ef hann var ekki valinn.
+ if(M.out)s.mom.out=[club,opp].map((c,k)=>(M.out[k]||[]).map(n=>{const p=G.squad(c.id).find(q=>q.n===n);if(!p)return null;const xi=c.lineup.xi;if(!xi.includes(p.id)){const sh=G.shapeOf(c),g=G.POS_GROUP[p.pos];let i=sh.findIndex(q=>q[0]===p.pos);if(i<0)i=sh.findIndex(q=>G.POS_GROUP[q[0]]===g);if(i<0)return null;xi[i]=p.id;c.lineup.bench=(c.lineup.bench||[]).filter(q=>q!==p.id)}return p.id}).filter(q=>q!=null));
  return s.mom
 };
 // staðan, mínútan, þreytan og spjöldin sett áður en flautað er á
@@ -286,7 +289,7 @@ MOM.apply=(m,D)=>{
  const M=D.mom,u=m.user===1?1:0;
  m.score=u?[M.sc[1],M.sc[0]]:[...M.sc];
  if(M.min>0){m.t=M.min*60;m.half=M.min>=45?2:1;for(const o of m.p){o.e=Math.max(50,o.e-M.min*.2);o.mins=M.min;o.touches=Math.round(M.min*.6)}}
- (M.off||[0,0]).forEach((n,k)=>{const t=u?1-k:k,q=m.p.filter(o=>o.t===t&&!o.off&&/^(MC|DM|AM|ML|MR)$/.test(o.pos));for(let i=0;i<n&&q[i];i++){q[i].off=true;q[i].sentOff=true;m.st[t].red++;m.events.push({type:'card',card:'red',by:q[i].pl.id,t,min:Math.max(1,M.min-4-i*9),t0:1})}});
+ (M.off||[0,0]).forEach((n,k)=>{const t=u?1-k:k,who=(S().mom.out||[])[k]||[],q=m.p.filter(o=>o.t===t&&!o.off&&(who.length?who.includes(o.pl.id):/^(MC|DM|AM|ML|MR)$/.test(o.pos)));for(let i=0;i<n&&q[i];i++){q[i].off=true;q[i].sentOff=true;m.st[t].red++;m.events.push({type:'card',card:'red',by:q[i].pl.id,t,min:M.offMin||Math.max(1,M.min-4-i*9),t0:1})}});
  if(M.min>0)m.kickoff(m.half===2&&M.min===45?1:M.sc[0]<M.sc[1]?u:1-u);
  m.momD=D;return m
 };
@@ -327,8 +330,9 @@ GT.cupSvg=(k,size=48)=>`<svg class="cupI" width="${size}" height="${size}" viewB
 // mælar: hversu mikið vantar upp á næsta hlið
 GT.needHtml=(g,o=counts())=>!g.need?'':`<div class="gtNeed">${Object.keys(g.need).map(k=>{const v=Math.min(o[k],g.need[k]),ok=v>=g.need[k];return `<span class="${ok?'ok':''}" title="${esc(L(NEED[k]))}">${k==='c'?GT.cupSvg('cup',20):SC.medalSvg(k==='g'?'g':'x',15)}<b>${v}/${g.need[k]}</b><small>${esc(L(NEED[k]).toLowerCase())}</small></span>`}).join('')}</div>`;
 // neðst á lokaskjánum: nýtt hlið eða hvað vantar
-GT.endHtml=won=>{
+GT.endHtml=(won,D)=>{
  const o=counts(),op=openTo(o),nw=fresh();
+ if(won&&D&&D.tr&&!nw){const c=GT.trackCount(D.tr),t=GT.track(D.tr);return `<div class="gtNext"><span><b>${esc(L(t.nm))}</b>: ${T(`${c.done} af ${c.all} búnar, ${c.open} opnar`,`${c.done} of ${c.all} done, ${c.open} open`)}</span></div>`}
  if(nw){const g=GATES[nw-1];return `<div class="gtOpen"><div class="gtDoor" aria-hidden="true"><b>${nw}</b><i></i></div><div><b>${T(`Hlið ${nw} er opið`,`Gate ${nw} is open`)}</b><p>${esc(L(g.nm))}. ${T(`${of(nw).length} nýjar áskoranir.`,`${of(nw).length} new challenges.`).replace(/^1 nýjar áskoranir/,'1 ný áskorun')}</p></div></div>`}
  const g=GATES[op];if(!g)return won?`<div class="gtNext"><b>${T('Öll hliðin eru opin','Every gate is open')}</b></div>`:'';
  return `<div class="gtNext"><span>${T(`Fyrir <b>hlið ${g.n}</b> vantar ${esc(GT.needText(g,o))}`,`<b>Gate ${g.n}</b> needs ${esc(GT.needText(g,o))}`)}</span>${GT.needHtml(g,o)}</div>`
@@ -345,11 +349,11 @@ GT.cabinet=()=>{
  const d=dialog('gtCab','gtCab',`<div class="cabTop"><div><h2 id="gtCabH">${T('Bikaraskápurinn','The trophy cabinet')}</h2><p>${esc(L(line))}</p></div><button data-gt="close" aria-label="${T('Loka','Close')}">×</button></div>
   <div class="cabB">${a.length?`<ul class="cabS">${a.map(item).join('')}</ul>`:`<div class="cabS cabE"></div>`}
   <h3>${T(`Medalíur: ${o.m} af ${SC.list.length}`,`Medals: ${o.m} of ${SC.list.length}`)}</h3>
-  <ol class="cabM">${GATES.map(g=>`<li><b>${g.n}</b><div>${of(g.n).map(D=>{const x=m[D.id],hid=g.n>op+1;return `<span title="${hid?T('Lokað','Closed'):esc(L(D.n))+(x?': '+esc(L(SC.med[x.m])):'')}">${SC.medalSvg(x?x.m:'x',21)}</span>`}).join('')}</div></li>`).join('')}</ol></div>`,'gtCabH');
+  <ol class="cabM">${GATES.map(g=>`<li><b>${g.n}</b><div>${of(g.n).map(D=>{const x=m[D.id],hid=g.n>op+1;return `<span title="${hid?T('Lokað','Closed'):esc(L(D.n))+(x?': '+esc(L(SC.med[x.m])):'')}">${SC.medalSvg(x?x.m:'x',21)}</span>`}).join('')}</div></li>`).join('')}${(GT.tracks||[]).map(t=>`<li class="tr"><b>${esc(L(t.nm))}</b><div>${GT.ofTrack(t.k).map(D=>{const x=m[D.id];return `<span title="${esc(L(D.n))+(x?': '+esc(L(SC.med[x.m])):'')}">${SC.medalSvg(x?x.m:'x',21)}</span>`}).join('')}</div></li>`).join('')}</ol></div>`,'gtCabH');
  d.addEventListener('click',e=>{if(e.target===d)d.remove()})
 };
 // ================================================================= Ferillinn bíður á meðan hliðin eru skoðuð
-GT.hold=()=>{const s=S();if(!s||s.net||s.mom)return;if(G.liveMatch&&G.liveMatch()){G.toast(T('Kláraðu leikinn fyrst. Tuttugu og tveir menn bíða.','Finish the match first. Twenty-two men are waiting.'));return}G.save();const c=s.user>=0?s.clubs[s.user]:null;G.UI.held={club:c?c.name:T('þér','you')};if(G.closeModal)G.closeModal();G.S=null;G.UI.newState={mode:'sc'};G.UI.preview=null;G.UI.view='home';G.render();window.scrollTo(0,0)};
+GT.hold=()=>{const s=S();if(!s||s.net||s.mom)return;if(G.liveMatch&&G.liveMatch()){G.toast(T('Kláraðu leikinn fyrst. Tuttugu og tveir menn bíða.','Finish the match first. Twenty-two men are waiting.'));return}G.save();const c=s.user>=0?s.clubs[s.user]:null;G.UI.held={club:c?c.name:T('þér','you')};if(G.closeModal)G.closeModal();const cs=SC.cur(),cd=cs&&SC.def(cs.id);G.S=null;G.UI.newState={mode:'sc',tr:cd&&cd.tr||''};G.UI.preview=null;G.UI.view='home';G.render();window.scrollTo(0,0)};
 GT.release=()=>{G.S=null;G.UI.held=null;G.UI.newState=null;G.UI.preview=null;if(!G.load()){G.S=null}G.UI.view='home';G.render();window.scrollTo(0,0)};
 // nýr ferill tekur við af þeim sem bíður: sá gamli er geymdur í Vistunum
 GT.askKeep=h=>new Promise(res=>{
@@ -363,12 +367,13 @@ GT.askKeep=h=>new Promise(res=>{
 const minTxt=M=>M.only==='pens'?T('Vítakeppni','Penalties'):M.min===45?T('Hálfleikur','Half-time'):M.min?T(`${M.min}. mínúta`,`${M.min} minutes`):M.home===0?T('Úrslitaleikur','The final'):T('Fyrir leik','Before the match');
 const three=()=>{try{const v=localStorage.vs2three;return v==null?!!(G.sjalfgefid3d&&G.sjalfgefid3d()):v==='1'}catch(e){return false}};
 function momView(){
- const s=S(),D=SC.def(s.mom.id),M=D.mom,f=s.mom.f,H=s.clubs[f.h],A=s.clubs[f.a],d=s.mom.done,sc=d?[d.a,d.b]:M.sc,mt=SC.medalText(D),off=M.off||[0,0];
+ const s=S(),D=SC.def(s.mom.id),M=D.mom,f=s.mom.f,H=s.clubs[f.h],A=s.clubs[f.a],d=s.mom.done,u=f.h===s.user?0:1,sw=a=>u?[a[1],a[0]]:a,sc=sw(d?[d.a,d.b]:M.sc),mt=SC.medalText(D),off=sw(M.off||[0,0]);
+ const rc=n=>n?`<span class="rc">${T(`${11-n} leikmenn`,`${11-n} players`)}</span>`:'';
  // þeir sem eru farnir út af með rautt: sama val og í MOM.apply
- const xi=(c,n=0)=>{const sh=G.shapeOf(c);let k=0;return `<table>${c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id),out=p&&k<n&&/^(MC|DM|AM|ML|MR)$/.test(sh[i][0])&&++k;return p?`<tr${out?' class="rcd"':''}><td><span class="pos ${G.POS_GROUP[sh[i][0]]}">${sh[i][0]}</span></td><td>${esc(p.n)}${out?`<i title="${T('Rautt spjald','Red card')}"></i><span class="sr">${T('rautt spjald','red card')}</span>`:''}</td><td class="n">${out?'':G.ratingIn(p,sh[i][0])}</td></tr>`:''}).join('')}</table>`};
- return `<div class="momV"><section class="momTop" style="--a:${H.col[0]};--b:${A.col[0]}"><div class="momT">${G.crest(H,92)}<b>${esc(H.name)}</b>${off[0]?`<span class="rc">${T(`${11-off[0]} leikmenn`,`${11-off[0]} players`)}</span>`:''}</div>
-  <div class="momS"><span>${d?T('Leik lokið','Full time'):minTxt(M)}</span><strong>${sc[0]}<i>–</i>${sc[1]}</strong>${d&&d.p?`<span>${T(`Vítakeppni ${d.p.sc[0]}–${d.p.sc[1]}`,`Penalties ${d.p.sc[0]}–${d.p.sc[1]}`)}</span>`:''}</div>
-  <div class="momT">${G.crest(A,92)}<b>${esc(A.name)}</b></div></section>
+ const xi=(c,n=0)=>{const sh=G.shapeOf(c),who=(s.mom.out||[])[c.id===s.user?0:1]||[];let k=0;return `<table>${c.lineup.xi.map((id,i)=>{const p=s.players.find(x=>x.id===id),out=p&&k<n&&(who.length?who.includes(id):/^(MC|DM|AM|ML|MR)$/.test(sh[i][0]))&&++k;return p?`<tr${out?' class="rcd"':''}><td><span class="pos ${G.POS_GROUP[sh[i][0]]}">${sh[i][0]}</span></td><td>${esc(p.n)}${out?`<i title="${T('Rautt spjald','Red card')}"></i><span class="sr">${T('rautt spjald','red card')}</span>`:''}</td><td class="n">${out?'':G.ratingIn(p,sh[i][0])}</td></tr>`:''}).join('')}</table>`};
+ return `<div class="momV"><section class="momTop" style="--a:${H.col[0]};--b:${A.col[0]}"><div class="momT">${G.crest(H,92)}<b>${esc(H.name)}</b>${rc(off[0])}</div>
+  <div class="momS"><span>${d?T('Leik lokið','Full time'):minTxt(M)}</span><strong>${sc[0]}<i>–</i>${sc[1]}</strong>${d&&d.p?`<span>${T(`Vítakeppni ${sw(d.p.sc).join('–')}`,`Penalties ${sw(d.p.sc).join('–')}`)}</span>`:''}</div>
+  <div class="momT">${G.crest(A,92)}<b>${esc(A.name)}</b>${rc(off[1])}</div></section>
  <div class="momG"><section class="card momB"><h1>${esc(L(D.n))}</h1><p>${esc(L(D.b))}</p><p class="nsGoal">${esc(L(D.g))}.</p>
   <ul class="nsMed">${['g','s','b'].map((k,i)=>mt[i]?`<li>${SC.medalSvg(k,22)}<span><b>${esc(L(SC.med[k]))}</b> ${esc(mt[i])}</span></li>`:'').join('')}</ul>
   ${d?'':`<div class="row momA"><button class="pri momGo" data-act="mwatch">${M.min===45?T('Út á völl í seinni hálfleik','Out for the second half'):T('Út á völl','Out onto the pitch')}</button><button data-act="nav:tactics">${T('Lið og leikkerfi','Team and tactics')}</button><span class="tog" role="group" aria-label="${T('Útsending','Broadcast')}"><button data-act="m3d:0" aria-pressed="${!three()}">2D</button><button data-act="m3d:1" aria-pressed="${three()}">3D</button></span><button class="ghost" data-gt="leave">${T('Hætta við','Leave')}</button></div>`}</section>
@@ -388,14 +393,14 @@ function result(){
  const s=S(),q=s.mom.done,D=SC.def(s.mom.id),w=!!q.medal,mt=SC.medalText(D),ix=['g','s','b'].indexOf(q.medal);if(document.getElementById('scEnd'))return;
  const score=`${q.a}–${q.b}${q.p?T(`, ${q.p.sc[0]}–${q.p.sc[1]} í vítakeppni`,`, ${q.p.sc[0]}–${q.p.sc[1]} on penalties`):''}`;
  const d=dialog('scEnd','scEnd '+(w?'won m-'+q.medal:'lost'),`<div class="scEndTop">${w?SC.medalSvg(q.medal,132):SC.board(D.led,'big')}</div><div class="scEndB"><h2 id="scEndH">${w?T(`${L(SC.med[q.medal])}!`,`${L(SC.med[q.medal])}!`):T('Ekki í þetta sinn','Not this time')}</h2>
-  <p class="scEndN">${esc(L(D.n))}: ${score}</p><p>${esc(w?L(D.win):T('Það má reyna aftur strax. Teið er enn á sínum stað og leikurinn byrjar á sama augnabliki.','You can try again right away. The tea is still where you left it and the match starts at the same moment.'))}</p>
-  ${w&&D.cup?`<p class="nsCup">${GT.cupSvg('cup',30)} ${T('Bikarinn er kominn í skápinn þinn.','The trophy is in your cabinet.')}</p>`:''}${w&&ix>0?`<p class="mut">${T('Fyrir gull','For gold')}: ${esc(mt[0])}.</p>`:''}${GT.endHtml(w)}
-  <div class="row"><button class="pri" data-gt="${w?'gates':'again'}">${w?T('Áfram að hliðunum','On to the gates'):T('Reyna aftur','Try again')}</button><button data-gt="${w?'again':'gates'}">${w?T('Spila aftur','Play it again'):T('Velja aðra áskorun','Pick another challenge')}</button></div></div>`,'scEndH');
+  <p class="scEndN">${esc(L(D.n))}: ${score}</p><p>${esc(w?L(q.medal==='b'&&D.winB||D.win):T('Það má reyna aftur strax. Teið er enn á sínum stað og leikurinn byrjar á sama augnabliki.','You can try again right away. The tea is still where you left it and the match starts at the same moment.'))}</p>
+  ${SC.realHtml(D)}${w&&D.cup?`<p class="nsCup">${GT.cupSvg('cup',30)} ${T('Bikarinn er kominn í skápinn þinn.','The trophy is in your cabinet.')}</p>`:''}${w&&ix>0?`<p class="mut">${T('Fyrir gull','For gold')}: ${esc(mt[0])}.</p>`:''}${GT.endHtml(w,D)}
+  <div class="row"><button class="pri" data-gt="${w?'gates':'again'}">${w?D.tr?T('Næsta áskorun','Next challenge'):T('Áfram að hliðunum','On to the gates'):T('Reyna aftur','Try again')}</button><button data-gt="${w?'again':'gates'}">${w?T('Spila aftur','Play it again'):T('Velja aðra áskorun','Pick another challenge')}</button></div></div>`,'scEndH');
  d.addEventListener('cancel',e=>{e.preventDefault();leave()})
 }
 function leave(again){
  const s=S(),id=s&&s.mom&&s.mom.id,nm=s&&s.manager&&s.manager.name,won=s&&s.mom&&s.mom.done&&s.mom.done.medal;const d=document.getElementById('scEnd');if(d)d.remove();
- G.S=null;G.UI.view='home';G.UI.preview=null;G.UI.newState={mode:'sc',...(id&&(again||!won)?{sc:id}:{})};if(nm&&nm!==G.t('Manager'))G.UI.newState.name=nm;G.render();window.scrollTo(0,0);if(again)G.startCareer()
+ G.S=null;G.UI.view='home';G.UI.preview=null;G.UI.newState={mode:'sc',tr:(SC.def(id)||{}).tr||'',...(id&&(again||!won)?{sc:id}:{})};if(nm&&nm!==G.t('Manager'))G.UI.newState.name=nm;G.render();window.scrollTo(0,0);if(again)G.startCareer()
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-gt]');if(!el)return;const k=el.dataset.gt;
  if(k==='close'){const d=el.closest('dialog');if(d)d.remove()}else if(k==='leave'||k==='gates')leave();else if(k==='again')leave(true);else if(k==='hold')GT.hold();else if(k==='cab')GT.cabinet();else if(k==='room'){G.UI.view='prematch';G.render()}});
@@ -425,6 +430,7 @@ const VOK=['prematch','tactics','match','pens','post','player'];
 .cabS li{height:152px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#f3f7f1;padding-top:14px}.cabS li b{font-size:13px;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cabS li span{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cabE{height:152px}
 .cabM{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cabM li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center}.cabM li>b{font:900 28px/1 var(--disp);text-align:center;color:var(--mut)}.cabM li>div{display:flex;flex-wrap:wrap;gap:6px 9px}
+.cabM li.tr{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:8px}.cabM li.tr>b{text-align:left;font-size:19px}
 .gtCar{gap:10px}
 body.mom #nav,body.mom #continue,body.mom #topDate,body.mom #topMoney,body.mom #topWindow{display:none!important}
 body.mom .layout{grid-template-columns:minmax(0,1fr)}

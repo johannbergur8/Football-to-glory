@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.40 – Tímavélin og Malarvöllurinn: 32 nýjar áskoranir
+- **Áskorunarskjárinn skiptist í þrjár brautir:** hliðin sex (óbreytt), Tímavélina og Malarvöllinn. Medalíur úr nýju brautunum telja líka fyrir hliðin.
+- **Tímavélin:** 22 áskoranir úr raunverulegum tímabilum á Íslandi og Englandi 1992–2021, með hópum þess tíma. Sem dæmi: Skallagrímur í efstu deild 1997, ÍA sem nýliðar 1992, biðin hjá KR, Leeds United með fimmtán stig í mínus, Leicester City 2015/16 og Arsenal án taps. Hver þeirra segir hvað gerðist í alvörunni, bæði á byrjunarskjánum og í lokin.
+- **Þrír raunverulegir leikir** þar sem þú tekur við í miðjum klíðum: Manchester City gegn QPR vorið 2012, FH gegn Stjörnunni í Kaplakrika 2014 og hálfleikurinn í Istanbúl 2005. Staðan, mínútan og rauðu spjöldin eru rétt. Leikmenn Milan eru skáldaðir.
+- **Malarvöllurinn:** tíu áskoranir í 2.–5. deild, til dæmis Krían ver hreiðrið, 108 mörk með BF 108, KFS gegn ÍBV og leiðin úr 5. deild upp í þá bestu með Skallagrími.
+- **Opnun:** nokkrar eru opnar strax og hver medalía í brautinni opnar tvær í viðbót.
+- **Stjórnin rekur þig ekki** í áskorunum þar sem liðið á að vera í vandræðum. Það stendur þá í sérreglunni.
+- **Lagað:** medalíuteljarinn lá ofan á flipanum „Frjáls ferill“ í meðalstórum gluggum.
+- **Heimildir:** lokastöður, stig og markatölur eru úr mótavef KSÍ og engsoccerdata, og annað er staðfest í fréttum.
+- **Prófað:** tölvan spilaði allar áskoranirnar til að stilla erfiðleikann, og brautirnar voru prófaðar í vafra á báðum málum, í síma og í ljósu og dökku útliti.
+
 ## 3.31 – Smálagfæringar eftir 3.30
 - **Lagað:** væri leikglugginn falinn á bak við annað hélt leikurinn að tölvan réði ekki við þrívíddina og skipti í tvívídd. Nú telst það ekki með.
 - **Lagað:** nafn leiksins brotnaði í tvær línur á upphafsskjánum í meðalstórum gluggum.
