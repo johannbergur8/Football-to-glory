@@ -12,7 +12,7 @@ const sid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let dbp=null;
 function idb(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{const r=indexedDB.open('vallarsidan',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>res(r.result);r.onerror=()=>{dbp=null;rej(r.error)}});return dbp}
 async function tx(mode,fn){const db=await idb();return new Promise((res,rej)=>{const x=db.transaction('saves',mode),st=x.objectStore('saves');const r=fn(st);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})}
-const meta=()=>{const S=G.S,c=S.user>=0?S.clubs[S.user]:null;return {club:c?c.name:t('Unemployed'),mgr:S.manager.name||'',day:S.day,ts:Date.now()}};
+const meta=()=>{const S=G.S,c=S.user>=0?S.clubs[S.user]:null;return {club:c?c.name:t('Unemployed'),mgr:S.manager.name||'',day:S.day-(S.ep||0),ts:Date.now()}};
 async function pack(){return await gz(G.saveData())}
 async function refreshLocal(){try{const all=await tx('readonly',st=>st.getAll());SV.local=(all||[]).map(x=>({id:x.id,name:x.name,club:x.club,mgr:x.mgr,day:x.day,ts:x.ts,size:x.data.length})).sort((a,b)=>b.ts-a.ts)}catch{SV.local=[];SV.localErr=true}}
 async function saveLocal(name,id){const data=await pack();const rec={id:id||sid(),name:name||'',...meta(),data};await tx('readwrite',st=>st.put(rec,rec.id));await refreshLocal()}
@@ -43,7 +43,7 @@ async function loadBytes(bytes){
  G.save();G.UI.view='home';G.UI.msg=null;G.UI.preview=null;const c=document.getElementById('continue');if(c)c.hidden=false;G.render();G.toast(t('Save loaded.'))
 }
 // ---- Skjárinn ----
-const when=x=>`${esc(x.club)}${x.mgr?' · '+esc(x.mgr):''} · ${G.fmtDate(x.day,{day:'numeric',month:'short',year:'numeric'})}`;
+const when=x=>`${esc(x.club)}${x.mgr?' · '+esc(x.mgr):''} · ${G.fmtDate(x.day+(G.S&&G.S.ep||0),{day:'numeric',month:'short',year:'numeric'})}`;
 const ago=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return G.fmtDate(G.day(d.getFullYear(),d.getMonth()+1,d.getDate()),{day:'numeric',month:'short'})+' '+p(d.getHours())+':'+p(d.getMinutes())};
 const kb=n=>Math.round(n/1024)+' KB';
 function row(x,kind){

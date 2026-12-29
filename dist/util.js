@@ -18,8 +18,11 @@ G.avg=a=>a.length?G.sum(a)/a.length:0;
 
 // Dagar: heiltala, dagar frá 1. janúar 2000 (UTC)
 const EPOCH=Date.UTC(2000,0,1);
-G.day=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5);
-G.dateOf=n=>new Date(EPOCH+n*864e5);
+// Söguleg tímabil telja dagana frá eldri núllpunkti (S.ep dögum fyrr) svo dagatalan sé aldrei neikvæð: víða þýðir 0 „aldrei“.
+G.EP_HIST=7308; // heilar vikur, til 29. desember 1979
+const ep=()=>G._ep!=null?G._ep:G.S&&G.S.ep||0;
+G.day=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5)+ep();
+G.dateOf=n=>new Date(EPOCH+(n-ep())*864e5);
 G.ymd=n=>{const d=G.dateOf(n);return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]};
 G.weekday=n=>G.dateOf(n).getUTCDay(); // 0 sunnudagur
 const IS_M=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'],IS_D=['sun.','mán.','þri.','mið.','fim.','fös.','lau.'];

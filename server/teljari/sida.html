@@ -212,27 +212,25 @@ function reikna(g) {
     if (!dagar.has(r.dagur)) dagar.set(r.dagur, {});
     dagar.get(r.dagur)[r.atvik] = r;
     if (r.dagur === idag) { t.dag[r.atvik].fjoldi += r.fjoldi; t.dag[r.atvik].vafrar += r.dags; }
-    if (r.dagur >= man && r.dagur <= idag) { t.vika[r.atvik].fjoldi += r.fjoldi; t.vika[r.atvik].vafrar += r.viku; }
-    if (r.dagur.slice(0, 7) === manudur) { t.man[r.atvik].fjoldi += r.fjoldi; t.man[r.atvik].vafrar += r.manadar; }
+    if (r.dagur >= man && r.dagur <= idag) { t.vika[r.atvik].fjoldi += r.fjoldi; t.vika[r.atvik].vafrar += r.dags; }
+    if (r.dagur.slice(0, 7) === manudur) { t.man[r.atvik].fjoldi += r.fjoldi; t.man[r.atvik].vafrar += r.dags; }
   }
   let fyrst = null;
   for (const r of g.alls || []) {
     if (!t.alls[r.atvik]) continue;
-    t.alls[r.atvik] = { fjoldi: r.fjoldi || 0, vafrar: r.nyir || 0 };
+    t.alls[r.atvik] = { fjoldi: r.fjoldi || 0, vafrar: r.dags || 0 };
     if (r.fyrst && (!fyrst || r.fyrst < fyrst)) fyrst = r.fyrst;
   }
   return { idag, t, dagar, fyrst };
 }
 
 function agrip(R) {
-  const N = R.t.alls.open.vafrar, C = R.t.alls.career.vafrar, M = R.t.alls.match.vafrar;
+  const N = R.t.dag.open.vafrar, O = R.t.alls.open.fjoldi, C = R.t.alls.career.fjoldi, M = R.t.alls.match.fjoldi;
   const p = el('p', { class: 'agrip' });
   const feitt = (s) => el('b', { text: s });
-  p.append('Frá ' + langt(R.fyrst) + ' ' + (et(N) ? 'hefur ' : 'hafa '), feitt(ord(N, 'vafri', 'vafrar')), ' opnað leikinn. ');
-  if (C > 0 && M > 0) p.append(feitt(tala(C)), (et(C) ? ' hóf' : ' hófu') + ' feril eða áskorun og ', feitt(tala(M)), (et(M) ? ' spilaði' : ' spiluðu') + ' leik.');
-  else if (C > 0) p.append(feitt(tala(C)), (et(C) ? ' hóf' : ' hófu') + ' feril eða áskorun en enginn hefur spilað leik enn.');
-  else if (M > 0) p.append('Enginn hefur hafið nýjan feril en ', feitt(tala(M)), (et(M) ? ' spilaði' : ' spiluðu') + ' leik.');
-  else p.append('Enginn hefur hafið feril enn.');
+  if (N > 0) p.append('Í dag ' + (et(N) ? 'hefur ' : 'hafa '), feitt(ord(N, 'gestur', 'gestir')), ' opnað leikinn. ');
+  else p.append('Enginn hefur opnað leikinn í dag. ');
+  p.append('Frá ' + langt(R.fyrst) + ': ', feitt(ord(O, 'heimsókn', 'heimsóknir')), ', ', feitt(ord(C, 'ferill eða áskorun hafin', 'ferlar og áskoranir hafnar')), ' og ', feitt(ord(M, 'leikur spilaður', 'leikir spilaðir')), '.');
   return p;
 }
 
@@ -356,12 +354,12 @@ function rit(heiti, gogn, eint, fleirt, fyrst) {
 
 function dagatafla(R, listi) {
   const haus = el('tr');
-  for (const h of ['Dagur', 'Vafrar', 'Þar af nýir', 'Heimsóknir', 'Ferlar og áskoranir', 'Leikir']) haus.append(el('th', { scope: 'col', text: h }));
+  for (const h of ['Dagur', 'Gestir', 'Heimsóknir', 'Ferlar og áskoranir', 'Leikir']) haus.append(el('th', { scope: 'col', text: h }));
   const bolur = el('tbody');
   for (const d of listi) {
     const x = R.dagar.get(d) || {}, o = x.open || {}, c = x.career || {}, m = x.match || {};
     const tr = el('tr', d === R.idag ? { class: 'idag' } : null, el('td', { text: d === R.idag ? 'Í dag, ' + stutt(d) : medVikudegi(d) }));
-    for (const v of [o.dags, o.nyir, o.fjoldi, c.fjoldi, m.fjoldi]) tr.append(el('td', { text: tala(v) }));
+    for (const v of [o.dags, o.fjoldi, c.fjoldi, m.fjoldi]) tr.append(el('td', { text: tala(v) }));
     bolur.append(tr);
   }
   return el('div', { class: 'spjald skrun' }, el('table', { class: 'dagar' }, el('thead', null, haus), bolur));
@@ -395,15 +393,16 @@ function teikna(g) {
   efni.replaceChildren(
     el('section', null, agrip(R)),
     el('section', null, el('h2', { text: 'Yfirlit' }), yfirlit(R),
-      el('p', { class: 'mut small', text: 'Stóra talan er fjöldi vafra, sú litla hve oft. Hver vafri er talinn einu sinni á hverju tímabili.' })),
+      el('p', { class: 'mut small', text: 'Stóra talan er fjöldi gesta, sú litla hve oft. Hver gestur telst einu sinni á dag, svo sá sem kemur þrjá daga í viku telst þrisvar í vikunni.' })),
     el('section', null, el('h2', { text: 'Síðustu 30 dagar' }),
-      rit('Vafrar sem opnuðu leikinn á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'open', 'dags') })), 'vafri', 'vafrar', R.fyrst),
+      rit('Gestir sem opnuðu leikinn á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'open', 'dags') })), 'gestur', 'gestir', R.fyrst),
       rit('Spilaðir leikir á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'match', 'fjoldi') })), 'leikur', 'leikir', R.fyrst)),
     el('section', null, el('h2', { text: 'Dag fyrir dag' }), dagatafla(R, listi)),
     el('section', null, el('h2', { text: 'Hvað er talið' }),
       el('ul', { class: 'mut' },
         el('li', { text: 'Talið er á GitHub-síðunni. Útgáfan á claude.ai er ekki talin hér.' }),
-        el('li', { text: 'Vafri er talinn, ekki manneskja. Sami maður í síma og tölvu telst tvisvar, og sá sem hreinsar vafrann telst aftur sem nýr.' }),
+        el('li', { text: 'Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og tölvu telst tvisvar, en tveir á sama neti með alveg eins vafra teljast einn.' }),
+        el('li', { text: 'Ekkert er geymt í vafra gestsins og IP-tölur eru hvergi skráðar. Það sem þarf til að telja gesti dagsins er dulkóðað og því eytt eftir miðnætti.' }),
         el('li', { text: 'Þeir sem slökkva á talningu í stillingum leiksins, eða nota vafra sem biður um að vera ekki rakinn, eru ekki taldir.' }),
         el('li', { text: 'Dagar, vikur og mánuðir miðast við íslenskan tíma. Vikan byrjar á mánudegi.' }))),
     el('section', null, fotur(g)));

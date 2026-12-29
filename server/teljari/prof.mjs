@@ -18,7 +18,8 @@ const smida = (bindings) =>
 
 const mf = smida({ LYKILL });
 const db = await mf.getD1Database('DB');
-await db.prepare(readFileSync(SRC + '/schema.sql', 'utf8')).run();
+const SKEMA = readFileSync(SRC + '/schema.sql', 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.trim()).filter(Boolean);
+for (const q of SKEMA) await db.prepare(q).run();
 
 let ok = 0, fall = 0;
 const athuga = (heiti, skilyrdi, auka = '') => {
@@ -26,7 +27,7 @@ const athuga = (heiti, skilyrdi, auka = '') => {
   else { fall++; console.log('FALL:', heiti, auka); }
 };
 const senda = (body, o = {}) =>
-  mf.dispatchFetch('http://teljari.test/t', { method: o.method || 'POST', headers: { ...(o.origin === null ? {} : { Origin: o.origin || UPPRUNI }), 'Content-Type': 'text/plain;charset=UTF-8' }, body: o.method === 'GET' || o.method === 'OPTIONS' ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  mf.dispatchFetch('http://teljari.test/t', { method: o.method || 'POST', headers: { ...(o.origin === null ? {} : { Origin: o.origin || UPPRUNI }), 'Content-Type': 'text/plain;charset=UTF-8', ...(o.ip === null ? {} : { 'CF-Connecting-IP': o.ip || '192.0.2.1' }), 'User-Agent': o.ua || 'Vafri/1' }, body: o.method === 'GET' || o.method === 'OPTIONS' ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
 const rod = async (atvik) => (await db.prepare('SELECT * FROM teljari WHERE atvik = ?1').bind(atvik).first()) || null;
 const dagur = new Date().toISOString().slice(0, 10);
 
@@ -58,44 +59,60 @@ athuga('of stór beiðni → 400', r.status === 400, r.status);
 athuga('ógild gögn skrá ekkert', (await rod('open')) === null);
 
 // --- talning ---
-r = await senda({ e: 'open', d: 1, v: 1, m: 1, n: 1 });
+r = await senda({ e: 'open' });
 athuga('gild beiðni → 204', r.status === 204, r.status);
 athuga('CORS á svari', r.headers.get('Access-Control-Allow-Origin') === UPPRUNI && r.headers.get('Vary') === 'Origin');
+const er = (x, f, d) => x && x.dagur === dagur && x.fjoldi === f && x.dags === d;
 let x = await rod('open');
-athuga('fyrsta heimsókn', x && x.dagur === dagur && x.fjoldi === 1 && x.dags === 1 && x.viku === 1 && x.manadar === 1 && x.nyir === 1, JSON.stringify(x));
-await senda({ e: 'open', d: 0, v: 0, m: 0, n: 0 });
-x = await rod('open');
-athuga('sama vafri aftur sama dag', x.fjoldi === 2 && x.dags === 1 && x.viku === 1 && x.manadar === 1 && x.nyir === 1, JSON.stringify(x));
-await senda({ e: 'open', d: 1, v: 0, m: 0, n: 0 });
-x = await rod('open');
-athuga('nýr dagur í sömu viku', x.fjoldi === 3 && x.dags === 2 && x.viku === 1 && x.manadar === 1 && x.nyir === 1, JSON.stringify(x));
-await senda({ e: 'open', d: 1, v: 0, m: 1, n: 0 });
-x = await rod('open');
-athuga('nýr mánuður í sömu viku', x.fjoldi === 4 && x.dags === 3 && x.viku === 1 && x.manadar === 2 && x.nyir === 1, JSON.stringify(x));
-await senda({ e: 'open', n: 1 });
-x = await rod('open');
-athuga('nýr vafri felur í sér dag, viku og mánuð', x.fjoldi === 5 && x.dags === 4 && x.viku === 2 && x.manadar === 3 && x.nyir === 2, JSON.stringify(x));
-await senda({ e: 'open', v: 1 });
-x = await rod('open');
-athuga('ný vika felur í sér nýjan dag', x.fjoldi === 6 && x.dags === 5 && x.viku === 3 && x.manadar === 3 && x.nyir === 2, JSON.stringify(x));
-await senda({ e: 'open', d: '1', v: 2, m: 'já', n: [1] });
-x = await rod('open');
-athuga('aðeins 1 og true gilda sem merki', x.fjoldi === 7 && x.dags === 5 && x.viku === 3 && x.manadar === 3 && x.nyir === 2, JSON.stringify(x));
+athuga('fyrsta heimsókn', er(x, 1, 1), JSON.stringify(x));
 await senda({ e: 'open' });
 x = await rod('open');
-athuga('engin merki: aðeins fjöldi', x.fjoldi === 8 && x.dags === 5, JSON.stringify(x));
-await senda({ e: 'career', d: true, v: true, m: true, n: true });
-await senda({ e: 'match', d: 1, v: 1, m: 1, n: 1 });
+athuga('sami gestur aftur: aðeins fjöldi', er(x, 2, 1), JSON.stringify(x));
+await senda({ e: 'open' }, { ip: '192.0.2.2' });
+x = await rod('open');
+athuga('önnur IP-tala: nýr gestur', er(x, 3, 2), JSON.stringify(x));
+await senda({ e: 'open' }, { ua: 'Vafri/2' });
+x = await rod('open');
+athuga('annar vafri á sama neti: nýr gestur', er(x, 4, 3), JSON.stringify(x));
+await senda({ e: 'open', d: 1, v: 1, m: 1, n: 1 });
+x = await rod('open');
+athuga('merki úr eldri útgáfu leiksins eru hunsuð', er(x, 5, 3) && x.viku === 0 && x.nyir === 0, JSON.stringify(x));
+await senda({ e: 'open' }, { ip: '192.0.2.2' });
+x = await rod('open');
+athuga('gestur númer tvö aftur: aðeins fjöldi', er(x, 6, 3), JSON.stringify(x));
+await senda({ e: 'career' });
 await senda({ e: 'match' });
-x = await rod('career');
-athuga('ferill', x.fjoldi === 1 && x.nyir === 1, JSON.stringify(x));
-x = await rod('match');
-athuga('leikir', x.fjoldi === 2 && x.dags === 1 && x.nyir === 1, JSON.stringify(x));
+await senda({ e: 'match' });
+athuga('ferill talinn sér', er(await rod('career'), 1, 1));
+athuga('leikir taldir sér', er(await rod('match'), 2, 1));
+
+// --- hvað er geymt ---
+let gest = (await db.prepare('SELECT * FROM gestir').all()).results;
+athuga('hökk: 32 stafir og ekkert annað', gest.length === 5 && gest.every((g) => /^[0-9a-f]{32}$/.test(g.hakk) && Object.keys(g).join() === 'dagur,atvik,hakk'), JSON.stringify(gest));
+athuga('hvorki IP-tala né vafri í grunninum', !/192\.0\.2|Vafri/.test(JSON.stringify(gest) + JSON.stringify((await db.prepare('SELECT * FROM teljari').all()).results)));
+const salt1 = (await db.prepare('SELECT * FROM salt').all()).results;
+athuga('eitt salt fyrir daginn', salt1.length === 1 && /^[0-9a-f]{64}$/.test(salt1[0].salt));
+
+// --- miðnætti: gögn gærdagsins hverfa, samtölur standa ---
+await db.prepare("INSERT INTO gestir VALUES ('2026-01-01','open','aa')").run();
+await db.prepare("INSERT INTO salt VALUES ('2026-01-01','bb')").run();
+const wk = await mf.getWorker();
+await wk.scheduled({ cron: '5 0 * * *' });
+gest = (await db.prepare('SELECT * FROM gestir').all()).results;
+athuga('tímasett keyrsla eyðir eldri hökkum og salti', gest.length === 5 && !gest.some((g) => g.dagur === '2026-01-01') && (await db.prepare('SELECT * FROM salt').all()).results.length === 1);
+await db.batch([db.prepare("UPDATE gestir SET dagur='2026-01-01'"), db.prepare("UPDATE salt SET dagur='2026-01-01'")]);
+await senda({ e: 'open' });
+gest = (await db.prepare('SELECT * FROM gestir').all()).results;
+const salt2 = (await db.prepare('SELECT * FROM salt').all()).results;
+athuga('fyrsta heimsókn nýs dags eyðir líka og býr til nýtt salt', gest.length === 1 && salt2.length === 1 && salt2[0].dagur === dagur && salt2[0].salt !== salt1[0].salt);
+x = await rod('open');
+athuga('samtölur standa eftir hreinsun', er(x, 7, 4), JSON.stringify(x));
 
 // --- margar beiðnir í einu: ekkert má tapast ---
-await Promise.all(Array.from({ length: 60 }, (_, i) => senda({ e: 'match', d: i % 2 })));
+await db.batch([db.prepare('DELETE FROM salt'), db.prepare('DELETE FROM gestir')]);
+await Promise.all(Array.from({ length: 60 }, (_, i) => senda({ e: 'match' }, { ip: '198.51.100.' + (i % 30) })));
 x = await rod('match');
-athuga('60 samtímis beiðnir', x.fjoldi === 62 && x.dags === 31, JSON.stringify(x));
+athuga('60 samtímis beiðnir frá 30 gestum', er(x, 62, 31), JSON.stringify(x));
 const dalkar = (await db.prepare("SELECT name FROM pragma_table_info('teljari')").all()).results.map((c) => c.name).join();
 athuga('aðeins talnadálkar í töflunni', dalkar === 'dagur,atvik,fjoldi,dags,viku,manadar,nyir', dalkar);
 
@@ -119,7 +136,7 @@ athuga('ekkert CORS á tölunum', r.headers.get('Access-Control-Allow-Origin') =
 const g = await r.json();
 athuga('þrjár raðir í dag', g.dagar.length === 3 && g.dagar.every((d) => d.dagur === dagur), JSON.stringify(g.dagar));
 const alls = Object.fromEntries(g.alls.map((a) => [a.atvik, a]));
-athuga('samtölur', alls.open.fjoldi === 8 && alls.open.nyir === 2 && alls.match.fjoldi === 62 && alls.career.nyir === 1 && alls.open.fyrst === dagur, JSON.stringify(g.alls));
+athuga('samtölur', alls.open.fjoldi === 7 && alls.open.dags === 4 && alls.match.fjoldi === 62 && alls.career.dags === 1 && alls.open.fyrst === dagur, JSON.stringify(g.alls));
 athuga('tími fylgir', /^\d{4}-\d\d-\d\dT/.test(g.nu));
 r = await mf.dispatchFetch('http://teljari.test/tolur', { method: 'POST', headers: { Authorization: 'Bearer ' + LYKILL } });
 athuga('POST /tolur → 405', r.status === 405, r.status);
@@ -130,7 +147,7 @@ r = await tolur({ Authorization: 'Bearer ' + LYKILL });
 const g2 = await r.json();
 athuga('gamall dagur ekki í dagalista', !g2.dagar.some((d) => d.dagur === '2024-01-05'));
 const a2 = Object.fromEntries(g2.alls.map((a) => [a.atvik, a]));
-athuga('gamall dagur í samtölum', a2.open.fjoldi === 17 && a2.open.nyir === 6 && a2.open.fyrst === '2024-01-05', JSON.stringify(g2.alls));
+athuga('gamall dagur í samtölum', a2.open.fjoldi === 16 && a2.open.dags === 11 && a2.open.fyrst === '2024-01-05', JSON.stringify(g2.alls));
 
 // --- síðan ---
 r = await mf.dispatchFetch('http://teljari.test/');

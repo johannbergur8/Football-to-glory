@@ -6,7 +6,7 @@
 'use strict';
 if(!G||typeof document==='undefined')return;
 const S=()=>G.S,is=()=>G.lang==='is',T=(a,b)=>is()?a:b,esc=s=>G.esc(String(s??''));
-const W=1080,H=1350,CHALK='#EDF2EC',MUT='#9DB5A9',SLOD='johannbergur8.github.io/Football-to-glory';
+const W=1080,H=1350,CHALK='#EDF2EC',MUT='#9DB5A9',SLOD=typeof location!=='undefined'&&/\.pages\.dev$/.test(location.hostname)?location.hostname:'johannbergur8.github.io/Football-to-glory';
 const DISP='BSD,"Barlow Condensed","Arial Narrow",sans-serif',TXT='Barlow,system-ui,sans-serif';
 const lum=c=>{try{return G.lum?G.lum(c):.4}catch(e){return .4}};
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#5B6E64';

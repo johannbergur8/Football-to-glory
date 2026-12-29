@@ -8,13 +8,13 @@ Leikurinn (`dist/teljari.js`) sendir eitt af þremur atvikum:
 
 | Atvik | Hvenær |
 |---|---|
-| `open` | Leikurinn opnaður. Einu sinni fyrir hvern flipa; endurhleðsla telst ekki aftur. |
+| `open` | Leikurinn opnaður. Endurhleðsla telst ný heimsókn en ekki nýr gestur. |
 | `career` | Ferill eða áskorun hafin á byrjunarskjánum. |
 | `match` | Leikur kláraður, líka æfingaleikir og leikir í áskorunum. Vinadeildin er ekki talin. |
 
-Með hverju atviki fylgja fjögur já/nei-merki: er þetta í fyrsta sinn í dag, þessa viku, þennan mánuð og yfirleitt í þessum vafra. Vafrinn veit það af því að hann man hvaða dag hvert atvik var síðast talið (í `localStorage`, undir `ahl_talning`). Ekkert auðkenni er búið til eða sent, og engar vafrakökur eru notaðar.
+Aðeins heiti atviksins er sent og ekkert er geymt í vafranum. Ein undantekning: slökkvi gestur á talningunni man vafrinn það val.
 
-Þjónninn geymir eina röð á dag fyrir hvert atvik með samtölum (sjá `schema.sql`). Hann geymir engar IP-tölur, engin nöfn og ekkert um einstaka vafra.
+Til að telja hvern gest einu sinni á dag býr þjónninn til hakk (SHA-256) úr slembisalti dagsins, IP-tölu og tegund vafra. IP-talan sjálf er aldrei geymd. Hökkunum og saltinu er eytt með tímasettri keyrslu rétt eftir miðnætti, og án saltsins er ekki hægt að tengja gest á milli daga. Þess vegna er hvorki hægt að sjá hve margir ólíkir gestir komu í viku eða mánuði né hve margir eru nýir. Eftir standa samtölur dagsins (sjá `schema.sql`).
 
 Ekki talið:
 
@@ -23,7 +23,7 @@ Ekki talið:
 - leitarvélar og sjálfstýrðir vafrar
 - þeir sem slökkva á „Nafnlaus talning“ í stillingum leiksins
 
-Talinn er vafri, ekki manneskja. Sami maður í síma og tölvu telst tvisvar, og sá sem hreinsar vafrann telst aftur sem nýr.
+Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og tölvu telst tvisvar, en tveir á sama neti með alveg eins vafra teljast einn.
 
 ## Skrár
 
@@ -31,7 +31,7 @@ Talinn er vafri, ekki manneskja. Sami maður í síma og tölvu telst tvisvar, o
 |---|---|
 | `worker.js` | Þjónninn. `POST /t` tekur við talningu, `GET /tolur` skilar tölunum sem JSON (þarf lykil) og `GET /` er tölusíðan. |
 | `sida.html` | Tölusíðan. Hún fylgir þjóninum sem textaeining og sækir `/tolur` með lyklinum. |
-| `schema.sql` | Taflan í gagnagrunninum. |
+| `schema.sql` | Töflurnar í gagnagrunninum. |
 | `prof.mjs` | Próf sem keyra þjóninn í staðbundnu Workers-umhverfi. |
 
 ## Stillingar þjónsins
@@ -42,7 +42,7 @@ Talinn er vafri, ekki manneskja. Sami maður í síma og tölvu telst tvisvar, o
 | `LYKILL` | leyndarmál | Lykillinn að tölunum. Hann er hvergi í kóðanum. |
 | `UPPRUNI` | texti | Síður sem mega senda talningu, aðskildar með kommu. |
 
-Beiðnaskráning Cloudflare (invocation logs) og rakning (traces) eru hafðar af, því þær skrár geta geymt IP-tölur. Villur eru skráðar. `compatibility_date` er 2026-12-29.
+Tímasett keyrsla (cron `5 0 * * *`) eyðir gögnum gærdagsins. Beiðnaskráning Cloudflare (invocation logs) og rakning (traces) eru hafðar af, því þær skrár geta geymt IP-tölur. Villur eru skráðar. `compatibility_date` er 2026-12-29.
 
 ## Tölusíðan
 

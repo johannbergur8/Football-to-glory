@@ -13,7 +13,7 @@ G.netInit=async()=>{
  try{
   NET.status='loading';
   // claude.use getur birst aðeins eftir að síðan hleðst: bíða í allt að 15 sek.
-  const outside=location.protocol==='file:'||/github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
+  const outside=location.protocol==='file:'||/github\.io$|\.pages\.dev$|localhost|127\.0\.0\.1/.test(location.hostname);
   for(let i=0;i<(outside?4:24)&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
   if(!(window.claude&&window.claude.use)){NET.status='noclaude';return}
   // Ef enginn er innskráður getur svarið dregist lengi: sýna leiðbeiningar eftir 10 sek. en halda áfram að bíða

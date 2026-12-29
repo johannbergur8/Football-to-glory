@@ -88,6 +88,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   const fx0=t.clubs&&t.clubs[i];let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+(fx0?fixedRng('club|'+fx0[0],()=>G.ri(-2,2)):G.ri(-2,2));
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
   if(country==='isl'&&tier>0)strength-=[0,6,11,14,16][tier]||16;
+  if(t.f&&t.f[i]!=null)strength=G.sagaStr(country,tier,t.f[i]); // söguleg byrjun: raunverulegur styrkur félagsins það ár
   // tilbúin lið í neðri deildum erlendis: miðað við raunverulega getu deildanna fyrir ofan
   if(G.GEN_MEAN&&G.GEN_MEAN[country+tier]!=null)strength+=G.GEN_MEAN[country+tier]-eco.caMean;
   const fx=t.clubs&&t.clubs[i],name=fx?fx[0]:clubName(c,used),id=clubsOut.length,col=fx?[fx[2],fx[3]]:G.pick(COLORS);if(fx)used.add?.(name);
@@ -104,7 +105,7 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   if(real2){
    for(const row of real2.split('|')){
     const [n,pos,pos2,ag,nat,ca,ef]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
-    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,hy?+ca:G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(hy){if(age<=22&&+ef)p.pot=G.clamp(Math.max(p.pot,Math.round(+ca+(23-age)*1.3+ef*1.2)),p.pot,96)}else if(G.realPot)G.realPot(p);
+    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,hy?+ca:G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(hy){const c1=G.caOf(p);if(+ef>0)p.pot=Math.max(c1,+ef);else if(+ef<0)p.pot=Math.max(c1,p.pot,-ef)}else if(G.realPot)G.realPot(p);
     players.push(p)
    }
    // litlir hópar (menn sem heimildir vantar um): fylltir með skálduðum uppöldum leikmönnum svo alltaf séu tveir markverðir og nóg á bekknum
@@ -307,14 +308,14 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview,year})=>{
  // leikurinn hefst rétt fyrir raunverulega byrjun deildarinnar sem notandinn velur (ágúst 2025 í Englandi, apríl 2026 á Íslandi…)
  // söguleg byrjun: year er byrjunarár tímabilsins í landi notandans; dy færir öll ártöl heimsins aftur um jafn mörg ár
  const uc=G.country(country),y0=uc.season.cross?2025:2026,dy=year&&year<y0?year-y0:0,hist=dy<0;
- G._hy=null;if(hist){G._hy={};for(const c of G.COUNTRIES){const e=G.seasonDates(c.id,2025+dy).end;G._hy[c.id]=e>G.seasonDates(country,year).start-12?2025+dy:2026+dy}}
+ G._ep=hist?G.EP_HIST:0;G._hy=null;if(hist){G._hy={};for(const c of G.COUNTRIES){const e=G.seasonDates(c.id,2025+dy).end;G._hy[c.id]=e>G.seasonDates(country,year).start-12?2025+dy:2026+dy}}
  const day0=G.seasonDates(country,y0+dy).start-12;
  const S={v:2,seed0:G.rngState(),day:day0,clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
   manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
   user:-1,nextMsg:1,shop:{},settings:{},wfix:1,prof294:1,isl290:1,isl300:1};
- if(hist)S.hist={y:year,cc:country,e:country==='isl'?.6:1}; // nýr heimur er þegar á nýjasta sniði: engar leiðréttingar við fyrstu hleðslu
+ if(hist)S.ep=G.EP_HIST;if(hist)S.hist={y:year,cc:country,e:country==='isl'?.6:1}; // nýr heimur er þegar á nýjasta sniði: engar leiðréttingar við fyrstu hleðslu
  if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
- G.S=S;const used=new Set();
+ G.S=S;G._ep=null;const used=new Set();
  for(const c of G.COUNTRIES){
   const nt=(hist&&G.sagaTiers&&G.sagaTiers(c.id,G._hy[c.id])||c.tiers).length,tiers=c.id===country?Array.from({length:nt},(x,i)=>i):[0,1].slice(0,nt);
   for(const t of tiers)S.leagues.push(G.buildLeague(c.id,t,S.clubs,S.players,used))
@@ -364,10 +365,10 @@ G.makeMiniWorld=({country,tier,seed})=>{
  try{return mini(country,tier,seed)}finally{pid=keep.pid;G.seedRng(keep.rng);G._userCountry=keep.uc;G.S=keep.S}
 };
 function mini(country,tier,seed){
- G.seedRng(seed);pid=1;G._userCountry=country;
+ G.seedRng(seed);pid=1;G._userCountry=country;G._hy=null;G._ep=0;
  const S={v:2,net:true,seed0:seed,day:G.day(2026,4,1),clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],media:[],
   manager:{name:'',rep:30,club:-1,joined:0,sacked:false,trophies:[],seasons:[]},user:-1,nextMsg:1,shop:{},settings:{}};
- G.S=S;const used=new Set(),lg=G.buildLeague(country,tier,S.clubs,S.players,used);S.leagues.push(lg);
+ G.S=S;G._ep=null;const used=new Set(),lg=G.buildLeague(country,tier,S.clubs,S.players,used);S.leagues.push(lg);
  const eco=G.tierEconomy(country,tier),cl=lg.clubs.map(id=>S.clubs[id]);
  for(const c of cl){c.str=Math.round(G.clubStrength(c.id));c.rep=G.clamp(Math.round((c.str-30)*1.4),5,99)}
  G.calibrateWages(lg);

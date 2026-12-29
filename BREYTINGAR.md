@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.11 – Sögulegu tímabilin réttari: sterku liðin sterk, landsliðsmenn koma heim og enginn hlustar á hlaðvarp 1994
+- **Lagað: landsliðsmenn hurfu fyrir fullt og allt.** Í ferlum sem hófust fyrir 2000 töldust leikmenn enn í landsliðsverkefni eftir fyrsta landsleikjahléið. Bestu liðin veiktust því mikið um haustið og deildirnar urðu jafnar. Sögulegir ferlar telja dagana nú frá 1979 svo þetta geti ekki gerst. Ferlar úr 3.10 lagast þegar þeir eru opnaðir.
+- **Styrkur liða fer eftir raunverulegum stigum** það ár (og að hluta árið á undan), reiknað úr úrslitum allra leikja í þremur efstu deildunum í báðum löndum. ÍA 1995 er nú langsterkast á Íslandi og Manchester City 2017 í Englandi. Lið í neðri deildum á Íslandi eftir 2002 eru líka í réttri röð; hún var áður áætluð.
+- **Þak ungra leikmanna** fer eftir því hve góðir þeir urðu í raun, en með örlitlu svigrúmi. Óþekktir varamenn verða ekki lengur stórstjörnur, og Beckham, Eiður Smári og Hermann Hreiðarsson eiga framtíðina fyrir sér.
+- **Tímabilið 2022/23 í Englandi** bættist við; það vantaði í gögnin (openfootball, CC0).
+- **Tíðarandinn.** Hlaðvörp, netið, rafskútur og snjalltæki koma ekki fyrir fyrr en þau eru komin til sögunnar. Þess í stað er útvarp, textavarp, fax, símsvarar og snældur. Fjórtán nýjar furðufréttir eiga aðeins við þessi ár.
+- **Teljarinn geymir ekkert í vafranum lengur** og á upphafsskjánum er stutt lína um talninguna með takka til að slökkva. Þjónninn telur gesti dagsins með dulkóðuðu merki sem er eytt eftir miðnætti.
+- Leikurinn virkar líka á ahlidarlinunni.pages.dev þegar sú slóð opnar.
+- **Leikkerfin mæld aftur:** 300 leikir með hverju kerfi í Englandi og Íslandi gegn 4-4-2. 3-5-2 reyndist jafnt 4-4-2, svo leikjavélinni var ekki breytt.
+- **Prófað:** öll byrjunarár í báðum löndum verða til án galla, heil tímabil spiluð 1994, 1995 og 2003, nútímaferlar með sömu slembitölum eru nákvæmlega eins og áður, 60 athuganir á þjóni teljarans og 50 í leiknum.
+
 ## 3.10 – Söguleg tímabil: byrjaðu hvaða ár sem er frá 1990 á Íslandi eða í Englandi
 - **Byrjunarár.** Í frjálsum ferli er kominn listi yfir öll ár frá 1990, fyrir Ísland og England. Önnur lönd eru með lið dagsins í dag og skáldaða leikmenn þegar byrjað er á sögulegu ári.
 - **Rétt lið í réttum deildum** hvert ár, og deildirnar heita því sem þær hétu þá, án styrktarnafna. Þriðja efsta deildin á Íslandi er til frá 1996.

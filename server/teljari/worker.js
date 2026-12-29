@@ -1,12 +1,12 @@
 // Á hliðarlínunni – nafnlaus teljari (Cloudflare Worker + D1).
 //
-// POST /t      Leikurinn sendir eitt atvik: síðan opnuð, ferill eða áskorun hafin, leikur spilaður.
-//              Með fylgja fjögur já/nei-merki: fyrsta sinn í dag, þessa viku, þennan mánuð og yfirleitt
-//              í þessum vafra. Þjónninn leggur þau saman í eina röð á dag fyrir hvert atvik.
+// POST /t      Leikurinn sendir eitt atvik: síðan opnuð, ferill eða áskorun hafin, leikur spilaður. Ekkert annað fylgir.
 // GET  /tolur  Tölurnar sem JSON. Þarf lykil (Authorization: Bearer …).
 // GET  /       Einkasíðan sem sýnir tölurnar. Hún sækir /tolur með lyklinum.
 //
-// Hér er ekkert geymt sem bendir á einstakling: engin auðkenni, engar IP-tölur, engar vafrakökur.
+// Ekkert er geymt í vafra gestsins. Til að telja hvern gest einu sinni á dag býr þjónninn til hakk úr IP-tölu, tegund vafra
+// og slembisalti dagsins. IP-talan sjálf er aldrei geymd. Hökkunum og saltinu er eytt eftir miðnætti, og án saltsins er ekki
+// hægt að tengja gest á milli daga. Eftir standa aðeins samtölur dagsins.
 // Beiðnaskráning Cloudflare (invocation logs) er höfð af svo að IP-tölur lendi ekki í skrám.
 
 import SIDA from './sida.html';
@@ -18,9 +18,8 @@ const ATVIK = new Set(['open', 'career', 'match']);
 const HAMARK_BODY = 200; // bæti; raunveruleg beiðni er um 40
 
 const SKRA_SQL =
-  'INSERT INTO teljari (dagur, atvik, fjoldi, dags, viku, manadar, nyir) VALUES (?1, ?2, 1, ?3, ?4, ?5, ?6) ' +
-  'ON CONFLICT (dagur, atvik) DO UPDATE SET fjoldi = fjoldi + 1, dags = dags + excluded.dags, viku = viku + excluded.viku, ' +
-  'manadar = manadar + excluded.manadar, nyir = nyir + excluded.nyir';
+  'INSERT INTO teljari (dagur, atvik, fjoldi, dags) VALUES (?1, ?2, 1, ?3) ' +
+  'ON CONFLICT (dagur, atvik) DO UPDATE SET fjoldi = fjoldi + 1, dags = dags + excluded.dags';
 
 export default {
   async fetch(request, env) {
@@ -38,9 +37,37 @@ export default {
       return new Response('Villa', { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   },
+  // Rétt eftir miðnætti: hökkum og salti gærdagsins eytt, líka þótt enginn hafi komið
+  async scheduled(event, env) {
+    await hreinsa(env, idag());
+  },
 };
 
-const eitt = (x) => (x === 1 || x === true ? 1 : 0);
+const idag = () => new Date().toISOString().slice(0, 10); // UTC, sem er líka íslenskur tími
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const hreinsa = (env, dagur) =>
+  env.DB.batch([env.DB.prepare('DELETE FROM gestir WHERE dagur < ?1').bind(dagur), env.DB.prepare('DELETE FROM salt WHERE dagur < ?1').bind(dagur)]);
+
+// Salt dagsins er búið til við fyrstu beiðni dagsins; samtímis beiðnir enda allar með sama saltið
+async function saltDagsins(env, dagur) {
+  const til = await env.DB.prepare('SELECT salt FROM salt WHERE dagur = ?1').bind(dagur).first();
+  if (til) return til.salt;
+  await hreinsa(env, dagur);
+  const nytt = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await env.DB.prepare('INSERT OR IGNORE INTO salt (dagur, salt) VALUES (?1, ?2)').bind(dagur, nytt).run();
+  return (await env.DB.prepare('SELECT salt FROM salt WHERE dagur = ?1').bind(dagur).first()).salt;
+}
+
+// 1 ef þetta er fyrsta skipti gestsins í dag fyrir þetta atvik, annars 0
+async function nyrIdag(request, env, dagur, atvik) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip) return 0;
+  const salt = await saltDagsins(env, dagur);
+  const gogn = new TextEncoder().encode(salt + '|' + ip + '|' + (request.headers.get('User-Agent') || ''));
+  const hakk = hex(await crypto.subtle.digest('SHA-256', gogn)).slice(0, 32);
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO gestir (dagur, atvik, hakk) VALUES (?1, ?2, ?3)').bind(dagur, atvik, hakk).run();
+  return r.meta.changes > 0 ? 1 : 0;
+}
 
 async function skra(request, env) {
   const uppruni = request.headers.get('Origin') || '';
@@ -65,14 +92,9 @@ async function skra(request, env) {
   }
   if (!b || typeof b !== 'object' || !ATVIK.has(b.e)) return new Response(null, { status: 400, headers: cors });
 
-  // „í fyrsta sinn yfirleitt“ þýðir líka fyrsta sinn í mánuðinum, vikunni og í dag
-  const nyr = eitt(b.n);
-  const viku = nyr || eitt(b.v);
-  const manadar = nyr || eitt(b.m);
-  const dags = viku || manadar || eitt(b.d);
-  const dagur = new Date().toISOString().slice(0, 10); // UTC, sem er líka íslenskur tími
-
-  await env.DB.prepare(SKRA_SQL).bind(dagur, b.e, dags, viku, manadar, nyr).run();
+  const dagur = idag();
+  const dags = await nyrIdag(request, env, dagur, b.e);
+  await env.DB.prepare(SKRA_SQL).bind(dagur, b.e, dags).run();
   return new Response(null, { status: 204, headers: cors });
 }
 
@@ -122,8 +144,8 @@ async function tolur(request, env) {
 
   const fra = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
   const [dagar, alls] = await env.DB.batch([
-    env.DB.prepare('SELECT dagur, atvik, fjoldi, dags, viku, manadar, nyir FROM teljari WHERE dagur >= ?1 ORDER BY dagur, atvik').bind(fra),
-    env.DB.prepare('SELECT atvik, SUM(fjoldi) AS fjoldi, SUM(nyir) AS nyir, MIN(dagur) AS fyrst FROM teljari GROUP BY atvik'),
+    env.DB.prepare('SELECT dagur, atvik, fjoldi, dags FROM teljari WHERE dagur >= ?1 ORDER BY dagur, atvik').bind(fra),
+    env.DB.prepare('SELECT atvik, SUM(fjoldi) AS fjoldi, SUM(dags) AS dags, MIN(dagur) AS fyrst FROM teljari GROUP BY atvik'),
   ]);
   return json({ nu: new Date().toISOString(), dagar: dagar.results, alls: alls.results });
 }
