@@ -882,3 +882,6 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .tl{gap:7px}
 .tlHints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
 .tlHints b{color:var(--tx);font-weight:600}
+
+/* 3.01: staðreyndir á markmiðafundinum brotna á milli atriða, ekki inni í þeim */
+.vwF{display:inline-block;margin-right:14px;white-space:nowrap}

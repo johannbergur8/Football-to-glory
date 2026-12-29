@@ -2,6 +2,9 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.01 – Snyrting á markmiðafundinum
+- Línan með þolinmæði stjórnar, kaupfé og stúkunni á hverjum kosti brotnar nú á milli atriða en ekki inni í þeim.
+
 ## 3.00 – Röddin á hliðarlínunni: köll, ræður, markmiðafundur, áætlanir og þjálfaraprófíll
 Sex nýjungar sem gefa stjóranum meira að gera á milli flautanna. Leikjavélin sjálf er óbreytt: þegar enginn kallar enda sömu leikir með sömu slembitölum nákvæmlega eins og í 2.99.
 
