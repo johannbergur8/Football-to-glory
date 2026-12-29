@@ -631,7 +631,7 @@ function settings(){
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}
- ${G.teljaKort?G.teljaKort():''}`
+ ${G.abendingKort?G.abendingKort():''}${G.teljaKort?G.teljaKort():''}`
 }
 
 // ---- Nýr leikur: byrjunarskjárinn er í start.js ----

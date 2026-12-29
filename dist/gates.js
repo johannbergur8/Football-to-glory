@@ -361,7 +361,7 @@ GT.askKeep=h=>new Promise(res=>{
 
 // ================================================================= Klefinn: skjárinn fyrir stakan leik
 const minTxt=M=>M.only==='pens'?T('Vítakeppni','Penalties'):M.min===45?T('Hálfleikur','Half-time'):M.min?T(`${M.min}. mínúta`,`${M.min} minutes`):M.home===0?T('Úrslitaleikur','The final'):T('Fyrir leik','Before the match');
-const three=()=>{try{return localStorage.vs2three==='1'}catch(e){return false}};
+const three=()=>{try{const v=localStorage.vs2three;return v==null?!!(G.sjalfgefid3d&&G.sjalfgefid3d()):v==='1'}catch(e){return false}};
 function momView(){
  const s=S(),D=SC.def(s.mom.id),M=D.mom,f=s.mom.f,H=s.clubs[f.h],A=s.clubs[f.a],d=s.mom.done,sc=d?[d.a,d.b]:M.sc,mt=SC.medalText(D),off=M.off||[0,0];
  // þeir sem eru farnir út af með rautt: sama val og í MOM.apply

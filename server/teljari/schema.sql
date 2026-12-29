@@ -17,3 +17,14 @@ CREATE TABLE IF NOT EXISTS gestir (
   PRIMARY KEY (dagur, atvik, hakk)
 ) STRICT, WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS salt (dagur TEXT PRIMARY KEY NOT NULL, salt TEXT NOT NULL) STRICT, WITHOUT ROWID;
+-- Það sem spilarar skrifa sjálfir og senda. Hvorki IP-tala né hakk fylgir. Eytt sjálfkrafa eftir ár.
+CREATE TABLE IF NOT EXISTS abendingar (
+  id     INTEGER PRIMARY KEY,
+  timi   TEXT    NOT NULL,             -- ISO-tími í UTC
+  texti  TEXT    NOT NULL,             -- mest 1000 stafir
+  utgafa TEXT    NOT NULL DEFAULT '',  -- útgáfa leiksins
+  taeki  TEXT    NOT NULL DEFAULT '',  -- sími eða tölva og heiti vafra
+  skjar  TEXT    NOT NULL DEFAULT '',  -- hvar í leiknum ábendingin var skrifuð
+  villa  TEXT    NOT NULL DEFAULT '',  -- síðasta villa sem kom upp í leiknum, ef einhver var
+  lokid  INTEGER NOT NULL DEFAULT 0    -- 1 þegar eigandinn hefur afgreitt hana
+) STRICT;

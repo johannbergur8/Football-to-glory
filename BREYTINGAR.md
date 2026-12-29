@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.30 – Spila strax, ábendingar úr leiknum og betri sími
+- **Spila strax:** nýr fyrsti flipi á upphafsskjánum. Þú velur lið í Bestu deildinni eða úrvalsdeildinni og ferð beint á völlinn í fyrsta deildarleik. Eftir leikinn heldurðu áfram með liðið sem venjulegan feril. Þeir sem eiga medalíu eða geymdan feril byrja áfram á áskorununum.
+- **Senda ábendingu:** takki á upphafsskjánum, í stillingum og eftir leik. Textinn fer á einkasíðu eiganda leiksins ásamt útgáfu, tegund vafra, hvar hann var skrifaður og síðustu villu ef einhver var. Hvorki nafn, IP-tala né ferillinn fylgir. Mest fimm á dag frá hverjum gesti. Ekki virkt í útgáfunni á claude.ai.
+- **Þrívídd sjálfgefin í tölvum sem ráða við hana.** Símar og veikari tölvur byrja áfram í tvívídd. Ráði tölva illa við þrívíddina skiptir leikurinn yfir í tvívídd og segir frá því. Eigið val er aldrei tekið af neinum.
+- **Leikurinn opnaður inni í Facebook, Messenger, Instagram, TikTok eða Snapchat:** lína efst segir að ferillinn vistist þá aðeins í því appi og hvernig síðan er opnuð í venjulegum vafra.
+- **Síminn:** smæsta letrið er stærra í hópnum, á taktíktöflunni, á markaðnum, í bikartrénu og í valmyndinni. Áfram-takkinn er lægri og hausinn er ein lína í stað tveggja.
+- **Prófað:** öll 32 liðin í „Spila strax“, ábendingar alla leið í þjóninn, app-línan í þremur öppum, sími í 390 og 360 punkta breidd, og viðmótið á báðum málum.
+
 ## 3.20 – 5. deildin er komin, og betra liðið vinnur oftar í neðri deildum
 - **5. deild karla**: sextán lið í tveimur átta liða riðlum eins og sumarið 2026 (Smári, Skallagrímur, SR, Hörður Í., Þorlákur, KFS, Uppsveitir og Afríka í A-riðli; Hamrarnir, Stokkseyri, BF 108, RB, KB, Léttir, Kría og KM í B-riðli). Nöfn, aldur, leikir og mörk eru frá KSÍ; geta, litir og margar stöður eru áætlaðar. Enginn undir 18 ára er með.
 - **Úrslitakeppni:** tvö efstu lið hvors riðils leika undanúrslit. Sigurvegararnir fara báðir upp í 4. deild og mætast í úrslitaleik um bikarinn. Tvö neðstu liðin í 4. deild falla. Fyrir hvert tímabil er dregið í riðlana að nýju eftir styrkleika.

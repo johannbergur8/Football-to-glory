@@ -13,7 +13,7 @@ const FF=240; // hraðspólun milli atvika (leiksekúndur á sekúndu)
 const TAIL=Math.round(3.8/DT); // hve lengi leikurinn heldur áfram eftir atvik áður en spólað er (rammar)
 let speed=+(()=>{try{return localStorage.vs2spd}catch{}})();if(!(speed>=0&&speed<=3))speed=1;
 let view=(()=>{try{return localStorage.vs2view}catch{}})()||'key';
-let is3d=(()=>{try{return localStorage.vs2three==='1'}catch{}})()||false;if(!RATE[view])view='key';
+let is3d=(()=>{try{const v=localStorage.vs2three;return v==null?!!(G.sjalfgefid3d&&G.sjalfgefid3d()):v==='1'}catch{}})()||false;if(!RATE[view])view='key';
 // hvaða atvik teljast með í hverjum ham
 function qualifies(e,mode){
  if(mode==='full')return false;

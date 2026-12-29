@@ -29,7 +29,7 @@ Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og t
 
 | Skrá | Hlutverk |
 |---|---|
-| `worker.js` | Þjónninn. `POST /t` tekur við talningu, `GET /tolur` skilar tölunum sem JSON (þarf lykil) og `GET /` er tölusíðan. |
+| `worker.js` | Þjónninn. `POST /t` tekur við talningu, `POST /a` við ábendingum úr leiknum, `GET /tolur` skilar tölum og ábendingum sem JSON og `POST /abending` merkir ábendingu lokna eða eyðir henni (bæði þurfa lykil) og `GET /` er tölusíðan. |
 | `sida.html` | Tölusíðan. Hún fylgir þjóninum sem textaeining og sækir `/tolur` með lyklinum. |
 | `schema.sql` | Töflurnar í gagnagrunninum. |
 | `prof.mjs` | Próf sem keyra þjóninn í staðbundnu Workers-umhverfi. |

@@ -8,6 +8,7 @@ if(typeof document==='undefined'||!G)return;
 const SLOD='https://hlidarlinan-teljari.johannbergur8.workers.dev/t',AF='ahl_talning_af';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const stadur=()=>{try{return /(^|\.)github\.io$|^ahlidarlinunni\.pages\.dev$/i.test(location.hostname)}catch(e){return false}};
+G.teljaStadur=stadur;
 const fridur=()=>{try{return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'}catch(e){return false}};
 const vel=()=>{try{return navigator.webdriver===true||/bot|crawl|spider|slurp|headless|lighthouse|pagespeed|prerender/i.test(navigator.userAgent||'')}catch(e){return true}};
 const slokkt=()=>ls.get(AF)==='1';

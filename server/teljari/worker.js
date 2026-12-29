@@ -1,12 +1,15 @@
 // Á hliðarlínunni – nafnlaus teljari (Cloudflare Worker + D1).
 //
 // POST /t      Leikurinn sendir eitt atvik: síðan opnuð, ferill eða áskorun hafin, leikur spilaður. Ekkert annað fylgir.
-// GET  /tolur  Tölurnar sem JSON. Þarf lykil (Authorization: Bearer …).
+// POST /a      Ábending sem spilari skrifar og sendir sjálfur úr leiknum. Mest fimm á dag frá sama gesti.
+// GET  /tolur  Tölurnar og ábendingarnar sem JSON. Þarf lykil (Authorization: Bearer …).
+// POST /abending  Merkja ábendingu lokna, opna hana aftur eða eyða. Þarf lykil.
 // GET  /       Einkasíðan sem sýnir tölurnar. Hún sækir /tolur með lyklinum.
 //
 // Ekkert er geymt í vafra gestsins. Til að telja hvern gest einu sinni á dag býr þjónninn til hakk úr IP-tölu, tegund vafra
 // og slembisalti dagsins. IP-talan sjálf er aldrei geymd. Hökkunum og saltinu er eytt eftir miðnætti, og án saltsins er ekki
 // hægt að tengja gest á milli daga. Eftir standa aðeins samtölur dagsins.
+// Ábendingar geymast þar til eigandinn eyðir þeim, þó aldrei lengur en í ár. Með þeim fylgir hvorki IP-tala né hakk.
 // Beiðnaskráning Cloudflare (invocation logs) er höfð af svo að IP-tölur lendi ekki í skrám.
 
 import SIDA from './sida.html';
@@ -16,6 +19,9 @@ const SJALFGEFINN_UPPRUNI = 'https://johannbergur8.github.io';
 const leyfdir = (env) => new Set(String(env.UPPRUNI || SJALFGEFINN_UPPRUNI).split(',').map((s) => s.trim()).filter(Boolean));
 const ATVIK = new Set(['open', 'career', 'match']);
 const HAMARK_BODY = 200; // bæti; raunveruleg beiðni er um 40
+const HAMARK_ABENDING = 8000; // bæti; textinn sjálfur er mest 1000 stafir
+const A_DAG_GESTUR = 5;
+const A_DAG_ALLS = 400;
 
 const SKRA_SQL =
   'INSERT INTO teljari (dagur, atvik, fjoldi, dags) VALUES (?1, ?2, 1, ?3) ' +
@@ -26,7 +32,9 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/t') return await skra(request, env);
+      if (url.pathname === '/a') return await abending(request, env);
       if (url.pathname === '/tolur') return await tolur(request, env);
+      if (url.pathname === '/abending') return await breyta(request, env);
       if (url.pathname === '/') return sida(request);
       if (url.pathname === '/robots.txt') {
         return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -40,6 +48,7 @@ export default {
   // Rétt eftir miðnætti: hökkum og salti gærdagsins eytt, líka þótt enginn hafi komið
   async scheduled(event, env) {
     await hreinsa(env, idag());
+    await env.DB.prepare('DELETE FROM abendingar WHERE timi < ?1').bind(new Date(Date.now() - 365 * 864e5).toISOString()).run();
   },
 };
 
@@ -58,39 +67,94 @@ async function saltDagsins(env, dagur) {
   return (await env.DB.prepare('SELECT salt FROM salt WHERE dagur = ?1').bind(dagur).first()).salt;
 }
 
-// 1 ef þetta er fyrsta skipti gestsins í dag fyrir þetta atvik, annars 0
-async function nyrIdag(request, env, dagur, atvik) {
+// Hakk gestsins í dag, eða null ef IP-tölu vantar
+async function hakkGests(request, env, dagur) {
   const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip) return 0;
+  if (!ip) return null;
   const salt = await saltDagsins(env, dagur);
   const gogn = new TextEncoder().encode(salt + '|' + ip + '|' + (request.headers.get('User-Agent') || ''));
-  const hakk = hex(await crypto.subtle.digest('SHA-256', gogn)).slice(0, 32);
+  return hex(await crypto.subtle.digest('SHA-256', gogn)).slice(0, 32);
+}
+
+// 1 ef þetta er fyrsta skipti gestsins í dag fyrir þetta atvik, annars 0
+async function nyrIdag(request, env, dagur, atvik) {
+  const hakk = await hakkGests(request, env, dagur);
+  if (!hakk) return 0;
   const r = await env.DB.prepare('INSERT OR IGNORE INTO gestir (dagur, atvik, hakk) VALUES (?1, ?2, ?3)').bind(dagur, atvik, hakk).run();
   return r.meta.changes > 0 ? 1 : 0;
 }
 
-async function skra(request, env) {
+// Sameiginlegt fyrir allt sem leikurinn sendir: aðeins leyfðar síður, aðeins POST. Skilar svari ef beiðnin fer ekki lengra.
+function hlid(request, env) {
   const uppruni = request.headers.get('Origin') || '';
-  if (!leyfdir(env).has(uppruni)) return new Response(null, { status: 403 });
+  if (!leyfdir(env).has(uppruni)) return { svar: new Response(null, { status: 403 }) };
   const cors = { 'Access-Control-Allow-Origin': uppruni, Vary: 'Origin' };
   if (request.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
-    });
+    return {
+      svar: new Response(null, {
+        status: 204,
+        headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
+      }),
+    };
   }
-  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...cors, Allow: 'POST, OPTIONS' } });
+  if (request.method !== 'POST') return { svar: new Response(null, { status: 405, headers: { ...cors, Allow: 'POST, OPTIONS' } }) };
+  return { cors };
+}
 
-  const texti = await lesa(request, HAMARK_BODY);
-  let b = null;
-  if (texti !== null) {
-    try {
-      b = JSON.parse(texti);
-    } catch {
-      b = null;
-    }
+// Hluturinn í beiðninni, eða null ef hún er of stór eða ekki JSON-hlutur
+async function lesaHlut(request, hamark) {
+  const texti = await lesa(request, hamark);
+  if (texti === null) return null;
+  try {
+    const b = JSON.parse(texti);
+    return b && typeof b === 'object' ? b : null;
+  } catch {
+    return null;
   }
-  if (!b || typeof b !== 'object' || !ATVIK.has(b.e)) return new Response(null, { status: 400, headers: cors });
+}
+
+// Hreinn texti: engir stýristafir nema línuskil, og aldrei lengri en hámarkið
+const hreinn = (x, hamark) =>
+  typeof x === 'string'
+    ? x
+        .replace(/\r\n?/g, '\n')
+        .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, hamark)
+    : '';
+
+async function abending(request, env) {
+  const { svar, cors } = hlid(request, env);
+  if (svar) return svar;
+  const b = await lesaHlut(request, HAMARK_ABENDING);
+  const texti = b ? hreinn(b.t, 1000) : '';
+  if (texti.length < 3) return new Response(null, { status: 400, headers: cors });
+
+  const dagur = idag();
+  const hakk = await hakkGests(request, env, dagur);
+  if (!hakk) return new Response(null, { status: 400, headers: cors });
+  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM abendingar WHERE timi >= ?1').bind(dagur).first();
+  if (n >= A_DAG_ALLS) return new Response(null, { status: 429, headers: cors });
+  // eitt sæti fyrir hverja ábendingu gestsins í dag; ef þau eru öll tekin er komið nóg
+  let laust = false;
+  for (let i = 1; i <= A_DAG_GESTUR && !laust; i++) {
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO gestir (dagur, atvik, hakk) VALUES (?1, ?2, ?3)').bind(dagur, 'abending' + i, hakk).run();
+    laust = r.meta.changes > 0;
+  }
+  if (!laust) return new Response(null, { status: 429, headers: cors });
+
+  await env.DB.prepare('INSERT INTO abendingar (timi, texti, utgafa, taeki, skjar, villa) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+    .bind(new Date().toISOString(), texti, hreinn(b.v, 12), hreinn(b.u, 60), hreinn(b.s, 40), hreinn(b.x, 300))
+    .run();
+  return new Response(null, { status: 204, headers: cors });
+}
+
+async function skra(request, env) {
+  const { svar, cors } = hlid(request, env);
+  if (svar) return svar;
+  const b = await lesaHlut(request, HAMARK_BODY);
+  if (!b || !ATVIK.has(b.e)) return new Response(null, { status: 400, headers: cors });
 
   const dagur = idag();
   const dags = await nyrIdag(request, env, dagur, b.e);
@@ -136,18 +200,42 @@ async function eins(gefid, rett) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
-async function tolur(request, env) {
-  if (request.method !== 'GET') return json({ villa: 'Aðeins GET' }, 405, { Allow: 'GET' });
+// null ef lykillinn er réttur, annars svarið sem á að senda
+async function laest(request, env) {
   if (!env.LYKILL) return json({ villa: 'Lykil vantar í þjóninn' }, 503);
   const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');
   if (!m || !(await eins(m[1], env.LYKILL))) return json({ villa: 'Rangur lykill' }, 401, { 'WWW-Authenticate': 'Bearer' });
+  return null;
+}
+
+const ADGERD = {
+  lokid: 'UPDATE abendingar SET lokid = 1 WHERE id = ?1',
+  opna: 'UPDATE abendingar SET lokid = 0 WHERE id = ?1',
+  eyda: 'DELETE FROM abendingar WHERE id = ?1',
+};
+
+async function breyta(request, env) {
+  if (request.method !== 'POST') return json({ villa: 'Aðeins POST' }, 405, { Allow: 'POST' });
+  const nei = await laest(request, env);
+  if (nei) return nei;
+  const b = await lesaHlut(request, HAMARK_BODY);
+  if (!b || !Number.isSafeInteger(b.id) || !Object.hasOwn(ADGERD, b.a)) return json({ villa: 'Ógild beiðni' }, 400);
+  const r = await env.DB.prepare(ADGERD[b.a]).bind(b.id).run();
+  return r.meta.changes > 0 ? json({ ok: true }) : json({ villa: 'Fannst ekki' }, 404);
+}
+
+async function tolur(request, env) {
+  if (request.method !== 'GET') return json({ villa: 'Aðeins GET' }, 405, { Allow: 'GET' });
+  const nei = await laest(request, env);
+  if (nei) return nei;
 
   const fra = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
-  const [dagar, alls] = await env.DB.batch([
+  const [dagar, alls, abendingar] = await env.DB.batch([
     env.DB.prepare('SELECT dagur, atvik, fjoldi, dags FROM teljari WHERE dagur >= ?1 ORDER BY dagur, atvik').bind(fra),
     env.DB.prepare('SELECT atvik, SUM(fjoldi) AS fjoldi, SUM(dags) AS dags, MIN(dagur) AS fyrst FROM teljari GROUP BY atvik'),
+    env.DB.prepare('SELECT id, timi, texti, utgafa, taeki, skjar, villa, lokid FROM abendingar ORDER BY lokid, id DESC LIMIT 300'),
   ]);
-  return json({ nu: new Date().toISOString(), dagar: dagar.results, alls: alls.results });
+  return json({ nu: new Date().toISOString(), dagar: dagar.results, alls: alls.results, abendingar: abendingar.results });
 }
 
 function sida(request) {

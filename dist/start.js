@@ -14,7 +14,7 @@ const painted=()=>new Promise(r=>{let ok=false;const go=()=>{if(!ok){ok=true;r()
 // næsta áskorun: sú fyrsta án medalíu í efsta opna hliðinu, annars í hliðunum fyrir neðan
 const nextUp=()=>{const m=SC.medals(),n=GT.openTo();for(let g=n;g>0;g--){const D=GT.of(g).find(D=>!m[D.id]);if(D)return D.id}return GT.of(1)[0].id};
 const st=()=>{const s=UI.newState=UI.newState||{};
- if(!s.init){s.init=1;s.mode=s.mode||'sc';s.sc=s.sc||nextUp();s.country=s.country||(is()?'isl':'eng');s.tier=s.tier||0;s.club=s.club??null;s.name=s.name||ls.get('vs2mgr')||'';s.diff=s.diff||'normal'}
+ if(!s.init){s.init=1;s.mode=s.mode||(G.spilaListi&&!UI.held&&!GT.counts().m?'q':'sc');s.sc=s.sc||nextUp();s.country=s.country||(is()?'isl':'eng');s.tier=s.tier||0;s.club=s.club??null;s.name=s.name||ls.get('vs2mgr')||'';s.diff=s.diff||'normal'}
  return s};
 
 // ---------- Heimurinn og yfirlit yfir félögin í landinu ----------
@@ -45,13 +45,14 @@ const seg=(name,opts,on)=>`<div class="nsSeg" role="group" aria-label="${esc(nam
 function hero(){
  const s=st(),n=GT.counts(),tot=n.m+n.c,hd=UI.held,op=GT.openTo(n);
  return `<header class="nsTop"><div class="nsBar"><h1>${T('Á hliðarlínunni','On the Touchline')}</h1>
-  <div class="nsTools"><button data-act="svopen">${t('Load a saved game')}</button><button data-act="netlobby">${t('Friends league')}</button>
+  <div class="nsTools"><button data-act="svopen">${t('Load a saved game')}</button><button data-act="netlobby">${t('Friends league')}</button>${G.abendingBtn?G.abendingBtn('upphafsskjár'):''}
   <div class="nsTog" role="group" aria-label="${T('Tungumál','Language')}"><button data-ns="lang:is" lang="is" aria-pressed="${is()}">Íslenska</button><button data-ns="lang:en" lang="en" aria-pressed="${!is()}">English</button></div>
-  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>
+  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps?G.innanApps():''}
  <div class="nsLow"><div class="nsSay">${hd?`<p class="nsHeld"><span>${T(`Ferillinn með ${esc(hd.club)} bíður.`,`Your career with ${esc(hd.club)} is waiting.`)}</span><button data-ns="back">${T('Aftur í ferilinn','Back to the career')}</button></p>`:`<p>${T('Þú velur liðið. Við veljum veðrið.','You pick the team. We pick the weather.')}</p>`}${G.teljaLina?G.teljaLina():''}</div>
-  <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}"><button data-ns="mode:sc" aria-pressed="${s.mode==='sc'}"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T(`${SC.list.length} áskoranir, ${op} af ${GT.list.length} hliðum opin`.replace(/1 af (\d) hliðum opin/,'1 af $1 hliðum opið'),`${SC.list.length} challenges, ${op} of ${GT.list.length} gates open`)}</span></button>
+  <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}">${G.spilaListi?`<button data-ns="mode:q" aria-pressed="${s.mode==='q'}"><b>${T('Spila strax','Play now')}</b><span>${T('Eitt lið, einn takki, leikur','One team, one tap, a match')}</span></button>`:''}
+  <button data-ns="mode:sc" aria-pressed="${s.mode==='sc'}"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T(`${SC.list.length} áskoranir, ${op} af ${GT.list.length} hliðum opin`.replace(/1 af (\d) hliðum opin/,'1 af $1 hliðum opið'),`${SC.list.length} challenges, ${op} of ${GT.list.length} gates open`)}</span></button>
   <button data-ns="mode:free" aria-pressed="${s.mode==='free'}"><b>${T('Frjáls ferill','Free career')}</b><span>${T('Hvaða félag sem er, þínar reglur','Any club, your rules')}</span></button></div>
-  <button class="nsShelf" data-ns="cab" aria-label="${T('Opna bikaraskápinn','Open the trophy cabinet')}">${tot?`<span title="${T('Bikarar','Trophies')}">${GT.cupSvg('cup',26)}<b>${n.c}</b></span>`+['g','s','b'].map(k=>`<span title="${esc(L(SC.med[k]))}">${SC.medalSvg(k,22)}<b>${n[k]}</b></span>`).join(''):`${SC.medalSvg('',26)}<span class="nsDust">${T('Engin medalía enn.<br>Skápurinn er nýryksugaður.','No medals yet.<br>The cabinet is freshly hoovered.')}</span>`}</button></div></header>`
+  <button class="nsShelf${tot?'':' tom'}" data-ns="cab" aria-label="${T('Opna bikaraskápinn','Open the trophy cabinet')}">${tot?`<span title="${T('Bikarar','Trophies')}">${GT.cupSvg('cup',26)}<b>${n.c}</b></span>`+['g','s','b'].map(k=>`<span title="${esc(L(SC.med[k]))}">${SC.medalSvg(k,22)}<b>${n[k]}</b></span>`).join(''):`${SC.medalSvg('',26)}<span class="nsDust">${T('Engin medalía enn.<br>Skápurinn er nýryksugaður.','No medals yet.<br>The cabinet is freshly hoovered.')}</span>`}</button></div></header>`
 }
 // ---------- Áskoranir ----------
 function card(D,m,lock){
@@ -117,7 +118,7 @@ const goLabel=()=>{const s=st(),D=s.mode==='sc'&&SC.def(s.sc);return D?!GT.isOpe
 const ball=()=>`<span class="nsBall" aria-hidden="true"><i></i></span>`;
 
 // ---------- Teikning ----------
-const panel=()=>st().mode==='sc'?panelSc():panelFree(),list=()=>st().mode==='sc'?listSc():listFree();
+const panel=()=>st().mode==='q'?'':st().mode==='sc'?panelSc():panelFree(),list=()=>st().mode==='q'?G.spilaListi(zone,shield):st().mode==='sc'?listSc():listFree();
 let lastKey='';
 G.startScreen=()=>{
  const s=st();
@@ -152,18 +153,19 @@ const fail=e=>{const w=$('#nsScr')||$('.nsLoad');if(w)w.innerHTML=`<div class="n
 
 // ---------- Ferillinn hefst ----------
 let busy=false;
-async function begin(){
- const s=st();if(busy||!canGo())return;
- const D=s.mode==='sc'?SC.def(s.sc):null;
+// Q: „Spila strax“ (spila.js): {cc,n} land og nafn félags í efstu deild; þá er spólað beint að fyrsta leik
+async function begin(Q){
+ const s=st();if(busy||!Q&&!canGo())return;
+ const D=!Q&&s.mode==='sc'?SC.def(s.sc):null;
  if(UI.held&&!(D&&D.mom)){const ok=await GT.askKeep(UI.held);if(!ok)return;UI.held=null}
- busy=true;const cc=D?D.cc:s.country,yr=D?0:yrOf(),c0=D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
+ busy=true;const cc=Q?Q.cc:D?D.cc:s.country,yr=Q||D?0:yrOf(),q0=Q&&G.country(cc).tiers[0].clubs.find(c=>c[0]===Q.n),c0=Q?{name:Q.n,short:q0[1],col:[q0[2],q0[3]]}:D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
  const ov=document.createElement('div');ov.className='nsLoad';ov.setAttribute('role','status');document.body.append(ov);
  const say=async(k,a)=>{ov.innerHTML=`<div>${G.crest(c0,96)}<h2>${esc(D?L(D.n):c0.name)}</h2>${ball()}<p>${a}</p><ol>${[1,2,3].map(i=>`<li class="${i<=k?'on':''}"></li>`).join('')}</ol></div>`;await painted()};
  try{
   ls.set('vs2mgr',s.name.trim());UI.gateNew=0;
   await say(1,D&&D.mom?T('Kveiki á flóðljósunum','Switching on the floodlights'):T('Bý til heiminn: félög, leikmenn og leikjaplan','Building the world: clubs, players and fixtures'));
   const W=world(cc,yr);G.S=W;
-  const club=D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
+  const club=Q?W.clubs.find(c=>c.country===cc&&c.tier===0&&c.name===Q.n):D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
   if(D&&D.mom){W.manager.name=s.name.trim()||t('Manager');W.manager.club=club.id;await say(2,T('Leita að lyklinum að klefanum','Looking for the dressing room key'));
    G.MOM.begin(D,club);UI.preview=null;UI.newState={sc:D.id,name:s.name};UI.msg=null;G.MOM.open(D);window.scrollTo(0,0);ov.remove();busy=false;if(G.telja)G.telja('career');return}
   // byrjað í miðju tímabili: heimurinn spólar áfram áður en þú tekur við
@@ -176,8 +178,13 @@ async function begin(){
   if(D)SC.letter();
   await say(2,T('Dreg í bikarkeppnirnar','Drawing the cup ties'));
   if(!W.cups&&G.cupsInit)G.cupsInit();
-  await say(3,T('Vista og opna skrifstofuna','Saving and unlocking the office'));
-  UI.preview=null;UI.newState=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();G.render();if(G.toMsg)window.scrollTo(0,0);if(G.telja)G.telja('career')
+  if(Q){await say(3,T('Kalla liðin inn á völlinn','Calling the teams out'));await G.spilaByrja(club,painted)}
+  else await say(3,T('Vista og opna skrifstofuna','Saving and unlocking the office'));
+  UI.preview=null;UI.newState=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();
+  // beint á völlinn: sami takki og spilarinn ýtir annars á fyrir leik
+  if(Q&&G.todayUserFixture()){UI.view='prematch';G.render();const b=document.querySelector('[data-act="mwatch"]');if(b)b.click();G.toast&&G.toast(T('Þú ert við stjórnvölinn. Skiptingar, hugarfar og köll eru undir vellinum.','You are in charge. Substitutions, mentality and shouts are below the pitch.'))}
+  else G.render();
+  if(G.toMsg)window.scrollTo(0,0);if(G.telja)G.telja('career')
  }catch(e){console.error(e);G.S=null;UI.preview=null;ov.innerHTML='';fail(e);busy=false;setTimeout(()=>ov.remove(),0);G.startScreen();G.toast&&G.toast(T('Ekki tókst að hefja ferilinn. Reyndu aftur.','The career could not be started. Try again.'));return}
  ov.remove();busy=false
 }
@@ -186,6 +193,7 @@ G.startCareer=begin;
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-ns]');if(!el||G.S&&!busy||busy)return;const [k,v]=el.dataset.ns.split(':'),s=st();
  if(k==='go'){begin();return}
+ if(k==='spila'){const i=v.indexOf('|');begin({cc:v.slice(0,i),n:v.slice(i+1)});return}
  if(k==='cab'){GT.cabinet();return}
  if(k==='back'){GT.release();return}
  if(k==='gate'){toGate(+v);return}
@@ -291,11 +299,14 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
 @media (max-width:980px){
  .gtBar{display:flex;overflow-x:auto;scrollbar-width:none}.nsRoot .gtB{flex:none;width:172px}.gtH{flex-wrap:wrap}
  .nsRoot{height:auto;display:block}.nsTop{padding:12px 16px 0}.nsBar{flex-direction:column;gap:8px}.nsTools{justify-content:flex-start;gap:6px}.nsTools>button{padding:6px 10px;font-size:14px}
- .nsLow{grid-template-columns:minmax(0,1fr);gap:10px}.nsLow>p{margin:0;font-size:16px}.nsShelf{justify-self:start;order:-1;margin:0}.nsWays{gap:8px}.nsWays button{flex:1;min-width:0;padding:9px 10px 12px}.nsWays b{font-size:22px}.nsWays span{font-size:13px}
+ .nsLow{grid-template-columns:minmax(0,1fr);gap:10px}.nsLow>p{margin:0;font-size:16px}.nsShelf{justify-self:start;order:-1;margin:0}.nsShelf.tom{display:none}.nsWays{gap:8px}.nsWays button{flex:1;min-width:0;padding:9px 10px 12px}.nsWays b{font-size:22px}.nsWays span{font-size:13px}
  .nsBody{display:flex;flex-direction:column;padding:0;gap:0}.nsList{padding:12px 16px 0}.nsFil .nsSeg{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.nsFil .nsSeg button{white-space:nowrap;flex:none}
  .nsScr{overflow:visible;padding-bottom:16px}.nsGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
  .nsPanel{box-shadow:0 -1px 0 var(--line)}.nsPB{overflow:visible}.nsGo{position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
  .nsRow{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 6px}.nsRow.nsHd{display:none}.nsRow .sr2{grid-template-columns:auto;justify-self:end}.nsRow .sr2 i{display:none}.nsRow .mo{order:4}.nsRow .tg{order:3;padding-left:40px}.nsEmpty{padding:20px 16px}
 }
+@media (max-width:379px){.nsTools>button{padding:6px 8px!important;font-size:13.5px!important}.nsTools{gap:5px!important}}
+@media (max-width:600px){.nsWays span{display:none}.nsWays b{font-size:21px;line-height:1}.nsWays button{padding:9px 10px 11px;justify-content:flex-end}}
+@media (max-width:1500px) and (min-width:981px){.nsWays{gap:10px}.nsWays button{min-width:0;padding-inline:14px}}
 `;document.head.append(css);
 })(globalThis.G=globalThis.G||{});

@@ -171,6 +171,56 @@ athuga('robots.txt lokar', r.status === 200 && /Disallow: \//.test(await r.text(
 r = await mf.dispatchFetch('http://teljari.test/eitthvad');
 athuga('óþekkt slóð → 404', r.status === 404, r.status);
 await r.text();
+// --- ábendingar ---
+const ab = (body, o = {}) => mf.dispatchFetch('http://teljari.test/a', { method: o.method || 'POST', headers: { ...(o.origin === null ? {} : { Origin: o.origin || UPPRUNI }), 'CF-Connecting-IP': o.ip || '198.51.100.7', 'User-Agent': 'Vafri/9' }, body: o.method === 'OPTIONS' || o.method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+const allarAb = async () => (await db.prepare('SELECT * FROM abendingar ORDER BY id').all()).results;
+r = await ab({ t: 'halló' }, { origin: 'https://annad.example' });
+athuga('ábending frá rangri síðu → 403', r.status === 403, r.status);
+r = await ab(null, { method: 'OPTIONS' });
+athuga('ábending OPTIONS → 204', r.status === 204, r.status);
+r = await ab(null, { method: 'GET' });
+athuga('GET /a → 405', r.status === 405, r.status);
+for (const [h, b] of [['tóm', { t: '   ' }], ['of stutt', { t: 'a' }], ['ekki texti', { t: 5 }], ['ekki JSON', 'x{'], ['of stór', { t: 'á'.repeat(9000) }]]) {
+  r = await ab(b);
+  athuga('ábending ' + h + ' → 400', r.status === 400, r.status);
+}
+athuga('ógildar ábendingar skrá ekkert', (await allarAb()).length === 0);
+r = await ab({ t: '  <img src=x onerror=alert(1)>\r\n\n\n\nVantar 6. deild\u202e\u0007 ', v: '3.30', u: 'Sími, Safari', s: 'home', x: 'TypeError: x', aukalegt: 'nei' });
+athuga('ábending → 204 með CORS', r.status === 204 && r.headers.get('Access-Control-Allow-Origin') === UPPRUNI, r.status);
+let A = await allarAb();
+athuga('ábending vistuð hreinsuð', A.length === 1 && A[0].texti === '<img src=x onerror=alert(1)>\n\nVantar 6. deild' && A[0].utgafa === '3.30' && A[0].taeki === 'Sími, Safari' && A[0].skjar === 'home' && A[0].villa === 'TypeError: x' && A[0].lokid === 0, JSON.stringify(A));
+athuga('hvorki IP né hakk fylgir ábendingu', Object.keys(A[0]).join() === 'id,timi,texti,utgafa,taeki,skjar,villa,lokid' && !JSON.stringify(A).includes('198.51.100'));
+r = await ab({ t: 'æ'.repeat(1500) });
+A = await allarAb();
+athuga('langur texti styttur í 1000', r.status === 204 && A[1].texti.length === 1000 && A[1].utgafa === '');
+for (let i = 0; i < 3; i++) await ab({ t: 'númer ' + i });
+r = await ab({ t: 'sú sjötta' });
+athuga('sjötta ábending gestsins sama dag → 429', r.status === 429 && (await allarAb()).length === 5, r.status);
+r = await ab({ t: 'annar gestur' }, { ip: '198.51.100.8' });
+athuga('annar gestur kemst að', r.status === 204);
+athuga('ábendingar telja ekki sem heimsóknir', (await rod('abending1')) === null);
+const br = (b, lyk = LYKILL, m = 'POST') => mf.dispatchFetch('http://teljari.test/abending', { method: m, headers: { ...(lyk ? { Authorization: 'Bearer ' + lyk } : {}) }, body: m === 'GET' ? undefined : JSON.stringify(b) });
+r = await br({ id: 1, a: 'eyda' }, null);
+athuga('breyta án lykils → 401', r.status === 401, r.status); await r.text();
+r = await br({ id: 1, a: 'eyda' }, 'rangt');
+athuga('breyta með röngum lykli → 401', r.status === 401 && (await allarAb()).length === 6, r.status); await r.text();
+r = await br(null, LYKILL, 'GET');
+athuga('GET /abending → 405', r.status === 405, r.status); await r.text();
+for (const b of [{ id: '1', a: 'eyda' }, { id: 1, a: 'toString' }, { id: 1.5, a: 'lokid' }, {}]) { r = await br(b); athuga('ógild breyting → 400 ' + JSON.stringify(b), r.status === 400, r.status); await r.text(); }
+r = await br({ id: 1, a: 'lokid' });
+athuga('merkja lokið', r.status === 200 && (await allarAb())[0].lokid === 1); await r.text();
+let G2 = await (await mf.dispatchFetch('http://teljari.test/tolur', { headers: { Authorization: 'Bearer ' + LYKILL } })).json();
+athuga('/tolur skilar ábendingum, opnum fyrst', G2.abendingar.length === 6 && G2.abendingar[0].id === 6 && G2.abendingar[5].id === 1 && Array.isArray(G2.dagar));
+r = await br({ id: 1, a: 'opna' });
+athuga('opna aftur', r.status === 200 && (await allarAb())[0].lokid === 0); await r.text();
+r = await br({ id: 1, a: 'eyda' });
+athuga('eyða', r.status === 200 && (await allarAb()).length === 5); await r.text();
+r = await br({ id: 1, a: 'eyda' });
+athuga('eyða aftur → 404', r.status === 404); await r.text();
+await db.prepare("UPDATE abendingar SET timi = '2025-01-01T00:00:00.000Z' WHERE id = 2").run();
+{ const w = await mf.getWorker(); await w.scheduled({ cron: '5 0 * * *' }); }
+athuga('ársgamlar ábendingar hverfa', (await allarAb()).length === 4 && !(await allarAb()).some((x) => x.id === 2));
+
 await mf.dispose();
 
 // --- án lykils í þjóninum, og með eigin lista yfir leyfðar síður ---
