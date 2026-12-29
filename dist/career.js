@@ -107,7 +107,7 @@ function monthly(){
   const club=p.c>=0?s.clubs[p.c]:null,fac=club?club.fac:1,ca=G.caOf(p);
   if(G.growMonth){ // þróunin sjálf er í ratings.js; hér eru aðeins æfingar notandans
    let focus=null,mul=null;
-   if(club&&p.c===s.user){const tr=club.training||{},it=tr.int||'norm',fo=tr.focus||'bal';p.caPrev=ca;focus=TRAIN_FOCUS[fo]||null;
+   if(club&&p.c===s.user){const tr=club.training||{},it=tr.int||'norm',fo=tr.focus||'bal';p.caPrev=ca;focus=TRAIN_FOCUS[(p.plan&&p.plan.f)||fo]||null; // eigin áhersla leikmannsins (aaetlun.js) gengur fyrir áherslu liðsins
     mul={up:(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1),dn:(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1)};hardKnock(p,it)}
    G.growMonth(p,club,focus,mul);continue}
   let delta=0;
@@ -123,11 +123,12 @@ function monthly(){
   if(club&&p.c===s.user){const tr=club.training||{};const it=tr.int||'norm',fo=tr.focus||'bal';
    if(delta>0)delta*=(it==='hard'?1.2:it==='light'?.85:1)*(fo==='youth'?(p.age<=21?1.3:.9):1);
    else delta*=(fo==='fitness'?.75:1)*(it==='hard'&&p.age>30?1.1:1);
-   focusK=TRAIN_FOCUS[fo]||null;p.caPrev=ca;
+   focusK=TRAIN_FOCUS[(p.plan&&p.plan.f)||fo]||null;p.caPrev=ca;
    hardKnock(p,it)}
   if(Math.abs(delta)>=.5)nudge(p,Math.round(delta),focusK)
  }
  // stjórnin metur stöðuna og endurskoðar fjárhagsáætlun (lækkar aldrei launaþakið niður fyrir núverandi laun)
+ if(G.planMonth)G.planMonth(); // nýjar stöður í námi (aaetlun.js)
  const c=me();if(c){G.boardReview(false);const w=c.wbud,tb=c.tbud;G.setBudgets(c);c.wbud=Math.max(c.wbud,Math.min(w,G.clubWages(c.id)*1.05));G.applyUserBudget&&G.applyUserBudget(c)}
 }
 const TRAIN_FOCUS={att:['sho','dri'],def:['def'],pas:['pas'],fitness:['sta','pac']};G.TRAIN_FOCUS=TRAIN_FOCUS;
@@ -244,8 +245,8 @@ function promotions(country){
 }
 G.endOfSeason=(club,rank,n,lg)=>{
  const s=S(),m=s.manager,exp=club.expect||Math.ceil(n/2);
- const diff=exp-rank,lvl=club.rep/50;
- m.rep=G.clamp(Math.round(m.rep+diff*1.6*lvl+(rank===1?6*lvl+3:0)),1,99);
+ const diff=exp-rank,lvl=club.rep/50,repDiff=(G.vowBase?G.vowBase(club,lg,exp):exp)-rank; // orðsporið miðast við mat stjórnarinnar sjálfrar, ekki loforð stjórans (markmid.js)
+ m.rep=G.clamp(Math.round(m.rep+repDiff*1.6*lvl+(rank===1?6*lvl+3:0)),1,99);
  m.seasons.unshift({club:club.name,league:lg.name,season:G.seasonLabel(lg.country,lg.season),rank,of:n});
  if(rank===1)m.trophies.push(lg.name+' '+G.seasonLabel(lg.country,lg.season));
  club.conf=G.clamp(club.conf+diff*6+(rank===1?20:0),0,100);

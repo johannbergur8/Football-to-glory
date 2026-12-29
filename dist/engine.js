@@ -84,7 +84,7 @@ class Match{
     b.v=G.clamp(1-Math.max(0,att-3.2)*.09-Math.max(0,1-hold)*.08,.72,1)}
    sm*=b.v}
   const raw=o.pl.a[k],av=this.lvAvg||raw,val=this.lvCmp&&this.lvCmp<1?av+(raw-av)*this.lvCmp:raw;
-  return val*sm*(this.shA[o.t]<1&&(k==='pas'||k==='dri'||k==='sho')?this.shA[o.t]:1)*(o.injured?.8:1)*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]}
+  return val*sm*(this.shA[o.t]<1&&(k==='pas'||k==='dri'||k==='sho')?this.shA[o.t]:1)*(o.injured?.8:1)*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]*(o.mx||1)}
  homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
  dirOf(t){return t?-1:1}
  nx(o,x=o.x){return o.t?PW-x:x} // x séð frá liði o (0 eigið mark .. 105 mark mótherja)
@@ -112,6 +112,8 @@ class Match{
  step(){
   if(this.over)return;
   this.t+=DT;
+  // ræður og köll (hlidarlina.js): tímabundnir margfaldarar á einstaka leikmenn; enginn hefur þá nema þeim sé bætt við
+  if(this._mx)for(const o of this.p)if(o.mxL){let x=1;for(const e of o.mxL)if(e[1]>this.t)x*=e[0];o.mx=x<.94?.94:x>1.06?1.06:x}
   if((G.EXP||EXD).gs&&!(this._gsT>this.t)){this._gsT=this.t+30;this._st0=this._st0||[...this.style];for(const t of [0,1]){if(t===this.user&&!this.autoUser)continue;const df=this.score[t]-this.score[1-t],mn=this.t/60;let s=this._st0[t];if(df<0&&mn>(df<-1?55:65))s=1;else if(df===1&&mn>78)s=-1;else if(df>=2&&mn>60)s=Math.min(s,0);this.style[t]=s}}
   if(this.half===1&&this.t>=45*60+this.added1){this.half=2;this.t=45*60;this.emit('half');this.pauseFor=0;this.afterPause=null;this.spTaker=null;for(const o of this.p)o.sp=null;this.kickoff(1);return}
   if(this.half===2&&this.t>=90*60+this.added2){this.end();return}

@@ -90,6 +90,7 @@ G.R3bench=(T,k)=>{
    if(cb){tx=C.spot[0]+(s?.6:-.6);ty=C.spot[1]-.75;v=5.4}else{tx=X0[s]+(q.go<.5?-1:1)*Math.min(6.5,hold*4.2);ty=-1.75;v=5}
    const far=Math.hypot(tx-q.rx,ty-q.ry)>.35;o.cel=far?2:cb?(C.t1&&hold<C.t1+1.5?4:1):q.go<.42||L.celeb.drama?3:1;if(!far)o.face=cb?Math.atan2(C.spot[0]-q.rx,C.spot[1]-q.ry):0;o.ck=Math.floor(bk)%977}
   else if(mine<0){tx=q.rx;ty=q.ry;const ct=(L.celeb.cut||4.7);o.oh=hold<2.2+rnd(s,4)||hold>ct-.6&&hold<ct+1;o.sad=1;if(hold>ct-1.5)pose=hold<ct+1?'':'hip';o.face=hold<ct+1.5?0:Math.PI*.8}
+  else if(s===O.u&&L.kallT&&c.now<L.kallT){pose=L.kallP||'shout';tx=q.rx;ty=q.ry} // þú kallar inn á völlinn eða upp í stúku (hlidarlina.js)
   else{const R=M.out(L,p);let t=-1;if(R&&(R.kind==='miss'||R.kind==='save')&&R.i!=null&&L.m.p[R.i])t=L.m.p[R.i].t;
    if(R&&t===s&&(R.xg>.14||R.pen)&&p>R.k+1&&p<R.k+(L.cam3&&L.cam3.mode==='coach'?21:15)&&R.dead&&!L.replay)o.oh=1;
    else if(R&&t===1-s&&R.kind==='save'&&R.xg>.12&&p>R.k+2&&p<R.k+12)pose='clap';

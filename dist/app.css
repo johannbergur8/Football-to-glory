@@ -824,3 +824,61 @@ nav.side .ng{display:none}.subnav{display:none}
 
 /* mjóir tölvugluggar: takkarnir klemmast ekki, listarnir gefa eftir */
 @media(min-width:821px) and (max-width:1380px){.mvCtl>*{flex-shrink:0}.mvCtl .mvIco{flex:none}.mvCtl .mvSel{flex:0 1 auto;min-width:0}.mvSel select{max-width:108px;padding-left:9px}.mvPlay{min-width:84px;padding-inline:12px}.mvSeg button{min-width:32px;padding-inline:7px}.mvSpd button{padding:4px 6px;min-width:26px}}
+
+/* ræður, köll og stúkan (hlidarlina.js) og deilispjaldið (deila.js) */
+.mvTabs{grid-template-columns:repeat(4,1fr)}
+.tkUp{color:var(--acct);font-weight:700}.tkDn{color:var(--red);font-weight:700}
+.tkLine{margin-top:4px;font-weight:600}
+.pmTalk{margin:14px 0;padding:12px 14px;background:var(--soft);border-radius:12px}.pmTalk h3{margin:0 0 6px}
+.tkBtns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tlTo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tlTo .tog button{min-height:32px;padding:4px 10px;font-size:13.5px}
+.tlTo select{min-height:32px;padding:4px 8px;font-size:13.5px;flex:1 1 130px;min-width:0}
+.tlBtns button:disabled{opacity:.5}
+.tl .mvH{margin:8px 0 0}
+.ftTalk{margin-top:14px}.ftTalk .hbBtns button{background:var(--soft)}
+.ftEnd{margin-top:14px}
+.tkLog{margin-top:2px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:9px 14px;background:var(--soft);color:var(--tx);font-weight:600;min-height:38px;text-decoration:none}
+a.btn.pri{background:var(--club,var(--acc));color:var(--clubt,#fff)}
+a.btn:focus-visible{outline:3px solid var(--club,var(--acc));outline-offset:2px}
+.dl{display:flex;flex-direction:column;gap:10px}.dl h2{margin:0}
+.dlImg{display:block;width:auto;height:auto;max-width:100%;max-height:64vh;margin:0 auto;border-radius:10px;box-shadow:0 6px 24px #0006}
+@media (max-width:700px){.tkBtns{grid-template-columns:1fr}}
+.tl3{grid-template-columns:repeat(3,minmax(0,1fr))}.tl3 button{padding:8px}.tl3 b{font-size:13.5px;line-height:1.2}
+
+/* 3.00: áætlun leikmanns (aaetlun.js) */
+.plan{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.plan h3{margin:0}
+.planIn{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin-top:8px}
+.plGrid{display:grid;grid-template-columns:repeat(3,52px);gap:4px;margin-top:4px}
+.plPos{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;padding:0;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--soft);font:inherit;color:var(--tx);line-height:1.05;min-height:0}
+.plPos b{font-size:11px;font-weight:800;letter-spacing:.02em}
+.plPos span{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.plPos[data-t="1"] span{color:var(--red)}.plPos[data-t="2"] span{color:var(--amb)}
+.plPos.main{background:var(--acc);border-color:var(--acc);color:#fff}
+:root.dark .plPos.main{color:#0C281F}
+.plPos.known{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.plPos.cur{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb);background:var(--ambs)}
+button.plPos:not(:disabled){cursor:pointer}
+button.plPos:not(:disabled):hover,button.plPos:focus-visible{border-color:var(--tx)}
+button.plPos:disabled{opacity:.8;cursor:default}
+.plKey{margin-top:4px}
+.plSide .meter{margin:6px 0 4px}
+.plFoc{flex-wrap:wrap;gap:6px;margin:4px 0}
+@media (max-width:560px){.planIn{grid-template-columns:1fr}}
+
+/* 3.00: þjálfaraprófíll (profill.js) */
+.prof .prGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin:12px 0}
+.prof .prRow .attr{margin:0;grid-template-columns:172px minmax(0,1fr) 28px}
+.prof .prRow .small{margin-top:2px}
+.prof .prQ{margin:4px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+@media (max-width:720px){.prof .prGrid{grid-template-columns:1fr}}
+
+/* 3.00: þéttari kallrúða */
+.tl3 button{align-items:center;text-align:center;justify-content:center;min-height:38px}
+.tl3 button small{font-size:12px;white-space:nowrap}
+.tl{gap:7px}
+.tlHints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.tlHints b{color:var(--tx);font-weight:600}

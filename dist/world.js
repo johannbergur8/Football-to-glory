@@ -307,7 +307,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  const uc=G.country(country),day0=G.seasonDates(country,uc.season.cross?2025:2026).start-12;
  const S={v:2,seed0:G.rngState(),day:day0,clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
   manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
-  user:-1,nextMsg:1,shop:{},settings:{},wfix:1,prof294:1};
+  user:-1,nextMsg:1,shop:{},settings:{},wfix:1,prof294:1,isl290:1,isl300:1}; // nýr heimur er þegar á nýjasta sniði: engar leiðréttingar við fyrstu hleðslu
  if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
  G.S=S;const used=new Set();
  for(const c of G.COUNTRIES){
@@ -462,12 +462,33 @@ function profFix(){const S=G.S;if(S.prof294||S.net)return;S.prof294=1;try{
    body:T('Við fórum yfir eiginleika allra leikmanna í deildunum. Miðverðir skjóta nú eins og miðverðir, framherjar tækla eins og framherjar og kantmenn eru fljótari en þeir sem elta þá. Heildareinkunnir eru óbreyttar, en kíktu á hverjir taka föstu leikatriðin. Þar gæti miðvörður verið að blekkja okkur.',
     'We went through the attributes of every player in the leagues. Centre-backs now shoot like centre-backs, strikers tackle like strikers, and wingers are quicker than the people chasing them. Overall ratings are unchanged, but have a look at who takes your set pieces. A centre-back may have been fooling us.')})}
  }catch(e){console.warn('profFix',e)}}
+// íslensku leikmannaskrárnar eftir nafni: nafn → [[staða, aukastöður, þjóðerni, félag], …] (nafnar eiga fleiri en eina færslu)
+function islRoster(){const R=new Map(),add=(c,n,pos,pos2,nat)=>{(R.get(n)||R.set(n,[]).get(n)).push([pos,pos2||null,nat,c])};
+ for(const k in G.REAL_SQUADS2||{})if(k.startsWith('isl|'))for(const r of G.REAL_SQUADS2[k].split('|')){const [n,pos,pos2,,nat]=r.split(';');add(k.split('|').pop(),n,pos,pos2,nat)}
+ for(const c in G.REAL_SQUADS||{})for(const [n,pos,pos2,,nat] of G.REAL_SQUADS[c])add(c,n,pos,pos2,nat);
+ return R}
+// 3.00: leiðréttingin frá 2.90 fór eftir nafni einu saman og hljóp líka við fyrstu hleðslu á nýjum ferlum. Tveir nafnar víxluðust:
+// framherji fékk stöðu nafna síns og annar var endurnefndur og gerður að markverði. Hér fá þeir sína stöðu aftur. Getan breytist ekki.
+function islFix2(){const S=G.S,T=(a,b)=>G.lang==='is'?G.pair(a,b):G.pair(b,a);if(S.isl300||S.net)return;S.isl300=1;try{
+ const R=islRoster(),NF=G.ISL_NOFN||{},seen=[];let n=0;
+ const set=(p,name,t)=>{if(p.n===name&&p.pos===t[0])return;p.n=name;
+  if(p.pos!==t[0]){const ca=G.caOf(p),q=fixedRng(name+'|300',()=>G.newPlayer('isl',t[0],ca,p.age,p.c));p.a=q.a;p.pos=t[0];if(G.tune)G.tune(p,ca);p.pot=Math.max(p.pot,G.caOf(p))}
+  p.pos2=t[1];n++;if(p.c===S.user)seen.push(p.n)};
+ for(const [name,list] of R)for(const t of list){const cl=S.clubs.find(c=>c.country==='isl'&&c.name===t[3]);if(!cl)continue;
+  // (1) nafnið í skrá félagsins var ranglega lengt í nafn annars manns
+  const to=NF[name];if(to&&to!==name&&!(R.get(to)||[]).some(e=>e[3]===cl.name)){const p=S.players.find(x=>x.real&&x.c===cl.id&&x.n===to);if(p&&!S.players.some(x=>x.real&&x.c===cl.id&&x.n===name))set(p,name,t)}
+  // (2) nafnar með ólíkar stöður: hvor fær stöðuna úr skrá síns félags
+  if(list.length>1&&list.some(e=>e[0]!==t[0])){const p=S.players.find(x=>x.real&&x.c===cl.id&&x.n===name);if(p)set(p,name,t)}}
+ if(n)G.touch();const u=S.clubs[S.user];
+ if(seen.length&&u){G.autoLineup(u);G.inbox({type:'staff',title:T('Staða leikmanns leiðrétt','Player position corrected'),
+  body:T(`${seen.join(', ')}: staðan hafði víxlast við nafna hans í annarri deild og er nú rétt. Heildareinkunnin er óbreytt. Ég stillti liðinu upp á nýtt, en kíktu á Leikkerfi.`,
+   `${seen.join(', ')}: his position had been mixed up with a namesake in another division and is now right. The overall rating is unchanged. I picked a new line-up, but have a look at Tactics.`)})}
+ }catch(e){console.warn('islFix2',e)}}
 function islFix(){const S=G.S,T=(a,b)=>G.lang==='is'?G.pair(a,b):G.pair(b,a);if(S.isl290||S.net)return;S.isl290=1;try{
- const R=new Map(),NF=G.ISL_NOFN||{};
- for(const k in G.REAL_SQUADS2||{})if(k.startsWith('isl|'))for(const r of G.REAL_SQUADS2[k].split('|')){const [n,pos,pos2,,nat]=r.split(';');R.set(n,[pos,pos2||null,nat])}
- for(const c in G.REAL_SQUADS||{})for(const [n,pos,pos2,,nat] of G.REAL_SQUADS[c])R.set(n,[pos,pos2||null,nat]);
+ const R=islRoster(),NF=G.ISL_NOFN||{};
  let mine=0;const seen=[];
- for(const p of S.players){if(!p.real)continue;const cl=p.c>=0?S.clubs[p.c]:null,nn=NF[p.n]||cl&&NF[p.n+'|'+cl.name]||p.n,t=R.get(nn);if(!t||!(p.nat==='isl'||p.nat==='oth'||cl&&cl.country==='isl'))continue;
+ // nafnar: skrá félagsins sjálfs ræður. Sá sem heitir þegar því nafni sem stendur í skrá félagsins hans er ekki endurnefndur (3.00)
+ for(const p of S.players){if(!p.real)continue;const cl=p.c>=0?S.clubs[p.c]:null,at=n=>(R.get(n)||[]).find(e=>cl&&e[3]===cl.name),own=at(p.n),nn=own?p.n:NF[p.n]||cl&&NF[p.n+'|'+cl.name]||p.n,l=R.get(nn)||[],t=own||at(nn)||l[l.length-1];if(!t||!(p.nat==='isl'||p.nat==='oth'||cl&&cl.country==='isl'))continue;
   p.n=nn;const oth=t[2].startsWith('oth');p.nat=oth?'oth':t[2];if(oth){if(t[2].length>4)p.natName=t[2].slice(4)}else delete p.natName;
   if(p.pos!==t[0]){const ca=G.caOf(p),q=fixedRng(nn+'|290',()=>G.newPlayer('isl',t[0],ca,p.age,p.c));p.a=q.a;p.pos=t[0];if(G.tune)G.tune(p,ca);p.pot=Math.max(p.pot,G.caOf(p));if(p.c===S.user){mine++;seen.push(p.n)}}
   p.pos2=t[1]}
@@ -482,9 +503,9 @@ function migrate(S){for(const p of S.players)if(p.n.endsWith(' De'))p.n+='\u00a0
  for(const l of S.leagues)if(l.country==='isl')l.wf=(l.wf||1)*.6;for(const c of S.clubs)if(c.country==='isl'){c.wbud=Math.round(c.wbud*.66/100)*100}}return S}
 G.packSave=()=>JSON.stringify({S:packS(),pid,rng:G.rngState()});
 G.save=()=>{if(G.S&&G.S.net){G.netSave&&G.netSave();return}try{localStorage.setItem(KEY,G.packSave())}catch(e){console.warn('save failed',e);if(!G._saveWarned&&G.toast){G._saveWarned=true;G.toast(G.t('Could not save in this browser (storage full). Use Saves to keep a copy.'))}}};
-G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();profFix();islFix();return true}catch(e){console.warn('load failed',e);return false}};
+G.load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||!d.S||d.S.v!==2)return false;G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();profFix();islFix();islFix2();return true}catch(e){console.warn('load failed',e);return false}};
 G.saveData=()=>G.packSave();
-G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();profFix();islFix();return true};
+G.loadData=str=>{const d=JSON.parse(str);if(!d||!d.S||d.S.v!==2||d.S.net)throw new Error('bad');G.S=unpackS(d.S);pid=d.pid;G.seedRng(d.rng);G.touch();profFix();islFix();islFix2();return true};
 G.clearSave=()=>{try{localStorage.removeItem(KEY)}catch{}};
 G.nextPid=()=>pid++;
 })(globalThis.G=globalThis.G||{});
