@@ -83,7 +83,7 @@ function clubName(c,used){
 function shortName(n){const w=n.replace(/^(FC|CF|CD|UD|SD|AC|AS|US|SV|VfB|TSV|SC|Real|Club|Stade|Racing|Olympique|Sporting|Deportivo|Atlético|Atletico|Virtus|Calcio|Juventina|Eintracht|Borussia|Union)\s+/,'').replace(/\s+(FC|CF|Town|City|United|Athletic|Rovers|Wanderers|Albion|County|Club|SC|AC)$/,'');return w.replace(/[^A-Za-zÀ-ÿÞÐÆÖþðæö]/g,'').slice(0,3).toUpperCase()}
 
 G.buildLeague=(country,tier,clubsOut,players,used)=>{
- const c=G.country(country),eco=G.tierEconomy(country,tier),t=c.tiers[tier],ids=[];
+ const c=G.country(country),eco=G.tierEconomy(country,tier),hy=G._hy,ht=hy&&G.sagaTiers?G.sagaTiers(country,hy[country]):null,t=(ht||c.tiers)[tier],ids=[]; // hy: söguleg byrjun (saga.js), land → tímabil
  for(let i=0;i<t.teams;i++){
   const fx0=t.clubs&&t.clubs[i];let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+(fx0?fixedRng('club|'+fx0[0],()=>G.ri(-2,2)):G.ri(-2,2));
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
@@ -99,19 +99,20 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   const plan=['GK','GK','DC','DC','DC','DC','DL','DL','DR','DR','DM','DM','MC','MC','MC','ML','MR','AM','AM','ST','ST','ST'];if(country===G._userCountry)plan.push('GK','MC');
   // Raunverulegur leikmannahópur ef hann er til (íslensku liðin): raunveruleg nöfn, stöður og aldur; getan er áætluð
   // Raunverulegir hópar í efstu deildum erlendis (FotMob, des. 2026): getan er reiknuð fyrir fram út frá markaðsvirði og aldri
-  const real2=fx&&G.REAL_SQUADS2&&G.REAL_SQUADS2[country+'|'+tier+'|'+name];
+  // söguleg byrjun: hópur þess árs ef hann er til, annars skáldaðir leikmenn (aldrei hópar dagsins í dag)
+  const real2=hy?(ht&&G.sagaSquad?G.sagaSquad(country,tier,name,hy[country],strength):null):fx&&G.REAL_SQUADS2&&G.REAL_SQUADS2[country+'|'+tier+'|'+name];
   if(real2){
    for(const row of real2.split('|')){
-    const [n,pos,pos2,ag,nat,ca]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
-    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
+    const [n,pos,pos2,ag,nat,ca,ef]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
+    const p=fixedRng(seedName(n)+'|'+name,()=>G.newPlayer(oth?country:nat,pos,hy?+ca:G.realCa?G.realCa(n,age,pos,+ca,country,name):G.clamp(Math.round(+ca+G.gauss(0,1)),20,95),age,id));p.n=n;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(hy){if(age<=22&&+ef)p.pot=G.clamp(Math.max(p.pot,Math.round(+ca+(23-age)*1.3+ef*1.2)),p.pot,96)}else if(G.realPot)G.realPot(p);
     players.push(p)
    }
    // litlir hópar (menn sem heimildir vantar um): fylltir með skálduðum uppöldum leikmönnum svo alltaf séu tveir markverðir og nóg á bekknum
    {const own=players.filter(p=>p.c===id),lo=Math.min(...own.map(p=>G.caOf(p)));let g=2-own.filter(p=>p.pos==='GK').length,m=20-own.length;const F=['DC','MC','ST','DR','DL'];
-    while(g>0||m>0){const pos=g>0?'GK':F[m%5];g--;m--;players.push(G.newPlayer(country,pos,G.clamp(lo+(pos==='GK'&&!own.some(p=>p.pos==='GK')?8:3),20,60),G.ri(18,23),id))}}
+    while(g>0||m>0){const pos=g>0?'GK':F[m%5];g--;m--;players.push(G.newPlayer(country,pos,hy?G.clamp(Math.round(strength-1.5+G.gauss(0,2)),20,91):G.clamp(lo+(pos==='GK'&&!own.some(p=>p.pos==='GK')?8:3),20,60),G.ri(18,23),id))}}
    continue
   }
-  const real=fx&&G.REAL_SQUADS&&G.REAL_SQUADS[name];
+  const real=!hy&&fx&&G.REAL_SQUADS&&G.REAL_SQUADS[name];
   if(real){
    let gks=0;
    // frammistöðubónus úr raunverulegri tölfræði; leikmenn án tölfræði eru að jafnaði varamenn
@@ -140,13 +141,13 @@ G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.i
 G.seasonDates=(country,startYear)=>{const s=G.country(country).season;return {start:G.day(startYear,...s.start),end:G.day(startYear+(s.cross?1:0),...s.end)}};
 G.seasonLabel=(country,y)=>G.country(country).season.cross?y+'/'+String(y+1).slice(2):String(y);
 // Deildinni skipt í tvennt eftir hefðbundnar umferðir (Besta deildin og danska Superligaen)
-const SPLIT={isl:{top:6,double:false,days:42},den:{top:6,double:true,days:77}};
+const SPLIT={isl:{top:6,double:false,days:42,since:2022},den:{top:6,double:true,days:77,since:2016}}; // since: fyrsta tímabilið með skiptingu (söguleg tímabil)
 G.SPLIT=SPLIT;
 function rrRounds(ids,double){const arr=[...ids];if(arr.length%2)arr.push(-1);const m=arr.length,out=[];
  for(let r=0;r<m-1;r++){const g=[];for(let i=0;i<m/2;i++){const a=arr[i],b=arr[m-1-i];if(a<0||b<0)continue;g.push(r%2?[b,a]:[a,b])}out.push(g);arr.splice(1,0,arr.pop())}
  return double?out.concat(out.map(g=>g.map(([a,b])=>[b,a]))):out}
 G.leagueSplit=lg=>{
- const sp=lg.tier===0&&SPLIT[lg.country];if(!sp||lg.split||G.S.net)return false;
+ const sp=lg.tier===0&&SPLIT[lg.country];if(!sp||lg.split||G.S.net||lg.season<sp.since)return false;
  const last=Math.max(...lg.fixtures.map(f=>f.d)),r0=Math.max(...lg.fixtures.map(f=>f.r));
  // eldri vistanir: dagskráin var ekki stytt fyrir skiptinguna, svo henni er sleppt það tímabilið
  if(last>G.seasonDates(lg.country,lg.season).end-sp.days+10){lg.split={top:[],bot:[],none:1};return false}
@@ -171,7 +172,7 @@ G.makeFixtures=(league,startYear)=>{
   rounds.push(games);arr.splice(1,0,arr.pop())
  }
  const second=rounds.map(g=>g.map(([a,b])=>[b,a])),all=[...rounds,...G.shuffle(second)];
- const {start,end:end0}=G.seasonDates(league.country,startYear),end=end0-(league.tier===0&&SPLIT[league.country]?SPLIT[league.country].days:0),span=end-start,step=span/(all.length-1);
+ const {start,end:end0}=G.seasonDates(league.country,startYear),end=end0-(league.tier===0&&SPLIT[league.country]&&startYear>=SPLIT[league.country].since?SPLIT[league.country].days:0),span=end-start,step=span/(all.length-1);
  // landsleikjahlé tekin frá: umferðum dreift á lausa daga
  let nb=0;if(G.inBreak)for(let d=start;d<=end;d++)if(G.inBreak(d))nb++;const stepF=(span-nb)/(all.length-1);
  const posOf=r=>{let k=Math.round(r*stepF),d=start;if(!G.inBreak)return start+Math.round(r*step);while(true){if(!G.inBreak(d)){if(k<=0)return d;k--}d++}};
@@ -300,22 +301,26 @@ G.seedFunds=club=>{const sv=G.squad(club.id).reduce((a,p)=>a+G.value(p),0),need=
 // ---- Nýr leikur ----
 // United aðeins veikari (gengið hrundi 2026/27), Villa sterkara (3. sæti um áramótin 2025/26), Fylkir aðeins betri
 const CLUB_ADJ={'Manchester United':-1.5,'Aston Villa':2.5,'Fylkir':3,'Everton':-1}; // Everton: jafn sterkt miðað við deildina og fyrir ratings.js
-G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
+G.newGame=({country,tier,clubIndex,manager,seed,preview,year})=>{
  G.seedRng(seed||(Date.now()%2147483647));pid=1;
  G._userCountry=country;
  // leikurinn hefst rétt fyrir raunverulega byrjun deildarinnar sem notandinn velur (ágúst 2025 í Englandi, apríl 2026 á Íslandi…)
- const uc=G.country(country),day0=G.seasonDates(country,uc.season.cross?2025:2026).start-12;
+ // söguleg byrjun: year er byrjunarár tímabilsins í landi notandans; dy færir öll ártöl heimsins aftur um jafn mörg ár
+ const uc=G.country(country),y0=uc.season.cross?2025:2026,dy=year&&year<y0?year-y0:0,hist=dy<0;
+ G._hy=null;if(hist){G._hy={};for(const c of G.COUNTRIES){const e=G.seasonDates(c.id,2025+dy).end;G._hy[c.id]=e>G.seasonDates(country,year).start-12?2025+dy:2026+dy}}
+ const day0=G.seasonDates(country,y0+dy).start-12;
  const S={v:2,seed0:G.rngState(),day:day0,clubs:[],players:[],leagues:[],inbox:[],bids:[],news:[],history:[],
   manager:{name:manager||'You',rep:Math.round(20+tier*-5+18),club:-1,joined:0,sacked:false,trophies:[],seasons:[]},
-  user:-1,nextMsg:1,shop:{},settings:{},wfix:1,prof294:1,isl290:1,isl300:1}; // nýr heimur er þegar á nýjasta sniði: engar leiðréttingar við fyrstu hleðslu
+  user:-1,nextMsg:1,shop:{},settings:{},wfix:1,prof294:1,isl290:1,isl300:1};
+ if(hist)S.hist={y:year,cc:country,e:country==='isl'?.6:1}; // nýr heimur er þegar á nýjasta sniði: engar leiðréttingar við fyrstu hleðslu
  if(G.randomAvatar)S.manager.avatar=G.randomAvatar(seed||Date.now());
  G.S=S;const used=new Set();
  for(const c of G.COUNTRIES){
-  const tiers=c.id===country?c.tiers.map((x,i)=>i):[0,1];
+  const nt=(hist&&G.sagaTiers&&G.sagaTiers(c.id,G._hy[c.id])||c.tiers).length,tiers=c.id===country?Array.from({length:nt},(x,i)=>i):[0,1].slice(0,nt);
   for(const t of tiers)S.leagues.push(G.buildLeague(c.id,t,S.clubs,S.players,used))
  }
  // handstilltur styrkur nokkurra hópa (meðaltal getu breytist um u.þ.b. CLUB_ADJ stig)
- for(const c of S.clubs){const d=CLUB_ADJ[c.name];if(!d)continue;for(const p of S.players)if(p.c===c.id){const ca=G.caOf(p),nc=Math.min(95,ca+d);if(G.tune){G.tune(p,nc);p.pot=G.clamp(Math.round(p.pot+d),G.caOf(p),97)}else for(const k of A)p.a[k]=G.clamp(Math.round((p.a[k]+d/5)*10)/10,1,20)}}
+ if(!hist)for(const c of S.clubs){const d=CLUB_ADJ[c.name];if(!d)continue;for(const p of S.players)if(p.c===c.id){const ca=G.caOf(p),nc=Math.min(95,ca+d);if(G.tune){G.tune(p,nc);p.pot=G.clamp(Math.round(p.pot+d),G.caOf(p),97)}else for(const k of A)p.a[k]=G.clamp(Math.round((p.a[k]+d/5)*10)/10,1,20)}}
  // styrkur, orðspor, fjárhagur og völlur fylgja raunverulegum styrk hópsins
  for(const lg of S.leagues){
   const eco=G.tierEconomy(lg.country,lg.tier),cl=lg.clubs.map(id=>S.clubs[id]);
@@ -326,7 +331,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  }
  // samningar og laun
  for(const lg of S.leagues)G.calibrateWages(lg);
- for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025,7,1)+G.ri(-400,0))}
+ for(const p of S.players){const club=S.clubs[p.c];G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,club.rep),G.day(2025+dy,7,1)+G.ri(-400,0))}
  for(const lg of S.leagues){const eco=G.tierEconomy(lg.country,lg.tier),home=lg.clubs.length-1;for(const id of lg.clubs){const c=S.clubs[id],
   net=eco.tv*(1+.12+Math.pow(c.rep/100,3)*1.4-.3*(.8+c.rep/250))+c.cap*G.clamp(.45+c.rep/250,.25,1)*eco.ticket*home-G.clubWages(id)*52;
   c.com=+(-net*(net<0?.9:.5)/52/eco.tv).toFixed(5)}} // 90% af halla og 50% af hagnaði jafnast út; laun sem þú bætir við síðar greiðir þú sjálf(ur)
@@ -334,7 +339,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview})=>{
  // tímabil og liðnir leikir
  for(const lg of S.leagues){
   // tímabil hverrar deildar sem er í gangi (eða hefst næst) á upphafsdegi
-  const startYear=G.seasonDates(lg.country,2025).end>S.day?2025:2026;
+  const startYear=G.seasonDates(lg.country,2025+dy).end>S.day?2025+dy:2026+dy;
   G.makeFixtures(lg,startYear);
   G._catchup=true;const past=lg.fixtures.filter(f=>f.d<S.day),real=S.day===G.day(2026,1,1)&&lg.tier===0&&G.REAL_TABLES&&G.REAL_TABLES[lg.country];
   const plan=real?realPlan(lg,past,real):null;

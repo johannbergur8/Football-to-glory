@@ -183,12 +183,14 @@ function seasonRollover(lg){
 // Upp- og niðurfærsla eins og í alvörunni: umspil í flestum löndum (sjá PO_RULES)
 // promo: liðin í sætum p[0]..p[1] í næstefstu deild leika umspil um eitt laust sæti (undanúrslit heima og heiman, úrslitaleikur á hlutlausum velli)
 // releg: lið í efstu deild rétt fyrir ofan fallsætin mætir liðinu í sæti d+1 í næstefstu deild heima og heiman
-const PO_RULES={eng:{d:2,kind:'promo',p:[3,6]},esp:{d:2,kind:'promo',p:[3,6]},ita:{d:2,kind:'promo',p:[3,6]},ger:{d:2,kind:'releg'},fra:{d:2,kind:'releg'},nor:{d:2,kind:'releg'},swe:{d:2,kind:'releg'},isl:{d:1,kind:'promo',p:[2,5],down:2}};
+const PO_RULES={eng:{d:2,kind:'promo',p:[3,6]},esp:{d:2,kind:'promo',p:[3,6]},ita:{d:2,kind:'promo',p:[3,6]},ger:{d:2,kind:'releg'},fra:{d:2,kind:'releg'},nor:{d:2,kind:'releg'},swe:{d:2,kind:'releg'},isl:{d:1,kind:'promo',p:[2,5],down:2,since:2023}};
 G.PO_RULES=PO_RULES;
+// söguleg tímabil: umspilsreglan gildir aðeins frá og með árinu sem hún var tekin upp (áður fóru tvö lið beint upp)
+const poRule=(cc,season)=>{const r=PO_RULES[cc];return r&&r.since&&season<r.since?null:r};
 // litir í töflu: up, po (umspil upp), rpo (umspil um að halda sæti), down
 G.leagueZones=lg=>{
  const s=S(),lgs=s.leagues.filter(l=>l.country===lg.country).sort((a,b)=>a.tier-b.tier),n=lg.clubs.length,z=Array(n).fill('');
- const def=Math.max(2,Math.round(lgs[0].clubs.length/8)),rule=PO_RULES[lg.country];
+ const def=Math.max(2,Math.round(lgs[0].clubs.length/8)),rule=poRule(lg.country,lg.season);
  const upper=lgs.find(l=>l.tier===lg.tier-1),lower=lgs.find(l=>l.tier===lg.tier+1);
  if(upper){const r=lg.tier===1?rule:null;if(r){for(let i=0;i<r.d;i++)z[i]='up';if(r.kind==='promo')for(let i=r.p[0]-1;i<r.p[1];i++)z[i]='po';else z[r.d]='po'}else for(let i=0;i<def;i++)z[i]='up'}
  if(lower){const r=lg.tier===0?rule:null;if(r){
@@ -200,7 +202,7 @@ G.leagueZones=lg=>{
 function promotions(country){
  const s=S(),lgs=s.leagues.filter(l=>l.country===country).sort((a,b)=>a.tier-b.tier);
  if(!lgs.every(l=>l.done))return;
- const rule=lgs.length>1&&!s.net?PO_RULES[country]:null,season=lgs[0].season;
+ const season=lgs[0].season,rule=lgs.length>1&&!s.net?poRule(country,season):null;
  s.po=s.po||{};let po=s.po[country];
  if(!po||po.season!==season){
   // verðlaun reiknuð áður en lið færast milli deilda
@@ -232,7 +234,7 @@ function promotions(country){
  for(const lg of lgs){
   lg.done=false;
   for(const id of lg.clubs){const club=s.clubs[id];club.str=Math.round(G.clubStrength(id));club.rep=G.clamp(Math.round(club.rep*.85+(club.str-30)*1.4*.15),3,99)}
-  G.calibrateWages(lg);G.makeFixtures(lg,startYear);
+  G.calibrateWages(lg);G.makeFixtures(lg,startYear);if(G.sagaSeason)G.sagaSeason(lg,startYear);
   for(const id of lg.clubs)if(id!==s.user){const c=s.clubs[id];const f=G.bestFormation(c);if(f!==c.formation){c.formation=f;c.roles=null;c.lineup=null}}
  }
  if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);

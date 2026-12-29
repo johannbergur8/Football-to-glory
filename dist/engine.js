@@ -41,7 +41,7 @@ class Match{
   this.score=[0,0];this.shA=[1,1];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
   this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
-  this.boost=[home,away].map((c,t)=>{const mo=G.clubMorale(c);return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1700,-.018,.018)});this.subs=[0,0];this.user=opts.user??-1;this.home=0;
+  this.boost=[home,away].map((c,t)=>{const mo=G.clubMorale(c);return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1700,-.018,.018)});this.subs=[0,0];this.maxSubs=G.eraSubs?G.eraSubs():5;this.user=opts.user??-1;this.home=0;
   // kvörðun leikkerfa: smá leiðrétting svo ekkert kerfi sé almennt miklu betra eða verra (mælt 70+ leikir gegn 4-4-2)
   {const FA=(G.EXP||EXD).FA||{'4-3-3':1.018,'5-3-2':1.015,'3-5-2':1.006};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
   this.p=[];
@@ -525,14 +525,14 @@ class Match{
  }
  // ---- Skiptingar ----
  aiSubs(t){
-  if(this.subs[t]>=5||this.t<55*60||this.ball.state!=='dead')return;
+  if(this.subs[t]>=this.maxSubs||this.t<55*60||this.ball.state!=='dead')return;
   const tired=this.team(t).filter(o=>(o.e<62||o.injured||o.yc)&&o.pos!=='GK').sort((a,b)=>(b.injured-a.injured)||a.e-b.e)[0];
   if(tired&&(tired.injured||R()<.035))return this.sub(t,tired,null);
   // eftir 70. mínútu: ferskir fætur ef færri en 3 skiptingar
-  if(this.t>70*60&&this.subs[t]<3&&R()<.025){const o=this.team(t).filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0];if(o)this.sub(t,o,null)}
+  if(this.t>70*60&&this.subs[t]<Math.min(3,this.maxSubs)&&R()<.025){const o=this.team(t).filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0];if(o)this.sub(t,o,null)}
  }
  sub(t,outO,inPl){
-  const bench=this['bench'+t];if(this.subs[t]>=5||!bench.length)return false;
+  const bench=this['bench'+t];if(this.subs[t]>=this.maxSubs||!bench.length)return false;
   const inP=inPl||bench.slice().sort((a,b)=>G.ratingIn(b,outO.pos)-G.ratingIn(a,outO.pos))[0];
   const idx=this.p.indexOf(outO);if(idx<0)return false;
   bench.splice(bench.indexOf(inP),1);this.subs[t]++;

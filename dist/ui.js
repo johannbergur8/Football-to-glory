@@ -243,7 +243,7 @@ function nextSort(o,k){if(o.sort===k)o.dir=-(o.dir??(SORT_DESC[k]?-1:1));else{o.
 // ---- Peningareitir: sýndir í völdum gjaldmiðli, með hnöppum til að hækka/lækka hratt ----
 function niceStep(x){if(!(x>0))return 1;const p=10**Math.floor(Math.log10(x)),m=x/p;return (m<2?1:m<5?2:5)*p}
 function moneyField(id,eur,label){
- const r=(G.fx[G.currency]||G.fx.EUR)[0],v=eur*r,st=niceStep(v*.01),val=Math.round(v/st)*st;
+ const r=(G.fx[G.currency]||G.fx.EUR)[0]*(G.eraM?G.eraM():1),v=eur*r,st=niceStep(v*.01),val=Math.round(v/st)*st;
  return `<div class="mfield"><label class="small">${label}</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="${id}" type="number" min="0" step="${st}" value="${val}" data-r="${r}" style="width:150px"><b class="small" id="${id}Txt">${G.money(val/r)}</b></div>
  <div class="mbtns">${[-10,-5,-1,1,5,10].map(pc=>`<button type="button" class="small" data-adj="${id}:${pc}">${pc>0?'+':'−'}${Math.abs(pc)}%</button>`).join('')}</div></div>`
 }

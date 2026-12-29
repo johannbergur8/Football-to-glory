@@ -20,7 +20,7 @@ function tip(m,u,q){
 const eDot=e=>`<span class="sbE"><i style="width:${Math.max(4,Math.round(e))}%;background:${eCol(e)}"></i></span>`;
 
 G.subsBox=(live,hb)=>{
- const m=live.m,u=live.uT,s=st(m),left=5-m.subs[u],on=alive(m,u),bench=m['bench'+u];
+ const m=live.m,u=live.uT,s=st(m),left=(m.maxSubs||5)-m.subs[u],on=alive(m,u),bench=m['bench'+u];
  s.q=s.q.filter(x=>on.includes(x.o)&&bench.includes(x.p)).slice(0,left);
  if(s.sel!=null&&!on.includes(m.p[s.sel]))s.sel=null;if(s.pick!=null&&!bench.some(p=>p.id===s.pick))s.pick=null;
  const inj=on.find(o=>o.injured&&!s.q.some(x=>x.o===o));if(inj&&live.injPause&&s.sel==null&&s.pick==null)s.sel=m.p.indexOf(inj);
@@ -34,7 +34,7 @@ G.subsBox=(live,hb)=>{
   return `<button class="sbB${sp===p?' sel':''}${best===p&&d>0?' best':''}" data-sbi="${p.id}" draggable="true" ${full&&!sp?'disabled':''} aria-pressed="${sp===p}"><span class="pos ${grp(p.pos)}">${p.pos}</span><span class="n"><b>${esc(p.n)}</b><small>${p.pos2?`<i title="${T('Getur líka spilað','Can also play')}">${G.pos2s(p).join(' ')}</i> · `:''}${p.age} ${T('ára','yrs')}${so&&G.posFit(p,so.pos)<.9?' · '+T('ekki hans staða','not his position'):''}</small></span><span class="v">${v}</span>${d!=null?`<em class="${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}</button>`}).join('');
  const tp=!full&&!so&&!sp&&tip(m,u,s.q);
  const msg=left<=0?T('Allar fimm skiptingarnar eru búnar.','All five substitutions are used.'):full?T('Ekki er hægt að gera fleiri skiptingar.','No more substitutions available.'):so?T(`Hver kemur inn fyrir ${G.nm?G.nm(so.pl.n,'þf'):so.pl.n}?`,`Who comes on for ${so.pl.n}?`):sp?T(`Fyrir hvern kemur ${sp.n} inn? Talan sýnir muninn.`,`Who does ${sp.n} replace? The number shows the difference.`):T('Smelltu á leikmann á vellinum eða á bekknum. Einnig má draga.','Click a player on the pitch or on the bench. You can also drag.');
- return `<div class="sbx${hb?' hb':''}"><div class="row sp sbHead"><h3>${G.t('Substitutions')} <span class="pips" title="${m.subs[u]}/5">${Array.from({length:5},(_,i)=>`<i class="${i<m.subs[u]?'used':i<m.subs[u]+s.q.length?'plan':''}"></i>`).join('')}</span></h3><span class="small ${so||sp?'':'mut'}" aria-live="polite">${esc(msg)}</span></div>
+ return `<div class="sbx${hb?' hb':''}"><div class="row sp sbHead"><h3>${G.t('Substitutions')} <span class="pips" title="${m.subs[u]}/${m.maxSubs||5}">${Array.from({length:m.maxSubs||5},(_,i)=>`<i class="${i<m.subs[u]?'used':i<m.subs[u]+s.q.length?'plan':''}"></i>`).join('')}</span></h3><span class="small ${so||sp?'':'mut'}" aria-live="polite">${esc(msg)}</span></div>
  <div class="sbGrid"><div class="sbPitch" role="group" aria-label="${T('Þínir menn á vellinum','Your players on the pitch')}">${toks}</div>
  <div class="sbBench" role="group" aria-label="${T('Bekkurinn','The bench')}">${rows||`<div class="empty small">${T('Bekkurinn er tómur.','The bench is empty.')}</div>`}</div></div>
  ${tp?`<button class="sbTip" data-sbtip="1"><b>${G.t('Assistant')}:</b> ${esc(tp.o.pl.n)} <span class="mut">${Math.round(tp.o.e)}%</span> <span aria-hidden="true">→</span> ${esc(tp.p.n)} <span class="mut">${tp.p.pos} ${fit(tp.p,tp.o.pos)}</span><span class="sbUse">${T('Nota tillögu','Use this')}</span></button>`:''}
@@ -44,7 +44,7 @@ G.subsBox=(live,hb)=>{
 
 G.subsBind=(live,el,hb,redraw,resume)=>{
  const m=live.m,u=live.uT,s=st(m),bench=()=>m['bench'+u];
- const add=(o,p)=>{if(!o||!p||s.q.length>=5-m.subs[u])return;s.q=s.q.filter(x=>x.o!==o&&x.p!==p);s.q.push({o,p});s.sel=null;s.pick=null;redraw()};
+ const add=(o,p)=>{if(!o||!p||s.q.length>=(m.maxSubs||5)-m.subs[u])return;s.q=s.q.filter(x=>x.o!==o&&x.p!==p);s.q.push({o,p});s.sel=null;s.pick=null;redraw()};
  const pickO=i=>{const o=m.p[i],k=s.q.findIndex(x=>x.o===o);if(k>=0){s.q.splice(k,1);redraw();return}
   if(s.pick!=null){add(o,bench().find(p=>p.id===s.pick));return}s.sel=s.sel===i?null:i;redraw()};
  const pickI=id=>{if(s.sel!=null){add(m.p[s.sel],bench().find(p=>p.id===id));return}s.pick=s.pick===id?null:id;redraw()};

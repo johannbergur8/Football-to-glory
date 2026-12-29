@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.10 – Söguleg tímabil: byrjaðu hvaða ár sem er frá 1990 á Íslandi eða í Englandi
+- **Byrjunarár.** Í frjálsum ferli er kominn listi yfir öll ár frá 1990, fyrir Ísland og England. Önnur lönd eru með lið dagsins í dag og skáldaða leikmenn þegar byrjað er á sögulegu ári.
+- **Rétt lið í réttum deildum** hvert ár, og deildirnar heita því sem þær hétu þá, án styrktarnafna. Þriðja efsta deildin á Íslandi er til frá 1996.
+- **Raunverulegir leikmenn.** Um 6.000 á Íslandi og 10.500 í Englandi. Íslensku hóparnir eru af mótavef KSÍ (leikir, mörk, fæðingarár), þeir ensku úr Wikidata (CC0). Geta er áætluð út frá leikjum, mörkum, landsleikjum og gengi liðsins. Stöður eru úr leikskýrslum og Wikidata þar sem þær eru til, annars áætlaðar.
+- **Götin:** ensku hóparnir eru heillegir til um 2017. Eftir það vantar marga í næstefstu og þriðju deild, og þar fylla skáldaðir leikmenn upp. Enginn undir 18 ára er í raunverulegu hópunum.
+- **Reglur þess tíma:** tvær skiptingar fram til 1994, þrjár til 2021 og fimm eftir það. Engir félagaskiptagluggar fyrir 2002, aðeins lokadagur. Skipting deildarinnar og umspil á Íslandi koma inn þegar þau voru tekin upp. Evrópukeppnirnar bera sín gömlu nöfn.
+- **Verðlag þess tíma:** allar upphæðir eru sýndar á áætluðu verðlagi ársins og hækka eftir því sem árin líða.
+- Leikmannaskrárnar eru aðeins sóttar þegar sögulegt ár er valið, svo leikurinn opnast jafn hratt og áður.
+- **Prófað:** öll byrjunarárin í báðum löndum verða til án galla, heil tímabil spiluð 1995 og 1998, og nútímaferlar með sömu slembitölum eru nákvæmlega eins og í 3.01.
+
 ## 3.01 – Snyrting á markmiðafundinum
 - Línan með þolinmæði stjórnar, kaupfé og stúkunni á hverjum kosti brotnar nú á milli atriða en ekki inni í þeim.
 

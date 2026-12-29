@@ -19,16 +19,19 @@ const st=()=>{const s=UI.newState=UI.newState||{};
 
 // ---------- Heimurinn og yfirlit yfir félögin í landinu ----------
 const FACTS={}; // land -> létt yfirlit (nafn, litir, styrkur, fé …) svo hægt sé að flakka á milli landa án þess að reikna aftur
-function world(cc){
- if(!UI.preview||UI.preview.country!==cc||!UI.preview.S){UI.preview={country:cc};const keep=G.S;G.newGame({country:cc,tier:0,clubIndex:0,preview:true,seed:UI.seed||(UI.seed=worldSeed())});UI.preview.S=G.S;G.S=keep}
+// yr: sögulegt byrjunarár (saga.js) eða 0 fyrir daginn í dag
+const yrOf=()=>{const s=st();return s.mode==='free'&&s.year&&G.sagaYears&&G.sagaYears(s.country).includes(s.year)?s.year:0};
+function world(cc,yr=0){
+ if(!UI.preview||UI.preview.country!==cc||(UI.preview.year||0)!==yr||!UI.preview.S){UI.preview={country:cc,year:yr};const keep=G.S;G.newGame({country:cc,tier:0,clubIndex:0,preview:true,year:yr||undefined,seed:UI.seed||(UI.seed=worldSeed())});UI.preview.S=G.S;G.S=keep}
  return UI.preview.S}
-function facts(cc){
- const key=cc+':'+(UI.seed||(UI.seed=worldSeed()));if(FACTS[key])return FACTS[key];
- const W=world(cc),keep=G.S;G.S=W;
+function facts(cc,yr=0){
+ const key=cc+':'+yr+':'+(UI.seed||(UI.seed=worldSeed()));if(FACTS[key])return FACTS[key];
+ const W=world(cc,yr),keep=G.S;G.S=W;
  try{const out={};for(const lg of W.leagues.filter(l=>l.country===cc))out[lg.tier]=lg.clubs.map(id=>{const c=W.clubs[id],b=G.boardTarget(c),sq=G.squad(id);
    return {id,name:c.name,short:c.short,col:c.col,str:Math.round(G.clubStrength(id)),bal:c.bal,tbud:c.tbud,cap:c.cap,target:b.target,n:sq.length,age:G.avg(sq.map(p=>p.age)),top:sq.slice().sort((x,y)=>G.caOf(y)-G.caOf(x)).slice(0,3).map(p=>({n:p.n,pos:p.pos,age:p.age,ca:G.caOf(p)}))}}).sort((a,b)=>b.str-a.str);
+  out.m=G.eraM?G.eraM():1;out.names=W.leagues.filter(l=>l.country===cc).sort((a,b)=>a.tier-b.tier).map(l=>l.name);
   return FACTS[key]=out}finally{G.S=keep}}
-const known=cc=>FACTS[cc+':'+(UI.seed||(UI.seed=worldSeed()))];
+const known=(cc,yr=yrOf())=>FACTS[cc+':'+yr+':'+(UI.seed||(UI.seed=worldSeed()))];
 
 // ---------- Smáhlutir ----------
 const pips=h=>`<span class="nsH" data-h="${h}"><i></i><i></i><i></i><i></i></span>`;
@@ -82,18 +85,21 @@ function panelSc(){
 }
 // ---------- Frjáls ferill ----------
 function listFree(){
- const s=st(),c=G.country(s.country),F=known(s.country);
+ const s=st(),c=G.country(s.country),yr=yrOf(),F=known(s.country),ys=G.sagaYears?G.sagaYears(s.country):[],lab=y=>G.seasonLabel(s.country,y);
+ const names=F&&F.names?F.names:(yr&&G.sagaTiers&&G.sagaTiers(s.country,yr)||c.tiers).map(x=>x.name);if(s.tier>=names.length)s.tier=0;
+ const saga=G.sagaYears?`<div class="nsYr"><label for="nsYear">${T('Byrjunarár','Start year')}</label><select id="nsYear" ${ys.length?'':'disabled'}><option value="0">${T('Í dag','Today')} (${lab(G.sagaNow(s.country))})</option>${ys.map(y=>`<option value="${y}" ${y===yr?'selected':''}>${lab(y)}</option>`).join('')}</select>
+   <span class="small mut">${ys.length?(yr?T('Lið, leikmenn, reglur og verðlag þess árs. Geta og sumar stöður eru áætlaðar.','The clubs, players, rules and prices of that year. Ability and some positions are estimates.'):T('Hægt er að byrja hvaða ár sem er frá 1990.','You can start in any year from 1990.')):T(`Söguleg tímabil eru til fyrir ${G.sagaCountries().map(x=>t(G.country(x).name)).join(' og ')}.`,`Historical seasons exist for ${G.sagaCountries().map(x=>t(G.country(x).name)).join(' and ')}.`)}</span></div>`:'';
  return `<div class="nsFil">${seg(t('Country'),G.COUNTRIES.map(x=>['cc:'+x.id,esc(t(x.name))]),k=>k==='cc:'+s.country)}
-  ${seg(t('League'),c.tiers.map((x,i)=>['tier:'+i,esc(t(x.name))]),k=>k==='tier:'+s.tier)}</div>
+  ${seg(t('League'),names.map((x,i)=>['tier:'+i,esc(t(x))]),k=>k==='tier:'+s.tier)}${saga}</div>
  ${F?`<div class="nsScr" id="nsScr"><div class="nsRows"><div class="nsRow nsHd" aria-hidden="true"><span>${t('Club')}</span><span>${T('Styrkur','Strength')}</span><span>${t('Transfer budget')}</span><span>${T('Stjórnin vill','The board wants')}</span></div>
-  ${F[s.tier].map(x=>`<button class="nsRow" data-ns="club:${x.id}" aria-pressed="${s.club===x.id}"><span class="nm">${G.crest(x,28)}<b>${esc(x.name)}</b></span><span class="sr2"><b>${x.str}</b><i style="--v:${Math.max(4,Math.min(100,x.str))}%"></i></span><span class="mo">${G.money(x.tbud)}</span><span class="tg">${esc(t(x.target))}</span></button>`).join('')}</div></div>`
+  ${F[s.tier].map(x=>`<button class="nsRow" data-ns="club:${x.id}" aria-pressed="${s.club===x.id}"><span class="nm">${G.crest(x,28)}<b>${esc(x.name)}</b></span><span class="sr2"><b>${x.str}</b><i style="--v:${Math.max(4,Math.min(100,x.str))}%"></i></span><span class="mo">${G.money(x.tbud,true,F.m)}</span><span class="tg">${esc(t(x.target))}</span></button>`).join('')}</div></div>`
  :`<div class="nsScr" id="nsScr"><div class="nsWait" role="status">${ball()}<p><b>${T('Bý til heiminn','Building the world')}</b><br>${T('Raða leikmönnum í lið og teikna upp leikjaplanið. Þetta tekur örfáar sekúndur.','Putting players in teams and drawing up the fixtures. This takes a few seconds.')}</p></div></div>`}`
 }
 function panelFree(){
  const s=st(),F=known(s.country),x=F&&s.club!=null?F[s.tier].find(c=>c.id===s.club):null,cc=G.country(s.country);
  if(!x)return `<div class="nsEmpty"><div class="nsBench" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h2>${T('Bekkurinn bíður','The bench is waiting')}</h2><p>${T('Smelltu á félag í listanum til að sjá hópinn, peningana og hvað stjórnin heimtar.','Click a club in the list to see its squad, its money and what the board demands.')}</p><p class="mut">${t('You take over just before the season starts: in August in most countries, in spring in the Nordic countries and Iceland. The transfer window is open.')}</p></div>`;
- return `${zone(x,shield(x,84))}<div class="nsPB" id="nsPB" tabindex="0" role="region" aria-label="${T('Nánar','Details')}"><h2>${esc(x.name)}</h2><div class="nsW">${esc(t(cc.tiers[s.tier].name))}<span>${esc(t(cc.name))}</span></div>
-  <dl class="nsFacts"><div><dt>${T('Styrkur','Strength')}</dt><dd>${x.str}</dd></div><div><dt>${t('Transfer budget')}</dt><dd>${G.money(x.tbud)}</dd></div><div><dt>${T('Sjóður','Bank balance')}</dt><dd>${G.money(x.bal)}</dd></div><div><dt>${T('Völlur','Ground')}</dt><dd>${G.num(x.cap)}</dd></div></dl>
+ return `${zone(x,shield(x,84))}<div class="nsPB" id="nsPB" tabindex="0" role="region" aria-label="${T('Nánar','Details')}"><h2>${esc(x.name)}</h2><div class="nsW">${esc(t(F.names&&F.names[s.tier]||cc.tiers[s.tier].name))}<span>${esc(t(cc.name))}${yrOf()?' · '+G.seasonLabel(s.country,yrOf()):''}</span></div>
+  <dl class="nsFacts"><div><dt>${T('Styrkur','Strength')}</dt><dd>${x.str}</dd></div><div><dt>${t('Transfer budget')}</dt><dd>${G.money(x.tbud,true,F.m)}</dd></div><div><dt>${T('Sjóður','Bank balance')}</dt><dd>${G.money(x.bal,true,F.m)}</dd></div><div><dt>${T('Völlur','Ground')}</dt><dd>${G.num(x.cap)}</dd></div></dl>
   <h3>${t('Board target')}</h3><p class="nsGoal">${esc(t(x.target))}</p>
   <h3>${T('Þrír bestu','Top three players')}</h3><table class="nsTop3">${x.top.map(p=>`<tr><td><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span></td><td>${esc(p.n)}</td><td class="n mut">${T(p.age+' ára','aged '+p.age)}</td><td class="n"><span class="rt" data-t="${G.rtTier?G.rtTier(p.ca,x.str+6,x.str-6):3}">${p.ca}</span></td></tr>`).join('')}</table>
   <p class="mut">${T(`${x.n} leikmenn í hópnum, meðalaldur ${G.dec(x.age,1)} ár.`,`${x.n} players in the squad, average age ${G.dec(x.age,1)}.`)}</p></div>`
@@ -128,7 +134,7 @@ G.startScreen=()=>{
  const nw=GT.fresh();if(nw){UI.gateNew=nw;const b=$(`.gtB[data-ns="gate:${nw}"]`);if(b)b.classList.add('new');G.toast&&G.toast(T(`Hlið ${nw} er opið: `,`Gate ${nw} is open: `)+L(GT.list[nw-1].nm))}
  if(s.mode==='free'&&!known(s.country))load(s.country);
 };
-const bindName=()=>{const n=$('#nName');if(n)n.oninput=e=>{st().name=e.target.value}};
+const bindName=()=>{const n=$('#nName');if(n)n.oninput=e=>{st().name=e.target.value};const y=$('#nsYear');if(y)y.onchange=e=>{const s=st();s.year=+e.target.value||0;s.tier=0;s.club=null;G.startScreen();const z=$('#nsYear');if(z)z.focus({preventScroll:true})}};
 const toGate=n=>{const sc=$('#nsScr'),el=$('#gt'+n);if(!sc||!el)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(innerWidth>980)sc.scrollTo({top:el.offsetTop-sc.offsetTop-4,behavior:calm?'auto':'smooth'});else el.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})};
 // aðeins valið breytist: listinn stendur kyrr
 function pick(sel){
@@ -138,8 +144,8 @@ function pick(sel){
 }
 let loading='';
 async function load(cc){
- if(loading===cc)return;loading=cc;await painted();
- if(!G.S&&st().country===cc&&document.querySelector('.nsRoot')){try{facts(cc)}catch(e){console.error(e);loading='';fail(e);return}}
+ const yr=yrOf(),key=cc+':'+yr;if(loading===key)return;loading=key;await painted();
+ if(!G.S&&st().country===cc&&yrOf()===yr&&document.querySelector('.nsRoot')){try{if(yr&&G.sagaLoad)await Promise.all(G.sagaCountries().map(c=>G.sagaLoad(c)));if(G.S||st().country!==cc||yrOf()!==yr){loading='';if(!G.S&&document.querySelector('.nsRoot'))G.startScreen();return}facts(cc,yr)}catch(e){console.error(e);loading='';fail(e);return}}
  loading='';if(!G.S&&document.querySelector('.nsRoot'))G.startScreen()
 }
 const fail=e=>{const w=$('#nsScr')||$('.nsLoad');if(w)w.innerHTML=`<div class="nsNone"><p><b>${T('Ekki tókst að búa til heiminn.','The world could not be built.')}</b><br>${esc(String(e&&e.message||e))}</p><button onclick="location.reload()">${T('Endurhlaða síðuna','Reload the page')}</button></div>`};
@@ -150,13 +156,13 @@ async function begin(){
  const s=st();if(busy||!canGo())return;
  const D=s.mode==='sc'?SC.def(s.sc):null;
  if(UI.held&&!(D&&D.mom)){const ok=await GT.askKeep(UI.held);if(!ok)return;UI.held=null}
- busy=true;const cc=D?D.cc:s.country,c0=D?SC.clubOf(D):known(cc)[s.tier].find(x=>x.id===s.club);
+ busy=true;const cc=D?D.cc:s.country,yr=D?0:yrOf(),c0=D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
  const ov=document.createElement('div');ov.className='nsLoad';ov.setAttribute('role','status');document.body.append(ov);
  const say=async(k,a)=>{ov.innerHTML=`<div>${G.crest(c0,96)}<h2>${esc(D?L(D.n):c0.name)}</h2>${ball()}<p>${a}</p><ol>${[1,2,3].map(i=>`<li class="${i<=k?'on':''}"></li>`).join('')}</ol></div>`;await painted()};
  try{
   ls.set('vs2mgr',s.name.trim());UI.gateNew=0;
   await say(1,D&&D.mom?T('Kveiki á flóðljósunum','Switching on the floodlights'):T('Bý til heiminn: félög, leikmenn og leikjaplan','Building the world: clubs, players and fixtures'));
-  const W=world(cc);G.S=W;
+  const W=world(cc,yr);G.S=W;
   const club=D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
   if(D&&D.mom){W.manager.name=s.name.trim()||t('Manager');W.manager.club=club.id;await say(2,T('Leita að lyklinum að klefanum','Looking for the dressing room key'));
    G.MOM.begin(D,club);UI.preview=null;UI.newState={sc:D.id,name:s.name};UI.msg=null;G.MOM.open(D);window.scrollTo(0,0);ov.remove();busy=false;if(G.telja)G.telja('career');return}
@@ -218,6 +224,7 @@ body:has(.nsRoot) .top{display:none}.layout:has(.nsRoot){display:block;min-heigh
 .nsBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,27vw,440px);gap:22px;min-height:0;width:100%;max-width:1808px;margin:0 auto;padding:0 0 0 24px}
 .nsList{display:flex;flex-direction:column;min-height:0;padding-top:18px}
 .nsFil{display:flex;flex-wrap:wrap;gap:8px 20px;padding-bottom:12px}
+.nsYr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%}.nsYr label{font-size:13px;color:var(--mut);font-weight:600}.nsYr select{min-height:34px;padding:4px 10px;font-size:14.5px;min-width:150px}
 .nsSeg{display:flex;flex-wrap:wrap;gap:4px}.nsSeg button{min-height:34px;padding:5px 12px;background:transparent;color:var(--mut);font-size:14.5px}.nsSeg button:hover{background:var(--soft);color:var(--tx)}.nsSeg button[aria-pressed=true]{background:var(--tx);color:var(--bg)}.nsSeg .ct{font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
 .nsScr{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:4px 6px 28px;scrollbar-gutter:stable}
 .nsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}

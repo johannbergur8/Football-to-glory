@@ -184,7 +184,7 @@ const REAL_EURO={
 const REAL_FULL=['eng','esp','ger','ita','fra'];
 function euroEntrants(){
  const s=S(),taken=new Set(),out={};
- if(!s.euroReal&&s.day<G.day(2026,7,1)){s.euroReal=true;const byName=new Map(s.clubs.map(c=>[c.name,c.id]));
+ if(!s.euroReal&&!s.hist&&s.day<G.day(2026,7,1)){s.euroReal=true;const byName=new Map(s.clubs.map(c=>[c.name,c.id]));
   for(const e of EURO)for(const [cc,names] of Object.entries(REAL_EURO[e.id]))for(const n of names){const id=byName.get(n);if(id!=null)taken.add(id)}
   for(const e of EURO){out[e.id]=[];for(const [cc,n] of Object.entries(e.alloc)){const real=(REAL_EURO[e.id][cc]||[]).map(x=>byName.get(x)).filter(x=>x!=null);out[e.id].push(...real);
    if(REAL_FULL.includes(cc)&&real.length>=n)continue;const lg=s.leagues.find(l=>l.country===cc&&l.tier===0);if(!lg)continue;
