@@ -27,8 +27,8 @@ function world(cc,yr=0){
 function facts(cc,yr=0){
  const key=cc+':'+yr+':'+(UI.seed||(UI.seed=worldSeed()));if(FACTS[key])return FACTS[key];
  const W=world(cc,yr),keep=G.S;G.S=W;
- try{const out={};for(const lg of W.leagues.filter(l=>l.country===cc))out[lg.tier]=lg.clubs.map(id=>{const c=W.clubs[id],b=G.boardTarget(c),sq=G.squad(id);
-   return {id,name:c.name,short:c.short,col:c.col,str:Math.round(G.clubStrength(id)),bal:c.bal,tbud:c.tbud,cap:c.cap,target:b.target,n:sq.length,age:G.avg(sq.map(p=>p.age)),top:sq.slice().sort((x,y)=>G.caOf(y)-G.caOf(x)).slice(0,3).map(p=>({n:p.n,pos:p.pos,age:p.age,ca:G.caOf(p)}))}}).sort((a,b)=>b.str-a.str);
+ try{const out={};W.leagues.filter(l=>l.country===cc).sort((a,b)=>a.tier-b.tier).forEach((lg,ix)=>out[ix]=lg.clubs.map(id=>{const c=W.clubs[id],b=G.boardTarget(c),sq=G.squad(id);
+   return {id,name:c.name,short:c.short,col:c.col,str:Math.round(G.clubStrength(id)),bal:c.bal,tbud:c.tbud,cap:c.cap,target:b.target,n:sq.length,age:G.avg(sq.map(p=>p.age)),top:sq.slice().sort((x,y)=>G.caOf(y)-G.caOf(x)).slice(0,3).map(p=>({n:p.n,pos:p.pos,age:p.age,ca:G.caOf(p)}))}}).sort((a,b)=>b.str-a.str));
   out.m=G.eraM?G.eraM():1;out.names=W.leagues.filter(l=>l.country===cc).sort((a,b)=>a.tier-b.tier).map(l=>l.name);
   return FACTS[key]=out}finally{G.S=keep}}
 const known=(cc,yr=yrOf())=>FACTS[cc+':'+yr+':'+(UI.seed||(UI.seed=worldSeed()))];

@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.20 – 5. deildin er komin, og betra liðið vinnur oftar í neðri deildum
+- **5. deild karla**: sextán lið í tveimur átta liða riðlum eins og sumarið 2026 (Smári, Skallagrímur, SR, Hörður Í., Þorlákur, KFS, Uppsveitir og Afríka í A-riðli; Hamrarnir, Stokkseyri, BF 108, RB, KB, Léttir, Kría og KM í B-riðli). Nöfn, aldur, leikir og mörk eru frá KSÍ; geta, litir og margar stöður eru áætlaðar. Enginn undir 18 ára er með.
+- **Úrslitakeppni:** tvö efstu lið hvors riðils leika undanúrslit. Sigurvegararnir fara báðir upp í 4. deild og mætast í úrslitaleik um bikarinn. Tvö neðstu liðin í 4. deild falla. Fyrir hvert tímabil er dregið í riðlana að nýju eftir styrkleika.
+- **Eldri ferlar:** 5. deildin bætist við þegar næsta tímabil hefst á Íslandi.
+- **Lagað í leikvélinni:** í ójöfnum leikjum fær veikara liðið smá hjálp. Í deildum þar sem getan er lág var hjálpin meiri en munurinn á liðunum, svo veikara liðið vann oftar. Nú er hún alltaf minni en munurinn. Áhrifin eru mest í neðri deildum Íslands. Í Bestu deildinni vinnur besta liðið nú um 64% leikja í stað 53%, en markafjöldinn er óbreyttur. Í Englandi er breytingin innan skekkjumarka.
+- Einkunnir leikmanna eru óbreyttar.
+- **Prófað:** tveggja til þriggja ára ferlar í 4. og 5. deild, upp og niður um deild, eldri ferill sem fær 5. deildina, vinadeild í 5. deild, öll söguleg byrjunarár og viðmótið á báðum málum.
+
 ## 3.12 – Ný slóð: ahlidarlinunni.pages.dev
 - **Leikurinn er kominn á eigin slóð**, https://ahlidarlinunni.pages.dev. Hún uppfærist sjálf við hverja útgáfu. Gamla slóðin virkar áfram, en ferlar flytjast ekki sjálfkrafa á milli; til þess er „Sækja vistunarskrá“.
 - **Mynd og lýsing fylgja hlekknum** þegar honum er deilt.

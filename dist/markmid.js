@@ -13,7 +13,7 @@ const me=()=>{const s=S();return s&&s.user>=0?s.clubs[s.user]:null};
 const on=()=>{const s=S();return !!(s&&!s.net&&!s.scen&&!s.mom&&s.user>=0&&me())};
 const tIs=x=>(G.dict&&G.dict[x])||x,lc=x=>x.charAt(0).toLowerCase()+x.slice(1);
 // sama þrepaskipting og í G.boardTarget (world.js)
-const tgt=(club,e,n)=>e<=1?'Win the league':club.tier>0&&e<=Math.max(2,Math.round(n*.25))?'Promotion or a top finish':e<=3?'Finish in the top three':e<=Math.max(4,Math.round(n*.3))?'Finish in the top six':e<=Math.ceil(n/2)?'Finish in the top half':e<=n-3?'Finish mid-table':'Avoid relegation';
+const tgt=(club,e,n)=>e<=1?'Win the league':club.tier>0&&e<=Math.max(2,Math.round(n*.25))?'Promotion or a top finish':e<=3?'Finish in the top three':e<=Math.max(4,Math.round(n*.3))?'Finish in the top six':e<=Math.ceil(n/2)?'Finish in the top half':e<=n-3?'Finish mid-table':club.grp?'Do not finish bottom':'Avoid relegation';
 const OPT={
  safe:{n:['Varlega','Cautious'],q:['„Lofum litlu og stöndum við það.“','"Promise little and deliver it."'],st:1,loss:.85,money:-.1,tv:0,fans:-5,pat:['meiri','more'],
   r:['„Skynsamlegt. Ég lækka væntingarnar og loka veskinu aðeins fastar. Eins og bílskúrshurð: best þegar hún er lokuð.“','"Sensible. I will lower expectations and close the wallet a little tighter. Like a garage door: at its best when shut."']},

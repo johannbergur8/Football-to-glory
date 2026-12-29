@@ -39,7 +39,7 @@ G.realCa=(n,age,pos,ca,country,club)=>{
   else if(age<=21)t-=(22-age)*.9*G.clamp((ca-70)/10,0,1);                    // verðmiði unglinga er að hluta loforð um framtíðina
   t+=FIX[n+'|'+club]??FIX[n]??0;
  }
- return G.clamp(Math.round(t+G.gauss(0,.6)),20,95)
+ return G.clamp(Math.round(t+G.gauss(0,.6)),ca<20?10:20,95)
 };
 
 // ---------- 2) Þak ----------

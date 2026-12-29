@@ -57,8 +57,9 @@ class Match{
   // munurinn er þjappaður saman svo úrslitin verði eins og í raunverulegum minni deildum
   this.lvCmp=Math.min(Math.pow(1/this.lvMul,.85),this.X.cmpT);
   const lvl=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
-  const wk=lvl[0]<lvl[1]?0:1,gap=lvl[1-wk]/Math.max(1,lvl[wk])-1;
-  const gT=Math.min(.06,this.X.gcT/this.lvCmp);if(gap>gT)this.boost[wk]*=1+(gap-gT)*(opts.gapClose??.82);
+  // 3.20: hjálpin miðast við muninn eins og hann er eftir þjöppun. Áður var hún reiknuð af óþjöppuðum mun og sneri úrslitunum við í neðri deildum.
+  const wk=lvl[0]<lvl[1]?0:1,far=Math.abs((home.str||0)-(away.str||0))>15,cq=far?1:this.lvCmp/this.X.cmpT,gap=(lvl[1-wk]/Math.max(1,lvl[wk])-1)*(this.X.gapOld?1:cq);
+  const gT=this.X.gapOld?Math.min(.06,this.X.gcT/this.lvCmp):this.X.gcT/this.X.cmpT;if(gap>gT)this.boost[wk]*=1+(gap-gT)*(opts.gapClose??.82);
   if(Math.abs((home.str||0)-(away.str||0))>15)this.lvCmp=1; // leikir milli getustiga (t.d. KR gegn Inter) halda fullum mun
   // deildarbragur (2.78): [skotvilji, nýting]. Þýska deildin er opnari, sú spænska varfærnari; bæði lið fá sama stuðul
   this.lgF=home.country&&home.country===away.country&&!opts.neutral&&(this.X.lgF||{})[home.country]||[1,1];

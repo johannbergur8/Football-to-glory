@@ -20,6 +20,7 @@ G.dict={
 "Attacking": "Sókn",
 "Average rating": "Meðaleinkunn",
 "Avoid relegation": "Forðast fall",
+"Do not finish bottom": "Enda ekki á botninum",
 "Away": "Úti",
 "BAN": "BANN",
 "Backup": "Varamaður",

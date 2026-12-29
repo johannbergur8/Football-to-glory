@@ -196,11 +196,12 @@ G.leagueZones=lg=>{
  if(lower){const r=lg.tier===0?rule:null;if(r){
    if(r.kind==='promo'){const k=r.down||r.d+1;for(let i=n-k;i<n;i++)z[i]='down'}else{for(let i=n-r.d;i<n;i++)z[i]='down';z[n-r.d-1]='rpo'}}
   else for(let i=n-def;i<n;i++)z[i]='down'}
+ if(lg.grp&&upper)z[0]=z[1]='po'; // riðlar: tvö efstu úr hvorum riðli í úrslitakeppni
  if(lg.tier===0&&!z[0])z[0]='champ';
  return z;
 };
 function promotions(country){
- const s=S(),lgs=s.leagues.filter(l=>l.country===country).sort((a,b)=>a.tier-b.tier);
+ const s=S(),lgs=s.leagues.filter(l=>l.country===country).sort((a,b)=>a.tier-b.tier),grp=lgs.filter(l=>l.grp),main=lgs.filter(l=>!l.grp); // grp: riðlar neðstu deildar (5. deild)
  if(!lgs.every(l=>l.done))return;
  const season=lgs[0].season,rule=lgs.length>1&&!s.net?poRule(country,season):null;
  s.po=s.po||{};let po=s.po[country];
@@ -208,15 +209,19 @@ function promotions(country){
   // verðlaun reiknuð áður en lið færast milli deilda
   if(G.seasonAwards)G.seasonAwards(lgs);
   if(s.review&&!s.review.seen&&s.awards&&s.awards[0]&&s.awards[0].season===s.review.season)s.review.awards=s.awards[0];
-  po=s.po[country]={season};
+  po=s.po[country]={season};let bid=0;
   if(rule&&G.makePlayoff){
    const top=lgs[0].lastTable,low=lgs[1].lastTable;
    const teams=rule.kind==='promo'?low.slice(rule.p[0]-1,rule.p[1]):[top[top.length-rule.d-1],low[rule.d]];
-   const c=G.makePlayoff(country,rule.kind,teams,s.day+2,lgs);po.cup=c.id;po.teams=teams;return}
- }else if(po.cup){const c=(s.cups||[]).find(x=>x.id===po.cup);if(c&&!c.done)return;po.winner=c?c.winner:null;po.cup=null}
+   const c=G.makePlayoff(country,rule.kind,teams,s.day+2,lgs);po.cup=c.id;po.teams=teams;bid=1}
+  // úrslitakeppni 5. deildar: undanúrslit á heimavelli sigurvegara riðlanna, svo úrslitaleikur. Bæði liðin í úrslitaleiknum fara upp.
+  if(grp.length===2&&G.makePlayoff&&!s.net){const [a,b]=grp.map(l=>l.lastTable),c=G.makePlayoff(country,'grp',[a[0],b[1],b[0],a[1]],s.day+3,[main[main.length-1],grp[0]]);po.cup5=c.id;po.fin5=[a[0],b[0]];bid=1}
+  if(bid)return
+ }else if(po.cup||po.cup5){const g=id=>id?(s.cups||[]).find(x=>x.id===id):null,c=g(po.cup),d=g(po.cup5);if(c&&!c.done||d&&!d.done)return;
+  if(po.cup){po.winner=c?c.winner:null;po.cup=null}if(po.cup5){const f=d&&d.rounds[1].ties&&d.rounds[1].ties[0];if(f){po.fin5=[f.h,f.a];if(d.winner===f.a)po.fin5.reverse()}po.cup5=null}}
  else if(po.moved)return;
  po.moved=true;
- for(let t=0;t<lgs.length-1;t++){
+ for(let t=0;t<main.length-1;t++){
   const def=Math.max(2,Math.round(lgs[0].clubs.length/8));
   let up=lgs[t+1].lastTable.slice(0,def),down=lgs[t].lastTable.slice(-def);
   if(t===0&&rule){const top=lgs[0].lastTable,low=lgs[1].lastTable;
@@ -229,6 +234,19 @@ function promotions(country){
   for(const id of up){s.clubs[id].tier=t;if(id===s.user){s._promo=true;if(s.review)s.review.move='up'}if(id===s.user)G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t].name})})}
   for(const id of down){s.clubs[id].tier=t+1;if(id===s.user&&s.review)s.review.move='down';if(id===s.user)G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[id].name,league:lgs[t+1].name})})}
  }
+ // 4. og 5. deild: tvö lið upp og tvö niður, og svo er dregið í riðlana að nýju eftir styrkleika
+ if(grp.length===2){const L=main[main.length-1],up=(po.fin5||grp.map(l=>l.lastTable[0])).slice(),down=L.lastTable.slice(-up.length),u=s.user;
+  L.clubs=L.clubs.filter(id=>!down.includes(id)).concat(up);
+  for(const id of up){const c=s.clubs[id];c.tier=L.tier;delete c.grp;if(id===u){s._promo=true;if(s.review)s.review.move='up';G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:c.name,league:L.name})})}}
+  const pot=grp.flatMap(l=>l.clubs).filter(id=>!up.includes(id)).concat(down).sort((a,b)=>G.clubStrength(b)-G.clubStrength(a));grp.forEach(l=>l.clubs=[]);
+  for(let i=0;i<pot.length;i+=2){const f=G.rand()<.5?0:1;[pot[i],pot[i+1]].forEach((id,k)=>{if(id==null)return;const l=grp[k?1-f:f],c=s.clubs[id];l.clubs.push(id);c.tier=l.tier;c.grp=l.grp})}
+  if(down.includes(u)){if(s.review)s.review.move='down';G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[u].name,league:grp.find(l=>l.clubs.includes(u)).name})})}
+  const mg=grp.find(l=>l.clubs.includes(u));if(mg){const o=mg.clubs.filter(id=>id!==u).map(id=>s.clubs[id].name).join(', ');G.inbox({type:'news',title:G.lang==='is'?G.pair('Dregið í riðla','Group draw'):G.pair('Group draw','Dregið í riðla'),body:G.lang==='is'?G.pair(`${mg.name}. Með ykkur í riðli: ${o}.`,`${mg.name}. In your group: ${o}.`):G.pair(`${mg.name}. In your group: ${o}.`,`${mg.name}. Með ykkur í riðli: ${o}.`)})}
+ }
+ // eldri ferlar á Íslandi: 5. deild bætist við fyrir neðan þá fjórðu þegar nýtt tímabil hefst
+ else if(country==='isl'&&main.length===5&&!s.hist&&!s.net&&s.user>=0&&s.clubs[s.user].country==='isl'&&G.addLeagues){
+  const n=G.addLeagues('isl',[5,6],G.ymd(s.day)[0]+1-2026);lgs.push(...n);
+  G.inbox({type:'news',important:true,title:G.lang==='is'?G.pair('5. deild er komin í leikinn','The fifth division joins the game'):G.pair('The fifth division joins the game','5. deild er komin í leikinn'),body:G.lang==='is'?G.pair('Sextán lið leika í tveimur riðlum fyrir neðan 4. deildina. Tvö neðstu liðin í 4. deild falla nú þangað.','Sixteen clubs play in two groups below the 4. deild. The bottom two in the 4. deild now go down to it.'):G.pair('Sixteen clubs play in two groups below the 4. deild. The bottom two in the 4. deild now go down to it.','Sextán lið leika í tveimur riðlum fyrir neðan 4. deildina. Tvö neðstu liðin í 4. deild falla nú þangað.')})}
  if(lgs.some(l=>l.clubs.includes(s.user))&&G.achSeason){G.achSeason(s._promo?1:null)}delete s._promo;
  const startYear=G.ymd(s.day)[0]+(G.country(country).season.cross?0:1);
  for(const lg of lgs){

@@ -47,7 +47,7 @@ G.ca=p=>G.caOf(p);
 G.value=(p,league,noContract)=>{
  const ca=G.caOf(p),c=G.country(p.nat),S=G.S;
  const lg=league||(p.c>=0&&S?G.leagueOf(S.clubs[p.c]):null);
- const lf=lg?G.country(lg.country).strength*[1,.8,.62,.5,.42][lg.tier]:c.strength*.7;
+ const lf=lg?G.country(lg.country).strength*[1,.8,.62,.5,.42,.36][lg.tier]:c.strength*.7;
  let v=150e3*Math.exp(.13*(Math.min(ca,85)-40))*(1+Math.max(0,ca-85)*.24)*lf;
  v*=p.age<=19?1.25+(p.pot-ca)*.04:p.age<=22?1.15+(p.pot-ca)*.025:p.age<=27?1:p.age<=29?.82:p.age<=31?.58:p.age<=33?.34:.18;
  if(S&&p.c>=0&&!noContract){const yrs=(p.ce-S.day)/365;v*=yrs<.5?.5:yrs<1?.72:yrs<2?.9:1}
@@ -83,11 +83,11 @@ function clubName(c,used){
 function shortName(n){const w=n.replace(/^(FC|CF|CD|UD|SD|AC|AS|US|SV|VfB|TSV|SC|Real|Club|Stade|Racing|Olympique|Sporting|Deportivo|Atlético|Atletico|Virtus|Calcio|Juventina|Eintracht|Borussia|Union)\s+/,'').replace(/\s+(FC|CF|Town|City|United|Athletic|Rovers|Wanderers|Albion|County|Club|SC|AC)$/,'');return w.replace(/[^A-Za-zÀ-ÿÞÐÆÖþðæö]/g,'').slice(0,3).toUpperCase()}
 
 G.buildLeague=(country,tier,clubsOut,players,used)=>{
- const c=G.country(country),eco=G.tierEconomy(country,tier),hy=G._hy,ht=hy&&G.sagaTiers?G.sagaTiers(country,hy[country]):null,t=(ht||c.tiers)[tier],ids=[]; // hy: söguleg byrjun (saga.js), land → tímabil
+ const c=G.country(country),hy=G._hy,ht=hy&&G.sagaTiers?G.sagaTiers(country,hy[country]):null,t=(ht||c.tiers)[tier],ids=[],ix=tier;if(t.tier!=null)tier=t.tier;const eco=G.tierEconomy(country,tier); // ix: númer í deildalista landsins; tier: þrepið (riðlar deila þrepi) · hy: söguleg byrjun (saga.js), land → tímabil
  for(let i=0;i<t.teams;i++){
   const fx0=t.clubs&&t.clubs[i];let strength=eco.caMean+Math.round((t.teams/2-i)/t.teams*12)+(fx0?fixedRng('club|'+fx0[0],()=>G.ri(-2,2)):G.ri(-2,2));
   // á Íslandi eru neðri deildirnar hálfatvinnu- og áhugamannadeildir: skýrara bil niður á við frá Bestu deildinni
-  if(country==='isl'&&tier>0)strength-=[0,6,11,14,16][tier]||16;
+  if(country==='isl'&&tier>0)strength-=[0,6,11,14,16,17][tier]||17;
   if(t.f&&t.f[i]!=null)strength=G.sagaStr(country,tier,t.f[i]); // söguleg byrjun: raunverulegur styrkur félagsins það ár
   // tilbúin lið í neðri deildum erlendis: miðað við raunverulega getu deildanna fyrir ofan
   if(G.GEN_MEAN&&G.GEN_MEAN[country+tier]!=null)strength+=G.GEN_MEAN[country+tier]-eco.caMean;
@@ -96,12 +96,12 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
   const club={id,name,short:fx?fx[1]:shortName(name),country,tier,rep,str:strength,col,alt:G.pick(COLORS.filter(x=>x!==col)),
    bal:Math.round(eco.tv*G.rf(.15,.45)),tbud:0,wbud:0,cap:Math.round(eco.stadium*G.rf(.6,1.3)/100)*100,
    fac:G.clamp(Math.round(strength/20)-1,1,5),youth:G.clamp(Math.round(strength/20)-1+G.ri(-1,1),1,5),formation:G.pick(['4-4-2','4-3-3','4-2-3-1','4-4-2','4-3-3','3-5-2']),style:0,lineup:null};
-  clubsOut.push(club);ids.push(id);
+  if(t.grp)club.grp=t.grp;clubsOut.push(club);ids.push(id);
   const plan=['GK','GK','DC','DC','DC','DC','DL','DL','DR','DR','DM','DM','MC','MC','MC','ML','MR','AM','AM','ST','ST','ST'];if(country===G._userCountry)plan.push('GK','MC');
   // Raunverulegur leikmannahópur ef hann er til (íslensku liðin): raunveruleg nöfn, stöður og aldur; getan er áætluð
   // Raunverulegir hópar í efstu deildum erlendis (FotMob, des. 2026): getan er reiknuð fyrir fram út frá markaðsvirði og aldri
   // söguleg byrjun: hópur þess árs ef hann er til, annars skáldaðir leikmenn (aldrei hópar dagsins í dag)
-  const real2=hy?(ht&&G.sagaSquad?G.sagaSquad(country,tier,name,hy[country],strength):null):fx&&G.REAL_SQUADS2&&G.REAL_SQUADS2[country+'|'+tier+'|'+name];
+  const real2=hy?(ht&&G.sagaSquad?G.sagaSquad(country,tier,name,hy[country],strength):null):fx&&G.REAL_SQUADS2&&G.REAL_SQUADS2[country+'|'+ix+'|'+name];
   if(real2){
    for(const row of real2.split('|')){
     const [n,pos,pos2,ag,nat,ca,ef]=row.split(';');const age=+ag,oth=nat.startsWith('oth');
@@ -131,9 +131,9 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
    players.push(p)
   }
  }
- return {id:country+tier,country,tier,name:t.name,clubs:ids,season:0,fixtures:[],table:{}}
+ return {id:country+tier+(t.grp||''),country,tier,...(t.grp?{grp:t.grp}:{}),name:t.name,clubs:ids,season:0,fixtures:[],table:{}}
 };
-G.leagueOf=club=>G.S.leagues.find(l=>l.country===club.country&&l.tier===club.tier);
+G.leagueOf=club=>G.S.leagues.find(l=>l.country===club.country&&l.tier===club.tier&&(!l.grp||l.grp===club.grp));
 G.squad=clubId=>{const S=G.S;if(!S._sq||S._sqv!==S._ver){S._sq=new Map();for(const p of S.players){if(!S._sq.has(p.c))S._sq.set(p.c,[]);S._sq.get(p.c).push(p)}S._sqv=S._ver}return (S._sq.get(clubId)||[]).filter(p=>p.c===clubId)};
 G.touch=()=>{G.S._ver=(G.S._ver||0)+1};
 G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
@@ -346,7 +346,7 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview,year})=>{
   const plan=real?realPlan(lg,past,real):null;
   for(const f of past){const [hg,ag]=plan?plan.get(f):G.quickResult(f.h,f.a);G.applyResult(lg,f,hg,ag);G.creditGoals(f.h,hg,ag);G.creditGoals(f.a,ag,hg)}G._catchup=false;
  }
- const lg=S.leagues.find(l=>l.country===country&&l.tier===tier);
+ const lg=S.leagues.filter(l=>l.country===country)[tier];
  S.user=lg.clubs[clubIndex??0];
  // samningar sem væru þegar útrunnir við upphaf leiks eru framlengdir (annars hyrfu leikmenn daginn eftir)
  for(const p of S.players)if(p.c>=0&&!p.loan&&p.ce<=S.day+10)p.ce=S.day+Math.round((G.rand()<.5?1:2)*365*(.6+G.rand()*.5));
@@ -358,6 +358,20 @@ G.newGame=({country,tier,clubIndex,manager,seed,preview,year})=>{
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:me.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(me.target),tb:G.money(me.tbud),wb:G.money(me.wbud)})});
  if(G.cupsInit&&!preview)G.cupsInit();
  if(!preview)G.save();return S
+};
+// Bætir deildum við heim sem er í gangi (5. deild í eldri ferlum): sömu reikningar og í newGame. yrs: hve mörg ár eru liðin frá hópunum 2026
+G.addLeagues=(country,ixs,yrs)=>{
+ const S=G.S,n0=S.clubs.length,had=new Set(S.players.filter(p=>p.real).map(p=>p.n)),uc=G._userCountry;G._userCountry=country;G._hy=null;
+ const used=new Set(S.clubs.map(c=>c.name)),news=ixs.map(i=>G.buildLeague(country,i,S.clubs,S.players,used));G._userCountry=uc;S.leagues.push(...news);
+ S.players=S.players.filter(p=>p.c<n0||!had.has(p.n)); // menn sem eru þegar í leiknum annars staðar koma ekki aftur
+ for(const p of S.players)if(p.c>=n0&&yrs>0)p.age=Math.min(40,p.age+(p.real?yrs:0));
+ for(const lg of news){const eco=G.tierEconomy(country,lg.tier),cl=lg.clubs.map(id=>S.clubs[id]);
+  for(const c of cl){c.str=Math.round(G.clubStrength(c.id));c.rep=G.clamp(Math.round((c.str-30)*1.4),5,99)}
+  cl.sort((a,b)=>b.str-a.str).forEach((c,r)=>{const q=r/Math.max(1,cl.length-1);c.bal=Math.round(eco.tv*(.55-.4*q));c.cap=Math.round(eco.stadium*(1.35-.7*q)/100)*100;c.fac=G.clamp(Math.round(4.5-3*q),1,5);c.youth=G.clamp(Math.round(4-2.5*q),1,5)});
+  G.calibrateWages(lg);for(const p of S.players)if(lg.clubs.includes(p.c))G.setContract(p,G.ri(1,4)+G.rf(0,.9),G.fairWage(p,S.clubs[p.c].rep),S.day);
+  for(const c of cl){const net=eco.tv*(1+.12+Math.pow(c.rep/100,3)*1.4-.3*(.8+c.rep/250))+c.cap*G.clamp(.45+c.rep/250,.25,1)*eco.ticket*(cl.length-1)-G.clubWages(c.id)*52;c.com=+(-net*(net<0?.9:.5)/52/eco.tv).toFixed(5);G.seedFunds(c);c.formation=G.bestFormation(c);c.roles=null}
+  if(S.lvl0)S.lvl0[lg.id]=+G.avg(lg.clubs.map(id=>G.clubStrength(id))).toFixed(1)}
+ G.touch&&G.touch();return news
 };
 // Lítill heimur fyrir Vinadeild: aðeins ein deild (sama aðferð og í venjulegum leik)
 G.makeMiniWorld=({country,tier,seed})=>{
@@ -385,7 +399,7 @@ G.boardTarget=club=>{
  const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
  const top='Promotion or a top finish';
  // markmiðið passar við væntingar: topp þrír aðeins fyrir lið sem búist er við að endi þar, annars topp sex (Evrópusæti)
- const target=expect<=1?'Win the league':club.tier>0&&expect<=Math.max(2,Math.round(n*.25))?top:expect<=3?'Finish in the top three':expect<=Math.max(4,Math.round(n*.3))?'Finish in the top six':expect<=Math.ceil(n/2)?'Finish in the top half':expect<=n-3?'Finish mid-table':'Avoid relegation';
+ const target=expect<=1?'Win the league':club.tier>0&&expect<=Math.max(2,Math.round(n*.25))?top:expect<=3?'Finish in the top three':expect<=Math.max(4,Math.round(n*.3))?'Finish in the top six':expect<=Math.ceil(n/2)?'Finish in the top half':expect<=n-3?'Finish mid-table':club.grp?'Do not finish bottom':'Avoid relegation';
  return {expect,target,pre}
 };
 G.boardSetup=club=>{const b=G.boardTarget(club);club.expect=b.expect;club.target=b.target;club.conf=60};

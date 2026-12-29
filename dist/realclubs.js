@@ -39,13 +39,16 @@ G.GEN_MEAN={eng2:54,esp2:47,ger2:49,fra2:47,ita2:48};
 for(const c of G.COUNTRIES){const r=R[c.id];if(!r)continue;
  c.tiers.forEach((t,i)=>{const x=r[i];if(!x)return;t.name=x.name;if(x.clubs.length===t.teams)t.clubs=x.clubs.map(a=>[...a])})}
 
-// Ísland: röðun eftir lokastöðu 2026 og 3. og 4. deild bætt við (litir 3./4. deildar eru áætlaðir)
+// Ísland: röðun eftir lokastöðu 2026 og 3., 4. og 5. deild bætt við (litir þeirra eru áætlaðir)
 {const isl=G.COUNTRIES.find(c=>c.id==='isl');
  const ORD=[null,['Afturelding','Þróttur R.','Fylkir','HK','Njarðvík','Leiknir R.','ÍR','Grótta','Vestri','Völsungur','Grindavík','Ægir'],
   ['Haukar','Selfoss','Kári','Dalvík/Reynir','Víkingur Ó.','Fjölnir','KFA','Kormákur/Hvöt','Magni','Þróttur V.','KFG','Hvíti riddarinn']];
  for(const i of [1,2]){const t=isl.tiers[i];const by=Object.fromEntries(t.clubs.map(c=>[c[0],c]));if(ORD[i].every(n=>by[n]))t.clubs=ORD[i].map(n=>by[n])}
  if(isl.tiers.length===3)isl.tiers.push(
   {name:'3. deild',teams:12,clubs:[['Víðir','VÍÐ','#1d4ed8','#ffffff'],['KH','KH','#dc2626','#ffffff'],['Reynir S.','REY','#dc2626','#ffffff'],['Tindastóll','TIN','#7f1d1d','#ffffff'],['KV','KV','#111827','#ffffff'],['Höttur','HÖT','#dc2626','#ffffff'],['Sindri','SIN','#111827','#facc15'],['KF','KF','#1d4ed8','#facc15'],['Ýmir','ÝMI','#1e3a8a','#ffffff'],['Augnablik','AUG','#15803d','#ffffff'],['KÁ','KÁ','#dc2626','#111827'],['Árbær','ÁRB','#f97316','#111827']]},
-  {name:'4. deild',teams:10,clubs:[['Álftanes','ÁLF','#1d4ed8','#ffffff'],['Hamar','HAM','#dc2626','#ffffff'],['Árborg','ÁRG','#1d4ed8','#facc15'],['Vængir Júpiters','VÆN','#7c3aed','#facc15'],['Elliði','ELL','#f97316','#111827'],['Úlfarnir','ÚLF','#111827','#ffffff'],['KFR','KFR','#1e3a8a','#ffffff'],['Álafoss','ÁLA','#0891b2','#ffffff'],['ÍH','ÍH','#1d4ed8','#ffffff'],['Hafnir','HAF','#15803d','#ffffff']]});
+  {name:'4. deild',teams:10,clubs:[['Álftanes','ÁLF','#1d4ed8','#ffffff'],['Hamar','HAM','#dc2626','#ffffff'],['Árborg','ÁRG','#1d4ed8','#facc15'],['Vængir Júpiters','VÆN','#7c3aed','#facc15'],['Elliði','ELL','#f97316','#111827'],['Úlfarnir','ÚLF','#111827','#ffffff'],['KFR','KFR','#1e3a8a','#ffffff'],['Álafoss','ÁLA','#0891b2','#ffffff'],['ÍH','ÍH','#1d4ed8','#ffffff'],['Hafnir','HAF','#15803d','#ffffff']]},
+  // 5. deild er tveir átta liða riðlar: hvor riðill er sín deild í leiknum, á sama þrepi (tier 5, grp). Tvö efstu úr hvorum fara í úrslitakeppni.
+  {name:'5. deild, A-riðill',tier:5,grp:'A',teams:8,clubs:[['Smári','SMÁ','#1d4ed8','#ffffff'],['Skallagrímur','SKA','#facc15','#166534'],['SR','SR','#dc2626','#ffffff'],['Hörður Í.','HÖR','#1e3a8a','#dc2626'],['Þorlákur','ÞOR','#facc15','#1e40af'],['KFS','KFS','#f8fafc','#dc2626'],['Uppsveitir','UPP','#16a34a','#ffffff'],['Afríka','AFR','#15803d','#facc15']]},
+  {name:'5. deild, B-riðill',tier:5,grp:'B',teams:8,clubs:[['Hamrarnir','HMR','#f97316','#111827'],['Stokkseyri','STO','#1d4ed8','#ffffff'],['BF 108','BF','#16a34a','#111827'],['RB','RB','#111827','#facc15'],['KB','KB','#9f1239','#ffffff'],['Léttir','LÉT','#0f766e','#ffffff'],['Kría','KRÍ','#1d4ed8','#facc15'],['KM','KM','#7c3aed','#ffffff']]});
 }
 })(globalThis.G=globalThis.G||{});
