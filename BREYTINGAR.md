@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.41 – Fylkir 2001 og 2002 í Tímavélinni
+- **Fyrsti bikarinn í Árbæinn:** bikarúrslitin gegn KA 29. september 2001. Þú tekur við á 56. mínútu, marki undir. Verði jafnt fer leikurinn í vítakeppni og sigur skilar bikar í skápinn.
+- **Titillinn sem vantar:** ferill með Fylki frá vorinu 2001. Tvö sumur til að vinna Íslandsmeistaratitilinn sem félagið hefur aldrei unnið.
+- **Hálftími í titilinn:** Fylkir gegn KR 15. september 2002. Fylkir er 1–0 yfir og sigur tryggir titilinn.
+- **Hálfleikur á Skaganum:** ÍA gegn Fylki í lokaumferðinni 21. september 2002. Staðan er 0–0 og aðeins sigur dugar.
+- Sex áskoranir eru nú opnar strax í Tímavélinni í stað fjögurra, þar af tvær fyrstu Fylkisáskoranirnar.
+- **Heimildir:** úrslit, mínútur og stigatafla eru úr mótavef KSÍ, RSSSF og fréttum UEFA frá þessum tíma.
+
 ## 3.40 – Tímavélin og Malarvöllurinn: 32 nýjar áskoranir
 - **Áskorunarskjárinn skiptist í þrjár brautir:** hliðin sex (óbreytt), Tímavélina og Malarvöllinn. Medalíur úr nýju brautunum telja líka fyrir hliðin.
 - **Tímavélin:** 22 áskoranir úr raunverulegum tímabilum á Íslandi og Englandi 1992–2021, með hópum þess tíma. Sem dæmi: Skallagrímur í efstu deild 1997, ÍA sem nýliðar 1992, biðin hjá KR, Leeds United með fimmtán stig í mínus, Leicester City 2015/16 og Arsenal án taps. Hver þeirra segir hvað gerðist í alvörunni, bæði á byrjunarskjánum og í lokin.
