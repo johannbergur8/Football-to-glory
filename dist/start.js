@@ -159,7 +159,7 @@ async function begin(){
   const W=world(cc);G.S=W;
   const club=D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
   if(D&&D.mom){W.manager.name=s.name.trim()||t('Manager');W.manager.club=club.id;await say(2,T('Leita að lyklinum að klefanum','Looking for the dressing room key'));
-   G.MOM.begin(D,club);UI.preview=null;UI.newState={sc:D.id,name:s.name};UI.msg=null;G.MOM.open(D);window.scrollTo(0,0);ov.remove();busy=false;return}
+   G.MOM.begin(D,club);UI.preview=null;UI.newState={sc:D.id,name:s.name};UI.msg=null;G.MOM.open(D);window.scrollTo(0,0);ov.remove();busy=false;if(G.telja)G.telja('career');return}
   // byrjað í miðju tímabili: heimurinn spólar áfram áður en þú tekur við
   let ff=null;if(D&&D.ff){await say(2,T('Spóla fram í miðja dramatíkina','Fast-forwarding to the drama'));G.seedRng((Math.random()*2**31|0)||1);ff=await G.GATES.forward(D,club,async()=>{await painted()})}
   W.manager.name=s.name.trim()||t('Manager');W.user=club.id;W.manager.club=club.id;W.manager.joined=W.day;if(G.markJoin)G.markJoin(club);W.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
@@ -171,7 +171,7 @@ async function begin(){
   await say(2,T('Dreg í bikarkeppnirnar','Drawing the cup ties'));
   if(!W.cups&&G.cupsInit)G.cupsInit();
   await say(3,T('Vista og opna skrifstofuna','Saving and unlocking the office'));
-  UI.preview=null;UI.newState=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();G.render();if(G.toMsg)window.scrollTo(0,0)
+  UI.preview=null;UI.newState=null;UI.view='home';UI.msg=null;$('#continue').hidden=false;window.scrollTo(0,0);G.save();G.render();if(G.toMsg)window.scrollTo(0,0);if(G.telja)G.telja('career')
  }catch(e){console.error(e);G.S=null;UI.preview=null;ov.innerHTML='';fail(e);busy=false;setTimeout(()=>ov.remove(),0);G.startScreen();G.toast&&G.toast(T('Ekki tókst að hefja ferilinn. Reyndu aftur.','The career could not be started. Try again.'));return}
  ov.remove();busy=false
 }

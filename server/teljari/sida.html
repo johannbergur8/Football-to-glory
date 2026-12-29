@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Aðsókn – Á hliðarlínunni</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E4128'/%3E%3Crect y='20' width='32' height='3' fill='%23F3F7F1'/%3E%3C/svg%3E">
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#EDF2EE;--panel:#FFFFFF;--tx:#13231C;--mut:#5B6E64;--line:#DCE5DF;--soft:#F1F5F2;--acc:#17734A;--red:#B42B31;--pitch:#0E4128;--chalk:#F3F7F1;--series:#1F8A57;--grid:#E6ECE8;--axis:#B4C3BA;--wash:rgba(19,35,28,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0C281F;--panel:#123629;--tx:#EDF2EC;--mut:#8EA89B;--line:rgba(237,242,236,.12);--soft:#184235;--acc:#62D8A4;--red:#F0565A;--pitch:#082A1B;--series:#37B581;--grid:rgba(237,242,236,.09);--axis:rgba(237,242,236,.3);--wash:rgba(237,242,236,.07)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Hausinn er völlurinn; hvíta línan undir honum er hliðarlínan */
+.haus{position:relative;background:var(--pitch) repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 84px,transparent 84px 168px);color:var(--chalk)}
+.haus::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:3px;background:var(--chalk);opacity:.92}
+.haus>div,main{max-width:940px;margin:0 auto;padding-left:24px;padding-right:24px}
+.haus>div{padding-top:30px;padding-bottom:42px}
+.haus .leikur{margin:0;font-weight:600;opacity:.82}
+h1{margin:2px 0 0;font-size:clamp(44px,8vw,76px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.haus .undir{margin:12px 0 0;max-width:44ch;opacity:.9}
+main{padding-top:30px;padding-bottom:64px}
+main.bid{opacity:.55}
+section{margin-top:40px}
+section:first-child{margin-top:0}
+h2{font-size:20px;line-height:1.25;margin:0 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.agrip{font-size:clamp(19px,2.4vw,23px);line-height:1.4;max-width:34em;margin:0}
+.agrip b{font-weight:700}
+.spjald{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.skrun{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:right;border-top:1px solid var(--line);vertical-align:baseline;white-space:nowrap}
+thead th{border-top:0;font-weight:600;color:var(--mut);font-size:14px}
+th[scope=row],thead th:first-child,td:first-child{text-align:left}
+th[scope=row]{font-weight:600;white-space:normal}
+.yfirlit .n{display:block;font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.yfirlit .s{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.yfirlit .null .n{color:var(--mut);font-weight:500}
+.dagar td{font-variant-numeric:tabular-nums}
+.dagar th,.dagar td{padding:9px 16px}
+.dagar tr.idag td{font-weight:700}
+.rit{margin:0;padding:16px 16px 8px}
+.rit+.rit{margin-top:16px}
+.rit figcaption{font-weight:600;margin-bottom:6px}
+.flotur{position:relative}
+.flotur svg{display:block;max-width:100%;outline-offset:4px;border-radius:4px;touch-action:pan-y}
+.sula{fill:var(--series)}
+.net{stroke:var(--grid);stroke-width:1}
+.as{stroke:var(--axis);stroke-width:1}
+.thvo{fill:var(--wash)}
+.vidmid{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 4}
+.mk{fill:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}
+.gildi{fill:var(--tx);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.tt{position:absolute;left:0;top:0;pointer-events:none;background:var(--tx);color:var(--bg);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.3;white-space:nowrap;visibility:hidden}
+.tt b{display:block;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:var(--panel);font-weight:600;min-height:40px}
+button.adal{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button:hover{filter:brightness(.97)}
+input{background:var(--panel);border:1px solid var(--axis);border-radius:8px;padding:9px 12px;min-height:40px;width:100%;max-width:30em}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rod{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form{padding:22px;max-width:36em}
+.form label{display:block;font-weight:600;margin-bottom:6px}
+.villa{color:var(--red);font-weight:600}
+.fot{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:center}
+ul{margin:0;padding-left:20px;max-width:68ch}
+li{margin-bottom:6px}
+@media (max-width:620px){
+ .haus>div,main{padding-left:16px;padding-right:16px}
+ th,td{padding:10px 10px}
+ .dagar th,.dagar td{padding:8px 10px}
+ .yfirlit .n{font-size:20px}
+ .yfirlit th,.yfirlit td{padding:10px 6px}
+ .yfirlit thead th{white-space:normal;font-size:13px;line-height:1.25;vertical-align:bottom}
+ .yfirlit th[scope=row]{min-width:6.2em;padding-left:12px}
+ .yfirlit td:last-child,.yfirlit thead th:last-child{padding-right:12px}
+ .yfirlit .ein{display:none}
+ .rit{padding:12px 10px 6px}
+}
+@media (forced-colors:active){.sula{fill:CanvasText}.net,.as,.vidmid{stroke:GrayText}.thvo{fill:Highlight;opacity:.25}}
+</style>
+</head>
+<body>
+<header class="haus"><div>
+ <p class="leikur">Á hliðarlínunni</p>
+ <h1>Aðsókn</h1>
+ <p class="undir">Hve margir opna leikinn, hefja feril og spila leik.</p>
+</div></header>
+<main id="efni"><p class="mut">Sæki tölurnar…</p></main>
+<noscript><p>Síðan þarf JavaScript til að sækja tölurnar.</p></noscript>
+<script nonce="__NONCE__">
+(() => {
+'use strict';
+const GEYMSLA = 'ahl_tolur_lykill';
+const efni = document.getElementById('efni');
+const NS = 'http://www.w3.org/2000/svg';
+
+// ---- smíðaföll: allur texti fer inn sem textContent ----
+function el(tag, attrs, ...born) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const b of born) if (b != null) e.append(b);
+  return e;
+}
+function sv(tag, attrs, texti) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (texti != null) e.textContent = texti;
+  return e;
+}
+
+// ---- dagar og tölur (allt í UTC, sem er íslenskur tími) ----
+const MAN = ['jan.', 'feb.', 'mar.', 'apr.', 'maí', 'jún.', 'júl.', 'ágú.', 'sep.', 'okt.', 'nóv.', 'des.'];
+const MANL = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
+const VD = ['sun.', 'mán.', 'þri.', 'mið.', 'fim.', 'fös.', 'lau.'];
+const D = (s) => new Date(s + 'T00:00:00Z');
+const iso = (d) => d.toISOString().slice(0, 10);
+const plus = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const manudagur = (s) => plus(s, -((D(s).getUTCDay() + 6) % 7));
+const stutt = (s) => { const d = D(s); return d.getUTCDate() + '. ' + MAN[d.getUTCMonth()]; };
+const medVikudegi = (s) => VD[D(s).getUTCDay()] + ' ' + stutt(s);
+const langt = (s) => { const d = D(s); return d.getUTCDate() + '. ' + MANL[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const tala = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+$)/g, '.');
+const et = (n) => n % 10 === 1 && n % 100 !== 11; // 1, 21, 31 … taka eintölu á íslensku
+const ord = (n, eint, fleirt) => tala(n) + ' ' + (et(n) ? eint : fleirt);
+
+const ATVIK = [
+  { k: 'open', heiti: 'Opnuðu leikinn', eint: 'heimsókn', fleirt: 'heimsóknir' },
+  { k: 'career', heiti: 'Hófu feril eða áskorun', eint: 'sinni', fleirt: 'sinnum' },
+  { k: 'match', heiti: 'Spiluðu leik', eint: 'leikur', fleirt: 'leikir' },
+];
+const TIMABIL = [['dag', 'Í dag'], ['vika', 'Þessi vika'], ['man', 'Þessi mánuður'], ['alls', 'Frá upphafi']];
+
+// ---- lykillinn: úr tenglinum (#lykill) eða úr geymslu vafrans ----
+let lykill = '';
+try { lykill = localStorage.getItem(GEYMSLA) || ''; } catch {}
+if (location.hash.length > 1) {
+  try { lykill = decodeURIComponent(location.hash.slice(1)).trim(); } catch { lykill = location.hash.slice(1); }
+  try { localStorage.setItem(GEYMSLA, lykill); } catch {}
+  try { history.replaceState(null, '', location.pathname); } catch {}
+}
+
+function bidjaUmLykil(villa) {
+  const inn = el('input', { id: 'lykill', type: 'password', autocomplete: 'off', spellcheck: 'false' });
+  const form = el('form', { class: 'spjald form' },
+    el('h2', { text: 'Sláðu inn lykilinn' }),
+    el('p', { class: 'mut', text: 'Síðan er bara fyrir þig. Opnaðu tengilinn sem þú fékkst, eða límdu lykilinn hér.' }),
+    villa ? el('p', { class: 'villa', role: 'alert', text: villa }) : null,
+    el('label', { for: 'lykill', text: 'Lykill' }),
+    el('div', { class: 'rod' }, inn, el('button', { class: 'adal', type: 'submit', text: 'Opna tölurnar' })));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = inn.value.trim();
+    if (!v) { inn.focus(); return; }
+    lykill = v;
+    try { localStorage.setItem(GEYMSLA, lykill); } catch {}
+    hlada();
+  });
+  efni.classList.remove('bid');
+  efni.replaceChildren(form);
+  inn.focus();
+}
+
+function gleyma() {
+  lykill = '';
+  try { localStorage.removeItem(GEYMSLA); } catch {}
+  bidjaUmLykil('');
+}
+
+async function hlada() {
+  if (!lykill) return bidjaUmLykil('');
+  efni.classList.add('bid');
+  let svar;
+  try {
+    svar = await fetch('/tolur', { headers: { Authorization: 'Bearer ' + lykill }, cache: 'no-store' });
+  } catch {
+    return sambandsleysi();
+  }
+  if (svar.status === 401) return bidjaUmLykil('Lykillinn passar ekki. Athugaðu að hann sé allur með.');
+  if (!svar.ok) return sambandsleysi();
+  let gogn;
+  try { gogn = await svar.json(); } catch { return sambandsleysi(); }
+  efni.classList.remove('bid');
+  teikna(gogn);
+}
+
+function sambandsleysi() {
+  const aftur = el('button', { class: 'adal', type: 'button', text: 'Reyna aftur' });
+  aftur.addEventListener('click', hlada);
+  efni.classList.remove('bid');
+  efni.replaceChildren(el('section', null, el('h2', { text: 'Náði ekki sambandi við teljarann' }), el('p', { class: 'mut', text: 'Tölurnar eru óbreyttar á þjóninum. Athugaðu netið og reyndu aftur.' }), aftur));
+}
+
+// ---- samantekt úr röðunum ----
+function reikna(g) {
+  const idag = String(g.nu).slice(0, 10), man = manudagur(idag), manudur = idag.slice(0, 7);
+  const t = {};
+  for (const [k] of TIMABIL) { t[k] = {}; for (const a of ATVIK) t[k][a.k] = { fjoldi: 0, vafrar: 0 }; }
+  const dagar = new Map();
+  for (const r of g.dagar || []) {
+    if (!t.dag[r.atvik]) continue;
+    if (!dagar.has(r.dagur)) dagar.set(r.dagur, {});
+    dagar.get(r.dagur)[r.atvik] = r;
+    if (r.dagur === idag) { t.dag[r.atvik].fjoldi += r.fjoldi; t.dag[r.atvik].vafrar += r.dags; }
+    if (r.dagur >= man && r.dagur <= idag) { t.vika[r.atvik].fjoldi += r.fjoldi; t.vika[r.atvik].vafrar += r.viku; }
+    if (r.dagur.slice(0, 7) === manudur) { t.man[r.atvik].fjoldi += r.fjoldi; t.man[r.atvik].vafrar += r.manadar; }
+  }
+  let fyrst = null;
+  for (const r of g.alls || []) {
+    if (!t.alls[r.atvik]) continue;
+    t.alls[r.atvik] = { fjoldi: r.fjoldi || 0, vafrar: r.nyir || 0 };
+    if (r.fyrst && (!fyrst || r.fyrst < fyrst)) fyrst = r.fyrst;
+  }
+  return { idag, t, dagar, fyrst };
+}
+
+function agrip(R) {
+  const N = R.t.alls.open.vafrar, C = R.t.alls.career.vafrar, M = R.t.alls.match.vafrar;
+  const p = el('p', { class: 'agrip' });
+  const feitt = (s) => el('b', { text: s });
+  p.append('Frá ' + langt(R.fyrst) + ' ' + (et(N) ? 'hefur ' : 'hafa '), feitt(ord(N, 'vafri', 'vafrar')), ' opnað leikinn. ');
+  if (C > 0 && M > 0) p.append(feitt(tala(C)), (et(C) ? ' hóf' : ' hófu') + ' feril eða áskorun og ', feitt(tala(M)), (et(M) ? ' spilaði' : ' spiluðu') + ' leik.');
+  else if (C > 0) p.append(feitt(tala(C)), (et(C) ? ' hóf' : ' hófu') + ' feril eða áskorun en enginn hefur spilað leik enn.');
+  else if (M > 0) p.append('Enginn hefur hafið nýjan feril en ', feitt(tala(M)), (et(M) ? ' spilaði' : ' spiluðu') + ' leik.');
+  else p.append('Enginn hefur hafið feril enn.');
+  return p;
+}
+
+function yfirlit(R) {
+  const haus = el('tr', null, el('th', { scope: 'col' }, el('span', { class: 'sr', text: 'Hvað' })));
+  for (const [, heiti] of TIMABIL) haus.append(el('th', { scope: 'col', text: heiti }));
+  const bolur = el('tbody');
+  for (const a of ATVIK) {
+    const tr = el('tr', null, el('th', { scope: 'row', text: a.heiti }));
+    for (const [k] of TIMABIL) {
+      const c = R.t[k][a.k];
+      tr.append(el('td', c.vafrar || c.fjoldi ? null : { class: 'null' },
+        el('span', { class: 'n', text: tala(c.vafrar) }),
+        c.fjoldi ? el('span', { class: 's' }, tala(c.fjoldi), el('span', { class: 'ein', text: ' ' + (et(c.fjoldi) ? a.eint : a.fleirt) })) : el('span', { class: 's', text: '\u00a0' })));
+    }
+    bolur.append(tr);
+  }
+  return el('div', { class: 'spjald skrun' }, el('table', { class: 'yfirlit' }, el('thead', null, haus), bolur));
+}
+
+// ---- súlurit: ein röð gagna, einn litur ----
+function rit(heiti, gogn, eint, fleirt, fyrst) {
+  const mynd = sv('svg', { role: 'img', tabindex: '0' });
+  const tt = el('div', { class: 'tt', 'aria-hidden': 'true' }, el('b'), el('span'));
+  const lesid = el('div', { class: 'sr', 'aria-live': 'polite' });
+  const flotur = el('div', { class: 'flotur' }, mynd, tt, lesid);
+  const fig = el('figure', { class: 'spjald rit' }, el('figcaption', { text: heiti }), flotur);
+  const n = gogn.length, max = Math.max(0, ...gogn.map((d) => d.v));
+  const efst = gogn.reduce((a, d, i) => (d.v > gogn[a].v ? i : a), 0);
+  mynd.setAttribute('aria-label', heiti + ', síðustu ' + n + ' daga. ' + (max > 0 ? 'Mest ' + ord(max, eint, fleirt) + ' ' + medVikudegi(gogn[efst].dagur) + '. ' : 'Ekkert enn. ') + 'Allar tölur eru í töflunni Dag fyrir dag. Örvalyklar færa á milli daga.');
+  let L, R, T, B, W, H, band, toppur, sulur = [], thvo = null, valinn = -1;
+  const y = (v) => T + (H - T - B) * (1 - v / toppur);
+
+  function teikna() {
+    W = Math.max(260, Math.floor(flotur.clientWidth || 600)); H = 196; L = 34; R = 22; T = 18; B = 26;
+    band = (W - L - R) / n;
+    const bw = Math.max(2, Math.min(24, band - 2));
+    const hamark = Math.max(max, 4);
+    let skref = 1;
+    for (const s of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000]) { skref = s; if (hamark / s <= 4) break; }
+    toppur = Math.ceil(hamark / skref) * skref;
+    mynd.setAttribute('width', W); mynd.setAttribute('height', H); mynd.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    mynd.replaceChildren(); sulur = [];
+    thvo = sv('rect', { class: 'thvo', x: 0, y: T - 6, width: band, height: H - T - B + 6, rx: 3, visibility: 'hidden' });
+    mynd.append(thvo);
+    for (let v = skref; v <= toppur; v += skref) {
+      mynd.append(sv('line', { class: 'net', x1: L, x2: W - R, y1: y(v) + .5, y2: y(v) + .5 }));
+      mynd.append(sv('text', { class: 'mk', x: L - 7, y: y(v) + 4, 'text-anchor': 'end' }, tala(v)));
+    }
+    mynd.append(sv('text', { class: 'mk', x: L - 7, y: y(0) + 4, 'text-anchor': 'end' }, '0'));
+    const millibil = W < 460 ? 14 : 7;
+    const y0 = y(0);
+    gogn.forEach((d, i) => {
+      const cx = L + (i + .5) * band, x1 = cx - bw / 2, x2 = cx + bw / 2;
+      let s = null;
+      if (d.v > 0) {
+        const h = Math.max(2, y0 - y(d.v)), yy = y0 - h, r = Math.min(4, bw / 2, h);
+        s = sv('path', { class: 'sula', d: 'M' + x1 + ',' + y0 + 'V' + (yy + r) + 'Q' + x1 + ',' + yy + ' ' + (x1 + r) + ',' + yy + 'H' + (x2 - r) + 'Q' + x2 + ',' + yy + ' ' + x2 + ',' + (yy + r) + 'V' + y0 + 'Z' });
+        mynd.append(s);
+      }
+      sulur.push(s);
+      if ((n - 1 - i) % millibil === 0) mynd.append(sv('text', { class: 'mk', x: cx, y: H - 8, 'text-anchor': 'middle' }, stutt(d.dagur)));
+    });
+    mynd.append(sv('line', { class: 'as', x1: L, x2: W - R, y1: y0 + .5, y2: y0 + .5 }));
+    // dagarnir á undan eru auðir af því að ekkert var talið þá, ekki af því að enginn kom
+    const i0 = gogn.findIndex((d) => d.dagur === fyrst);
+    if (i0 > 0) {
+      const xl = Math.round(L + i0 * band) - .25;
+      mynd.append(sv('line', { class: 'vidmid', x1: xl, x2: xl, y1: T - 8, y2: y0 }));
+      if (xl - L > 96) mynd.append(sv('text', { class: 'mk', x: xl - 7, y: T + 3, 'text-anchor': 'end' }, 'Talning hefst'));
+    }
+    // merki aðeins við nýjasta daginn og toppinn, ekki við hverja súlu
+    const merkja = new Set();
+    if (gogn[n - 1].v > 0) merkja.add(n - 1);
+    if (max > 0 && n - 1 - efst >= 3) merkja.add(efst);
+    for (const i of merkja) mynd.append(sv('text', { class: 'gildi', x: L + (i + .5) * band, y: y(gogn[i].v) - 5, 'text-anchor': 'middle' }, tala(gogn[i].v)));
+    if (valinn >= 0) syna(valinn, false);
+  }
+
+  function syna(i, lesa) {
+    valinn = i;
+    const d = gogn[i], cx = L + (i + .5) * band;
+    thvo.setAttribute('x', L + i * band); thvo.setAttribute('visibility', 'visible');
+    tt.firstChild.textContent = ord(d.v, eint, fleirt);
+    tt.lastChild.textContent = medVikudegi(d.dagur) + ' ' + D(d.dagur).getUTCFullYear();
+    tt.style.visibility = 'visible';
+    const tw = tt.offsetWidth, th = tt.offsetHeight;
+    tt.style.left = Math.max(0, Math.min(W - tw, cx - tw / 2)) + 'px';
+    tt.style.top = Math.max(0, y(d.v) - th - 10) + 'px';
+    if (lesa) lesid.textContent = medVikudegi(d.dagur) + ': ' + ord(d.v, eint, fleirt);
+  }
+  function fela() { valinn = -1; if (thvo) thvo.setAttribute('visibility', 'hidden'); tt.style.visibility = 'hidden'; }
+
+  mynd.addEventListener('pointermove', (e) => {
+    const k = mynd.getBoundingClientRect(), i = Math.floor((e.clientX - k.left - L) / band);
+    if (i >= 0 && i < n) { if (i !== valinn) syna(i, false); } else fela();
+  });
+  mynd.addEventListener('pointerdown', (e) => {
+    const k = mynd.getBoundingClientRect(), i = Math.floor((e.clientX - k.left - L) / band);
+    if (i >= 0 && i < n) syna(i, false);
+  });
+  mynd.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') fela(); });
+  mynd.addEventListener('blur', fela);
+  mynd.addEventListener('keydown', (e) => {
+    let i = valinn < 0 ? n - 1 : valinn;
+    if (e.key === 'ArrowLeft') i = Math.max(0, valinn < 0 ? n - 1 : i - 1);
+    else if (e.key === 'ArrowRight') i = Math.min(n - 1, valinn < 0 ? n - 1 : i + 1);
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = n - 1;
+    else if (e.key === 'Escape') { fela(); return; }
+    else return;
+    e.preventDefault();
+    syna(i, true);
+  });
+
+  let bidur = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(bidur); bidur = requestAnimationFrame(() => { if (Math.floor(flotur.clientWidth) !== W) teikna(); }); }).observe(flotur);
+  requestAnimationFrame(teikna);
+  return fig;
+}
+
+function dagatafla(R, listi) {
+  const haus = el('tr');
+  for (const h of ['Dagur', 'Vafrar', 'Þar af nýir', 'Heimsóknir', 'Ferlar og áskoranir', 'Leikir']) haus.append(el('th', { scope: 'col', text: h }));
+  const bolur = el('tbody');
+  for (const d of listi) {
+    const x = R.dagar.get(d) || {}, o = x.open || {}, c = x.career || {}, m = x.match || {};
+    const tr = el('tr', d === R.idag ? { class: 'idag' } : null, el('td', { text: d === R.idag ? 'Í dag, ' + stutt(d) : medVikudegi(d) }));
+    for (const v of [o.dags, o.nyir, o.fjoldi, c.fjoldi, m.fjoldi]) tr.append(el('td', { text: tala(v) }));
+    bolur.append(tr);
+  }
+  return el('div', { class: 'spjald skrun' }, el('table', { class: 'dagar' }, el('thead', null, haus), bolur));
+}
+
+function fotur(g) {
+  const uppf = el('button', { type: 'button', text: 'Uppfæra' });
+  uppf.addEventListener('click', hlada);
+  const gl = el('button', { type: 'button', text: 'Gleyma lyklinum í þessum vafra' });
+  gl.addEventListener('click', gleyma);
+  const kl = new Date(g.nu);
+  const tvo = (n) => String(n).padStart(2, '0');
+  return el('div', { class: 'fot' },
+    el('span', { class: 'mut small', text: 'Sótt kl. ' + tvo(kl.getUTCHours()) + ':' + tvo(kl.getUTCMinutes()) + ' að íslenskum tíma' }),
+    el('div', { class: 'rod' }, uppf, gl));
+}
+
+function teikna(g) {
+  const R = reikna(g);
+  if (!R.fyrst) {
+    efni.replaceChildren(
+      el('section', null, el('h2', { text: 'Enginn talinn enn' }),
+        el('p', { text: 'Talningin hefst þegar næsti gestur opnar leikinn á GitHub-síðunni. Tölurnar birtast hér um leið.' })),
+      el('section', null, fotur(g)));
+    return;
+  }
+  const sidustu = [];
+  for (let i = 29; i >= 0; i--) sidustu.push(plus(R.idag, -i));
+  const gildi = (d, k, svid) => ((R.dagar.get(d) || {})[k] || {})[svid] || 0;
+  const listi = sidustu.filter((d) => d >= R.fyrst).reverse();
+  efni.replaceChildren(
+    el('section', null, agrip(R)),
+    el('section', null, el('h2', { text: 'Yfirlit' }), yfirlit(R),
+      el('p', { class: 'mut small', text: 'Stóra talan er fjöldi vafra, sú litla hve oft. Hver vafri er talinn einu sinni á hverju tímabili.' })),
+    el('section', null, el('h2', { text: 'Síðustu 30 dagar' }),
+      rit('Vafrar sem opnuðu leikinn á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'open', 'dags') })), 'vafri', 'vafrar', R.fyrst),
+      rit('Spilaðir leikir á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'match', 'fjoldi') })), 'leikur', 'leikir', R.fyrst)),
+    el('section', null, el('h2', { text: 'Dag fyrir dag' }), dagatafla(R, listi)),
+    el('section', null, el('h2', { text: 'Hvað er talið' }),
+      el('ul', { class: 'mut' },
+        el('li', { text: 'Talið er á GitHub-síðunni. Útgáfan á claude.ai er ekki talin hér.' }),
+        el('li', { text: 'Vafri er talinn, ekki manneskja. Sami maður í síma og tölvu telst tvisvar, og sá sem hreinsar vafrann telst aftur sem nýr.' }),
+        el('li', { text: 'Þeir sem slökkva á talningu í stillingum leiksins, eða nota vafra sem biður um að vera ekki rakinn, eru ekki taldir.' }),
+        el('li', { text: 'Dagar, vikur og mánuðir miðast við íslenskan tíma. Vikan byrjar á mánudegi.' }))),
+    el('section', null, fotur(g)));
+}
+
+hlada();
+})();
+</script>
+</body>
+</html>

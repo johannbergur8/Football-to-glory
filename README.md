@@ -17,6 +17,7 @@ Afþjappaðu pakkanum, opnaðu skipanalínu í möppunni sem inniheldur README.m
 | dist/ | Leikurinn sjálfur (vefrót). util.js (hjálparföll, dagsetningar, þýðingarfall), i18n.js (íslensk þýðing), data.js (lönd, deildir, gluggar, leikkerfi), world.js (leikmenn, félög, virði, laun, leikjadagskrá, vistun), engine.js (hermun leikja), market.js (félagaskipti og samningar), career.js (dagatal, fjármál, stjórn, störf, tímabilaskipti), ui.js (skjáir), matchui.js (leikur í beinni), app.css (útlit, ljóst og dökkt). |
 | worker/ | shop.mjs inniheldur frumkóða búðarþjónsins. build.py les HTML-, CSS- og JS-skrár úr dist/ og sameinar þær og búðarþjóninn í server/index.js. |
 | server/ | Tilbúinn netþjónspakki. index.js er inngangsskrá fyrir Workers-umhverfi sem útvegar R2-geymslu með tenginafninu BUCKET. |
+| server/teljari/ | Nafnlaus teljari fyrir opinberu síðuna (Cloudflare Worker og D1): hve margir opna leikinn, hefja feril og spila leik. Sjá README.md þar. |
 | tests/ | engine.cjs hermir marga leiki og sýnir tölfræði. gap.cjs mælir getumun milli deilda. career.cjs keyrir feril í marga daga. shop.mjs prófar búðarþjóninn. load.cjs hleður leikskránum í Node. |
 | eldri-utgafa/ | v1/ er fyrri útgáfa leiksins ásamt gömlu prófunum. wagers.js er sögulegt eintak frá því fyrir brottnám veðmála. |
 | .openai/ og dist/.openai/ | Stillingar úr fyrri hýsingu, með verkefnisauðkenni og heiti gagnageymslu. |

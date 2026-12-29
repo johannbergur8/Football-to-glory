@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 2.99 – Nafnlaus talning: hve margir opna leikinn og spila
+- Á GitHub-síðunni er nú talið þrennt: leikurinn opnaður, ferill eða áskorun hafin og leikur spilaður. Tölurnar eru á einkasíðu sem aðeins er hægt að opna með lykli.
+- **Hvað er sent:** heiti atviksins og fjögur já/nei-merki: er þetta í fyrsta sinn í dag, þessa viku, þennan mánuð og yfirleitt í þessum vafra. Ekkert auðkenni, engin nöfn og engar vafrakökur. Vafrinn man aðeins hvaða dag hann var síðast talinn.
+- **Hvað er geymt:** ein röð á dag fyrir hvert atvik með samtölum. IP-tölur eru hvergi skráðar.
+- **Ekki talið:** útgáfan á claude.ai, vafrar sem biðja um að vera ekki raktir (Do Not Track eða Global Privacy Control), leitarvélar og sjálfstýrðir vafrar.
+- Nýr rofi í stillingum, „Nafnlaus talning“, slekkur á talningu í þeim vafra. Hann sést aðeins þar sem talið er.
+- Ein heimsókn telst fyrir hvern flipa, svo endurhleðsla telst ekki aftur. Æfingaleikir og leikir í áskorunum teljast sem spilaðir leikir. Vinadeildin er ekki talin.
+- Svari teljarinn ekki gerist ekkert í leiknum, og sú heimsókn er talin næst.
+- Þjónninn er lítill Cloudflare Worker með D1-gagnagrunni. Kóðinn og lýsing á honum eru í `server/teljari/`.
+- **Prófað:** 56 atriði á þjóninum (`server/teljari/prof.mjs`) og 56 á teljaranum í vafra með réttu slóðinni.
+
 ## 2.98 – Rétt rangstöðuregla og styttri bið eftir mörk
 **Rangstaða**
 - **Vandinn:** rangstaða var dæmd eftir því hvert boltinn var sendur, ekki hvar leikmaðurinn stóð. Mælt í 300 leikjum: 62% flagganna fóru á réttstæðan mann og 7% marka komu eftir að leikmaður tók við boltanum í rangstöðu, oft meira en metra fyrir innan. Fyrirgjafir voru alveg undanþegnar.
