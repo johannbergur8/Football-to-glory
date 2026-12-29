@@ -375,7 +375,7 @@ G.dayTick=()=>{
   if(w&&!wy)G.inbox({type:'window',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
   if(!w&&wy)G.inbox({type:'window',title:G.t('The transfer window has closed'),body:''})}
  // samningar að renna út hjá notandanum
- if(s.user>=0&&d===1)for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
+ if(s.user>=0&&d===1&&!(G.samAuto&&G.samAuto()))for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
  // tímabil búin
  for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>Math.max(...lg.fixtures.map(f=>f.d))){if(G.leagueSplit&&G.leagueSplit(lg))continue;seasonRollover(lg)}}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);

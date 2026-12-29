@@ -224,7 +224,7 @@ function msgView(m){
  if(m.action==='bribe'){const b=s.bribe;if(b&&b.id===m.bribe&&b.status==='offer')act=`<div class="row"><button data-act="bribe:${b.id}:accept">${t('Take the money')}</button><button class="pri" data-act="bribe:${b.id}:decline">${t('Decline politely')}</button><button data-act="bribe:${b.id}:report">${t('Report it to the board')}</button></div><div class="small mut">${t('Your choice can have consequences.')}</div>`}
  if(m.action==='counter'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='countered')act=`<div class="row"><button class="pri" data-act="counterok:${b.id}">${t('Offer')} ${G.money(b.counter)}</button><button data-act="rebid:${b.id}">${t('Negotiate')}</button><button data-act="player:${b.pid}">${t('View player')}</button></div>`}
  if(m.action==='talks'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='accepted')act=`<button class="pri" data-act="talks:${b.pid}">${t('Agree personal terms')}</button>`}
- if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>`}
+ if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${G.samBtn?G.samBtn():''}</div>`}
  if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
  if(G.evMsgAct&&(m.action==='ev'||m.action==='evp'))act=G.evMsgAct(m);
  const sd=G.dashSender?G.dashSender(m):null;
@@ -279,7 +279,7 @@ function squad(){
  const GRP={GK:'Goalkeepers',DF:'Defenders',MF:'Midfielders',FW:'Forwards'};let lastG=null;
  const grp=p=>{if(so.sort!=='pos')return '';const g=G.POS_GROUP[p.pos];if(g===lastG)return '';lastG=g;return `<tr class="grp"><td colspan="13">${t(GRP[g]||g)}</td></tr>`};
  const avg=p=>{if(!p.st.apps)return '<span class="mut">–</span>';const v=p.st.rt/p.st.apps;return `<span class="mr" data-t="${G.mrTier(v)}">${(G.lang==='is'?v.toFixed(2).replace('.',','):v.toFixed(2))}</span>`};
- return `<div class="card sqCard"><div class="row sp"><h2>${t('Squad')} · ${list.length}</h2></div>${sum}<div class="scroll"><table class="sqT">
+ return `<div class="card sqCard"><div class="row sp"><h2>${t('Squad')} · ${list.length}</h2></div>${sum}${G.samRofaHtml?G.samRofaHtml():''}<div class="scroll"><table class="sqT">
  <thead><tr>${th('pos','Pos')}${th('name','Name','nm')}${th('ca','Rating','n')}${th('cond','Fitness','n')}${th('morale','Morale','mo')}${th('avg','Avg.','n')}${th('pot','Pot.','n')}${th('age','Age','n')}${th('apps','Apps','n')}${th('goals','Goals','n')}${th('value','Value','n')}${th('wage','Wage','n')}${th('contract','Contract','n')}</tr></thead><tbody>
  ${list.map(p=>`${grp(p)}<tr class="click${p.inj||p.ban?' off':''}" data-act="player:${p.id}"><td>${posTag(p)}</td><td class="nm"><b>${esc(p.n)}</b>${altTag(p)} ${statusTag(p)}${G.ambTag?G.ambTag(p):''}</td><td class="n">${rt(G.caOf(p),c.str+4,c.str-8)}</td><td class="n"><span class="fit" style="--v:${Math.round(p.cond)}%" data-t="${p.cond>=90?4:p.cond>=75?3:p.cond>=60?2:1}">${Math.round(p.cond)}%</span></td><td class="mo"><span class="mor" data-t="${p.morale>75?4:p.morale<45?1:3}"><span>${p.morale>75?t('Good'):p.morale<45?t('Poor'):t('OK')}</span></span></td><td class="n">${avg(p)}</td><td class="n mut">${potText(p)}</td><td class="n">${p.age}</td><td class="n">${p.st.apps}</td><td class="n">${p.st.g}</td><td class="n">${G.money(G.value(p))}</td><td class="n">${G.money(p.wage)}</td><td class="n${p.ce-s.day<183?' cw':''}">${contractLeft(p)}</td></tr>`).join('')}</tbody></table></div></div>`
 }
@@ -631,7 +631,7 @@ function settings(){
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}
- ${G.abendingKort?G.abendingKort():''}${G.teljaKort?G.teljaKort():''}`
+ ${G.verndKort?G.verndKort():''}${G.abendingKort?G.abendingKort():''}${G.teljaKort?G.teljaKort():''}`
 }
 
 // ---- Nýr leikur: byrjunarskjárinn er í start.js ----

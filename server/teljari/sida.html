@@ -70,6 +70,9 @@ input{background:var(--panel);border:1px solid var(--axis);border-radius:8px;pad
 .villa{color:var(--red);font-weight:600}
 .fot{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:center}
 ul{margin:0;padding-left:20px;max-width:68ch}
+.leid{list-style:none;margin:0;padding:14px 16px;max-width:none;display:grid;gap:12px}.leid li{margin:0;display:grid;grid-template-columns:200px minmax(0,1fr) 92px;gap:4px 14px;align-items:center}
+.lb{height:14px;border-radius:0 4px 4px 0;background:var(--line);overflow:hidden}.lb i{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0}.lt{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}.lt b{color:var(--tx)}
+@media (max-width:560px){.leid li{grid-template-columns:minmax(0,1fr) auto}.lh{grid-column:1}.lt{grid-column:2;grid-row:1}.lb{grid-column:1/-1}}
 .abl{list-style:none;padding:0;max-width:none;display:grid;gap:10px}
 .abl li{margin:0;padding:14px 16px}
 .abl .tx{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -145,7 +148,9 @@ const ord = (n, eint, fleirt) => tala(n) + ' ' + (et(n) ? eint : fleirt);
 const ATVIK = [
   { k: 'open', heiti: 'Opnuðu leikinn', eint: 'heimsókn', fleirt: 'heimsóknir' },
   { k: 'career', heiti: 'Hófu feril eða áskorun', eint: 'sinni', fleirt: 'sinnum' },
-  { k: 'match', heiti: 'Spiluðu leik', eint: 'leikur', fleirt: 'leikir' },
+  { k: 'strax', heiti: 'Þar af með „Spila strax“', eint: 'sinni', fleirt: 'sinnum' },
+  { k: 'start', heiti: 'Byrjuðu á leik', eint: 'leikur', fleirt: 'leikir' },
+  { k: 'match', heiti: 'Kláruðu leik', eint: 'leikur', fleirt: 'leikir' },
 ];
 const TIMABIL = [['dag', 'Í dag'], ['vika', 'Þessi vika'], ['man', 'Þessi mánuður'], ['alls', 'Frá upphafi']];
 
@@ -238,7 +243,7 @@ function agrip(R) {
   const feitt = (s) => el('b', { text: s });
   if (N > 0) p.append('Í dag ' + (et(N) ? 'hefur ' : 'hafa '), feitt(ord(N, 'gestur', 'gestir')), ' opnað leikinn. ');
   else p.append('Enginn hefur opnað leikinn í dag. ');
-  p.append('Frá ' + langt(R.fyrst) + ': ', feitt(ord(O, 'heimsókn', 'heimsóknir')), ', ', feitt(ord(C, 'ferill eða áskorun hafin', 'ferlar og áskoranir hafnar')), ' og ', feitt(ord(M, 'leikur spilaður', 'leikir spilaðir')), '.');
+  p.append('Frá ' + langt(R.fyrst) + ': ', feitt(ord(O, 'heimsókn', 'heimsóknir')), ', ', feitt(ord(C, 'ferill eða áskorun hafin', 'ferlar og áskoranir hafnar')), ' og ', feitt(ord(M, 'leikur kláraður', 'leikir kláraðir')), '.');
   return p;
 }
 
@@ -257,6 +262,20 @@ function yfirlit(R) {
     bolur.append(tr);
   }
   return el('div', { class: 'spjald skrun' }, el('table', { class: 'yfirlit' }, el('thead', null, haus), bolur));
+}
+
+// ---- leiðin inn í leikinn: hve margir gestir dagsins komast á hvert þrep ----
+function leidin(R) {
+  const d = R.t.dag, allir = d.open.vafrar, s = el('section', null, el('h2', { text: 'Hvar hættir fólk í dag?' }));
+  if (!allir) { s.append(el('p', { class: 'mut', text: 'Enginn hefur opnað leikinn í dag.' })); return s; }
+  const ol = el('ol', { class: 'spjald leid' });
+  for (const [k, heiti] of [['open', 'Opnuðu leikinn'], ['career', 'Hófu feril eða áskorun'], ['start', 'Byrjuðu á leik'], ['match', 'Kláruðu leik']]) {
+    const n = d[k].vafrar, p = Math.min(100, Math.round(n / allir * 100));
+    const sula = el('i'); sula.style.width = p + '%';
+    ol.append(el('li', null, el('span', { class: 'lh', text: heiti }), el('span', { class: 'lb', 'aria-hidden': 'true' }, sula), el('span', { class: 'lt' }, el('b', { text: tala(n) }), ' ' + p + '%')));
+  }
+  s.append(ol, el('p', { class: 'mut small', text: 'Hlutfall af gestum dagsins. Sá sem heldur áfram með eldri feril telst ekki hafa hafið feril, en telst með í leikjunum. Leikir sem hefjast eru taldir frá 30. desember 2026.' }));
+  return s;
 }
 
 // ---- súlurit: ein röð gagna, einn litur ----
@@ -388,12 +407,12 @@ function abendingar(g) {
 
 function dagatafla(R, listi) {
   const haus = el('tr');
-  for (const h of ['Dagur', 'Gestir', 'Heimsóknir', 'Ferlar og áskoranir', 'Leikir']) haus.append(el('th', { scope: 'col', text: h }));
+  for (const h of ['Dagur', 'Gestir', 'Heimsóknir', 'Ferlar og áskoranir', 'Leikir hafnir', 'Leikir kláraðir']) haus.append(el('th', { scope: 'col', text: h }));
   const bolur = el('tbody');
   for (const d of listi) {
-    const x = R.dagar.get(d) || {}, o = x.open || {}, c = x.career || {}, m = x.match || {};
+    const x = R.dagar.get(d) || {}, o = x.open || {}, c = x.career || {}, m = x.match || {}, b = x.start || {};
     const tr = el('tr', d === R.idag ? { class: 'idag' } : null, el('td', { text: d === R.idag ? 'Í dag, ' + stutt(d) : medVikudegi(d) }));
-    for (const v of [o.dags, o.fjoldi, c.fjoldi, m.fjoldi]) tr.append(el('td', { text: tala(v) }));
+    for (const v of [o.dags, o.fjoldi, c.fjoldi, b.fjoldi, m.fjoldi]) tr.append(el('td', { text: tala(v) }));
     bolur.append(tr);
   }
   return el('div', { class: 'spjald skrun' }, el('table', { class: 'dagar' }, el('thead', null, haus), bolur));
@@ -428,11 +447,12 @@ function teikna(g) {
   efni.replaceChildren(
     el('section', null, agrip(R)),
     abendingar(g),
+    leidin(R),
     el('section', null, el('h2', { text: 'Yfirlit' }), yfirlit(R),
       el('p', { class: 'mut small', text: 'Stóra talan er fjöldi gesta, sú litla hve oft. Hver gestur telst einu sinni á dag, svo sá sem kemur þrjá daga í viku telst þrisvar í vikunni.' })),
     el('section', null, el('h2', { text: 'Síðustu 30 dagar' }),
       rit('Gestir sem opnuðu leikinn á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'open', 'dags') })), 'gestur', 'gestir', R.fyrst),
-      rit('Spilaðir leikir á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'match', 'fjoldi') })), 'leikur', 'leikir', R.fyrst)),
+      rit('Kláraðir leikir á dag', sidustu.map((d) => ({ dagur: d, v: gildi(d, 'match', 'fjoldi') })), 'leikur', 'leikir', R.fyrst)),
     el('section', null, el('h2', { text: 'Dag fyrir dag' }), dagatafla(R, listi)),
     el('section', null, el('h2', { text: 'Hvað er talið' }),
       el('ul', { class: 'mut' },

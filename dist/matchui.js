@@ -103,6 +103,7 @@ function newMatch(f){
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;try{localStorage.vs2last=watch?'w':'q'}catch(e){}
  if(live&&live.f===f){G.returnToMatch();return}
+ if(G.telja)G.telja('start');
  const H=s.clubs[f.h],A=s.clubs[f.a];
  const m=newMatch(f);
  if(!watch){m.autoUser=true;m.simulate();finish(f,m);return}

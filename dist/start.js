@@ -49,7 +49,7 @@ function hero(){
  return `<header class="nsTop"><div class="nsBar"><h1>${T('Á hliðarlínunni','On the Touchline')}</h1>
   <div class="nsTools"><button data-act="svopen">${t('Load a saved game')}</button><button data-act="netlobby">${t('Friends league')}</button>${G.abendingBtn?G.abendingBtn('upphafsskjár'):''}
   <div class="nsTog" role="group" aria-label="${T('Tungumál','Language')}"><button data-ns="lang:is" lang="is" aria-pressed="${is()}">Íslenska</button><button data-ns="lang:en" lang="en" aria-pressed="${!is()}">English</button></div>
-  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps?G.innanApps():''}
+  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps?G.innanApps():''}${G.verndLina?G.verndLina():''}
  <div class="nsLow"><div class="nsSay">${hd?`<p class="nsHeld"><span>${T(`Ferillinn með ${esc(hd.club)} bíður.`,`Your career with ${esc(hd.club)} is waiting.`)}</span><button data-ns="back">${T('Aftur í ferilinn','Back to the career')}</button></p>`:`<p>${T('Þú velur liðið. Við veljum veðrið.','You pick the team. We pick the weather.')}</p>`}${G.teljaLina?G.teljaLina():''}</div>
   <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}">${G.spilaListi?`<button data-ns="mode:q" aria-pressed="${s.mode==='q'}"><b>${T('Spila strax','Play now')}</b><span>${T('Eitt lið, einn takki, leikur','One team, one tap, a match')}</span></button>`:''}
   <button data-ns="mode:sc" aria-pressed="${s.mode==='sc'}"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T(`${SC.list.length} áskoranir, ${op} af ${GT.list.length} hliðum opin`.replace(/1 af (\d) hliðum opin/,'1 af $1 hliðum opið'),`${SC.list.length} challenges, ${op} of ${GT.list.length} gates open`)}</span></button>
@@ -198,7 +198,7 @@ async function begin(Q){
   // beint á völlinn: sami takki og spilarinn ýtir annars á fyrir leik
   if(Q&&G.todayUserFixture()){UI.view='prematch';G.render();const b=document.querySelector('[data-act="mwatch"]');if(b)b.click();G.toast&&G.toast(T('Þú ert við stjórnvölinn. Skiptingar, hugarfar og köll eru undir vellinum.','You are in charge. Substitutions, mentality and shouts are below the pitch.'))}
   else G.render();
-  if(G.toMsg)window.scrollTo(0,0);if(G.telja)G.telja('career')
+  if(G.toMsg)window.scrollTo(0,0);if(G.telja){G.telja('career');if(Q)G.telja('strax')}
  }catch(e){console.error(e);G.S=null;UI.preview=null;ov.innerHTML='';fail(e);busy=false;setTimeout(()=>ov.remove(),0);G.startScreen();G.toast&&G.toast(T('Ekki tókst að hefja ferilinn. Reyndu aftur.','The career could not be started. Try again.'));return}
  ov.remove();busy=false
 }

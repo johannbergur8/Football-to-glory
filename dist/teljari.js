@@ -1,4 +1,4 @@
-// teljari.js — Nafnlaus talning: hve margir opna leikinn, hefja feril eða áskorun og spila leik.
+// teljari.js — Nafnlaus talning: hve margir opna leikinn, hefja feril eða áskorun (þar af með „Spila strax“), byrja á leik og klára leik.
 // Aðeins heiti atviksins er sent og ekkert er geymt í vafranum (nema gestur slökkvi sjálfur á talningunni; þá man vafrinn það val).
 // Virkt eingöngu á GitHub-síðunni. Vafrar sem biðja um að vera ekki raktir eru ekki taldir, né þeir sem slökkva í stillingum.
 // Þjónninn telur gesti dagsins og eyðir því sem til þess þarf eftir miðnætti: sjá server/teljari/ í kóðasafninu.
@@ -40,7 +40,7 @@ G.teljaKort=()=>{
  const fr=fridur();
  return `<div class="card"><h2>${T('Nafnlaus talning','Anonymous counting')}</h2>
  <label class="small"><input type="checkbox" ${slokkt()||fr?'':'checked'} ${fr?'disabled':''} onchange="G.teljaRofi(this.checked)"> ${T('Telja mig með','Count me in')}</label>
- <div class="small mut">${fr?T('Vafrinn þinn biður um að vera ekki rakinn, svo þú telst ekki með.','Your browser asks not to be tracked, so you are not counted.'):T('Leikurinn telur hve margir opna hann, hefja feril og spila leik. Ekkert er geymt í vafranum þínum og IP-tala er aldrei skráð. Þjónninn þekkir sama gest innan dagsins með dulkóðuðu merki sem er eytt eftir miðnætti.','The game counts how many people open it, start a career and play a match. Nothing is stored in your browser and your IP address is never recorded. The server recognises the same visitor within a day using a scrambled marker that is deleted after midnight.')}</div></div>`
+ <div class="small mut">${fr?T('Vafrinn þinn biður um að vera ekki rakinn, svo þú telst ekki með.','Your browser asks not to be tracked, so you are not counted.'):T('Leikurinn telur hve margir opna hann, hefja feril, byrja á leik og klára leik. Ekkert er geymt í vafranum þínum og IP-tala er aldrei skráð. Þjónninn þekkir sama gest innan dagsins með dulkóðuðu merki sem er eytt eftir miðnætti.','The game counts how many people open it, start a career, begin a match and finish one. Nothing is stored in your browser and your IP address is never recorded. The server recognises the same visitor within a day using a scrambled marker that is deleted after midnight.')}</div></div>`
 };
 // línan á byrjunarskjánum
 G.teljaLina=()=>stadur()&&!fridur()?`<p class="nsTel">${slokkt()?T('Talning heimsókna er slökkt hjá þér.','Visit counting is off for you.'):T('Við teljum heimsóknir nafnlaust. Ekkert er geymt í vafranum þínum.','We count visits anonymously. Nothing is stored in your browser.')} <button type="button" onclick="G.teljaRofi(${slokkt()});G.startScreen()">${slokkt()?T('Kveikja','Turn on'):T('Slökkva','Turn off')}</button></p>`:'';

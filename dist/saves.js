@@ -16,7 +16,7 @@ const meta=()=>{const S=G.S,c=S.user>=0?S.clubs[S.user]:null;return {club:c?c.na
 async function pack(){return await gz(G.saveData())}
 async function refreshLocal(){try{const all=await tx('readonly',st=>st.getAll());SV.local=(all||[]).map(x=>({id:x.id,name:x.name,club:x.club,mgr:x.mgr,day:x.day,ts:x.ts,size:x.data.length})).sort((a,b)=>b.ts-a.ts)}catch{SV.local=[];SV.localErr=true}}
 async function saveLocal(name,id){const data=await pack();const rec={id:id||sid(),name:name||'',...meta(),data};await tx('readwrite',st=>st.put(rec,rec.id));await refreshLocal()}
-SV.keep=name=>saveLocal(name);
+SV.keep=name=>saveLocal(name);SV.pack=()=>pack();SV.b64=b64;SV.unb64=unb64;SV.loadBytes=b=>loadBytes(b);
 async function getLocal(id){return await tx('readonly',st=>st.get(id))}
 async function delLocal(id){await tx('readwrite',st=>st.delete(id));await refreshLocal()}
 // ---- Á netinu (claude.ai, innskráður): data/users/<id>/… er bara sýnilegt þér ----
@@ -61,8 +61,8 @@ G.savesView=()=>{
  const cur=can?`<div class="card"><h2>${t('Save your career')}</h2><div class="small mut">${t('The game also saves automatically in this browser. Here you can keep several separate saves and go back to them.')}</div>
   <div class="row"><input id="svName" maxlength="40" placeholder="${esc(meta().club+' · '+G.fmtDate(S.day,{day:'numeric',month:'short',year:'numeric'}))}" style="flex:1;min-width:180px">
   <button class="pri" data-act="svsave:l" ${SV.busy?'disabled':''}>${t('Save on this device')}</button>${n?`<button data-act="svsave:c" ${SV.busy?'disabled':''}>${t('Save online')}</button>`:''}</div>
-  <div class="row"><button data-act="svexpcur">${t('Download save file')}</button><span class="small mut">${t('Use the file to move your career to another computer or phone.')}</span></div></div>`:'';
- const imp=`<div class="row"><label class="btnlike"><input id="svFile" type="file" accept=".vallar,.gz,application/gzip,application/octet-stream" hidden><span class="small" style="cursor:pointer;text-decoration:underline">${t('Open a save file…')}</span></label></div>`;
+  <div class="row"><button data-act="svexpcur">${t('Download save file')}</button>${G.verndTakkar?G.verndTakkar():''}<span class="small mut">${t('Use the file to move your career to another computer or phone.')}</span></div></div>`:'';
+ const imp=`<div class="row"><label class="btnlike"><input id="svFile" type="file" accept=".vallar,.gz,application/gzip,application/octet-stream" hidden><span class="small" style="cursor:pointer;text-decoration:underline">${t('Open a save file…')}</span></label>${!can&&G.verndTakkar?G.verndTakkar():''}</div>`;
  const loc=`<div class="card"><h2>${t('Saves on this device')}</h2>${SV.localErr?`<div class="banner">${t('This browser does not allow saves here (for example private browsing).')}</div>`:''}
   ${SV.local.length?`<table>${SV.local.map(x=>row(x,'l')).join('')}</table>`:`<div class="empty">${t('No saves yet.')}</div>`}${imp}</div>`;
  const cl=`<div class="card"><h2>${t('Online saves')}</h2>${n?(SV.cloud==null?`<div class="small mut">${t('Loading…')}</div>`:SV.cloud.length?`<table>${SV.cloud.map(x=>row(x,'c')).join('')}</table>`:`<div class="empty">${t('No online saves yet.')}</div>`)+(SV.cloudErr?`<div class="banner">${esc(SV.cloudErr)}</div>`:'')+`<div class="small mut">${t('Online saves follow your claude.ai account, so you can continue on any device where you are signed in. Only you can see them.')}</div>`

@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.50 – Ferillinn týnist ekki og aðstoðarþjálfarinn semur
+- **Leikurinn á heimaskjáinn:** eigið tákn og heiti, og leikurinn opnast eins og app án vafrarandar. Í Android og í Chrome á tölvu er takki sem setur hann upp.
+- **Ábending í símanum:** eftir fyrsta leik sýnir heimaskjárinn hvernig ferillinn helst öruggur. „Seinna“ felur hana í fimm daga og í annað sinn alveg.
+- **„Afrita ferilinn“ og „Líma feril“:** ferillinn fer á klemmuspjaldið og þaðan í annan vafra, annað tæki eða leikinn á heimaskjánum. Sé ferill þar fyrir er hann geymdur undir Vistanir.
+- **Varanleg geymsla:** eftir leik biður leikurinn vafrann að eyða ferlinum ekki.
+- **Aðstoðarþjálfari sér um samninga:** hann framlengir við lykilmenn, unga leikmenn og markverði þegar minna en hálft ár er eftir og segir frá einu sinni í mánuði. Hann borgar það sem beðið er um, svo það borgar sig oft að semja sjálf(ur). Rofinn er undir Hópur, og takki er í bréfum um samninga. Kveikt er á honum í „Spila strax“.
+- **Talning:** nú er líka talið þegar leikur hefst og þegar „Spila strax“ er notað, svo sjáist hvar fólk hættir.
+
 ## 3.41 – Fylkir 2001 og 2002 í Tímavélinni
 - **Fyrsti bikarinn í Árbæinn:** bikarúrslitin gegn KA 29. september 2001. Þú tekur við á 56. mínútu, marki undir. Verði jafnt fer leikurinn í vítakeppni og sigur skilar bikar í skápinn.
 - **Titillinn sem vantar:** ferill með Fylki frá vorinu 2001. Tvö sumur til að vinna Íslandsmeistaratitilinn sem félagið hefur aldrei unnið.

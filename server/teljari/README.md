@@ -4,12 +4,14 @@ Lítill þjónn sem telur nafnlaust hve margir opna leikinn, hefja feril eða á
 
 ## Hvað er talið
 
-Leikurinn (`dist/teljari.js`) sendir eitt af þremur atvikum:
+Leikurinn (`dist/teljari.js`) sendir eitt af fimm atvikum:
 
 | Atvik | Hvenær |
 |---|---|
 | `open` | Leikurinn opnaður. Endurhleðsla telst ný heimsókn en ekki nýr gestur. |
 | `career` | Ferill eða áskorun hafin á byrjunarskjánum. |
+| `strax` | Ferill hafinn með „Spila strax“. Telst líka sem `career`. |
+| `start` | Leikur hafinn, horft á hann eða spilaður hratt. Talið frá 30. desember 2026. |
 | `match` | Leikur kláraður, líka æfingaleikir og leikir í áskorunum. Vinadeildin er ekki talin. |
 
 Aðeins heiti atviksins er sent og ekkert er geymt í vafranum. Ein undantekning: slökkvi gestur á talningunni man vafrinn það val.

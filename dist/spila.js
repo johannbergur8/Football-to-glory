@@ -46,7 +46,7 @@ G.spilaListi=(zone,shield)=>`<div class="nsScr nsQ" id="nsScr"><div class="nsQh"
 
 // ---- frá nýjum ferli að upphafsflautinu: dagarnir líða, svo er leikurinn opnaður ----
 G.spilaByrja=async(club,bid)=>{
- const s=G.S;let k=0;if(s.fw)s.fw.d.play=1;if(G.sjalfgefid3d()&&G.R3)G.R3.load();
+ const s=G.S;let k=0;if(s.fw)s.fw.d.play=1;if(G.samByrjun)G.samByrjun();if(G.sjalfgefid3d()&&G.R3)G.R3.load();
  while(!G.todayUserFixture()&&k++<60){G.dayTick();if(k%5===0)await bid()}
  return !!G.todayUserFixture()};
 const st=document.createElement('style');st.textContent=`
