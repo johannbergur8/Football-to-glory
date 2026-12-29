@@ -18,12 +18,18 @@ Til að telja hvern gest einu sinni á dag býr þjónninn til hakk (SHA-256) ú
 
 Ekki talið:
 
-- útgáfan á claude.ai og aðrar síður en GitHub-síðan
+- útgáfan á claude.ai og aðrar síður en ahlidarlinunni.pages.dev og GitHub-síðan
 - vafrar sem biðja um að vera ekki raktir (Do Not Track eða Global Privacy Control)
 - leitarvélar og sjálfstýrðir vafrar
 - þeir sem slökkva á „Nafnlaus talning“ í stillingum leiksins
 
 Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og tölvu telst tvisvar, en tveir á sama neti með alveg eins vafra teljast einn.
+
+## Ábendingar
+
+Undir „Senda ábendingu“ í leiknum skrifar spilari texta og sendir sjálfur (`dist/abending.js`). Með fylgja útgáfa leiksins, gróft heiti tækis og vafra, hvar í leiknum textinn var skrifaður og síðasta villa ef einhver var. Hvorki nafn, IP-tala, hakk né ferillinn er geymt með textanum.
+
+Hver gestur getur sent fimm á dag og alls er tekið við 400 á dag. Ábending er geymd þar til eigandinn eyðir henni, þó aldrei lengur en í ár.
 
 ## Skrár
 

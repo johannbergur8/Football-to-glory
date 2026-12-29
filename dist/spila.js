@@ -20,7 +20,8 @@ G.sjalfgefid3d=()=>{
 // ráði tölvan illa við hana er skipt yfir í tvívídd einu sinni, með skýringu. Eigið val spilarans er aldrei tekið af honum.
 if(ls.get('vs2three')==null){let n=0,sum=0,sidast=0,buid=false;
  const maela=now=>{if(buid)return;const l=G.liveMatch&&G.liveMatch();if(ls.get('vs2three')!=null){buid=true;return}
-  if(l&&l.r3&&!l.paused&&document.visibilityState==='visible'){const d=now-sidast;if(sidast&&d<1500){sum+=d;n++}sidast=now;
+  if(l&&l.r3&&!l.paused&&document.visibilityState==='visible'){const d=now-sidast;if(sidast&&d<850){sum+=d;n++} // falinn eða hálffalinn gluggi teiknar einn ramma á sekúndu; það segir ekkert um tölvuna
+   sidast=now;
    if(sum>9000){buid=true;if(sum/n>95){const b=document.getElementById('l2d');if(b){b.click();G.toast&&G.toast(T('Tölvan réð illa við þrívíddina, svo við skiptum í tvívídd. 3D-takkinn er undir vellinum.','3D was too heavy for this computer, so we switched to 2D. The 3D button is below the pitch.'))}}return}}
   else sidast=0;
   setTimeout(()=>requestAnimationFrame(maela),l&&l.r3?0:1200)};

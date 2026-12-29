@@ -305,6 +305,7 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
  .nsPanel{box-shadow:0 -1px 0 var(--line)}.nsPB{overflow:visible}.nsGo{position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
  .nsRow{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 6px}.nsRow.nsHd{display:none}.nsRow .sr2{grid-template-columns:auto;justify-self:end}.nsRow .sr2 i{display:none}.nsRow .mo{order:4}.nsRow .tg{order:3;padding-left:40px}.nsEmpty{padding:20px 16px}
 }
+@media (min-width:981px) and (max-width:1240px){.nsRoot h1{font-size:44px;white-space:nowrap}.nsTools>button{padding-inline:11px;font-size:14px}.nsTools{gap:6px}.nsShelf.tom{display:none}}
 @media (max-width:379px){.nsTools>button{padding:6px 8px!important;font-size:13.5px!important}.nsTools{gap:5px!important}}
 @media (max-width:600px){.nsWays span{display:none}.nsWays b{font-size:21px;line-height:1}.nsWays button{padding:9px 10px 11px;justify-content:flex-end}}
 @media (max-width:1500px) and (min-width:981px){.nsWays{gap:10px}.nsWays button{min-width:0;padding-inline:14px}}

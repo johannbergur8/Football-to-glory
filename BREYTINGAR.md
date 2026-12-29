@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.31 – Smálagfæringar eftir 3.30
+- **Lagað:** væri leikglugginn falinn á bak við annað hélt leikurinn að tölvan réði ekki við þrívíddina og skipti í tvívídd. Nú telst það ekki með.
+- **Lagað:** nafn leiksins brotnaði í tvær línur á upphafsskjánum í meðalstórum gluggum.
+- **Prófað í WebKit (vélinni í Safari):** „Spila strax“, heill leikur í tvívídd og þrívídd, allar aðalsíður og endurhleðsla.
+
 ## 3.30 – Spila strax, ábendingar úr leiknum og betri sími
 - **Spila strax:** nýr fyrsti flipi á upphafsskjánum. Þú velur lið í Bestu deildinni eða úrvalsdeildinni og ferð beint á völlinn í fyrsta deildarleik. Eftir leikinn heldurðu áfram með liðið sem venjulegan feril. Þeir sem eiga medalíu eða geymdan feril byrja áfram á áskorununum.
 - **Senda ábendingu:** takki á upphafsskjánum, í stillingum og eftir leik. Textinn fer á einkasíðu eiganda leiksins ásamt útgáfu, tegund vafra, hvar hann var skrifaður og síðustu villu ef einhver var. Hvorki nafn, IP-tala né ferillinn fylgir. Mest fimm á dag frá hverjum gesti. Ekki virkt í útgáfunni á claude.ai.
