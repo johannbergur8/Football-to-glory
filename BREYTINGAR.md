@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.80 – Áskorun dagsins
+
+- **Nýtt á hverjum degi:** einn stuttur leikur sem er sá sami fyrir alla. Níu tegundir (marki undir í hálfleik, níu menn eftir, korter í bikar, vítakeppni og fleira) með mismunandi liðum. Þrjár tilraunir telja og besta medalían gildir.
+- Dagar í röð með medalíu mynda röð og síðustu sjö dagar sjást á kortinu.
+- **Deila:** tilbúinn texti með úrslitunum og hlekkur sem opnar áskorunina beint (ahlidarlinunni.pages.dev/?dagur).
+- Ferill sem er í gangi bíður óhreyfður á meðan. Medalíur dagsins telja ekki fyrir hliðin sex.
+- **Leikvélin:** það munar nú meira um að vera tveimur mönnum færri. Áður fengu níu menn á sig færri mörk en tíu. Sama gildir fyrir öll lið.
+
 ## 3.76 – Einfaldara fyrir byrjendur
 
 - **Markaður:** njósnarinn mælir með allt að þremur leikmönnum sem bæta veikustu stöðurnar og þú hefur efni á. Síurnar eru faldar undir „Fleiri síur“ í símum og listinn sýnir aðeins það sem skiptir mestu (félagið er undir nafninu). „Sýna alla dálka“ kemur með allt hitt.

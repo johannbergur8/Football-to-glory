@@ -31,7 +31,7 @@ const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike
  blkR:.9,blkP:.42,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.47,fin:.93,cmpT:.95,sep:1,gmk:.25,wfi:.8,mcr:.012,amr:1.2,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{eng:[1.1,1.12],ger:[1.14,1.18],esp:[.98,.96],isl:[.86,.85]},
  // 3.60: mv = hreyfing og pressa eins og í alvöru leik (sjá movePlayers): menn ganga og skokka í stað þess að standa og taka á rás, dekkun er laus úti á velli
  //  og þétt við teiginn, sá sem pressar heldur stundum bara aftur af, og boltinn gengur hraðar. mv:0 er eldri hreyfing (fyrir samanburð í prófunum).
- mv:1,tkR:.36,gp0:1.3,gpL:20,prT:.5,t1:.13,t2:.46,dgA:36,dgK:2.8,dgB:60,ahd:4,dbl:26,rdP:.22,icP:.5,lsh:.36,cry:1.5,drS:.4,drM:0,ln:.42,cnR:2.9,ce:.6,pe:.82,cnK:2.6,acA:6.5,acB:3,gkM:.87,gkS:2.1,dfM:18.3,dfX:.08};G.EXD=EXD;
+ mv:1,tkR:.36,gp0:1.3,gpL:20,prT:.5,t1:.13,t2:.46,dgA:36,dgK:2.8,dgB:60,ahd:4,dbl:26,rdP:.22,icP:.5,lsh:.36,cry:1.5,drS:.4,drM:0,ln:.42,cnR:2.9,ce:.6,pe:.82,cnK:2.6,acA:6.5,acB:3,gkM:.87,gkS:2.1,dfM:18.3,dfX:.08,fw1:.985,fw2:.94};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
  const E=G.EXP||EXD;return Math.min(.75,((E.xgA??.85)*Math.exp(-d/(E.xgD??7.2))+.12*ang)*K.xgScale)
@@ -87,6 +87,8 @@ class Match{
    if(this.t-b.t>20){b.t=this.t;let att=0,hold=0;for(const q of this.p)if(q.t===o.t&&!q.off){att+=q.pos==='ST'||q.pos==='AM'?1:q.pos==='ML'||q.pos==='MR'?.5:0;hold+=q.pos==='DM'?1:q.pos==='MC'?.6:0}
     b.v=G.clamp(1-Math.max(0,att-3.2)*.09-Math.max(0,1-hold)*.08,.72,1)}
    sm*=b.v}
+  // manni færri: hver og einn þarf að dekka meira og er síðri í öllu (3.77; áður fengu níu menn færri mörk á sig en tíu)
+  const fc=this._few||(this._few=[{t:-99,v:1},{t:-99,v:1}]),fb=fc[o.t];if(this.t-fb.t>5){fb.t=this.t;let d=0;for(const q of this.p)if(!q.off)d+=q.t===o.t?-1:1;fb.v=d<=0?1:d===1?X.fw1:d===2?X.fw2:X.fw2*.92}sm*=fb.v;
   const raw=o.pl.a[k],av=this.lvAvg||raw,val=this.lvCmp&&this.lvCmp<1?av+(raw-av)*this.lvCmp:raw;
   return val*sm*(this.shA[o.t]<1&&(k==='pas'||k==='dri'||k==='sho')?this.shA[o.t]:1)*(o.injured?.8:1)*(this.lvMul||1)*(.62+.38*o.e/100)*(k==='gk'||k==='sta'?1:.75+.25*fit)*this.boost[o.t]*(o.mx||1)}
  homeX(o){const x=o.bx*PW;return o.t?PW-x:x}
