@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.76 – Einfaldara fyrir byrjendur
+
+- **Markaður:** njósnarinn mælir með allt að þremur leikmönnum sem bæta veikustu stöðurnar og þú hefur efni á. Síurnar eru faldar undir „Fleiri síur“ í símum og listinn sýnir aðeins það sem skiptir mestu (félagið er undir nafninu). „Sýna alla dálka“ kemur með allt hitt.
+- **Tilboð:** ein lína segir hvernig líklegt er að seljandinn svari áður en þú sendir tilboðið.
+- **Fjármál:** staðan í tveimur setningum efst, ásamt áliti gjaldkerans.
+- **Leikkerfi:** stutt skýring á kerfinu og hugarfarinu sem er valið, og útskýring á stöðustöfunum (DC, MR og svo framvegis).
+- **Leikmannaspjald:** sex tómar stikur með spurningarmerkjum eru farnar þegar njósnarinn þekkir leikmanninn ekki.
+
 ## 3.75 – Njósnarinn fékk gleraugu
 
 - **Mat á leikmönnum annarra liða var rangt:** reiknivilla gerði matið á markaðnum allt að 36 stigum of lágt, svo góður leikmaður gat litið út eins og byrjandi (til dæmis „1–14“ í stað 33). Nú er raunveruleg geta alltaf innan bilsins sem er sýnt, og betri yfirnjósnari þrengir það. Einkunnirnar sjálfar breyttust ekki.
