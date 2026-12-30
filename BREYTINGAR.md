@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.81 – Hraðari leikur
+
+- **Leikvélin er um þrefalt hraðari** með sömu úrslit og líkur. Á hægum síma kemur „Fljót úrslit“ nú á tæpum tveimur sekúndum í stað tæpra þriggja, og leikir ganga jafnar og eyða minni rafhlöðu.
+- **Eitthvað sést strax:** opnunarmynd birtist á um hálfri sekúndu á meðan leikurinn hleðst (áður var skjárinn auður í hátt í þrjár sekúndur á hægu neti). Ef hleðsla bregst sést skýringin þar.
+- Takkinn á borða dagsins var ólæsilegur í ljósu útliti.
+- Enska: sæti eru nú skrifuð „11th“ í stað „11.“.
+
 ## 3.80 – Áskorun dagsins
 
 - **Nýtt á hverjum degi:** einn stuttur leikur sem er sá sami fyrir alla. Níu tegundir (marki undir í hálfleik, níu menn eftir, korter í bikar, vítakeppni og fleira) með mismunandi liðum. Þrjár tilraunir telja og besta medalían gildir.

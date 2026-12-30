@@ -54,7 +54,7 @@ function review(){
  return `<div class="review ${champ||won?'gold':''}">
   <div class="card revHead">${champ||won?CUP_SVG(c.col[0]):''}
    <div><div class="k">${esc(r.league)} · ${esc(r.season)}</div><h1>${head}</h1>
-   <p class="revRank"><b>${r.rank}.</b> ${t('place of {n}',{n:r.of})} · ${t('The board expected {exp}. place.',{exp:r.exp})}</p>${G.vowLine?G.vowLine(r):''}
+   <p class="revRank"><b>${G.ord(r.rank)}</b> ${t('place of {n}',{n:r.of})} · ${t('The board expected place {exp}.',{exp:r.exp})}</p>${G.vowLine?G.vowLine(r):''}
    ${won?`<p>${r.trophies.map(x=>`<span class="chip gold">${esc(x)}</span>`).join(' ')}</p>`:''}
    <p class="mut">${verdict} ${t('Your reputation is now {rep}/100.',{rep:r.rep})}</p></div></div>
   ${(()=>{const po=(s.cups||[]).find(c=>c.kind==='playoff'&&!c.done&&c.alive.includes(r.club));return po?`<div class="banner warn"><b>${t('The season is not over yet!')}</b> ${esc(G.cupName(po))}: ${t('first match on {date}.',{date:G.fmtDate(Math.min(...po.rounds[0].ties.filter(x=>x.h===r.club||x.a===r.club).map(x=>x.d)),{weekday:'long',day:'numeric',month:'long'})})}</div>`:''})()}
@@ -72,7 +72,7 @@ function review(){
 const lastWay=()=>{try{return localStorage.vs2last==='q'?'q':'w'}catch(e){return 'w'}};
 function frame(){
  const c=me(),s=S();G.clubColors();
- $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${(()=>{const rw=G.standings(G.leagueOf(c));return rw.some(r=>r.p>0)?(rw.findIndex(r=>r.id===c.id)+1)+'. '+t('place'):t('Pre-season')})()}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
+ $('#topClub').innerHTML=c?G.crest(c,36)+`<div><span class="mut small">${esc(G.leagueOf(c).name)} · ${(()=>{const rw=G.standings(G.leagueOf(c));return rw.some(r=>r.p>0)?G.ord(rw.findIndex(r=>r.id===c.id)+1)+' '+t('place'):t('Pre-season')})()}</span><b>${esc(c.name)}</b></div>`:`<div><span class="mut small">${t('Football manager')}</span><b>${t('Unemployed')}</b></div>`;
  $('#topDate').textContent=G.fmtDate(s.day);
  $('#topMoney').textContent=c?t('Balance')+' '+G.money(c.bal):'';
  const w=c?G.windowAt(c.country,s.day):null;$('#topWindow').textContent=w?t('Window open'):t('Window closed');$('#topWindow').style.color=w?'var(--acct)':'var(--mut)';
@@ -138,7 +138,7 @@ function nextBoard(f,when=''){
  // of líkir litir (t.d. Everton og Crystal Palace, báðir bláir): útiliðið fær annan lit sinn
  const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))},dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
  let hc=H.col[0],ac=A.col[0];if(dist(hc,ac)<110){const alt=[A.col[1],A.col[2]].filter(Boolean).sort((x,y)=>dist(hc,y)-dist(hc,x))[0];if(alt&&dist(hc,alt)>dist(hc,ac))ac=alt}
- const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg?`${k+1}. ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
+ const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg?`${G.ord(k+1)} ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
  const W=G.weatherFor?G.weatherFor(f,c.country):null,wx=W&&G.weatherText?G.weatherText(W):'';
  const comp=f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round')+' '+f.r;
  const derby=G.isRival&&G.isRival(f.h,f.a);
@@ -162,7 +162,7 @@ function seasonBox(lg,rows,i){
  const n=lg.clubs.length,h=posHistory(lg,S().user).slice(-20),W=240,Hh=78;
  const pts=h.map((p,k)=>[h.length<2?W:k*W/(h.length-1),4+(p-1)*(Hh-8)/Math.max(1,n-1)]);
  const form=(rows[i].form||'').split('').map(x=>`<i class="${x}">${(G.lang==='is'?{W:'S',D:'J',L:'T'}:{W:'W',D:'D',L:'L'})[x]}</i>`).join('');
- return `<div class="card season"><div class="big">${i+1}.<small>${t('place after {n} games',{n:rows[i].p})}</small></div><div>
+ return `<div class="card season"><div class="big">${G.ord(i+1)}<small>${t('place after {n} games',{n:rows[i].p})}</small></div><div>
   ${h.length>1?`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="${t('League position over the season')}"><g stroke="var(--line)"><line x1="0" y1="4" x2="${W}" y2="4"/><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}"/><line x1="0" y1="${Hh-4}" x2="${W}" y2="${Hh-4}"/></g><polyline fill="none" stroke="var(--club)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/></svg>`:''}
   <div class="formrow">${form}</div></div></div>`
 }
@@ -580,7 +580,7 @@ G.askBudget=()=>{const s=S(),c=me(),lg=G.leagueOf(c),key=lg?lg.id+':'+lg.season:
  // stjórnin metur hvernig gengur: traust, staða miðað við væntingar og síðustu leikir
  const last=lg.fixtures.filter(f=>f.hg!==null&&(f.h===c.id||f.a===c.id)).slice(-5),form=G.sum(last.map(f=>{const gf=f.h===c.id?f.hg:f.ag,ga=f.h===c.id?f.ag:f.hg;return gf>ga?1:gf<ga?-1:0}))/Math.max(1,last.length);
  const score=(c.conf-50)/30+(c.expect-rank)/Math.max(3,n*.2)+form*.5,chance=G.clamp(.15+score*.35,0,.85);
- const why=t('(Board trust {c}/100, {r}. place, expected {e}.)',{c:Math.round(c.conf),r:rank,e:c.expect});
+ const why=t('(Board trust {c}/100, place {r}, expected {e}.)',{c:Math.round(c.conf),r:rank,e:c.expect});
  if(c.conf<35||G.rand()>chance){c.conf=Math.max(0,c.conf-2);
   return {ok:false,msg:(c.conf<35||score<0?t('The board refuses: results are not good enough to justify more spending.'):t('The board says no this time. Keep winning and they may change their mind next season.'))+' '+why}}
  const grant=Math.round(spare*(.3+.4*Math.min(1,chance/.85))/1e4)*1e4;c.tbud+=grant;c.budExtra=(c.budExtra||0)+grant;return {ok:true,msg:t('The board is pleased with how things are going and gives you an extra {m} for transfers.',{m:G.money(grant)})}};

@@ -40,6 +40,8 @@ G.xgAt=xgAt;
 
 class Match{
  constructor(home,away,opts={}){
+  // allir reitir skilgreindir strax í sömu röð: hluturinn fær eitt snið og vélin í vafranum þarf ekki að endurþýða hröðustu föllin
+  this._a1=this._a2=this._bal=this._dir=this._few=this._fk=this._gsT=this._mk=this._mt=this._nk=this._nr=this._on=this._ot=this._pen=this._pi=this._pt=this._ptT=this._spT=this._spTeam=this._st0=this._tc=this._tcv=this._tech=this._w=this._wb=this.afterPause=this.pauseFor=this.spKind=this.spTaker=this.autoUser=this.userSubbed=this.assist=this._mx=this.momD=undefined;
   this.X=G.EXP||EXD;this.clubs=[home,away];this.t=0;this.half=1;this.over=false;this.events=[];this.listeners=[];
   this.score=[0,0];this.shA=[1,1];this.st=[0,1].map(()=>({poss:0,shots:0,ot:0,xg:0,corners:0,fouls:0,yel:0,red:0,passes:0,passOk:0,tackles:0,saves:0,offsides:0}));
   this.style=[home.style||0,away.style||0];this.wx=opts.wx||{pass:1,shot:0,slip:0};
@@ -72,7 +74,7 @@ class Match{
  addPlayer(pl,t,slot,idx){
   const u=undefined,o={pl,t,pos:slot[0],bx:slot[1],by:slot[2],fwd:G.POS_GROUP[slot[0]]==='FW'||slot[1]>=.58&&/^(ML|MR|AM)$/.test(slot[0]),x:0,y:0,vx:0,vy:0,e:Math.max(55,pl.cond??100),dec:0,run:null,yc:0,off:false,rating:6.5,touches:0,g:0,as:0,sh:0,tk:0,pc:0,pa:0,sv:0,mins:0,in:this.t,
    // allir reitir skilgreindir strax svo hlutirnir fái sömu lögun (hraðari vél)
-   sp:u,ic:u,sd:u,drib:u,stun:u,beat:u,solo:u,lost:u,bt:u,int:u,xg:u,lastPasser:u,lastPassT:u,injured:u,sentOff:u,subbedOff:u,_fp:u,_fv:1};
+   sp:u,ic:u,sd:u,drib:u,stun:u,beat:u,solo:u,lost:u,bt:u,int:u,_pr:false,hand:u,mk:u,mx:u,mxL:u,sx:0,sy:0,xg:u,lastPasser:u,lastPassT:u,injured:u,sentOff:u,subbedOff:u,_fp:u,_fv:1};
   o.x=this.homeX(o);o.y=o.by*PH;
   if(idx===undefined)this.p.push(o);else this.p[idx]=o;
   return o
@@ -100,7 +102,8 @@ class Match{
  team(t){const v=this.p.length*100+this.offN;if(!this._tc||this._tcv!==v){this._tc=[0,1].map(k=>this.p.filter(o=>o.t===k&&!o.off));this._tcv=v;
   // manni færri: færri sendingarleiðir og lengra á milli manna, svo sóknin dofnar (vörnin finnur fyrir auða svæðinu af sjálfri sér). Gildir eins fyrir bæði lið
   for(const k of [0,1])this.shA[k]=1-Math.max(0,11-this._tc[k].length)*((G.EXP||EXD).shA??.08)}return this._tc[t]}
- get offN(){let n=0;const p=this.p;for(let i=0;i<p.length;i++)if(p[i].off)n++;return n}
+ // talið einu sinni á hverju skrefi (_ot er núllstillt þegar maður fer út af)
+ get offN(){if(this._ot===this.t)return this._on;let n=0;const p=this.p;for(let i=0;i<p.length;i++)if(p[i].off)n++;this._ot=this.t;return this._on=n}
  koTaker(t){const tm=this.team(t),f=tm.filter(o=>G.POS_GROUP[o.pos]==='FW'||o.pos==='AM').sort((a,b)=>Math.abs(a.by-.5)-Math.abs(b.by-.5));return f[0]||tm[tm.length-1]}
  kickoff(t){
   for(const o of this.p){o.x=this.homeX(o);o.y=o.by*PH;if(this.nx(o)>PW/2-1)o.x=o.t?PW/2+1:PW/2-1;o.vx=o.vy=0;o.run=null}
@@ -446,8 +449,8 @@ class Match{
  foul(q,o){
   const t=o.t;this.st[q.t].fouls++;
   let card=null;
-  if(R()<(q.yc?.07:.18)){q.yc++;card=q.yc>=2?'red':'yellow';this.st[q.t][card==='red'?'red':'yel']++;if(card==='red'){q.off=true;q.sentOff=true}}
-  if(R()<.004&&!q.sentOff){card='red';q.off=true;q.sentOff=true;this.st[q.t].red++}
+  if(R()<(q.yc?.07:.18)){q.yc++;card=q.yc>=2?'red':'yellow';this.st[q.t][card==='red'?'red':'yel']++;if(card==='red'){q.off=true;q.sentOff=true;this._ot=-1}}
+  if(R()<.004&&!q.sentOff){card='red';q.off=true;q.sentOff=true;this._ot=-1;this.st[q.t].red++}
   this.emit('foul',{by:q.pl.id,t:q.t,on:o.pl.id,card});
   if(card)this.emit('card',{by:q.pl.id,t:q.t,card});
   if(R()<.0035*(this.at(q,'def')<10?2:1)){o.injured=true;this.emit('injury',{by:o.pl.id,t})}
@@ -477,6 +480,7 @@ class Match{
    let px=b.x,py=b.y,k=b.state==='loose'?2:1;if(X.mv&&own){const gx=t?PW:0,L=dist(b.x,b.y,gx,PH/2)||1,s=Math.min(X.ahd,L*.25);px+=(gx-b.x)/L*s+own.vx*.35;py+=(PH/2-b.y)/L*s+own.vy*.35;if(L<X.dbl)k=2}
    else if(X.mv&&b.state==='pass'&&b.target){px=b.target.x;py=b.target.y} // sendingin er á leiðinni: lokað á þann sem tekur við
    const arr=this.team(t).filter(o=>o.pos!=='GK').map(o=>[o,dist(o.x,o.y,px,py)]).sort((x,y)=>x[1]-y[1]);return arr.slice(0,k).map(x=>x[0])});
+  for(const o of this.p)o._pr=false;for(const l of pressers)for(const o of l)o._pr=true;
   const taken=X.sep?[[],[]]:null,open=X.sep&&!(this.pauseFor>0)&&b.state!=='dead';
   if(open&&(!this._nr||(this._nk=(this._nk+1)%3)===0)){ // pör: hverjir eru nálægt hverjum. Reiknað þriðja hvert skref (0,6 s) til að spara tíma
    this._nk=0;const P=this.p,N=this._nr=[];for(const o of P)o.sx=o.sy=0;
@@ -486,10 +490,12 @@ class Match{
     const R0=o.t===pt?X.sepR:X.sepR*.6,e2=ex*ex+ey*ey;if(e2>=R0*R0)continue;const e=Math.sqrt(e2)||.01,k=(R0-e)/e,ny=e<.02?(o.by>=q.by?1:-1):0;o.sx+=ex*k;o.sy+=ey*k+ny;q.sx-=ex*k;q.sy-=ey*k+ny}}}
   // dekkun: sá sem er næstur tekur manninn, og þeir sem eru næstir markinu ganga fyrir. Raðað upp á nýtt á 0,6 s fresti.
   if(X.gmk&&pt>=0&&(this._mt!==pt||(this._mk=(this._mk+1)%3)===0)){this._mt=pt;this._mk=0;const t=1-pt,ownG=t?PW:0,Q=[],st=this.style[t],bx=bnx[t]/PW;for(const o of this.p)o.mk=null;
-   for(const o of this.team(t)){if(o.pos==='GK'||POS[o.pos]==='FW'||pressers[t].includes(o))continue;const db=(o.pos==='ML'||o.pos==='MR'||X.wfbAM&&o.pos==='AM')&&o.bx>(X.wfb??.58)?.47:o.bx,stp=DFX&&st<0?X.dfB*st:st*.02;
+   for(const o of this.team(t)){if(o.pos==='GK'||POS[o.pos]==='FW'||o._pr)continue;const db=(o.pos==='ML'||o.pos==='MR'||X.wfbAM&&o.pos==='AM')&&o.bx>(X.wfb??.58)?.47:o.bx,stp=DFX&&st<0?X.dfB*st:st*.02;
     let zx=clamp((db*.62+.03+stp+bx*.32)*PW,1,PW-1);if(t)zx=PW-zx;const zy=o.by*PH+(b.y-o.by*PH)*.32,md=POS[o.pos]==='DF'?16:11;
     for(const q of this.team(pt)){if(q.pos==='GK')continue;const gd=Math.abs(q.x-ownG);if(gd>=62)continue;const k=dist(q.x,q.y,zx,zy);if(k<md)Q.push([k+gd*X.gmk,o,q])}}
    Q.sort((a,c)=>a[0]-c[0]);const u=new Set();for(const [,o,q] of Q){if(o.mk||u.has(q))continue;o.mk=q;u.add(q)}}
+  // sá sem á að taka við sendingunni
+  let rcv=null;if((b.state==='pass'||b.state==='cross')&&b.target){const ps=this.p[b.passer];let nd=1e9;for(const z of this.team(b.lastTouch)){if(z===ps)continue;const ex=z.x-b.target.x,ey=z.y-b.target.y,k=ex*ex+ey*ey;if(k<nd){nd=k;rcv=z}}}
   for(const o of this.p){
    if(o.off)continue;
    const t=o.t,d=this.dirOf(t),poss=pt===t,bx=bnx[t]/PW,st=this.style[t];
@@ -500,7 +506,7 @@ class Match{
    if(o.pos==='GK'){tx=Math.min(15,2+bx*15);ty=PH/2+(b.y-PH/2)*.3}
    tx=clamp(tx,1,PW-1);if(t)tx=PW-tx;
    // svæðisdekkun: varnarmenn fylgja næsta sóknarmanni í sínu svæði, alltaf nær eigin marki
-   if(!poss&&pt>=0&&o.pos!=='GK'&&!pressers[t].includes(o)&&(POS[o.pos]!=='FW')){
+   if(!poss&&pt>=0&&o.pos!=='GK'&&!o._pr&&(POS[o.pos]!=='FW')){
     const ownG=t?PW:0;let mk=null,md=POS[o.pos]==='DF'?16:11;
     if(X.gmk)mk=o.mk&&!o.mk.off?o.mk:null;else for(const q of this.team(1-t)){if(q.pos==='GK'||taken&&taken[t].includes(q))continue;const k=dist(q.x,q.y,tx,ty);if(k<md&&Math.abs(q.x-ownG)<62){md=k;mk=q}}
     // fjarlægð frá manninum fer eftir því hvar hann er: þétt við teiginn, laust úti á velli (og svæðið togar á móti)
@@ -518,23 +524,23 @@ class Match{
     if(o.run){if(this.t>o.run.until)o.run=null;else{tx=o.run.x;ty=o.run.y}}
    }else o.run=null;
    if(o===own){if(o.drib){tx=o.drib.x;ty=o.drib.y}else{tx=o.x+d*(X.mv&&o.pos!=='GK'&&bnx[t]<78&&!(b.pen||this._pen)&&this.spaceAhead(o)>6?X.cry:.5);ty=o.y}} // óáreittur rekur hann boltann rólega fram á meðan hann leitar að samherja
-   if(pressers[t].includes(o)){const ox=own?own.x:b.x,oy=own?own.y:b.y;if(X.sep&&own){const gx=t?PW:0,L=dist(ox,oy,gx,PH/2)||1,pD=((X.mvP??1)?this.press(t,bnx[t],own):X.prD)+(X.mv&&pressers[t][1]===o?2.2:0),vv=X.mv?.3:0;tx=ox+own.vx*vv+(gx-ox)/L*pD;ty=oy+own.vy*vv+(PH/2-oy)/L*pD}else if(X.mv&&b.state==='pass'&&b.target){const gx=t?PW:0,L=dist(b.target.x,b.target.y,gx,PH/2)||1,pD=L<34?1.4:2.6;tx=b.target.x+(gx-b.target.x)/L*pD;ty=b.target.y+(PH/2-b.target.y)/L*pD}else{tx=ox-d*.8;ty=oy}}
+   if(o._pr){const ox=own?own.x:b.x,oy=own?own.y:b.y;if(X.sep&&own){const gx=t?PW:0,L=dist(ox,oy,gx,PH/2)||1,pD=((X.mvP??1)?this.press(t,bnx[t],own):X.prD)+(X.mv&&pressers[t][1]===o?2.2:0),vv=X.mv?.3:0;tx=ox+own.vx*vv+(gx-ox)/L*pD;ty=oy+own.vy*vv+(PH/2-oy)/L*pD}else if(X.mv&&b.state==='pass'&&b.target){const gx=t?PW:0,L=dist(b.target.x,b.target.y,gx,PH/2)||1,pD=L<34?1.4:2.6;tx=b.target.x+(gx-b.target.x)/L*pD;ty=b.target.y+(PH/2-b.target.y)/L*pD}else{tx=ox-d*.8;ty=oy}}
    if(o.ic){if(b.state!=='pass'||this.t>o.ic.u)o.ic=null;else{tx=o.ic.x;ty=o.ic.y}}
-   if((b.state==='pass'||b.state==='cross')&&b.target&&t===b.lastTouch){let near=null,nd=1e9;for(const z of this.team(t)){if(z===this.p[b.passer])continue;const k=dist(z.x,z.y,b.target.x,b.target.y);if(k<nd){nd=k;near=z}}if(near===o){tx=b.target.x;ty=b.target.y}}
-   if(b.state==='loose'&&pressers[t].includes(o)){tx=b.x;ty=b.y}
+   if(o===rcv){tx=b.target.x;ty=b.target.y}
+   if(b.state==='loose'&&o._pr){tx=b.x;ty=b.y}
    if(this.pauseFor>0&&b.state==='dead'){if(o.sp){tx=o.sp.x;ty=o.sp.y}else if(o.pos!=='GK'){ty=o.by*PH+(b.y-o.by*PH)*.25}}
    // samherjar í opnum leik standa ekki hver ofan í öðrum: færa sig í sundur nema þeir séu að taka við bolta, pressa eða hlaupa inn fyrir
-   if(open&&(o.sx||o.sy)&&o!==own&&!o.run&&!pressers[t].includes(o)&&tx!==(b.target&&b.target.x)){tx=clamp(tx+o.sx*X.sepK,1,PW-1);ty=clamp(ty+o.sy*X.sepK,1.5,PH-1.5)}
+   if(open&&(o.sx||o.sy)&&o!==own&&!o.run&&!o._pr&&tx!==(b.target&&b.target.x)){tx=clamp(tx+o.sx*X.sepK,1,PW-1);ty=clamp(ty+o.sy*X.sepK,1.5,PH-1.5)}
    // hreyfa
    if(o.stun>this.t){tx=o.x;ty=o.y}
    const mv=(X.mvS??1)&&!(o.stun>this.t),live=!(this.pauseFor>0)&&b.state!=='dead';
    // enginn stendur eins og stytta: menn færa sig til í kringum sinn stað, þeir sem eiga boltann meira (bjóða sig)
-   if(!X.z1&&mv&&live&&o!==own&&o.pos!=='GK'&&!o.run&&!pressers[t].includes(o)&&!(b.target&&tx===b.target.x)){const i=o.sd??(o.sd=R()*6.283),a=poss?2.8:bnx[t]<30?.8:2,w1=.48+i*.028;tx=clamp(tx+a*Math.sin(this.t*w1+i),1,PW-1);ty=clamp(ty+a*Math.cos(this.t*w1*.77+i*2.3),1.5,PH-1.5);
+   if(!X.z1&&mv&&live&&o!==own&&o.pos!=='GK'&&!o.run&&!o._pr&&!(b.target&&tx===b.target.x)){const i=o.sd??(o.sd=R()*6.283),a=poss?2.8:bnx[t]<30?.8:2,w1=.48+i*.028;tx=clamp(tx+a*Math.sin(this.t*w1+i),1,PW-1);ty=clamp(ty+a*Math.cos(this.t*w1*.77+i*2.3),1.5,PH-1.5);
     if(poss&&POS[o.pos]!=='DF'){const ln=offLine[t],v=t?PW-tx:tx;if(v>ln-.6)tx=t?PW-ln+.6:ln-.6}}
    const dx=tx-o.x,dy=ty-o.y,dd=Math.sqrt(dx*dx+dy*dy),max=(4.6+this.at(o,'pac')*.2)*(o===own?K.dribbleSpeed:1)*(o.pos==='GK'?.8:1);
-   const want=mv?this.pace(o,own,dd,max,pressers[t].includes(o),poss,bnx[t],live,tx):dd>8?max:dd>1.5?max*.65:dd*1.2,vx=dd>.05?dx/dd*want:0,vy=dd>.05?dy/dd*want:0;
+   const want=mv?this.pace(o,own,dd,max,o._pr,poss,bnx[t],live,tx):dd>8?max:dd>1.5?max*.65:dd*1.2,vx=dd>.05?dx/dd*want:0,vy=dd>.05?dy/dd*want:0;
    if(mv){ // hröðun er takmörkuð, svo menn beygja í sveig og þurfa nokkur skref til að ná ferð
-    let ax=(vx-o.vx)*Math.min(1,DT*3.4),ay=(vy-o.vy)*Math.min(1,DT*3.4);const l=Math.sqrt(ax*ax+ay*ay),am=(want>5||o===own||pressers[t].includes(o)||!poss&&bnx[t]<X.dgA?X.acA:X.acB)*DT;if(l>am){ax*=am/l;ay*=am/l}o.vx+=ax;o.vy+=ay}
+    let ax=(vx-o.vx)*Math.min(1,DT*3.4),ay=(vy-o.vy)*Math.min(1,DT*3.4);const l=Math.sqrt(ax*ax+ay*ay),am=(want>5||o===own||o._pr||!poss&&bnx[t]<X.dgA?X.acA:X.acB)*DT;if(l>am){ax*=am/l;ay*=am/l}o.vx+=ax;o.vy+=ay}
    else{o.vx+=(vx-o.vx)*Math.min(1,DT*3.2);o.vy+=(vy-o.vy)*Math.min(1,DT*3.2)}
    if(o===own&&!(o.beat>this.t)){ // varnarmaður fyrir framan stöðvar framgang
     for(const q of this.opp(t)){const rx=(q.x-o.x)*d,ry=q.y-o.y;if(rx>0&&rx<1.8&&Math.abs(ry)<1.4){if(o.vx*d>.4)o.vx=.4*d;o.dec=Math.min(o.dec,2.8);break}}
@@ -589,7 +595,7 @@ class Match{
   const inP=inPl||bench.slice().sort((a,b)=>G.ratingIn(b,outO.pos)-G.ratingIn(a,outO.pos))[0];
   const idx=this.p.indexOf(outO);if(idx<0)return false;
   bench.splice(bench.indexOf(inP),1);this.subs[t]++;
-  outO.off=true;outO.subbedOff=true;
+  outO.off=true;outO.subbedOff=true;this._ot=-1;
   const n=this.addPlayer(inP,t,[outO.pos,outO.bx,outO.by]);n.x=outO.x;n.y=outO.y;if(outO.sp)n.sp={...outO.sp};if(this.spTaker===outO)this.spTaker=n;
   if(this.ball.owner===idx){this.ball.owner=this.p.indexOf(n)}
   this.emit('sub',{t,out:outO.pl.id,in:inP.id});return true

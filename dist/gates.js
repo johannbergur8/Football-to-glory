@@ -290,7 +290,7 @@ MOM.apply=(m,D)=>{
  m.score=u?[M.sc[1],M.sc[0]]:[...M.sc];
  if(M.min>0){m.t=M.min*60;m.half=M.min>=45?2:1;for(const o of m.p){o.e=Math.max(50,o.e-M.min*.2);o.mins=M.min;o.touches=Math.round(M.min*.6)}}
  (M.off||[0,0]).forEach((n,k)=>{const t=u?1-k:k,who=(S().mom.out||[])[k]||[],q=m.p.filter(o=>o.t===t&&!o.off&&(who.length?who.includes(o.pl.id):/^(MC|DM|AM|ML|MR)$/.test(o.pos)));for(let i=0;i<n&&q[i];i++){q[i].off=true;q[i].sentOff=true;m.st[t].red++;m.events.push({type:'card',card:'red',by:q[i].pl.id,t,min:M.offMin||Math.max(1,M.min-4-i*9),t0:1})}});
- if(M.min>0)m.kickoff(m.half===2&&M.min===45?1:M.sc[0]<M.sc[1]?u:1-u);
+ m._ot=-1;if(M.min>0)m.kickoff(m.half===2&&M.min===45?1:M.sc[0]<M.sc[1]?u:1-u);
  m.momD=D;return m
 };
 {const b=G.todayUserFixture;G.todayUserFixture=()=>{const s=S();return s&&s.mom?(s.mom.done?null:s.mom.f):b()}}

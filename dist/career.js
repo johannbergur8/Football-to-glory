@@ -270,7 +270,7 @@ G.endOfSeason=(club,rank,n,lg)=>{
  m.seasons.unshift({club:club.name,league:lg.name,season:G.seasonLabel(lg.country,lg.season),rank,of:n});
  if(rank===1)m.trophies.push(lg.name+' '+G.seasonLabel(lg.country,lg.season));
  club.conf=G.clamp(club.conf+diff*6+(rank===1?20:0),0,100);
- G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:rank+'.'}),body:G.t('The board expected {exp}. place. Your reputation is now {rep}/100.',{exp,rep:m.rep})+(()=>{const z=(G.leagueZones(lg)||[])[rank-1];return z==='up'?' '+G.t('The team is promoted!'):z==='po'?' '+G.t('The team goes into the promotion play-offs.'):z==='down'?' '+G.t('The team is relegated.'):z==='rpo'?' '+G.t('The team must play a relegation play-off.'):''})()});
+ G.inbox({type:'board',title:G.t('Season over: {rank} place',{rank:G.ord(rank)}),body:G.t('The board expected place {exp}. Your reputation is now {rep}/100.',{exp,rep:m.rep})+(()=>{const z=(G.leagueZones(lg)||[])[rank-1];return z==='up'?' '+G.t('The team is promoted!'):z==='po'?' '+G.t('The team goes into the promotion play-offs.'):z==='down'?' '+G.t('The team is relegated.'):z==='rpo'?' '+G.t('The team must play a relegation play-off.'):''})()});
  // samantekt tímabilsins sem birtist sem sér skjár áður en haldið er áfram (bikar, lokastaða, verðlaun, mat stjórnar)
  const season=G.seasonLabel(lg.country,lg.season),rows=G.standings(lg).map(r=>({id:r.id,pts:r.pts,p:r.p,gd:r.gf-r.ga}));
  s.review={season,league:lg.name,lid:lg.id,club:club.id,rank,of:n,exp,rep:m.rep,rows,
