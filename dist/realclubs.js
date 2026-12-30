@@ -37,7 +37,7 @@ den:[
 // meðalgeta tilbúinna liða í 3. deildum (raunverulegu hóparnir í 1. og 2. deild eru reiknaðir beint)
 G.GEN_MEAN={eng2:54,esp2:47,ger2:49,fra2:47,ita2:48};
 for(const c of G.COUNTRIES){const r=R[c.id];if(!r)continue;
- c.tiers.forEach((t,i)=>{const x=r[i];if(!x)return;t.name=x.name;if(x.clubs.length===t.teams)t.clubs=x.clubs.map(a=>[...a])})}
+ c.tiers.forEach((t,i)=>{const x=r[i];if(!x)return;x.clubs.forEach(a=>(G.REALN=G.REALN||new Set()).add(a[0]));t.name=x.name;if(x.clubs.length===t.teams)t.clubs=x.clubs.map(a=>[...a])})}
 
 // Ísland: röðun eftir lokastöðu 2026 og 3., 4. og 5. deild bætt við (litir þeirra eru áætlaðir)
 {const isl=G.COUNTRIES.find(c=>c.id==='isl');

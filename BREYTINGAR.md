@@ -2,10 +2,31 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.96 – Íslensku vellirnir, búningarnir, merkin, hljóðtakki og fóturinn á boltann
+
+**Fóturinn hittir boltann**
+- Bilið milli skós og bolta var mælt í hverri snertingu. Í skotum og föstum sendingum munaði að jafnaði 13–20 cm og 21 cm í móttöku. Nú munar 0–3 cm.
+- Snertitíminn í skothreyfingunni var of seinn og hreyfingarnar einum ramma á undan boltanum. Hvort tveggja er leiðrétt og fóturinn stýrist að boltanum í lokin.
+- Sama gildir um tæklingar, rennitæklingar, skalla og bringu. Í rekstri fer fóturinn ekki lengur inn í boltann.
+- Boltinn lendir ekki lengur fyrir aftan manninn þegar hann tekur á móti.
+
+**Íslensku vellirnir í þrívídd**
+- Hvert félag á sinn völl með réttu nafni, stúkum, grasi eða gervigrasi og umhverfi: Meistaravellir, Víkingsvöllur, Hlíðarendi, Kaplakriki, Kópavogsvöllur, Hásteinsvöllur, Akranesvöllur og fleiri. HK, Kári og KFA leika innanhúss.
+- Áhorfendafjöldi og sæti eru í samræmi við raunverulega stærð. Fjárhagur félaganna breytist ekki.
+- Heimildir um vellina: Wikipedia, StadiumDB og Groundhopper United. Það sem ekki fannst er áætlað.
+
+**Búningar og merki**
+- Aðal- og varabúningar í Bestu deild og Lengjudeild eftir búningaskjölum KSÍ og litalista RSSSF. Neðri deildir eftir bestu vitneskju.
+- Nýtt merki fyrir hvert íslenskt félag, í litum þess og með mynd úr heimabyggð. Þetta eru okkar eigin teikningar, ekki merki félaganna. Merkið sést líka á treyjunum í nærmynd.
+- Erlend félög fá ekki lengur tilviljanakennd mynstur á treyjurnar.
+
+**Hljóð**
+- Skýr takki sem slekkur á öllu hljóði: fyrir leik, í leik og í stillingum, og M á lyklaborði. Líka hægt að stilla styrkinn.
+
 ## 3.95 – Allur leikurinn í réttum hraða þegar eitthvað gerist
 
 - Í „Allur leikurinn“ í þrívídd var allt spilað á fjórföldum hraða, líka skot og brellur. Nú hægir leikurinn mjúklega á sér í nær rauntíma þegar skot eða flott brella er að koma og fer svo aftur á ferð.
-- Endursýningar af markvörslum og brellum birtast nú líka í „Allur leikurinn“. Áður sáust þær bara í „Lykilatvik“.
+- Endursýningar af markvörslum og brellum birtast nú líka í „Allur leikurinn“. Áður sáust þær bara í „Öll atvik“ og „Bara helstu atvik“.
 - Heill leikur á venjulegum hraða tekur um 22 mínútur.
 
 ## 3.94 – Fleiri flottar brellur

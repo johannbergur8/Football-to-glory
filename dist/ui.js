@@ -7,7 +7,7 @@ const S=()=>G.S,me=()=>S().user>=0?S().clubs[S().user]:null;
 const player=id=>S().players.find(p=>p.id===id);
 
 // ---- Smáhlutir ----
-G.crest=(club,size=34)=>{if(!club)return '';const [a,b]=club.col;return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 7 V19 C36 29 29 35 20 38 C11 35 4 29 4 19 V7 Z" fill="${a}" stroke="${b}" stroke-opacity=".5" stroke-width="1.5"/><text x="20" y="24" text-anchor="middle" font-family="BSD,Barlow,sans-serif" font-weight="900" font-size="${club.short.length>2?12:15}" fill="${b}">${esc(club.short)}</text></svg>`};
+G.crest=(club,size=34)=>{if(!club)return '';if(G.merki)return G.merki(club,size);const [a,b]=club.col;return `<svg class="crest" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 7 V19 C36 29 29 35 20 38 C11 35 4 29 4 19 V7 Z" fill="${a}" stroke="${b}" stroke-opacity=".5" stroke-width="1.5"/><text x="20" y="24" text-anchor="middle" font-family="BSD,Barlow,sans-serif" font-weight="900" font-size="${club.short.length>2?12:15}" fill="${b}">${esc(club.short)}</text></svg>`};
 // aukastöður leikmanns, sterkasta fyrst
 const altTag=p=>p.pos2?` <span class="small mut pos2" title="${G.lang==='is'?'Getur líka spilað':'Can also play'}">${G.pos2s(p).join(' ')}</span>`:'';
 const posTag=p=>`<span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span>`;
@@ -596,7 +596,7 @@ function recordsCard(){
 function club(){
  const c=me(),youth=G.squad(c.id).filter(p=>p.age<=19);
  return `<div class="grid g2"><div class="card"><div class="row">${G.crest(c,64)}<div><h1>${esc(c.name)}</h1><div class="mut">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</div></div></div>
- <table><tr><td>${t('Reputation')}</td><td class="n">${c.rep}/100</td></tr><tr><td>${t('Stadium capacity')}</td><td class="n">${G.num(c.cap)}</td></tr><tr><td>${t('Training facilities')}</td><td class="n">${'★'.repeat(c.fac)}${'☆'.repeat(5-c.fac)}</td></tr><tr><td>${t('Youth facilities')}</td><td class="n">${'★'.repeat(c.youth)}${'☆'.repeat(5-c.youth)}</td></tr><tr><td>${t('Board target')}</td><td class="n">${t(c.target)}</td></tr><tr><td>${t('Board confidence')}</td><td class="n">${Math.round(c.conf)}/100</td></tr></table>
+ <table><tr><td>${t('Reputation')}</td><td class="n">${c.rep}/100</td></tr>${G.groundOf&&G.groundOf(c)?`<tr><td>${G.lang==='is'?'Heimavöllur':'Home ground'}</td><td class="n">${esc(G.groundOf(c).n)}</td></tr>`:''}<tr><td>${t('Stadium capacity')}</td><td class="n">${G.num(G.seatsOf?G.seatsOf(c):c.cap)}</td></tr><tr><td>${t('Training facilities')}</td><td class="n">${'★'.repeat(c.fac)}${'☆'.repeat(5-c.fac)}</td></tr><tr><td>${t('Youth facilities')}</td><td class="n">${'★'.repeat(c.youth)}${'☆'.repeat(5-c.youth)}</td></tr><tr><td>${t('Board target')}</td><td class="n">${t(c.target)}</td></tr><tr><td>${t('Board confidence')}</td><td class="n">${Math.round(c.conf)}/100</td></tr></table>
  ${G.officeHtml?`<div class="row"><button data-act="nav:office">${t('Open the office')}</button></div>`:`<div class="row"><button data-act="upgrade:fac">${t('Improve training')} · ${G.money(upCost(c,'fac'))}</button><button data-act="upgrade:youth">${t('Improve youth academy')} · ${G.money(upCost(c,'youth'))}</button><button data-act="upgrade:cap">${t('Expand stadium')} · ${G.money(upCost(c,'cap'))}</button></div>`}</div>
  <div class="card"><h3>${t('Youth players')}</h3><table>${youth.map(p=>`<tr class="click" data-act="player:${p.id}"><td>${posTag(p)}</td><td>${esc(p.n)}${altTag(p)}</td><td class="n">${p.age}</td><td class="n">${rt(G.caOf(p))}</td><td class="n mut">${potText(p)}</td></tr>`).join('')||`<tr><td class="empty">${t('New youth players arrive every March.')}</td></tr>`}</table></div></div>${staffCard()}${recordsCard()}`
 }
@@ -642,7 +642,7 @@ function buy(item){
  const s=S(),w=s.shop,c=me();if(!$('#adult')?.checked){toast(t('Confirm that you are 18 or older first.'));return}
  if(item==='gold'){w.gold+=100;toast(t('Test purchase confirmed.'))}
  else if(item==='cash'){const key=G.leagueOf(c).id+G.leagueOf(c).season;if(w.inj[key])return toast(t('Already used this season.'));if(w.gold<30)return toast(t('Not enough gold.'));w.gold-=30;w.inj[key]=1;const v=Math.round(G.tierEconomy(c.country,c.tier).tv*.08);c.bal+=v;c.tbud+=v;toast(t('Test purchase confirmed.'))}
- else if(item==='kit'){if(w.gold<25)return toast(t('Not enough gold.'));w.gold-=25;c.col=[G.pick(['#0ea5e9','#e11d48','#22c55e','#a855f7','#f59e0b','#111827']),'#ffffff'];toast(t('Test purchase confirmed.'))}
+ else if(item==='kit'){if(w.gold<25)return toast(t('Not enough gold.'));w.gold-=25;c.kitX=1;c.col=[G.pick(['#0ea5e9','#e11d48','#22c55e','#a855f7','#f59e0b','#111827']),'#ffffff'];toast(t('Test purchase confirmed.'))}
  G.save();G.render()
 }
 // ---- Stillingar ----
@@ -652,6 +652,7 @@ function settings(){
  <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label>
  <label class="small">${t('3D quality')}<select onchange="try{localStorage.vs2q=this.value}catch(e){}"><option value="ultra" ${(G.R3&&G.R3.quality())==='ultra'?'selected':''}>${t('Ultra (real players, about 5 MB extra)')}</option><option value="mid" ${(G.R3&&G.R3.quality())==='mid'?'selected':''}>${t('Real players, simpler light (phones)')}</option><option value="high" ${(G.R3&&G.R3.quality())==='high'?'selected':''}>${t('High (shadows, sharp)')}</option><option value="low" ${(G.R3&&G.R3.quality())==='low'?'selected':''}>${t('Low (faster)')}</option></select></label></div>
  <div class="row"><button class="dang" data-act="newgame">${t('Start a new career')}</button></div><div class="small mut">${t('Your career is saved in this browser automatically.')}</div></div>
+ ${G.hljKort?G.hljKort():''}
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}

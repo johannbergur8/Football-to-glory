@@ -926,3 +926,6 @@ button.plPos:disabled{opacity:.8;cursor:default}
  .mkT:not(.all) th:nth-child(4),.mkT:not(.all) td:nth-child(4),.mkT:not(.all) th:nth-child(6),.mkT:not(.all) td:nth-child(6),.mkT:not(.all) th:nth-child(8),.mkT:not(.all) td:nth-child(8),.mkT:not(.all) th:nth-child(9),.mkT:not(.all) td:nth-child(9){display:none}
 }
 @media (max-width:480px){.pitchEd .tok{width:62px}.pitchEd .tok .nm{max-width:62px;font-size:11px}}
+
+/* hljóðtakki */
+.hljT{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.hljT svg{width:18px;height:18px;fill:currentColor;flex:none}.hljT[aria-pressed=false],.mvIco.hljAf{color:var(--red,#e5484d)}.hljK .hljR{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}.hljK input[type=range]{flex:1;min-width:110px;accent-color:var(--acc)}.hljK .small{margin-top:10px}

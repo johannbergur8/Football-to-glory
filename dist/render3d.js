@@ -31,7 +31,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=395'),import('./hq/moves.js?v=395').catch(()=>null),import('./hq/moves2.js?v=395').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=396'),import('./hq/moves.js?v=396').catch(()=>null),import('./hq/moves2.js?v=396').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -92,17 +92,20 @@ function numTex(num,name,ink,halo,sp){const key=[num,name,ink,halo,sp].join('|')
  const txt=(s,px,y,size,max,w)=>{x.font=`800 ${size}px BSD,"Barlow Condensed",Arial`;if(w){x.lineWidth=w;x.strokeText(s,px,y,max)}x.fillText(s,px,y,max)};
  if(name)txt(name.toUpperCase(),128,38,44,226,7);if(num!==''&&num!=null)txt(String(num),128,160,200,190,12);if(sp)txt(sp,128,322,42,236,5);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return numC[key]=t}
+// merki félagsins á brjóstinu: SVG-teikningin úr merki.js sett á áferð (auð áferð þar til hún er tilbúin)
+const bdgC={};function bdgTex(svg){const key=svg||'0';if(bdgC[key])return bdgC[key];const c=canvas(svg?96:2,svg?96:2),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(svg){const i=new Image();i.onload=()=>{c.getContext('2d').drawImage(i,0,0,96,96);t.needsUpdate=true};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}return bdgC[key]=t}
 const FRAG=`#include <map_fragment>
  {vec3 q=vKB,tx=diffuseColor.rgb,C;float ax=abs(q.x);
  if(uPant>.5&&vPt>.5&&vPt<1.5&&q.y<.84)discard; // síðar buxur (bench3d.js) taka við af stuttbuxunum
  if(vPt<.5){C=uShirt;float km=0.;
-  if(uPat==1)km=step(.5,fract(q.x*8.6+.25));else if(uPat==2)km=step(.86,fract(q.x*18.+.43));else if(uPat==3)km=step(.5,fract(q.y*8.));else if(uPat==4)km=step(0.,q.x);else if(uPat==5)km=1.-smoothstep(.035,.05,abs(q.y-1.2-1.25*q.x)/1.6);
-  C=mix(C,uTrim,km*smoothstep(.05,.07,1.53-q.y));
+  float sx=ax>.2?q.y+.03:q.x;if(uPat==1)km=step(.5,fract(sx*8.6+.25));else if(uPat==2)km=step(.86,fract(sx*18.+.43));else if(uPat==3)km=step(.5,fract(q.y*8.));else if(uPat==4)km=step(0.,q.x);else if(uPat==5)km=1.-smoothstep(.035,.05,abs(q.y-1.2-1.25*q.x)/1.6);
+  C=mix(C,uTrim,km*smoothstep(.05,.07,1.53-q.y));if(uSlv>.5)C=mix(C,uTrim,smoothstep(.192,.2,ax));
   C=mix(C,uTrim,max(smoothstep(1.482,1.487,q.y)*step(ax,.14),smoothstep(uSl-.03,uSl-.027,ax)));
   vec2 n=vec2(.5-q.x*uFlip/.35,(q.y-1.045)/.415);
   if(uPant<.5&&vKN.z<-.1&&n.x>0.&&n.x<1.&&n.y>0.&&n.y<1.&&ax<.18){vec4 N=texture2D(uNum,vec2(n.x,.3333+n.y*.6667));C=mix(C,N.rgb,N.a);}
   if(uPant>.5){n=vec2(.5+q.x*uFlip/.36,(q.y-.98)/.54);if(vKN.z>.02&&n.x>0.&&n.x<1.&&n.y>0.&&n.y<1.){vec4 N=texture2D(uNum,n);C=mix(C,N.rgb,N.a);}}
   n=vec2(.5+q.x*uFlip/.29,(q.y-1.2)/.145);if(uPant<.5&&vKN.z>.1&&n.x>0.&&n.x<1.&&n.y>0.&&n.y<1.){vec4 N=texture2D(uNum,vec2(n.x,n.y*.3333));C=mix(C,N.rgb,N.a);}
+  n=vec2(.5+(q.x*uFlip-.083)/.066,(q.y-1.327)/.066);if(uPant<.5&&vKN.z>.1&&n.x>0.&&n.x<1.&&n.y>0.&&n.y<1.){vec4 N=texture2D(uBdg,n);C=mix(C,N.rgb,N.a);}
   C*=tx*uNorm.x;if(ax>uSl)C=uSkin*uArm*(.55+.45*dot(tx,vec3(.333))*uNorm.x);}
  else if(vPt<1.5){C=mix(uShorts,uTrim2,step(abs(q.z-.012),.017)*step(.13,ax)*step(.6,q.y))*tx*uNorm.y;}
  else if(vPt<2.5){C=mix(uSocks,uTrim2,smoothstep(.332,.336,q.y))*tx*uNorm.z;}
@@ -110,7 +113,7 @@ const FRAG=`#include <map_fragment>
  else if(vPt<3.5){float g=fract(sin(dot(floor(vMapUv*760.),vec2(12.9898,78.233)))*43758.5453);vec3 s=tx*uSkin;if(uHd.y<0.)s=mix(s,uSkin*uArm*(.96+.08*g),clamp(vZ.y*1.15,0.,1.));float z=clamp(vZ.x*uHd.x+vZ.y*max(uHd.y,0.),0.,1.);C=mix(s,uHair*(.65+.7*g),z);if(ax>uGl)C=uGlove;}
  else C=uBoot*(.45+.55*clamp(dot(tx,vec3(.333))*uNorm.w,0.,2.));
  diffuseColor.rgb=C;}`;
-const UNI='uniform int uPat;uniform vec3 uShirt,uTrim,uTrim2,uShorts,uSocks,uSkin,uArm,uHair,uBoot,uGlove;uniform float uSl,uGl,uFlip,uPant,uFill;uniform vec2 uHd;uniform vec4 uNorm;uniform sampler2D uNum;varying vec3 vKB,vKN;varying float vPt;varying vec2 vZ;';
+const UNI='uniform int uPat;uniform vec3 uShirt,uTrim,uTrim2,uShorts,uSocks,uSkin,uArm,uHair,uBoot,uGlove;uniform float uSl,uGl,uFlip,uPant,uFill;uniform vec2 uHd;uniform vec4 uNorm;uniform sampler2D uNum,uBdg;uniform float uSlv;varying vec3 vKB,vKN;varying float vPt;varying vec2 vZ;';
 function plrMat(u,lod){const m=new T.MeshStandardMaterial({map:HQ.map,normalMap:lod?null:HQ.nrm,roughness:.78,metalness:0,side:T.DoubleSide,shadowSide:T.FrontSide});m.customProgramCacheKey=()=>'plr'+lod;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aPart;attribute vec2 aZone;uniform float uVol;varying vec3 vKB,vKN;varying float vPt;varying vec2 vZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKB=position;vKN=normal;vPt=aPart;vZ=aZone;'+(lod?'transformed+=normal*aZone.y*uVol;':''));
@@ -118,14 +121,15 @@ function plrMat(u,lod){const m=new T.MeshStandardMaterial({map:HQ.map,normalMap:
 function hairMat(u){const m=new T.MeshStandardMaterial({map:HQ.hair,roughness:.55,alphaTest:.3,alphaToCoverage:true,side:T.DoubleSide});m.customProgramCacheKey=()=>'plrh';
  m.onBeforeCompile=sh=>{sh.uniforms.uHair=u.uHair;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uHair;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=uHair*(.7+1.5*dot(diffuseColor.rgb,vec3(.3,.59,.11)));')};return m}
 // ---- hreyfingar: [heiti, snertipunktur í sek, byrjun í sek, hraði, lok í sek] ----
-const CLIP={pass:[['kick2',.15,0,.8,.5],['kick3',.17,0,.85,.54]],strike:[['sprint',.44,.06,1.12,1.02]],pen:[['penalty',.76,0,1,1.45]],head:[['header',.98,.5,1.25,1.45]],bike:[['scissor',.78,.2,1.05,2.6]],
+// snertipunkturinn er þar sem fóturinn er lægstur og hraðastur (mælt á beinagrindinni), ekki þar sem hann er kominn hátt á loft
+const CLIP={pass:[['kick2',.13,0,.8,.5],['kick3',.15,0,.85,.54]],strike:[['sprint',.413,.03,1.12,1.02]],pen:[['penalty',.73,0,1,1.45]],head:[['header',.98,.5,1.25,1.45]],bike:[['scissor',.78,.2,1.05,2.6]],
  dive:[['dive',.95,.42,1.05,3.2]],diveHi:[['dive2',.92,.4,1.05,3.1]],catch:[['catch',.72,.28,1.1,2]],high:[['throw',1.12,.62,1.35,1.36]],throw:[['throw',1.6,.72,1.15,2.05]],slide:[['tackle2',.32,0,1.05,1.72]],trip:[['trip',.1,0,1.1,1.44]],
- poke:[['kick2',.15,0,.9,.5],['kick3',.17,0,.9,.54]],block:[['tackle2',.3,0,1.1,1.72]],skill:[['receive2',.5,.1,1.25,1.2]],place:[['place',.95,.3,1.5,2.0]]};
+ poke:[['kick2',.13,0,.9,.5],['kick3',.15,0,.9,.54]],block:[['tackle2',.3,0,1.1,1.72]],skill:[['receive2',.5,.1,1.25,1.2]],place:[['place',.95,.3,1.5,2.0]]};
 // úr moves.js: taka eldri hreyfingar við ef þær vantar (FB)
 const CLIP2={scoop:[['scoop',.74,.2,1.25,1.75]],high:[['leap',.82,.3,1.2,1.5]],tip:[['tip',.86,.32,1.15,2.7]],spread:[['spread1',.86,.36,1.25,2.45],['spread2',.98,.45,1.35,3.1]],gkthrow:[['gkthrow',1.5,.72,1.35,2.3]],gkroll:[['gkroll',1.32,.5,1.45,2.3]],dropkick:[['dropkick',2.2,1.1,1.35,3.1]],
- direct:[['direct',3,2.35,1.1,4]],slide:[['tackle2',.32,0,1.05,1.72],['slide1',1.12,.55,1.2,2.6]],block:[['tackle2',.3,0,1.1,1.72],['lunge',.58,.2,1.15,2.15]],getup:[['getup',0,0,1.2,1.6]],knee:[['knee2',.27,.02,1,.56],['knee1',.54,.2,1.1,.86]],chest:[['receive2',.46,.1,1.15,1.15]],trap:[['kick1',.3,.02,.85,.53]],jump:[['header',.98,.5,1.25,1.45]]};
+ direct:[['direct',3,2.35,1.1,4]],slide:[['tackle2',.4,0,1.05,1.72]],block:[['tackle2',.3,0,1.1,1.72],['lunge',.58,.2,1.15,2.15]],getup:[['getup',0,0,1.2,1.6]],knee:[['knee2',.27,.02,1,.56],['knee1',.54,.2,1.1,.86]],chest:[['receive2',.46,.1,1.15,1.15]],trap:[['kick1',.2,.0,.7,.53]],jump:[['header',.98,.5,1.25,1.45]]};
 const FB={scoop:'catch',tip:'high',spread:'dive',gkthrow:'throw',gkroll:'pass',dropkick:'strike',direct:'place',getup:'poke',knee:'poke',chest:'skill',trap:'pass',jump:'head'};
-const LEAD={},leads=()=>{for(const k in CLIP){const c=CLIP[k][0];LEAD[k]=(c[1]-c[2])/c[3]}LEAD.dive=.52;LEAD.slide=Math.max(LEAD.slide,.45)};leads();
+const LEAD={},leads=()=>{for(const k in CLIP){const c=CLIP[k][0];LEAD[k]=(c[1]-c[2])/c[3]}LEAD.dive=.52};leads();
 // gangtegundir: [skreflengd á hring í metrum, fasahliðrun svo vinstri hæll lendi á sama tíma í öllum]; mælt á klippunum sjálfum
 const GAIT={jog:[1.81,0],jogFL:[1.83,.46],strafeL:[1.72,.1],jogBL:[1.88,.1],jogback:[1.63,.07],jogBR:[1.61,.66],strafeR:[1.47,.55],jogFR:[1.94,.57],gkL:[1.07,.7],gkR:[1.05,.31],walk:[1.2,0],mark:[0,0],run:[2.56,0]};
 const WARP=.283,WK=.35; // á spretti styttist snertingin við jörðu og flugið lengist: sami tímabjögun á skokk og hlaup svo þau blandist hrein
@@ -153,7 +157,7 @@ function build(host,opt){
   const shorts=col(lk?lk.pants:gk?gkCol:kit.shortsCol||kit.trim),socks=col(lk?lk.pants:gk?gkCol:kit.sockCol||kit.main);if(gk)shorts.multiplyScalar(.5);
   const V=c=>({value:c}),bright=c=>{const l=lumOf(c);return l<.004?c.clone().lerp(new T.Color(0x2a2d33),.6):c};
   const u={uPat:V(gk?0:PATS[kit.pat]||0),uShirt:V(bright(shirt)),uTrim:V(trim),uTrim2:V(lk?shorts:gk?trim:col(kit.main)),uPant:V(lk?1:0),uFill:V(lk?lk.fill||0:0),uShorts:V(bright(shorts)),uSocks:V(bright(socks)),uSkin:V(lk&&lk.skin?(c=>new T.Color(Math.min(1.7,c.r/HQ.skinAvg.r),Math.min(1.7,c.g/HQ.skinAvg.g),Math.min(1.7,c.b/HQ.skinAvg.b)))(col(skin)):col(skin)),uArm:V(HQ.skinAvg),uHair:V(col(hc)),uBoot:V(col(lk?lk.boot:BOOT[Math.floor(hh(id,8)*BOOT.length)])),uGlove:V(col(gk?0xf2f4f5:0x16181b)),
-   uSl:V(lk?lk.sl:gk||hh(id,9)<(cold?.8:.12)?.9:.44),uGl:V(lk?9:gk||cold&&hh(id,10)<.45?.735:9),uFlip:V(1),uHd:V(new T.Vector2(beard,lk&&lk.bald?-1:buzz?.9:.96)),uVol:V(buzz?0:.016),uNorm:V(new T.Vector4(1/Math.max(.2,lumOf(HQ.shirtAvg)),1/Math.max(.2,lumOf(HQ.shortsAvg)),1/Math.max(.2,lumOf(HQ.sockAvg)),1/Math.max(.05,lumOf(HQ.shoeAvg)))),uNum:V(lk?lk.tex:numTex(num,o.name,ink,halo,o.sp))};
+   uSl:V(lk?lk.sl:gk||hh(id,9)<(cold?.8:.12)?.9:.44),uGl:V(lk?9:gk||cold&&hh(id,10)<.45?.735:9),uFlip:V(1),uHd:V(new T.Vector2(beard,lk&&lk.bald?-1:buzz?.9:.96)),uVol:V(buzz?0:.016),uNorm:V(new T.Vector4(1/Math.max(.2,lumOf(HQ.shirtAvg)),1/Math.max(.2,lumOf(HQ.shortsAvg)),1/Math.max(.2,lumOf(HQ.sockAvg)),1/Math.max(.05,lumOf(HQ.shoeAvg)))),uNum:V(lk?lk.tex:numTex(num,o.name,ink,halo,o.sp)),uSlv:V(!gk&&!lk&&kit.slv?1:0),uBdg:V(bdgTex(!lk&&kit.bdg))};
   const g=new T.Group(),rig=HQ.rig.clone(true),by={};rig.traverse(b=>by[b.name]=b);const sk=new T.Skeleton(HQ.order.map(n=>by[n]),HQ.inv),sph=new T.Sphere(new T.Vector3(0,.9,0),1.7);
   const mk=(geo,mat)=>{const m=new T.SkinnedMesh(geo,mat);m.boundingSphere=sph;m.castShadow=hq;m.receiveShadow=hq;m.bind(sk,new T.Matrix4());rig.add(m);return m};
   const near=mk(HQ.g0,plrMat(u,0)),far=mk(HQ.g1,plrMat(u,1)),hair=buzz?null:mk(HQ.gh,hairMat(u));if(hair)hair.castShadow=false;near.visible=false;if(hair)hair.visible=false;
@@ -161,13 +165,24 @@ function build(host,opt){
   const mx=new T.AnimationMixer(rig),act={};for(const k of ['idle','gkidle','jog','jogback','strafeL','strafeR','gkL','gkR']){if(!HQ.A[k])continue;const a=act[k]=mx.clipAction(HQ.A[k]);a.play();a.timeScale=0;a.setEffectiveWeight(0);a.enabled=true}
   const B={};for(const n of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm','Spine','Neck','Head','LeftHand','RightHand','LeftFoot','RightFoot','LeftToeBase','RightToeBase','Hips'])B[n]=Object.values(by).find(b=>b.isBone&&b.name.endsWith(n)&&(n!=='Spine'||/Spine$/.test(b.name)));
   return {g,rig,hq:true,gk,mx,act,B,u,near,far,hair,x:null,y:null,vx:0,vy:0,face:0,ph:hh(id,6),it:hh(id,6)*9,one:null,sh:hh(id,5)*.13+.95,sc:rig.scale.x,sf:.955+hh(id,12)*.09,lf:hh(id,11)<.22,lean:0,bank:0,arm:0,sad:0,id,raw:{}}}
+ // ---- hvar er fóturinn í hverri hreyfingu þegar hann á að hitta boltann? Mælt einu sinni á beinagrindinni sjálfri (staða og hraði ristarinnar miðað við mjaðmir) ----
+ const KICK=/^(pass|strike|pen|poke|slide|trap)$/,IN=.64;
+ // hversu langt fyrir aftan miðju boltans á ristin að vera (eftir stefnu D) svo skórinn snerti hann án þess að fara inn í hann? h,e: hæll og tá miðað við ristina; y: hæð ristarinnar yfir miðju boltans
+ function stand(hx,hy,hz,ex,ey,ez,dx,dz,y){let s=.16;const ax=ex-hx,ay=ey-hy,az=ez-hz,l=ax*ax+ay*ay+az*az||1;for(let i=0;i<5;i++){const px=dx*s-hx,py=-y-hy,pz=dz*s-hz,u=cl((px*ax+py*ay+pz*az)/l,0,1),g=Math.hypot(px-ax*u,py-ay*u,pz-az*u)-.158;s=cl(s-g,.05,.34)}return s}
+ function probe(nm,tc,rate){const key=nm+'|'+tc,M=HQ.CP||(HQ.CP={});if(M[key])return M[key];let P=HQ.pr;
+  if(!P){const r=HQ.rig.clone(true),b=[];r.traverse(o=>{if(o.isBone)b.push(o)});r.position.set(0,0,0);r.rotation.set(0,0,0);r.scale.setScalar(1);const f=n=>b.find(o=>o.name.endsWith(n));P=HQ.pr={r,mx:new T.AnimationMixer(r),F:['Right','Left'].map(n=>[n,f(n+'Foot'),f(n+'ToeBase')])}}
+  P.mx.stopAllAction();const a=P.mx.clipAction(HQ.A[nm]);a.reset();a.play();a.setEffectiveWeight(1);
+  const at=t=>{a.time=Math.max(0,Math.min(a.getClip().duration-.001,t));P.mx.update(0);P.r.updateMatrixWorld(true);return P.F.map(([n,f,b])=>{const A=new T.Vector3().setFromMatrixPosition(f.matrixWorld),B=new T.Vector3().setFromMatrixPosition(b.matrixWorld),u=B.clone().sub(A).normalize(),r=A.clone().lerp(B,IN);r.h=A.clone().addScaledVector(u,-.06).sub(r);r.e=B.clone().addScaledVector(u,.075).sub(r);return r})},e=.035,p0=at(tc-e),p1=at(tc),p2=at(tc+e),v=p1.map((_,i)=>p2[i].clone().sub(p0[i]).multiplyScalar(rate/(2*e)));
+  a.stop();const i=/tackle|slide/.test(nm)?(p1[0].z>p1[1].z?0:1):v[0].length()*(p1[0].z>-.1?1:.4)>v[1].length()*(p1[1].z>-.1?1:.4)?0:1;return M[key]={n:P.F[i][0],h:p1[i].h,e:p1[i].e,x:p1[i].x,y:p1[i].y,z:p1[i].z,vx:v[i].x,vy:v[i].y,vz:v[i].z}}
+ // skalli og bringa: hvar er ennið eða bringan þegar boltinn kemur?
+ function probeUp(nm,tc,chest){const key=nm+'|'+tc+(chest?'c':'h'),M=HQ.CP||(HQ.CP={});if(M[key])return M[key];probe(nm,tc,1);const P=HQ.pr,a=P.mx.clipAction(HQ.A[nm]);P.mx.stopAllAction();a.reset();a.play();a.time=tc;P.mx.update(0);P.r.updateMatrixWorld(true);let H=null,N=null;P.r.traverse(o=>{if(o.isBone){if(o.name.endsWith('Head'))H=o;if(o.name.endsWith('Neck'))N=o}});const v=new T.Vector3().setFromMatrixPosition((chest?N:H).matrixWorld);a.stop();v.y+=chest?-.2:.09;return M[key]={up:1,x:v.x,y:v.y,z:v.z,r:chest?.235:.21,dy:chest?.02:.05}}
  const Q=new T.Quaternion(),Q2=new T.Quaternion(),E1=new T.Euler();let CAP=9,FAST=false; // CAP: mesta skrefatíðni á ramma; FAST: hraðspólun, þá eru fætur ekki festir
  // beinir handlegg í gefna stefnu (miðað við bol leikmannsins), óháð því hvernig beinin snúa í líkaninu
  const vA=new T.Vector3(),vB=new T.Vector3(),vD=new T.Vector3(),qA=new T.Quaternion(),qB=new T.Quaternion(),qC=new T.Quaternion();
  function aim(p,bone,tip,dir,w){bone.getWorldPosition(vA);tip.getWorldPosition(vB);vB.sub(vA).normalize();vD.set(dir[0]*p.g.scale.x,dir[1],dir[2]).normalize().applyQuaternion(p.g.quaternion);qA.setFromUnitVectors(vB,vD);bone.getWorldQuaternion(qB);bone.parent.getWorldQuaternion(qC).invert();qA.multiply(qB);qC.multiply(qA);bone.quaternion.slerp(qC,cl(w,0,1));bone.updateMatrixWorld(true)}
  function arm(p,d,up,fo,w){const n=d>0?'Left':'Right',A=p.B[n+'Arm'],F=p.B[n+'ForeArm'],H=p.B[n+'Hand'];aim(p,A,F,up,w);aim(p,F,H,fo,w)}
  function start(p,kind,late,o={}){const c=CLIP[kind],n=c[Math.floor(hh(p.id,Math.floor(o.k||0))*c.length)%c.length],nm=p.lf&&LEFT.test(kind)&&HQ.A[n[0]+'_m']?n[0]+'_m':n[0],a=p.act[nm]||(p.act[nm]=p.mx.clipAction(HQ.A[nm]));if(p.prev&&p.prev.a!==a)p.prev.a.stop();p.prev=null;if(p.one&&p.one.a!==a&&p.one.w>.05)p.prev={a:p.one.a,f:1,w:p.one.w};else if(p.one)p.one.a.setEffectiveWeight(0);
-  a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=0;a.play();p.one={a,kind,t:n[1]+late*n[3],tc:n[1],rate:n[3],end:n[4],w:p.one?p.one.w*(p.prev?1:.8):0,o,pin:o.pin,pv:o.pin?[0,0]:null,mir:o.mir?-1:1};if(p.one.t<n[2])p.one.t=n[2];p.g.scale.x=p.one.mir;p.u.uFlip.value=p.one.mir}
+  a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=0;a.play();p.one={a,kind,t:n[1]+late*n[3],tc:n[1],rate:n[3],end:n[4],w:p.one?p.one.w*(p.prev?1:.8):0,o,pin:o.pin,pv:o.pin?[0,0]:null,mir:o.mir?-1:1};p.one.t=Math.max(0,n[2]-.05,p.one.t);if(KICK.test(kind)&&!o.mir&&HQ.A[nm]&&n[0]!=='slide1')p.one.cp=probe(nm,n[1],n[3]);else if((kind==='head'||kind==='chest')&&o.at&&o.bz&&HQ.A[nm])p.one.up=probeUp(nm,n[1],kind==='chest');p.g.scale.x=p.one.mir;p.u.uFlip.value=p.one.mir}
  // skipt um hreyfingu í miðjum ramma: staðan stendur og ný hreyfing tekur við í næsta ramma
  const animate2=()=>{};
  // ---- fætur festir við grasið: fóturinn sem stendur í jörðinni situr kyrr þótt líkaminn snúist, taki á rás eða hægi á sér ----
@@ -221,7 +236,9 @@ function build(host,opt){
   const d=Math.max(dt,1e-3),kv=1-Math.exp(-d/.11);
   // sá sem rennir sér eða dettur liggur kyrr á sínum stað og hleypur svo á eftir leiknum, í stað þess að renna til liggjandi
   if(p.hq){const n=p.one,pin=n&&!n.out&&/^(trip|getup|slide|block)$/.test(n.kind);
-   if(pin){if(!n.pin){const v=Math.min(6,Math.hypot(p.vx,p.vy)),k=n.kind==='slide'?.95:.7;n.pin=[p.x,p.y];n.pv=v>.4?[p.vx/Math.hypot(p.vx,p.vy)*v*k,p.vy/Math.hypot(p.vx,p.vy)*v*k]:[0,0]}
+   if(pin){if(!n.pin){const v=Math.min(6,Math.hypot(p.vx,p.vy)),k=n.kind==='slide'?.95:.7;n.pin=[p.x,p.y];n.pv=v>.4?[p.vx/Math.hypot(p.vx,p.vy)*v*k,p.vy/Math.hypot(p.vx,p.vy)*v*k]:[0,0];
+     // rennitækling: rennslið er reiknað þannig að fóturinn komi að boltanum á réttu augnabliki
+     const T=(n.tc-n.t)/n.rate,A=n.o.at;if(n.kind==='slide'&&A&&!n.o.foul&&T>.06){const dx=A[0]-p.x,dy=A[1]-p.y,l=Math.hypot(dx,dy)||1,q=(l-.92)/l/(.36*(1-Math.exp(-T/.36)));if(l<4.5){let ux=dx*q,uy=dy*q;const m=Math.hypot(ux,uy);if(m>9.5){ux*=9.5/m;uy*=9.5/m}n.pv=[ux,uy]}}}
     n.pin[0]+=n.pv[0]*dt;n.pin[1]+=n.pv[1]*dt;const e=Math.exp(-dt/.36);n.pv[0]*=e;n.pv[1]*=e;p.off=[n.pin[0]-x,n.pin[1]-y];if(Math.hypot(...p.off)>13)p.off=null}
    else if(p.off){const l=Math.hypot(...p.off),v=Math.max(o.own?7:1.6,Math.min(o.own?14:5.5,l*(o.own?4:1.5)))*dt;if(l<=v+.02)p.off=null;else{p.off[0]*=1-v/l;p.off[1]*=1-v/l}}
    if(p.off){x+=p.off[0];y+=p.off[1]}}if(dt>1e-4){const ix=(x-p.x)/d,iy=(y-p.y)/d,ki=1-Math.exp(-d/.035);p.vx+=(ix-p.vx)*kv;p.vy+=(iy-p.vy)*kv;p.sv=(p.sv||0)+(Math.min(12,Math.hypot(ix,iy))-(p.sv||0))*ki}p.x=x;p.y=y;
@@ -287,9 +304,11 @@ function build(host,opt){
   let gx=x,gy=y,h=0;if(one){const c=(one.t-one.tc)/one.rate,o1=one.o;
    if(o1.lat!=null){const k=o1.ok?1:.94,reach=Math.max(0,Math.abs(o1.lat)-.85)*Math.sign(o1.lat)*k,e=cl((c+.42)/.42,0,1),f=e*e*(3-2*e)*(1-cl((c-1.2)/1,0,1));gy+=reach*f;h=Math.max(0,1-((c)/.34)**2)*cl(o1.z-.85,0,.75)*(HQ.A.leap&&/high|tip/.test(one.kind)?.25:1)}
    else if(one.kind==='slide'&&!one.pin){const f=cl((c+.3)/.75,0,1);gx+=Math.sin(p.face)*f*1.1*ow;gy+=Math.cos(p.face)*f*1.1*ow}
-   else if(one.kind==='head')h=Math.max(0,1-(c/.3)**2)*.5;else if(one.kind==='jump')h=Math.max(0,1-(c/.3)**2)*(.3+hh(p.id,3)*.14);else if(one.kind==='bike')h=Math.max(0,1-(c/.36)**2)*.35;else if(one.kind==='high'&&!HQ.A.leap)h=Math.max(0,1-(c/.32)**2)*.35;
+   else if(one.kind==='head')h=Math.max(0,1-(c/.3)**2)*(one.up?cl(o1.bz-one.up.dy-one.up.y*p.sc,.04,.72):.5);else if(one.kind==='jump')h=Math.max(0,1-(c/.3)**2)*(.3+hh(p.id,3)*.14);else if(one.kind==='bike')h=Math.max(0,1-(c/.36)**2)*.35;else if(one.kind==='high'&&!HQ.A.leap)h=Math.max(0,1-(c/.32)**2)*.35;
    // smá aðlögun svo snertingin lendi á boltanum
-   if(o1.at&&!o1.lat){const w=one.kind==='head'||one.kind==='bike'?.12:one.kind==='slide'?.9:.52,A=o1.ang??p.face,mxx=cl(o1.at[0]-Math.sin(A)*w-x,-1.3,1.3),myy=cl(o1.at[1]-Math.cos(A)*w-y,-1.3,1.3),k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=mxx*e;gy+=myy*e}}
+   if(one.up){const D=o1.dir??o1.ang??p.face,q=one.up,s=p.sc,fs=Math.sin(p.face),fc=Math.cos(p.face),dx=cl(o1.at[0]-Math.sin(D)*q.r-(fc*q.x+fs*q.z)*s-x,-1.1,1.1),dy=cl(o1.at[1]-Math.cos(D)*q.r-(fc*q.z-fs*q.x)*s-y,-1.1,1.1),k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=dx*e;gy+=dy*e}
+   else if(one.cp&&(o1.at||o1.bv)&&!o1.lat){const A=p.face,D=o1.dir??o1.ang??p.face,cp=one.cp,s=p.sc,fs=Math.sin(A),fc=Math.cos(A),T0=o1.bv||o1.at,h=cp.h,e2=cp.e,so=stand((fc*h.x+fs*h.z)*s,h.y*s,(fc*h.z-fs*h.x)*s,(fc*e2.x+fs*e2.z)*s,e2.y*s,(fc*e2.z-fs*e2.x)*s,Math.sin(D),Math.cos(D),cp.y*s-.115),rx=T0[0]-Math.sin(D)*so-(fc*cp.x+fs*cp.z)*s,ry=T0[1]-Math.cos(D)*so-(fc*cp.z-fs*cp.x)*s,mm=one.kind==='poke'||one.kind==='slide'?1.2:1.3;let dx=rx-x,dy=ry-y;const l=Math.hypot(dx,dy);if(l>mm){dx*=mm/l;dy*=mm/l}const k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=dx*e;gy+=dy*e}
+   else if(o1.at&&!o1.lat){const w=one.kind==='head'||one.kind==='bike'?.12:one.kind==='slide'?.9:.52,A=o1.ang??p.face,mxx=cl(o1.at[0]-Math.sin(A)*w-x,-1.3,1.3),myy=cl(o1.at[1]-Math.cos(A)*w-y,-1.3,1.3),k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=mxx*e;gy+=myy*e}}
   if(o.cel===1&&sp<1.2)h=Math.abs(Math.sin(p.it*6.2+p.id))*.17;if(o.cel===4)h=Math.abs(Math.sin(p.it*5.4))*.14*hg;if(kn>.01)h=-.47*kn*kn*(3-2*kn);if(ct>.02)h-=.06*ct;
   const acc=(p.pf!=null?wrap(p.face-p.pf)/d:0);p.pf=p.face;p.bank+=(cl(acc*sp*.012,-.16,.16)-p.bank)*Math.min(1,d*5);
   p.g.position.set(gx-PW/2,h,gy-PH/2);p.g.rotation.set(0,p.face,p.bank*bw*p.g.scale.x);
@@ -353,6 +372,7 @@ function build(host,opt){
    p.aL.A.rotation.set(-s*a*.85,0,-.12-p.sp*.05);p.aR.A.rotation.set(s*a*.85,0,.12+p.sp*.05);p.aL.f.rotation.x=-.5-p.sp*.75;p.aR.f.rotation.x=-.5-p.sp*.75;
    // hlaupastíll: hallar sér fram á spretti, hoppar örlítið í hverju skrefi og snýr öxlum á móti skrefunum
    p.g.position.y=Math.abs(Math.cos(p.ph))*.045*p.sp;if(p.body)p.body.rotation.y=s*.12*p.sp;if(p.headG)p.headG.rotation.y=-s*.08*p.sp}
+  if(p.kick){p.kick=Math.max(0,p.kick-dt*4.2);const u=1-p.kick;p.R.th.rotation.x=(u<.25?.5-u*7:-1.25*Math.cos((u-.25)*2.1));p.R.shin.rotation.x=u<.25?.9-u*3.4:.05} // spyrna
   const v3=P(x,y);p.g.position.x=v3.x;p.g.position.z=v3.z;p.g.rotation.set(p.sp*.16,p.face,0,'YXZ')}
  const players=new Map();
  // ---- bolti með sexhyrningamynstri (appelsínugulur í snjó) ----
@@ -378,6 +398,10 @@ function build(host,opt){
  let vis0=0,st0=null,sx0=0,sy0=0,last=performance.now(),lp=null,slowT=0,fastT=0,bv=null,boff=[0,0,0],bmode='',bq=new T.Vector3(),SR=[],SR2=[];
  const hand=new T.Vector3(),h2=new T.Vector3();
  function hands(p){p.B.LeftHand.getWorldPosition(hand);p.B.RightHand.getWorldPosition(h2);return hand.add(h2).multiplyScalar(.5)}
+ // fæturnir í heimshnitum: hæll og tá; og bilið frá þeim að boltanum
+ let rcv=null,lowOwn=null;const cA=new T.Vector3(),cB=new T.Vector3(),cC=new T.Vector3(),cD=new T.Vector3(),cE=new T.Vector3(),fV0=[0,1].map(()=>({h:new T.Vector3(),e:new T.Vector3()}));
+ function feet(q){q.g.updateMatrixWorld(true);['Right','Left'].forEach((n,i)=>{const o=fV0[i];cA.setFromMatrixPosition(q.B[n+'Foot'].matrixWorld);cB.setFromMatrixPosition(q.B[n+'ToeBase'].matrixWorld);cD.subVectors(cB,cA).normalize();o.h.copy(cA).addScaledVector(cD,-.06);o.e.copy(cB).addScaledVector(cD,.075)});return fV0}
+ function gapTo(FT,x,y,z){let best=9,c=null;for(const o of FT){const ax=o.e.x-o.h.x,ay=o.e.y-o.h.y,az=o.e.z-o.h.z,u=cl(((x-o.h.x)*ax+(y-o.h.y)*ay+(z-o.h.z)*az)/(ax*ax+ay*ay+az*az),0,1),px=o.h.x+ax*u,py=o.h.y+ay*u,pz=o.h.z+az*u,g=Math.hypot(x-px,y-py,z-pz)-.16;if(g<best){best=g;c={x:px,y:py,z:pz}}}return [best,c]}
  // staða manns á broti úr ramma, og boltinn í brellu
  const posF=(L,i,k)=>{const F=L.fr,n=F.length-1,a=cl(Math.floor(k),0,n),b=Math.min(n,a+1),A=F[a],B=F[b].h===A.h?F[b]:A,w=cl(k-a,0,1),ex=k>n?(k-n)*M0:0,v=ex&&n>0&&F[n-1].h===F[n].h?[F[n].P[i*2]-F[n-1].P[i*2],F[n].P[i*2+1]-F[n-1].P[i*2+1]]:[0,0];return [A.P[i*2]+(B.P[i*2]-A.P[i*2])*w+v[0]*ex,A.P[i*2+1]+(B.P[i*2+1]-A.P[i*2+1])*w+v[1]*ex]},M0=1;
  function trickBall(L,tk){const {a,S,t}=tk,K=S.ball,R3=G.TR3,h=a.h,sh=Math.sin(h),ch=Math.cos(h),s=a.s,loc=(o,x,z)=>[o[0]+ch*x*s+sh*z,o[1]-sh*x*s+ch*z],DT=G.M3.DT;let j=0;while(j<K.length-2&&K[j+1][0]<t)j++;const A=K[j],B=K[j+1],n=K.findIndex(k=>typeof k[1]!=='number');
@@ -406,10 +430,10 @@ function build(host,opt){
    if(/jump|knee|chest|trap|direct/.test(kind)&&q.one&&!q.one.out)return;if(/gkthrow|gkroll|dropkick/.test(kind)&&q.one)q.one.out=1;
    if(o.face)o.ang=Math.atan2(vb.x-it.x,vb.y-it.y);
    // sending til hliðar: hann opnar fótinn í stað þess að snúa öllum líkamanum, og sé samherjinn fyrir aftan hann fer boltinn með hælnum
-   if(o.ang!=null&&!o.hard&&(kind==='pass'||kind==='strike')&&!q.gk){const re=wrap(o.ang-q.face),mx=kind==='pass'?.95:.45;
+   if(o.ang!=null)o.dir=o.ang;if(o.ang!=null&&!o.hard&&(kind==='pass'||kind==='strike')&&!q.gk){const re=wrap(o.ang-q.face),mx=kind==='pass'?.95:.45;
     if(kind==='pass'&&o.he&&Math.abs(re)>2.1&&G.TR3&&!q.one){const K=tl.trk||(tl.trk=[]);if(!K.some(z=>z.k1===a.k&&z.i===a.i))K.push({i:a.i,q:-1,kind:'haelsend',s:re>0?1:-1,k0:a.k-1,k1:a.k,ok:true,off:null,h:q.face,fast:true});return}
     if(Math.abs(re)>mx)o.ang=wrap(o.ang-Math.sign(re)*mx)}
-   start(q,kind,late,o);if(spray&&/slide|block|strike|pen|dive|dropkick/.test(kind)&&SPR.length<12)SPR.push({k:a.k+(kind==='dive'?1.2:0),q,n:/slide|block/.test(kind)?34:kind==='pen'?16:12,v:/slide|block/.test(kind)?3.1:2.1})});
+   start(q,kind,late-adt,o);if(spray&&/slide|block|strike|pen|dive|dropkick/.test(kind)&&SPR.length<12)SPR.push({k:a.k+(kind==='dive'?1.2:0),q,n:/slide|block/.test(kind)?34:kind==='pen'?16:12,v:/slide|block/.test(kind)?3.1:2.1})});
   const rc=M.out(L,p),oh=rc&&(rc.kind==='miss'||rc.kind==='save')&&p>rc.k+2&&p<rc.k+16&&rc.dead&&!L.replay?rc.i:-1,cm=L.cam3||{};
   // nærmynd af þeim sem klúðraði: hann stendur við og grípur um höfuðið
   if(cm.mode==='react'&&cm.R&&by.get(cm.R.i)&&!snap&&(p<cm.R.k+14.5||now-cm.t0<1090)){const it=by.get(cm.R.i);if(st0!==cm.R){st0=cm.R;sx0=it.x;sy0=it.y}const w=.16;it.x=sx0+(it.x-sx0)*w;it.y=sy0+(it.y-sy0)*w;it.face=it.x>52.5?Math.PI/2:-Math.PI/2}else if(st0){const it=by.get(st0.i),q=it&&players.get(it.o);if(q)q.x=null;st0=null}
@@ -431,7 +455,16 @@ function build(host,opt){
   for(const [o,q] of players)if(!seen.has(o))q.g.visible=false;
   // ---- boltinn: við fætur, í höndum eða á flugi ----
   let X=vb.x,Y=vb.y,Z=vb.z;const oi=vb.i!=null?by.get(vb.i):null,oq=oi&&players.get(oi.o);
-  if(oq&&oq.hq&&vb.mode==='own'){const s=Math.hypot(oq.vx,oq.vy),tau=((oq.ph-(oq.lf?.16:.66))%1+1)%1,f=Math.sin(Math.PI*Math.pow(tau,.75)),k=.4+Math.min(.95,Math.max(0,s-1.2)*.15)*f,la=(oq.lf?1:-1)*(.11+.03*f)*cl(s/2,0,1),sf=Math.sin(oq.face),cf=Math.cos(oq.face);X=oq.g.position.x+PW/2+sf*k+cf*la;Y=oq.g.position.z+PH/2+cf*k-sf*la;Z=.115}
+  if(oq&&oq.hq&&vb.mode==='own'){const s=Math.hypot(oq.vx,oq.vy),tau=((oq.ph-(oq.lf?.16:.66))%1+1)%1,f=Math.sin(Math.PI*Math.pow(tau,.75)),k=(oq.kc??.42)+Math.min(.95,Math.max(0,s-1.2)*.15)*f,la=(oq.lf?1:-1)*((oq.lc??.11)+.03*f)*cl(s/2,0,1),sf=Math.sin(oq.face),cf=Math.cos(oq.face),rx=oq.g.position.x,rz=oq.g.position.z;X=rx+PW/2+sf*k+cf*la;Y=rz+PH/2+cf*k-sf*la;Z=.115;
+   if(oq.ct>.05){const u=Math.sin(oq.it*2.6+oq.id)*.14*oq.ct;X+=cf*u;Y-=sf*u} // boltanum rúllað á milli fóta
+   const n1=oq.one,kc=n1&&n1.cp&&n1.o.at&&/pass|strike|pen/.test(n1.kind)&&!n1.out?(n1.t-n1.tc)/n1.rate:-9,wk=kc>-.42&&kc<.05?sm3(cl((kc+.42)/.36,0,1)):0,FT=feet(oq);
+   // snertingin sjálf: boltinn er nákvæmlega við tána þegar fóturinn kemur fram, hvernig sem skrefið er
+   if(adt>0&&(tau<.08||tau>.92)&&s>1&&!n1){const e=FT[oq.lf?1:0].e,ex=e.x-rx,ez=e.z-rz,q=Math.min(1,adt*22);oq.kc=(oq.kc??.42)+(cl(ex*sf+ez*cf+.13,.3,.8)-(oq.kc??.42))*q;oq.lc=(oq.lc??.11)+(cl(Math.abs(ex*cf-ez*sf),.04,.24)-(oq.lc??.11))*q}
+   // hægt eða kyrr: boltinn liggur við nær fótinn; og fóturinn fer aldrei í gegnum boltann heldur ýtir honum á undan sér
+   {const [g0,c0]=gapTo(FT,X-PW/2,.115,Y-PH/2),lx=c0.x-(X-PW/2),lz=c0.z-(Y-PH/2),l=Math.hypot(lx,lz)||1,pull=s<1.4&&g0>0&&!n1?Math.min(.3,g0)*(1-s/1.4):0,q=1-Math.exp(-Math.max(adt,0)*9);oq.px=(oq.px||0)+(lx/l*pull-(oq.px||0))*q;oq.pz=(oq.pz||0)+(lz/l*pull-(oq.pz||0))*q;X+=oq.px;Y+=oq.pz}
+   if(wk<.5)for(let r=0;r<2;r++){const [g1,c1]=gapTo(FT,X-PW/2,.115,Y-PH/2);if(g1>=0)break;let dx=X-PW/2-c1.x,dz=Y-PH/2-c1.z;const l=Math.hypot(dx,dz);if(l<.03){dx=sf;dz=cf}else{dx/=l;dz/=l}X-=dx*g1;Y-=dz*g1}
+   if(wk){X=mix2(X,n1.o.at[0],wk);Y=mix2(Y,n1.o.at[1],wk)}} // síðasta snertingin fyrir spyrnu: boltinn liggur þar sem spyrnt verður
+  else if(oq&&!oq.hq&&vb.mode==='own'){X=oq.g.position.x+PW/2+Math.sin(oq.face)*(.4+.25*oq.sp*Math.abs(Math.sin(oq.ph)))+Math.cos(oq.face)*.08;Y=oq.g.position.z+PH/2+Math.cos(oq.face)*(.4+.25*oq.sp*Math.abs(Math.sin(oq.ph)))-Math.sin(oq.face)*.08}
   else if(oq&&oq.hq&&(vb.mode==='hands'&&(vb.t>-.05)||vb.mode==='held')){oq.g.updateMatrixWorld(true);const h=hands(oq);X=h.x+PW/2;Y=h.z+PH/2;Z=Math.max(.12,h.y+.02)}
   else if(oq&&!oq.hq&&vb.mode==='hands'&&vb.t>-.05){X=oq.g.position.x+PW/2+Math.sin(oq.face)*.34;Y=oq.g.position.z+PH/2+Math.cos(oq.face)*.34;Z=1.12}
   // boltinn fylgir brellunni: við fótinn, á milli fóta varnarmannsins eða yfir hann
@@ -441,7 +474,19 @@ function build(host,opt){
   const nx=X+boff[0],ny=Y+boff[1],nz=Math.max(.115,Z+boff[2]);
   bq.set(ny-bv[1],0,-(nx-bv[0]));const roll=bq.length();if(roll>1e-4&&roll<4)ball.quaternion.premultiply(Q.setFromAxisAngle(bq.normalize(),roll/.115*.6));bv=[nx,ny,nz];
   ball.visible=!!vb.vis;ball.position.copy(P(nx,ny,nz));
-  if(car&&bm!=='brella'){const q=players.get(car.o);if(q&&q.ct>.05){const s=Math.sin(q.it*2.6+q.id)*.14*q.ct;ball.position.x+=Math.cos(q.face)*s;ball.position.z-=Math.sin(q.face)*s}} // boltanum rúllað á milli fóta
+  if(!ultra&&oi&&vb.mode==='own')lowOwn=oq;else if(lowOwn){if(!ultra&&vb.mode==='free'){lowOwn.kick=1}lowOwn=null}
+  // ---- fóturinn hittir boltann: spyrna, tækling og móttaka enda á boltanum sjálfum en ekki við hliðina á honum ----
+  if(ultra&&!hold&&!snap&&adt>0){const F=L.fr,k0=Math.floor(p),A0=F[k0];let R0=null;
+   // hver er að taka á móti boltanum, og hvenær kemur hann?
+   if(A0&&A0.own<0&&A0.hold==null&&/free|fly/.test(vb.mode)&&nz<.75)for(let j=k0+1;j<=k0+2;j++){const f=F[j];if(!f||f.h!==A0.h)break;if(f.own>=0){R0={i:f.own,dt:(j-p)*M.DT,x:f.b[0],y:f.b[1],k:j};break}}
+   if(R0&&(!rcv||rcv.k!==R0.k)){const it=by.get(R0.i),q=it&&players.get(it.o);rcv=q&&q.hq&&!q.gk?{q,it,k:R0.k,n:Math.cos(q.face)*(R0.x-it.x)-Math.sin(q.face)*(R0.y-it.y)>0?'Left':'Right'}:null}
+   if(rcv&&(p-rcv.k)*M.DT>.26)rcv=null;
+   for(const it of st.list){const q=players.get(it.o);if(!q||!q.hq||!q.g.visible||tk&&(tk.A===it||tk.B===it))continue;const n=q.one;let w=0,ft='',tx=0,tz=0,ty=null,sx=0,sz=1;
+    if(n&&n.cp&&!n.out&&n.o.at&&!n.o.foul){const c=(n.t-n.tc)/n.rate,tl2=/poke|slide/.test(n.kind);if(tl2&&c<.02&&Math.hypot(nx-q.g.position.x-PW/2,ny-q.g.position.z-PH/2)<1.9&&nz<.7)n.o.bv=[nx,ny];
+     if(c>-.14&&c<.14&&(!tl2||n.o.bv)){const T0=n.o.bv||n.o.at,D=tl2?Math.atan2(T0[0]-q.g.position.x-PW/2,T0[1]-q.g.position.z-PH/2):n.o.dir??n.o.ang??q.face,cp=n.cp,s=q.sc,fs=Math.sin(q.face),fc=Math.cos(q.face);w=c<0?sm3(1+c/.14):1-sm3(c/.14);ft=cp.n;
+      sx=Math.sin(D);sz=Math.cos(D);tx=T0[0]-PW/2+(fc*cp.vx+fs*cp.vz)*s*c;tz=T0[1]-PH/2+(fc*cp.vz-fs*cp.vx)*s*c;const z=n.o.bz??nz;ty=z>.3&&z<1?z-.04+cp.vy*s*c:null}}
+    else if(rcv&&rcv.q===q&&(!n||n.out)){const t=(p-rcv.k)*M.DT;w=t<0?sm3(cl(1+t/.24,0,1)):1-sm3(cl((t-.04)/.22,0,1));ft=rcv.n;const u=t<0&&R0?[R0.x,R0.y]:[nx,ny],dx=u[0]-PW/2-q.g.position.x,dz=u[1]-PH/2-q.g.position.z,l=Math.hypot(dx,dz)||1;if(l>1.15)w=0;sx=dx/l;sz=dz/l;tx=u[0]-PW/2;tz=u[1]-PH/2;ty=nz>.24?nz-.04:.085}
+    if(w<=.01)continue;q.g.updateMatrixWorld(true);const Fo=q.B[ft+'Foot'],To=q.B[ft+'ToeBase'];cA.setFromMatrixPosition(Fo.matrixWorld);cB.setFromMatrixPosition(To.matrixWorld);cC.copy(cA).lerp(cB,IN);cE.subVectors(cB,cA).normalize();const yT=ty==null?cC.y:ty,so=stand(cA.x-cE.x*.06-cC.x,cA.y-cE.y*.06-cC.y,cA.z-cE.z*.06-cC.z,cB.x+cE.x*.075-cC.x,cB.y+cE.y*.075-cC.y,cB.z+cE.z*.075-cC.z,sx,sz,yT-Math.max(.115,nz));cD.set(tx-sx*so-cC.x,yT-cC.y,tz-sz*so-cC.z);const l=cD.length();if(l>.8)cD.multiplyScalar(.8/l);cA.add(cD);cA.y=Math.max(.07*q.sc,cA.y);legTo(q,ft,cA,w)}}
   if(vb.fl&&vb.fl.net){const n=vb.fl.net,t=(p-vb.fl.k1)*M.DT+hold,at=n.i/50;if(t>=at&&vb.fl.np!==tl.pass){vb.fl.np=tl.pass;env.net(n.side,n.z,n.y-PH/2,n.a,now-(t-at)*1000,true)}}
   // ---- dómari og línuverðir ----
   {const cd=M.cardAt(L,p),on=cd&&p>=cd.k&&p<cd.k+19&&!L.replay,cp=on&&by.get(cd.i);let tx,ty,f=null;

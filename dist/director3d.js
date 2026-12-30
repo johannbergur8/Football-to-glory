@@ -35,6 +35,8 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
  const has=t=>evs.find(e=>e.type===t),V=[mir?-b.vx:b.vx,mir?-b.vy:b.vy,b.vz],pos=(i,g=f)=>[g.P[i*2],g.P[i*2+1]];
  const act=(kind,id,kk,o={})=>{const i=typeof o.idx==='number'?o.idx:idxOf(L,id);if(i<0)return;tl.act.push({kind,i,id:m.p[i].pl.id,k:kk,...o});if(tl.act.length>240)tl.act.splice(0,90)};
  const fly=x=>{tl.fl.push(x);if(tl.fl.length>60)tl.fl.splice(0,20);return x};
+ // boltinn tekinn niður: hann lendir við fætur mannsins þeim megin sem hann kemur eða þangað sem maðurinn hleypur, aldrei fyrir aftan hann
+ if(b.state==='owned'&&f.own>=0&&f.own<q.n&&q.own!==f.own&&f.b[2]<.5&&!dead){const a=pos(f.own),g=pos(f.own,q),vx=(a[0]-g[0])/DT,vy=(a[1]-g[1])/DT,v=Math.hypot(vx,vy),ix=q.b[0]-a[0],iy=q.b[1]-a[1],il=Math.hypot(ix,iy)||1,w=cl(v/3.2,0,1.6);let ux=ix/il+(v>.3?vx/v*w:0),uy=iy/il+(v>.3?vy/v*w:0);const l=Math.hypot(ux,uy);if(l>.15){f.b[0]=a[0]+ux/l*.56;f.b[1]=a[1]+uy/l*.56}}
  // smá stökk (t.d. spyrnumaður færður að boltanum) er dreift á rammana á undan svo enginn renni til
  for(let i=0;i<Math.min(q.n,f.n);i++){const dx=f.P[i*2]-q.P[i*2],dy=f.P[i*2+1]-q.P[i*2+1],d=Math.hypot(dx,dy);if(d>2&&d<5.5)for(let j=1;j<=5;j++){const g=F[k-j];if(!g||g.h!==f.h||g.n<=i)break;g.P[i*2]+=dx*(1-j/6);g.P[i*2+1]+=dy*(1-j/6)}}
  // ---- dauður bolti hefst ----
@@ -57,7 +59,7 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
  // ---- skot byrjar ----
  if(S0){const i=idxOf(L,S0.by),tech=S0.tech||(has('header')?'header':has('volley')?'volley':has('bicycle')?'bicycle':null),z0={header:1.86,bicycle:1.55,volley:.62}[tech]||.11;
   f.b[2]=z0;tl.shot={k0:k,e:S0,p:[f.b[0],f.b[1],z0],v:V,i,tech};
-  act(S0.pen?'pen':tech==='header'?'head':tech==='bicycle'?'bike':'strike',S0.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1,vol:tech==='volley'});if(tech==='header')duel(S0.by,k)}
+  act(S0.pen?'pen':tech==='header'?'head':tech==='bicycle'?'bike':'strike',S0.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],bz:f.b[2],hard:1,vol:tech==='volley'});if(tech==='header')duel(S0.by,k)}
  else if(tl.shot&&b.state!=='shot'){
   // ---- skot endar: mark, varsla, framhjá eða blokk ----
   const s=tl.shot,v=s.v,gx=((s.e.t===0)!==mir)?PW:0,dir=gx?1:-1,goal=has('goal'),save=has('save'),miss=has('miss'),blk=has('block');tl.shot=null;
@@ -90,7 +92,7 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
   // sjálfsmark eftir fyrirgjöf: varnarmaðurinn stýrir boltanum í eigið net
   const e=has('goal'),gx=((e.t===0)!==mir)?PW:0,dir=gx?1:-1,r=hash(k,e.by),p0=[q.b[0],q.b[1],Math.max(.5,q.b[2])],E=[gx,CY+(r-.5)*5.4,.3+r*1.3],T=cl(Math.hypot(gx-p0[0],E[1]-p0[1])/16,.15,.9),aft=fall(E,[dir*9,(r-.5)*4,.4],{gx,dir,goal:1}),k1=k-1+T/DT;
   fly({k0:k-1,k1,p0,p1:E,arc:.4,curl:0,kind:'goal',aft:aft.pts,net:aft.net?{k:k1,...aft.net,side:dir}:null,kb:k+Math.max(20,m.pauseFor/DT),keep:true,shot:{tech:'header',i:idxOf(L,e.by)},gi:-1});
-  act('head',e.by,k-1,{ang:Math.atan2(gx-p0[0],E[1]-p0[1]),at:[p0[0],p0[1]]});const gi=m.p.findIndex(o=>!o.off&&o.pos==='GK'&&o.t!==e.t);if(gi>=0){const lat=E[1]-pos(gi,q)[1];act('dive',0,k1+.3,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2),z:Math.min(1.5,E[2]),ok:0})}
+  act('head',e.by,k-1,{ang:Math.atan2(gx-p0[0],E[1]-p0[1]),at:[p0[0],p0[1]],bz:p0[2]});const gi=m.p.findIndex(o=>!o.off&&o.pos==='GK'&&o.t!==e.t);if(gi>=0){const lat=E[1]-pos(gi,q)[1];act('dive',0,k1+.3,{idx:gi,lat:Math.sign(lat||1)*Math.min(Math.abs(lat),2),z:Math.min(1.5,E[2]),ok:0})}
   put(tl.outs,{kind:'goal',k:k1,shot:k-1,i:idxOf(L,e.by),xg:.1,dead,t:e.t});
  }else if(dead&&q.bs!=='dead'&&!has('penalty')){
   // ---- boltinn fór úr leik án skots ----
@@ -98,7 +100,7 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
   const back=k+Math.max(3,(m.pauseFor-2.9)/DT);
   if(kind==='throw'){const sd=f.b[1]<CY?-1:1,side=sd<0?0:PH,v=[lv[0]*.7,Math.abs(lv[1])>3?lv[1]*.8:sd*6,1];fly({k0:k-1,k1:k-1,p0:q.b,p1:[...q.b],aft:fall([q.b[0],q.b[1],Math.max(.11,q.b[2])],v,{side,sd}).pts,kb:back,kind:'out'})}
   else if(kind==='corner'||kind==='goalkick'){const dir=f.b[0]>PW/2?1:-1,gx=dir>0?PW:0,hd=has('clear')&&q.b[2]>.8,go=(gx-q.b[0])*dir;
-   const v=evs.length?[dir*cl(go*1.2,5,13),((q.b[1]<CY)?-1:1)*(Math.abs(q.b[1]-CY)<6?8:3),hd?4.2:2.4]:[lv[0]||dir*8,lv[1],1.5];if(has('clear'))act(hd?'head':'strike',has('clear').by,k-.6,{ang:Math.atan2(v[0],v[1]),at:[q.b[0],q.b[1]]});
+   const v=evs.length?[dir*cl(go*1.2,5,13),((q.b[1]<CY)?-1:1)*(Math.abs(q.b[1]-CY)<6?8:3),hd?4.2:2.4]:[lv[0]||dir*8,lv[1],1.5];if(has('clear'))act(hd?'head':'strike',has('clear').by,k-.6,{ang:Math.atan2(v[0],v[1]),at:[q.b[0],q.b[1]],bz:q.b[2]});
    fly({k0:k-1,k1:k-1,p0:q.b,p1:[...q.b],aft:fall([q.b[0],q.b[1],hd?1.9:Math.max(.11,q.b[2])],v,{gx,dir}).pts,kb:back,kind:'out'})}
   else if(has('offside')){const d=Math.hypot(f.b[0]-q.b[0],f.b[1]-q.b[1]);if(d>3)fly({k0:k-1,k1:k-1+d/19/DT,p0:[q.b[0],q.b[1],.11],p1:[f.b[0],f.b[1],.11],arc:d>28?.7:.05,kb:k-1+d/19/DT,kind:'pass'})}
  }
@@ -111,9 +113,9 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
     if(gk==='dropkick'){gh.x.kb=k-1.5;const u=Math.hypot(V[0],V[1])||1;fly({k0:k-1.5,k1:k,p0:[gp[0]+V[0]/u*.45,gp[1]+V[1]/u*.45,1.15],p1:[f.b[0],f.b[1],z0],arc:.2,kb:k,kind:'drop'})}}
    else act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9,len:L0,he:!thr&&L0<15&&hash(k,e.by)<.34&&(o=>o&&o.pos!=='GK'&&G.POS_GROUP[o.pos]!=='DF'&&(o.pl.a&&o.pl.a.dri||0)>=12)(m.p[idxOf(L,e.by)])});if(thr)f.b[2]=1.9;tl.sp=null}
   else if(e.type==='tackle'){const i=idxOf(L,e.by);if(i>=0){const a=pos(i),g=pos(i,q),sp=Math.hypot(a[0]-g[0],a[1]-g[1])/DT,slide=f.own!==i&&hash(k,e.by)<(sp>4?.3:sp>2.2?.17:.08);act(slide?'slide':'poke',e.by,k,{at:[q.b[0],q.b[1]],face:1})}}
-  else if(e.type==='interception')act('poke',e.by,k,{});
-  else if(e.type==='foul'){act(hash(k,e.by)<.6?'slide':'poke',e.by,k,{face:1,at:[f.b[0],f.b[1]]});if(e.on!=null)act('trip',e.on,k+.6,{})}
-  else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim){const gi=idxOf(L,e.by),gp=pos(gi);act('high',e.by,k,{ok:1,face:1});if(gi>=0&&f.own===gi){const x=fly({k0:k-1,k1:k,p0:[...q.b],p1:[gp[0],gp[1],2.25],arc:.2,kind:'claim',hands:gi,kb:k+400});tl.gh={x,i:gi}}}else{const hd=q.b[2]>.8||q.bs==='cross';act(hd?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1});if(hd)duel(e.by,k)}}
+  else if(e.type==='interception')act('poke',e.by,k,{face:1,at:[q.b[0],q.b[1]]});
+  else if(e.type==='foul'){act(hash(k,e.by)<.6?'slide':'poke',e.by,k,{face:1,at:[f.b[0],f.b[1]],foul:1});if(e.on!=null)act('trip',e.on,k+.6,{})}
+  else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim){const gi=idxOf(L,e.by),gp=pos(gi);act('high',e.by,k,{ok:1,face:1});if(gi>=0&&f.own===gi){const x=fly({k0:k-1,k1:k,p0:[...q.b],p1:[gp[0],gp[1],2.25],arc:.2,kind:'claim',hands:gi,kb:k+400});tl.gh={x,i:gi}}}else{const hd=q.b[2]>.8||q.bs==='cross';act(hd?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],bz:f.b[2],hard:1});if(hd)duel(e.by,k)}}
   // brellur (brellur3d.js): tímasettar miðað við sprettinn framhjá varnarmanninum
   else if(e.type==='trick'){const T=tl.trk||(tl.trk=[]);T.push({i:idxOf(L,e.by),q:idxOf(L,e.on),kind:e.tr,s:e.s,k0:k,k1:k+Math.ceil(e.d/DT-1e-6),ok:e.ok,off:null});if(T.length>30)T.splice(0,12)}
   else if(e.type==='trickx'){const T=tl.trk,a=T&&T[T.length-1];if(a&&k<=a.k1)a.off=k}
@@ -130,8 +132,8 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
   const h=hash(k,i),kind=nd<2.3&&q.b[2]>1.1&&h<.8?'head':h<.34?'chest':h<.58?'knee':'foot',cz={head:1.98,chest:1.28,knee:.92,foot:.2}[kind],off=kind==='head'?.18:.38,c=[a[0]+dx/l*off,a[1]+dy/l*off,cz];
   // síðustu rammar flugsins (enn ósýndir) eru sveigðir svo boltinn komi niður í rétta hæð
   const ex=q.b[2]-cz-(kind==='foot'?.25:0);for(let j=1;j<=7;j++){const r=F[k-j];if(!r||r.h!==f.h||!/pass|cross/.test(r.bs))break;r.b[2]=Math.max(.11,r.b[2]-ex*Math.pow(1-(j-1)/7,1.4))}
-  if(kind==='foot')act('trap',0,k,{idx:i,ang:Math.atan2(dx,dy)});
-  else{act(kind,0,k,{idx:i,ang:Math.atan2(dx,dy)});if(kind==='head')duel(m.p[i].pl.id,k);tl.ctl={i,x:fly({k0:k-1,k1:k,p0:[...q.b],p1:c,arc:.2,kind:'ctl',aft:fall(c,[v[0],v[1],kind==='head'?.2:.9],{}).pts,kb:k+(kind==='knee'?2.5:2.9)})}}}
+  if(kind==='foot')act('trap',0,k,{idx:i,ang:Math.atan2(dx,dy),at:[f.b[0],f.b[1]],bz:.2});
+  else{act(kind,0,k,kind==='knee'?{idx:i,ang:Math.atan2(dx,dy)}:{idx:i,ang:Math.atan2(dx,dy),at:[c[0],c[1]],bz:c[2]});if(kind==='head')duel(m.p[i].pl.id,k);tl.ctl={i,x:fly({k0:k-1,k1:k,p0:[...q.b],p1:c,arc:.2,kind:'ctl',aft:fall(c,[v[0],v[1],kind==='head'?.2:.9],{}).pts,kb:k+(kind==='knee'?2.5:2.9)})}}}
 };
 // ---- hvar er boltinn? hold = sekúndur sem leikurinn hefur staðið kyrr (fögnuður) ----
 M.ball=(L,p,hold=0)=>{const tl=tlOf(L),F=L.fr;
@@ -221,8 +223,8 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   damp(c,'mx',tx,(rm?1.5:.95)/rf,dt);damp(c,'my',ty,(rm?2:1.25)/rf,dt);damp(c,'mh',H0,tr||c.trz?1.05:1.6,dt);c.trz=!!tr||c.trz&&Math.abs(c.mh-H0)>.8;
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
  // upphafsatriði: kraninn sígur úr stúkunni niður að miðjuhringnum
- else if(mode==='intro'){const a=cl((now-L.intro.t0)/Math.max(1,L.intro.len||5600),0,1),e=a*a*(3-2*a),sd=L.uT?-1:1;near=false;
-  pos=[52.5+sd*mix(47,12,e),mix(31,6.8,e),CY+mix(76,41,e)];look=[52.5-sd*mix(7,0,e),mix(8,1.3,e),mix(-10,CY-3,e)];fov=mix(46,34,e);d=60}
+ else if(mode==='intro'){const a=cl((now-L.intro.t0)/Math.max(1,L.intro.len||5600),0,1),e=a*a*(3-2*a),sd=L.uT?-1:1,inni=!!(L.m.wxInfo&&L.m.wxInfo.inni);near=false;
+  pos=inni?[52.5+sd*mix(44,12,e),mix(8.4,6.2,e),CY+mix(42,38,e)]:[52.5+sd*mix(47,12,e),mix(31,6.8,e),CY+mix(76,41,e)];look=[52.5-sd*mix(7,0,e),mix(8,1.3,e),mix(-10,CY-3,e)];fov=mix(46,34,e);d=60}
  else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
   if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
  else if(mode==='coach'){const q=st.bench.co[st.bench.u],sd=st.bench.u?-1:1;if(cut){c.lx=q.rx;c.ly=q.ry}damp(c,'lx',q.rx,.35,dt);damp(c,'ly',q.ry,.35,dt);const hug=cel&&L.celeb.C.kind==='bench'&&L.celeb.team===st.bench.u;pos=hug?[c.lx-sd*(2.9-age*.14),1.6,c.ly+5.2-age*.2]:[c.lx+sd*(2.1-age*.16),1.62,c.ly+4.7-age*.22];look=[c.lx+(hug?sd*.45:-sd*.12),1.28,c.ly+(hug?.3:0)];fov=hug?31:27;d=10}

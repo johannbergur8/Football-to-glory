@@ -132,7 +132,7 @@ function projWeek(p){
 }
 function finish(p,mine){
  const s=S(),c=s.clubs[p.club],o=st(),ty=TYPES[p.k];o.proj.splice(o.proj.indexOf(p),1);let n=0;
- if(p.k==='stand'){const poor=p.b==='cuz'&&p.bad.length;n=Math.round(c.cap*(poor?.11:.15)/100)*100||100;c.cap+=n;lvOf(c).stand++;p.poor=poor}
+ if(p.k==='stand'){const poor=p.b==='cuz'&&p.bad.length;n=Math.round(c.cap*(poor?.11:.15)/100)*100||100;c.cap+=n;if(G.seatsOf)n=G.seatsOf(c,n);lvOf(c).stand++;p.poor=poor}
  else if(p.k==='fac'||p.k==='youth')c[p.k]=Math.min(5,c[p.k]+1);else lvOf(c)[p.k]++;
  if(!mine){G.inbox({type:'news',title:T([`Póstkort frá ${c.name}`,`A postcard from ${c.name}`]),body:T([`„Verkinu er lokið: ${ty.n[0].toLowerCase()}. Allir spurðu hver hefði átt hugmyndina. Við sögðum að það hefði verið Hallvarður.“`,`"${ty.n[1]}: all finished. Everyone asked whose idea it was. We said it was Hallvarður's."`])});return}
  const d=once('ok'+p.k,ty.done);fx({fans:p.k==='stand'?4:p.k==='cat'?2:1,conf:p.k==='stand'?2:0});

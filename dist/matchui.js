@@ -32,8 +32,8 @@ function kitsFor(home,away){
  // liturinn eins og hann sést úr fjarlægð: röndóttar og tvískiptar treyjur blandast. Svarthvítar rendur gegn svarthvítum helmingum renna saman, þótt aðallitirnir séu ólíkir
  const sh=k=>({stripes:.5,hoops:.5,halves:.5,sash:.2,pinstripes:.15})[k.pat]||0,eff=k=>'#'+hex(k.main).map((v,i)=>Math.round(v*(1-sh(k))+hex(k.trim)[i]*sh(k)).toString(16).padStart(2,'0')).join('');
  const sep=(x,y)=>sh(x)<.4||cdist(y.main,x.main)>=9000&&cdist(y.main,x.trim)>=9000,ok=k=>{try{return cdist(h.main,k.main)>=22000&&cdist(eff(h),eff(k))>=13000&&sep(h,k)&&sep(k,h)}catch(e){return cdist(h.main,k.main)>=22000}};
- const P=(main,trim)=>({main,trim,pat:'plain',collar:st(away).collar});
- return [h,[a,P(away.alt[0],away.alt[1]),P('#f8fafc','#0f172a'),P('#0f172a','#f8fafc'),P('#facc15','#0f172a'),P('#ea580c','#ffffff'),P('#0ea5e9','#ffffff')].find(ok)||(cdist(h.main,a.main)>=22000?a:P('#f8fafc','#0f172a'))]
+ const P=(main,trim)=>({main,trim,pat:'plain',collar:st(away).collar}),ik=G.kitOf&&G.kitOf(away);
+ return [h,[a,ik?{...ik.a,collar:st(away).collar}:P(away.alt[0],away.alt[1]),...(ik&&ik.b?[{...ik.b,collar:st(away).collar}]:[]),P('#f8fafc','#0f172a'),P('#0f172a','#f8fafc'),P('#facc15','#0f172a'),P('#ea580c','#ffffff'),P('#0ea5e9','#ffffff')].find(ok)||(cdist(h.main,a.main)>=22000?a:P('#f8fafc','#0f172a'))]
 }
 // markverðir: hvor í sínum lit og ekki gulur (sami litur og gula spjaldið)
 // símar byrja í tvívídd; sá sem hefur ekki valið sjálfur fær þrívíddina boðna á vellinum
@@ -76,14 +76,14 @@ G.prematch=()=>{
  const out=c=>G.squad(c.id).filter(p=>p.inj||p.ban||(p.intl>s.day)).sort((a,b)=>G.caOf(b)-G.caOf(a)).slice(0,4).map(p=>`${esc(G.sn(p.n))} <span class="small mut">(${p.inj?t('injured'):p.ban?t('suspended'):t('national team')})</span>`).join(', ')||`<span class="mut">${t('None')}</span>`;
  const meet=[...(G.leagueOf(H)?G.leagueOf(H).fixtures:[]),...(s.cups||[]).flatMap(c=>c.rounds.flatMap(r=>r.ties||[]))].filter(x=>x.hg!=null&&((x.h===H.id&&x.a===A.id)||(x.h===A.id&&x.a===H.id))).slice(-3);
  const wx=G.weatherFor?G.weatherFor(f,H.country):null;
- const info=`${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round {n}',{n:f.r})}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}`;
+ const info=`${f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round {n}',{n:f.r})}${G.groundOf&&!f.neutral&&(v=>v?' · '+esc(v.n)+(v.st?', '+esc(v.st):''):'')(G.groundOf(s.clubs[f.h]))||''}${G.attendanceFor?' · '+t('Expected crowd')+': ~'+(Math.round(G.attendanceFor(f).att/100)*100).toLocaleString('de-DE'):''}`;
  const facts=`<div class="pmFacts">
   <div class="pmF"><span class="k">${t('Form')}</span><div class="row sp"><span>${esc(H.name)}</span><span>${[...formOf(H.id)].map(pill).join('')||'—'}</span></div><div class="row sp"><span>${esc(A.name)}</span><span>${[...formOf(A.id)].map(pill).join('')||'—'}</span></div></div>
   <div class="pmF"><span class="k">${t('Odds')} · ${t('Valli\'s Betting Shed')}</span><div class="odds"><div><small>1</small><b>${odd(pH)}</b></div><div><small>X</small><b>${odd(pD)}</b></div><div><small>2</small><b>${odd(pA)}</b></div></div><div class="small mut">${pH>pA+.12?t('{club} are favourites.',{club:H.name}):pA>pH+.12?t('{club} are favourites.',{club:A.name}):t('Too close to call.')}</div></div>
   <div class="pmF"><span class="k">${t('Key players')}</span><div>${keyTxt(H)}</div><div>${keyTxt(A)}</div></div>
   <div class="pmF"><span class="k">${t('Missing')}</span><div class="small">${esc(H.name)}: ${out(H)}</div><div class="small">${esc(A.name)}: ${out(A)}</div>${meet.length?`<div class="small mut" style="margin-top:4px">${t('Earlier this season')}: ${meet.map(x=>esc(s.clubs[x.h].name.split(' ')[0])+' '+x.hg+'–'+x.ag+' '+esc(s.clubs[x.a].name.split(' ')[0])).join(', ')}</div>`:''}</div>
  </div>`;
- const acts=`<div class="row pmActs"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button><span class="pmWatchIn">${t('Watch in')} <span class="tog" role="group" aria-label="${t('Broadcast camera')}"><button data-act="m3d:0" aria-pressed="${!is3d}">2D</button><button data-act="m3d:1" aria-pressed="${is3d}">3D</button></span></span><button class="pri pmWatch" data-act="mwatch">${t('Watch the match')}</button></div>`;
+ const acts=`<div class="row pmActs"><button data-act="nav:tactics">${t('Change tactics')}</button><span style="flex:1"></span><button data-act="mquick">${t('Quick result')}</button>${G.hljTakki?G.hljTakki('pmHlj'):''}<span class="pmWatchIn">${t('Watch in')} <span class="tog" role="group" aria-label="${t('Broadcast camera')}"><button data-act="m3d:0" aria-pressed="${!is3d}">2D</button><button data-act="m3d:1" aria-pressed="${is3d}">3D</button></span></span><button class="pri pmWatch" data-act="mwatch">${t('Watch the match')}</button></div>`;
  return `<div class="card pm"><div class="k">${G.fmtDate(s.day,{weekday:'long',day:'numeric',month:'long'})} · ${info}</div>
  ${G.nextBoardHtml?G.nextBoardHtml(f):''}
  ${(()=>{const [kh,ka]=kitsFor(H,A),vc=c=>cdist(c,G.theme==='light'||!document.documentElement.classList.contains('dark')?'#ffffff':'#0C281F')<9000?'#94a3b8':c,pc=x=>Math.round(x*100);
@@ -104,7 +104,7 @@ function newMatch(f){
  const s=S(),H=s.clubs[f.h],A=s.clubs[f.a];G.autoLineupIfNeeded();
  const keep=G.rngState();G.seedRng(matchSeed(f));
  const wx=G.weatherFor?G.weatherFor(f,H.country):null,att=G.attendanceFor?G.attendanceFor(f):null;
- const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(s.mom&&G.MOM)G.MOM.apply(m,G.SCEN.def(s.mom.id));if(att)H._attOverride=att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;if(G.talkApply)G.talkApply(m,f,f.h===s.user?0:1);m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
+ const m=new G.Match(H,A,{user:f.h===s.user?0:1,wx:G.weatherFx?G.weatherFx(wx):null,neutral:!!f.neutral});m.wxInfo=wx;m.att=att;if(s.mom&&G.MOM)G.MOM.apply(m,G.SCEN.def(s.mom.id));if(att)H._attOverride=att.raw??att.att;if(f.pcBoost)m.boost[f.h===s.user?0:1]*=f.pcBoost;if(f.pcOpp)m.boost[f.h===s.user?1:0]*=f.pcOpp;if(G.talkApply)G.talkApply(m,f,f.h===s.user?0:1);m._keep=keep;try{m.fun=G.funnyPlan?G.funnyPlan(f,m):null}catch(e){m.fun=null}return m
 }
 function startMatch(watch){
  const s=S(),f=G.todayUserFixture();if(!f)return;try{localStorage.vs2last=watch?'w':'q'}catch(e){}
@@ -117,7 +117,7 @@ function startMatch(watch){
  // leikurinn er hafinn: ef síðan lokast eða endurhleðst klárast hann sjálfkrafa með sömu úrslitum
  s.inMatch={day:f.d,h:f.h,a:f.a};G.save();
  G.UI.view='match';G.render();
- const kits=kitsFor(H,A);
+ const kits=kitsFor(H,A);if(G.merki){kits[0].bdg=G.merki(H,96);kits[1].bdg=G.merki(A,96)}
  live={m,f,kits,gk:gkCol(kits),last:performance.now(),paused:false,feed:[],flash:null,momentum:Array(19).fill(0),uT:f.h===s.user?0:1,
   fr:[],pos:0,q:[],phase:view==='full'?'play':'ff',clipEnd:0,floor:0,hit:-1};
  record();
@@ -127,9 +127,9 @@ function startMatch(watch){
  if(G.Mood)G.Mood.start(live,f);
  bindLive();resize();requestAnimationFrame(loop);if(is3d&&G.R3)G.R3.load();
  if(G.sfx)G.sfx.start(m.att?m.att.fill:.6);live.t00=performance.now();
- {const b=$('#lSnd');if(b)b.onclick=()=>{const on=G.sfx.toggle();b.setAttribute('aria-pressed',on);if(on)G.sfx.start(m.att?m.att.fill:.6)}}
+ {const b=$('#lSnd');if(b){b.onclick=()=>G.hljSkipta?G.hljSkipta():G.sfx.toggle();if(G.hljSyna)G.hljSyna()}}
 }
-function liveInfo(){const m=live.m,w=m.wxInfo,a=m.att;return [w?G.weatherText(w):'',a?t('Crowd')+': '+a.att.toLocaleString('de-DE'):''].filter(Boolean).join(' · ')}
+function liveInfo(){const m=live.m,w=m.wxInfo,a=m.att,v=G.groundOf&&!live.f.neutral?G.groundOf(S().clubs[live.f.h]):null;return [v?v.n:'',w?G.weatherText(w):'',a?t('Crowd')+': '+a.att.toLocaleString('de-DE'):''].filter(Boolean).join(' · ')}
 // Sjónvarpslegur skorborði, völlurinn sem „svið“ (hálfleikur/skiptingar/lykilaugnablik birtast yfir honum í tölvu),
 // stjórnstika sem sést alltaf og flipar fyrir atvik, tölfræði og liðið.
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
@@ -436,7 +436,7 @@ function draw3d(c,cv,list,own,ball,focus){
  const W=cv.width,H=cv.height;
  if(G.R3&&G.R3.ok()&&!live.r3fail){
   const kA=live.kits,hsN=c=>[...c.name].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
-  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h],Ac=s.clubs[live.f.a];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,fill:live.m.att?live.m.att.fill:.7,home:[kA[0].main,kA[0].trim],away:[kA[1].main,kA[1].trim],gk:live.gk,name:Hc.name,sp:[hsN(Hc)%7,(hsN(Ac)%7+(hsN(Ac)%7===hsN(Hc)%7?1:0))%7],country:Hc.country,bench:benchOpt(Hc,Ac),seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true;live.r3n=0;live.snap=true;if(live.r3&&!live.introDone){live.introDone=true;if((live.phase==='play'?live.pos<60:!live.floor)&&!live.m.over&&!matchMedia('(prefers-reduced-motion: reduce)').matches)live.intro={t0:performance.now(),dur:5600,len:5600};if(G.sfx&&G.sfx.intro&&!live.kick0)G.sfx.intro(5.6)}}
+  if(!live.r3){const s=S(),Hc=s.clubs[live.f.h],Ac=s.clubs[live.f.a];live.r3=G.R3.create(cv.parentElement,{wx:live.m.wxInfo,cap:Hc.cap,lay:!live.f.neutral&&G.groundOf?G.groundOf(Hc):null,standLv:(s=>s&&s.stand||0)(s.office&&s.office.lv&&s.office.lv[Hc.id]),fill:live.m.att?live.m.att.fill:.7,home:[kA[0].main,kA[0].trim],away:[kA[1].main,kA[1].trim],gk:live.gk,name:Hc.name,sp:[hsN(Hc)%7,(hsN(Ac)%7+(hsN(Ac)%7===hsN(Hc)%7?1:0))%7],country:Hc.country,bench:benchOpt(Hc,Ac),seed:(live.f.h*31+live.f.a*7+live.f.d)%2147483646+1});if(!live.r3)live.r3fail=true;live.r3n=0;live.snap=true;if(live.r3&&!live.introDone){live.introDone=true;if((live.phase==='play'?live.pos<60:!live.floor)&&!live.m.over&&!matchMedia('(prefers-reduced-motion: reduce)').matches)live.intro={t0:performance.now(),dur:5600,len:5600};if(G.sfx&&G.sfx.intro&&!live.kick0)G.sfx.intro(5.6)}}
   // í hraðspólun stendur síðasta myndin kyrr: ekkert er teiknað aftur og hermirinn fær allan tímann
   if(live.r3&&live.phase==='ff'&&!live.gag&&!live.intro&&live.r3n>0&&!live.replay){c.clearRect(0,0,W,H);live.r3.resize(W,H);if(live.r3w===W+'x'+H)return}
   if(live.r3){c.clearRect(0,0,W,H);live.r3.resize(W,H);live.r3w=W+'x'+H;live.r3n++;const holdT=live.celeb&&live.celeb.hold?(performance.now()-live.celeb.t0)/1000+.001:0,rt=live.replay?0:rateOf();

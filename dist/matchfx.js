@@ -7,8 +7,12 @@ function rng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let x=Mat
 
 // ---------- Búningar ----------
 const KNOWN={stripes:['Barcelona','Juventus','Newcastle','Inter','AC Milan','Atlético','Athletic','Sunderland','Brentford','Sheffield United','Stoke','Udinese','Atalanta','Sporting','Lens','Brighton'],halves:['Blackburn','Genoa'],hoops:['QPR','Queens Park'],sash:['Rayo Vallecano']};
+// önnur þekkt röndótt lið; annars leika raunveruleg félög í einlitum treyjum og aðeins tilbúin félög fá mynstur af handahófi
+KNOWN.stripes.push('Real Betis','Real Sociedad','Espanyol','Girona','Sporting Gijón','Deportivo La Coruña','Southampton','Sheffield Wednesday','West Bromwich','Bournemouth','Crystal Palace','Huddersfield','Lincoln City','Exeter City','Wigan','Bologna','Nice','Levante','Huesca','Pescara','Örebro');KNOWN.hoops.push('Celtic','Reading');
 G.kitStyle=club=>{
+ const ik=G.kitOf&&G.kitOf(club);if(ik)return {pat:ik.h.pat,collar:hash(club.name)%3,shortsCol:ik.h.shortsCol,sockCol:ik.h.sockCol,slv:ik.h.slv};
  for(const [k,list] of Object.entries(KNOWN))if(list.some(n=>club.name.includes(n)))return {pat:k,collar:hash(club.name)%3};
+ if(club.country==='isl'||G.REALN&&G.REALN.has(club.name))return {pat:'plain',collar:hash(club.name)%3};
  const h=hash(club.name),r=(h%100)/100;
  const pat=r<.58?'plain':r<.72?'stripes':r<.8?'hoops':r<.87?'halves':r<.93?'sash':'pinstripes';
  return {pat,collar:(h>>8)%3};
@@ -20,6 +24,7 @@ function pattern(c,k,x,y,w,h){
  else if(k.pat==='pinstripes'){for(let i=1;i<9;i+=2)c.fillRect(x+w*i/9,y,w/22,h)}
  else if(k.pat==='hoops'){const n=5;for(let i=1;i<n;i+=2)c.fillRect(x,y+h*i/n,w,h/n)}
  else if(k.pat==='halves')c.fillRect(x+w/2,y,w/2,h);
+ if(k.slv){c.fillRect(x,y,w*.13,h*.55);c.fillRect(x+w*.87,y,w*.13,h*.55)}
  else if(k.pat==='sash'){c.beginPath();c.moveTo(x,y+h*.1);c.lineTo(x+w*.3,y);c.lineTo(x+w,y+h*.75);c.lineTo(x+w,y+h);c.lineTo(x+w*.75,y+h);c.lineTo(x,y+h*.35);c.closePath();c.fill()}
 }
 G.shirt2D=(c,x,y,r,k)=>{c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();pattern(c,k,x-r,y-r,2*r,2*r);c.restore()};
@@ -101,11 +106,12 @@ G.attendanceFor=f=>{
 
 // ---------- Hljóð (WebAudio, búið til í vafranum) ----------
 const A={ctx:null,crowd:null,gain:null,on:true};
-try{A.on=localStorage.getItem('vs2snd')!=='0'}catch(e){}
+A.vol=1;try{A.on=localStorage.getItem('vs2snd')!=='0';const v=+localStorage.getItem('vs2vol');if(v>0&&v<=1)A.vol=v}catch(e){}
+const stilla=()=>{if(A.vg)try{A.vg.gain.setTargetAtTime(A.on?A.vol*A.vol:0,A.vg.context.currentTime,.02)}catch(e){}};
 let NB=null;
 function noiseBuf(ctx){if(NB&&NB.sampleRate===ctx.sampleRate)return NB;return NB=noiseMake(ctx)}
 // allt hljóð fer um eina rás með þjöppu, svo lögin geti ekki bjagað þegar mikið gengur á
-function out(ctx){if(A.out&&A.out.context===ctx)return A.out;if(ctx.state==='suspended'&&ctx.resume&&A.on&&!document.hidden)try{ctx.resume()}catch(e){}const g=ctx.createGain(),c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=14;c.ratio.value=5;c.attack.value=.004;c.release.value=.25;g.gain.value=1.35;g.connect(c).connect(ctx.destination);
+function out(ctx){if(A.out&&A.out.context===ctx)return A.out;if(ctx.state==='suspended'&&ctx.resume&&A.on&&!document.hidden)try{ctx.resume()}catch(e){}const g=ctx.createGain(),c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=14;c.ratio.value=5;c.attack.value=.004;c.release.value=.25;g.gain.value=1.35;const vg=ctx.createGain();vg.gain.value=A.on?A.vol*A.vol:0;A.vg=vg;g.connect(c).connect(vg).connect(ctx.destination);
  // bergmál leikvangsins: stutt endurkast sem söngur og flaut fá smá af
  const d=ctx.createDelay(.5),lp=ctx.createBiquadFilter(),fb=ctx.createGain(),rv=ctx.createGain();d.delayTime.value=.137;lp.type='lowpass';lp.frequency.value=1700;fb.gain.value=.38;rv.gain.value=1;rv.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(g);A.rev=rv;A.out=g;return g}
 const rev=ctx=>{out(ctx);return A.rev};
@@ -132,7 +138,10 @@ const VOW={o:[[450,6,1],[800,7,.5],[2500,5,.1]],a:[[700,6,1],[1150,7,.6],[2600,5
 function noiseMake(ctx){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
 G.sfx={
  get on(){return A.on},
- toggle(){A.on=!A.on;try{localStorage.setItem('vs2snd',A.on?'1':'0')}catch(e){}if(!A.on)this.stop();return A.on},
+ toggle(){A.on=!A.on;try{localStorage.setItem('vs2snd',A.on?'1':'0')}catch(e){}stilla();if(!A.on)this.stop();return A.on},
+ get vol(){return A.vol},
+ setVol(v){A.vol=G.clamp(+v||.05,.05,1);try{localStorage.setItem('vs2vol',A.vol)}catch(e){}stilla()},
+ prufa(){try{A.ctx=A.ctx||new (window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();this.whistle(1)}catch(e){}},
  start(level){ // kallað eftir smell notanda; pit: hljóðið þagnar þegar farið er úr leiknum eða flipanum
   if(!A.on)return;try{
    A.ctx=A.ctx||new (window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();
