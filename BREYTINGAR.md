@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.97 – Sjórinn í flóðljósum
+
+- Sjórinn við vellina varð hvítur í kvöldleikjum í bestu gæðum. Nú er hann dökkur á kvöldin.
+
 ## 3.96 – Íslensku vellirnir, búningarnir, merkin, hljóðtakki og fóturinn á boltann
 
 **Fóturinn hittir boltann**
