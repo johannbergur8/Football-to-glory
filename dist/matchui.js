@@ -652,7 +652,7 @@ G.postmatch=()=>{
   const xt=[0,45,90].map(m=>`<text x="${X(m)}" y="${Hh-6}" class="ax" text-anchor="middle">${m}′</text>`).join('');
   const lines=[0,1].map(k=>`<polyline class="xl s${k}" points="${ser[k].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`).join('');
   // nafnamerki við enda línanna (ýtt í sundur ef þau skarast)
-  let ly=[0,1].map(k=>Y(ser[k][ser[k].length-1][1]));if(Math.abs(ly[0]-ly[1])<26){const m=(ly[0]+ly[1])/2,d=ly[0]<=ly[1]?-1:1;ly=[m+d*13,m-d*13]}
+  let ly=[0,1].map(k=>Y(ser[k][ser[k].length-1][1]));if(Math.abs(ly[0]-ly[1])<33){const m=Math.max(pt+22,Math.min(Hh-pb-22,(ly[0]+ly[1])/2)),d=ly[0]<=ly[1]?-1:1;ly=[m+d*16.5,m-d*16.5]}
   const lab=[0,1].map(k=>`<g class="lab"><circle cx="${W-pr+8}" cy="${ly[k]}" r="4" class="s${k}f"/><text x="${W-pr+16}" y="${ly[k]-5}" dominant-baseline="middle">${esc([H,A][k].short||'')}</text><text x="${W-pr+16}" y="${ly[k]+8}" class="v" dominant-baseline="middle">${f2(ser[k][ser[k].length-1][1])}</text></g>`).join('');
   const gm=goals.map(e=>{const k=e.t,x=X(e.min),y=Y(at(k,e.min));return `<g class="gm"><circle cx="${x}" cy="${y}" r="6.5" class="s${k}f"/><title>${e.min}′ ${esc(name(e.by))}${e.own?' ('+t('o.g.')+')':''}</title></g>`}).join('');
   return `<div class="ftCard ftChart" style="--ca:${cL(kc[0])};--cb:${cL(kc[1])};--caD:${cD(kc[0])};--cbD:${cD(kc[1])}"><div class="row sp"><h3>${t('How the match went')}</h3><span class="small mut">xG ${f2(st[0].xg)} – ${f2(st[1].xg)}</span></div>

@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.91 – Línuritið eftir leik
+
+- Merki liðanna við enda línuritsins „Gangur leiksins“ sköruðust þegar liðin enduðu með svipað xG. Nú er alltaf bil á milli þeirra.
+
 ## 3.90 – Hreyfingar eins og í alvöru leik
 
 Horft var á úrslitaleik HM 2022 (FIFA á YouTube) og okkar leik við hliðina, og hreyfingar allra leikmanna mældar á móti opnum rakningargögnum úr tveimur alvöru leikjum (Metrica Sports, sample-data á GitHub: staða allra 22 manna 25 sinnum á sekúndu). Gögnin eru aðeins notuð til samanburðar og fylgja leiknum ekki. Mælirinn (maelir.cjs) reiknar sömu 35 tölur úr báðum.
