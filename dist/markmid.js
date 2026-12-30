@@ -55,6 +55,15 @@ function choose(m,k){
  if(o.fans&&s.ev&&typeof s.ev.fans==='number')s.ev.fans=G.clamp(s.ev.fans+o.fans,0,100);
  Object.assign(s.vow,{k,exp:o.e,base:m.vowB.e,loss:o.loss,t:o.target,q:1});
  return L(o.n)+'. '+L(o.delta>0||!o.r0?o.r:o.r0)}
+// ---- eldri vistanir: stjórnin miðaði áður við hópa án landsliðsmanna að sumri og gat því beðið miðlungslið um titilinn. Leiðrétt einu sinni. ----
+function fixOld(){
+ const s=S(),c=me(),lg=G.leagueOf(c);if(!lg||s.exF)return;s.exF=1;
+ const pre=G.boardTarget(c).pre,v=s.vow&&s.vow.c===c.id&&s.vow.s===lg.season?s.vow:null,n=lg.clubs.length;
+ if(!(c.expect<pre-2)||v&&v.k&&v.k!=='real'&&v.base>=pre-2)return;
+ const e=Math.max(1,pre-1);c.expect=e;c.target=tgt(c,e,n);c.conf=Math.max(c.conf??60,50);if(v&&v.k){v.exp=e;v.base=e;v.t=c.target;v.k='real';v.loss=1}
+ G.inbox({type:'board',important:true,who:'for',title:B('Formaðurinn leiðréttir sig','The chairman corrects himself'),
+  body:B(`„Ég fór aftur yfir listann í gær. Mér yfirsást að hin liðin voru með leikmenn í landsliðsverkefnum þegar ég setti markmiðið. Ég hélt þau væru bara svona fámenn.“\n\nNýtt markmið: ${lc(tIs(c.target))} (${e}. sæti eða ofar). Traustið á þér fer upp í leiðinni. Hann biðst ekki afsökunar, en hann horfði í gólfið.`,
+   `"I went through the list again yesterday. I had missed that the other clubs had players away on international duty when I set the target. I thought they were just short of people."\n\nNew target: ${lc(c.target)} (position ${e} or better). Their trust in you goes up along the way. He does not apologise, but he did look at the floor.`)})}
 // ---- dagurinn: nýtt tímabil eða nýtt félag kallar á nýjan fund ----
 function day(){
  if(!on())return;const s=S(),c=me(),lg=G.leagueOf(c);if(!lg||!lg.table)return;
@@ -68,7 +77,7 @@ function day(){
  if(s.day-s.manager.joined<2)return;
  v.q=1;const p=v.prev;delete v.prev;ask(p)}
 const baseTick=G.dayTick;
-G.dayTick=()=>{baseTick();try{day()}catch(e){console.warn('markmid',e)}};
+G.dayTick=()=>{baseTick();try{if(on())fixOld();day()}catch(e){console.warn('markmid',e)}};
 // ---- þolinmæðin: töp vega þyngra ef þú lofaðir miklu, léttar ef þú lofaðir litlu ----
 const cur=()=>{const s=S(),c=me(),v=s&&s.vow,lg=c&&G.leagueOf(c);return on()&&v&&v.k&&v.c===c.id&&lg&&lg.season===v.s?v:null};
 const baseReview=G.boardReview;

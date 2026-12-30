@@ -272,7 +272,7 @@ function aiFreeAgents(){
   if(G.rand()>.45)continue;
   let best=null,bv=-1e9;
   for(let k=0;k<120;k++){const c=s.clubs[Math.floor(G.rand()*s.clubs.length)];if(!c||c.id===s.user||c.vacant)continue;
-   const str=G.clubStrength(c.id);if(ca<str-10||ca>str+3||!reachable(p,c))continue;
+   const str=G.clubFull(c.id);if(ca<str-10||ca>str+3||!reachable(p,c))continue;
    const sq=G.squad(c.id);if(sq.length>=28)continue;
    const wage=G.fairWage(p,c.rep,c);if(c.bal<wage*30)continue;
    const same=sq.filter(x=>x.pos===p.pos).map(x=>G.caOf(x));const gain=ca-(same.length?Math.max(...same):0);
@@ -293,7 +293,7 @@ function aiDebt(){
   const p=sq[0];if(!p)continue;const ca=G.caOf(p),fee=Math.round(G.value(p)*.75/1e4)*1e4;
   let buyer=null;
   for(let k=0;k<150;k++){const b=s.clubs[Math.floor(G.rand()*s.clubs.length)];if(!b||b===c||b.id===s.user||b.vacant)continue;
-   const str=G.clubStrength(b.id);if(ca<str-8||ca>str+8||b.tbud<fee||b.bal<fee*1.3||G.squad(b.id).length>=28)continue;buyer=b;break}
+   const str=G.clubFull(b.id);if(ca<str-8||ca>str+8||b.tbud<fee||b.bal<fee*1.3||G.squad(b.id).length>=28)continue;buyer=b;break}
   if(!buyer)continue;
   G.completeTransfer(p,buyer.id,fee,G.fairWage(p,buyer.rep,buyer),G.ri(2,4));
   s.news.unshift({day:s.day,text:G.t('{club} sell {player} to ease their debts',{club:c.name,player:p.n})+' · '+G.money(fee)})

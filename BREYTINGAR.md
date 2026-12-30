@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.73 – Stjórnin kann að telja
+
+- **Villa sem gerði annað tímabilið ósanngjarnt:** stjórnin setti markmið nýs tímabils í byrjun sumars út frá þeim leikmönnum sem voru tiltækir þann dag. Þegar hin liðin áttu marga menn með landsliðum (til dæmis á HM) leit miðlungslið út fyrir að vera best, og stjórnin gat beðið Everton um titilinn. Nú er miðað við allan hópinn.
+- Sama leiðrétting á orðspori félaga, kaupum tölvuliða og unglingum: þau miðuðu líka við hópa án landsliðsmanna.
+- Eldri ferlar: ef markmiðið þitt var of hátt af þessum sökum leiðréttir formaðurinn sig einu sinni í innhólfinu og traustið fer upp.
+
 ## 3.72 – Heiti potturinn og betri bréf
 - **Úr heita pottinum:** Gvendur (svartsýnn), Didda (kenndi handavinnu og skilur leikkerfi), Mundi (bjartsýnn) og Ægir baðvörður ræða síðasta leik. 52 samtöl sem fara eftir úrslitum, sigurgöngu, stöðu í töflunni, grannaslögum og rauðum spjöldum. Hjá erlendum félögum fylgjast þau með úr hverfislauginni á Íslandi.
 - **Afreksbréfin** segja nú hvað gerðist (og hvað Hallvarður gerði við kökuna) í stað þess að endurtaka verkefnið.

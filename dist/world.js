@@ -136,6 +136,8 @@ G.buildLeague=(country,tier,clubsOut,players,used)=>{
 G.leagueOf=club=>G.S.leagues.find(l=>l.country===club.country&&l.tier===club.tier&&(!l.grp||l.grp===club.grp));
 G.squad=clubId=>{const S=G.S;if(!S._sq||S._sqv!==S._ver){S._sq=new Map();for(const p of S.players){if(!S._sq.has(p.c))S._sq.set(p.c,[]);S._sq.get(p.c).push(p)}S._sqv=S._ver}return (S._sq.get(clubId)||[]).filter(p=>p.c===clubId)};
 G.touch=()=>{G.S._ver=(G.S._ver||0)+1};
+// fullur styrkur: meiddir, menn í banni og þeir sem eru með landsliðum telja með (væntingar stjórnar, orðspor, kaup tölvuliða)
+G.clubFull=clubId=>{const sq=G.squad(clubId).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
 G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
 
 // ---- Leikjaplan ----
@@ -395,7 +397,7 @@ function mini(country,tier,seed){
 // og ef tímabilið er hafið líka við stöðuna í töflunni.
 G.boardTarget=club=>{
  const lg=G.leagueOf(club),n=lg.clubs.length,rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,played=(lg.table[club.id]||{}).p||0;
- const pre=[...lg.clubs].sort((a,b)=>G.clubStrength(b)-G.clubStrength(a)).indexOf(club.id)+1;
+ const pre=[...lg.clubs].sort((a,b)=>G.clubFull(b)-G.clubFull(a)).indexOf(club.id)+1;
  const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
  const top='Promotion or a top finish';
  // markmiðið passar við væntingar: topp þrír aðeins fyrir lið sem búist er við að endi þar, annars topp sex (Evrópusæti)

@@ -238,7 +238,7 @@ function promotions(country){
  if(grp.length===2){const L=main[main.length-1],up=(po.fin5||grp.map(l=>l.lastTable[0])).slice(),down=L.lastTable.slice(-up.length),u=s.user;
   L.clubs=L.clubs.filter(id=>!down.includes(id)).concat(up);
   for(const id of up){const c=s.clubs[id];c.tier=L.tier;delete c.grp;if(id===u){s._promo=true;if(s.review)s.review.move='up';G.inbox({type:'news',title:G.t('Promoted!'),body:G.t('{club} will play in {league} next season.',{club:c.name,league:L.name})})}}
-  const pot=grp.flatMap(l=>l.clubs).filter(id=>!up.includes(id)).concat(down).sort((a,b)=>G.clubStrength(b)-G.clubStrength(a));grp.forEach(l=>l.clubs=[]);
+  const pot=grp.flatMap(l=>l.clubs).filter(id=>!up.includes(id)).concat(down).sort((a,b)=>G.clubFull(b)-G.clubFull(a));grp.forEach(l=>l.clubs=[]);
   for(let i=0;i<pot.length;i+=2){const f=G.rand()<.5?0:1;[pot[i],pot[i+1]].forEach((id,k)=>{if(id==null)return;const l=grp[k?1-f:f],c=s.clubs[id];l.clubs.push(id);c.tier=l.tier;c.grp=l.grp})}
   if(down.includes(u)){if(s.review)s.review.move='down';G.inbox({type:'news',title:G.t('Relegated'),body:G.t('{club} will play in {league} next season.',{club:s.clubs[u].name,league:grp.find(l=>l.clubs.includes(u)).name})})}
   const mg=grp.find(l=>l.clubs.includes(u));if(mg){const o=mg.clubs.filter(id=>id!==u).map(id=>s.clubs[id].name).join(', ');G.inbox({type:'news',title:G.lang==='is'?G.pair('Dregið í riðla','Group draw'):G.pair('Group draw','Dregið í riðla'),body:G.lang==='is'?G.pair(`${mg.name}. Með ykkur í riðli: ${o}.`,`${mg.name}. In your group: ${o}.`):G.pair(`${mg.name}. In your group: ${o}.`,`${mg.name}. Með ykkur í riðli: ${o}.`)})}
@@ -251,7 +251,7 @@ function promotions(country){
  const startYear=G.ymd(s.day)[0]+(G.country(country).season.cross?0:1);
  for(const lg of lgs){
   lg.done=false;
-  for(const id of lg.clubs){const club=s.clubs[id];club.str=Math.round(G.clubStrength(id));club.rep=G.clamp(Math.round(club.rep*.85+(club.str-30)*1.4*.15),3,99)}
+  for(const id of lg.clubs){const club=s.clubs[id];club.str=Math.round(G.clubFull(id));club.rep=G.clamp(Math.round(club.rep*.85+(club.str-30)*1.4*.15),3,99)}
   G.calibrateWages(lg);G.makeFixtures(lg,startYear);if(G.sagaSeason)G.sagaSeason(lg,startYear);
   for(const id of lg.clubs)if(id!==s.user){const c=s.clubs[id];const f=G.bestFormation(c);if(f!==c.formation){c.formation=f;c.roles=null;c.lineup=null}}
  }

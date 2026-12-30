@@ -105,7 +105,7 @@ G.yearPot=p=>{
 };
 
 // ---------- 4) Unglingar og hitastillir ----------
-const lgMean=(l,skip)=>G.avg(l.clubs.filter(id=>id!==skip).map(id=>G.clubStrength(id)));
+const lgMean=(l,skip)=>G.avg(l.clubs.filter(id=>id!==skip).map(id=>G.clubFull(id)));
 G.levelInit=()=>{const s=S();if(!s||s.net)return;s.lvl0={};const c=s.user>=0?s.clubs[s.user]:null;for(const l of s.leagues)s.lvl0[l.id]=+(lgMean(l,s.user)+(c&&l.clubs.includes(c.id)?1.2:0)).toFixed(1)}; // keppinautar þínir eflast örlítið með árunum
 let th={k:'',o:{}};
 const offset=club=>{const s=S();if(!s.lvl0)return 0;const key=s.seed0+':'+Math.floor(s.day/30);if(th.k!==key||th.s!==s)th={k:key,o:{},s};const l=G.leagueOf(club);if(!l||s.lvl0[l.id]==null)return 0;
