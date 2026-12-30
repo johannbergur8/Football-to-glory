@@ -475,7 +475,7 @@ if(baseTick)G.dayTick=()=>{baseTick();try{f2Day()}catch(e){console.warn('feature
 function f2Day(){
  if(!on())return;const s=S(),f=st(),ev=ev0(),c=me(),wd=G.weekday(s.day);
  if(f.open&&f.open.club!==s.user){f.open=null;if(ev)ev.next=s.day+G.ri(5,12)}
- if(f.open&&s.day>=f.open.exp){const e=EV.find(x=>x.k===f.open.k),r=answer(f.open.id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég ákvað fyrir þig','I decided for you'):G.pair('I decided for you','ég ákvað fyrir þig'))),body:r})}
+ if(f.open&&s.day>=f.open.exp){const tl0=G.opTitle(f.open);const e=EV.find(x=>x.k===f.open.k),r=answer(f.open.id,e?e.def:0,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég ákvað fyrir þig','I decided for you'):G.pair('I decided for you','ég ákvað fyrir þig'))),body:tl0?tl0+': '+r:r})}
  if(f.sp&&s.day>=f.sp.exp){const r=answerSpeech(f.sp.id,1,true);if(r)G.inbox({type:'news',title:G.t('Assistant')+': '+((is()?G.pair('ég hélt ræðuna fyrir þig','I gave the speech for you'):G.pair('I gave the speech for you','ég hélt ræðuna fyrir þig'))),body:r})}
  for(const l of f.later.filter(q=>q.day<=s.day)){
   // „fyrsta framkoman á heimaleik“ og „fata númer 4 fylltist í fyrri hálfleik“ bíða eftir að heimaleikur hafi verið spilaður

@@ -197,7 +197,7 @@ G.dict={
 "Quick result": "Fljót úrslit",
 "Rating": "Einkunn",
 "Red card": "Rautt spjald",
-"Red card: banned for {n} match(es).": "Rautt spjald: bann í {n} leik(i).",
+"Red card: banned for {n} match(es).": "Rautt spjald: bann í {n}.",
 "Red cards": "Rauð spjöld",
 "Regular": "Fastamaður",
 "Reject": "Hafna",
@@ -465,7 +465,7 @@ G.dict={
 "{player} retires": "{player} leggur skóna á hilluna",
 "{player} signs a new contract": "{player} skrifar undir nýjan samning",
 "{player} wants at least {wage} per week for that role.": "{player} vill minnst {wage} á viku fyrir það hlutverk.",
-"{player}'s contract expires soon": "Samningur að renna út: {player}",
+"{player}'s contract expires soon": "Samningur að renna út: {player}","No contracts are running out.": "Engir samningar eru að renna út.","{n} contracts expire soon": "Samningar {n} leikmanna renna út","Offer them new contracts or they can leave on a free transfer. The assistant can also take care of it.": "Bjóddu þeim nýja samninga, annars geta þeir farið frítt. Aðstoðarþjálfarinn getur líka séð um þetta.",
 "{years} years at {wage} per week.": "{years} ár á {wage} á viku."
 };
 Object.assign(G.dict,{"England": "England", "Spain": "Spánn", "Germany": "Þýskaland", "France": "Frakkland", "Italy": "Ítalía", "Norway": "Noregur", "Sweden": "Svíþjóð", "Denmark": "Danmörk", "Iceland": "Ísland"});

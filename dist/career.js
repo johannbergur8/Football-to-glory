@@ -373,9 +373,12 @@ G.dayTick=()=>{
  // gluggar opnast og lokast
  if(s.user>=0){const c=me().country,w=G.windowAt(c,s.day),wy=G.windowAt(c,s.day-1);
   if(w&&!wy)G.inbox({type:'window',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
-  if(!w&&wy)G.inbox({type:'window',title:G.t('The transfer window has closed'),body:''})}
+  if(!w&&wy)G.inbox({type:'window',title:G.t('The transfer window has closed'),body:(b=>G.lang==='is'?G.pair(b[0],b[1]):G.pair(b[1],b[0]))([['Dagbjört hefur slökkt á faxtækinu, breitt yfir það teppi og beðið um hljóð. Hópurinn er eins og hann er fram að næsta glugga.','Dagbjört has switched off the fax machine, put a blanket over it and asked for silence. The squad is what it is until the next window.'],['Síminn hringir ekki lengur. Dagbjört segir að þetta sé besti dagur ársins. Hópurinn er eins og hann er fram að næsta glugga.','The phone has stopped ringing. Dagbjört says this is the best day of the year. The squad is what it is until the next window.'],['Umboðsmennirnir eru farnir aftur í holurnar sínar. Hópurinn er eins og hann er fram að næsta glugga.','The agents have gone back to their burrows. The squad is what it is until the next window.']][Math.floor(G.rand()*3)])})}
  // samningar að renna út hjá notandanum
- if(s.user>=0&&d===1&&!(G.samAuto&&G.samAuto()))for(const p of G.squad(s.user))if(p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'});
+ if(s.user>=0&&d===1&&!(G.samAuto&&G.samAuto())){const ut=G.squad(s.user).filter(p=>p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45).sort((a,b)=>G.caOf(b)-G.caOf(a));
+   // fleiri en einn: eitt bréf með lista í stað bréfs fyrir hvern
+   if(ut.length>1)G.inbox({type:'contract',pids:ut.map(p=>p.id),title:G.t('{n} contracts expire soon',{n:ut.length}),body:G.t('Offer them new contracts or they can leave on a free transfer. The assistant can also take care of it.'),action:'renews'});
+   else for(const p of ut)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'})}
  // tímabil búin
  for(const lg of s.leagues){if(!lg.done&&lg.fixtures.length&&lg.fixtures.every(f=>f.hg!==null)&&s.day>Math.max(...lg.fixtures.map(f=>f.d))){if(G.leagueSplit&&G.leagueSplit(lg))continue;seasonRollover(lg)}}
  for(const c of new Set(s.leagues.map(l=>l.country)))promotions(c);
@@ -445,7 +448,7 @@ G.finishUserMatch=(f,m)=>{
   p.st.apps++;p.st.g+=o.g;p.st.as+=o.as;p.st.rt+=m.rate(o);
   p.cond=Math.round(G.clamp(o.e,30,100));p.ld=(p.ld||0)+Math.min(1,o.mins/90);
   if(o.injured){G.makeInjury(p);if(p.c===s.user)G.inbox({type:'injury',title:G.t('{player} is injured',{player:p.n})+': '+G.injName(p),body:G.t('He will be out for about {days} days.',{days:p.inj})})}
-  if(o.sentOff){p.ban=o.yc>=2?1:G.ri(1,3);if(p.c===s.user)G.inbox({type:'news',title:G.t('{player} is suspended',{player:p.n}),body:G.t('Red card: banned for {n} match(es).',{n:p.ban})})}
+  if(o.sentOff){p.ban=o.yc>=2?1:G.ri(1,3);if(p.c===s.user)G.inbox({type:'news',title:G.t('{player} is suspended',{player:p.n}),body:G.t('Red card: banned for {n} match(es).',{n:G.lang==='is'?p.ban+(p.ban===1?' leik':' leiki'):p.ban}).replace('1 match(es)','1 match').replace('match(es)','matches')})}
   if(p.c===s.user)p.morale=G.clamp(p.morale+(res>0?4:res<0?-3:0)+(m.rate(o)>7.2?2:m.rate(o)<6?-2:0),0,100)
  }
  // bönn telja niður hjá þeim sem spiluðu ekki

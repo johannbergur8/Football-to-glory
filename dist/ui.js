@@ -176,6 +176,7 @@ function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
  if(m.action==='gossip')return !!(s.gossipOpen&&s.gossipOpen.id===m.gossip);
  if(m.action==='bribe')return !!(s.bribe&&s.bribe.id===m.bribe&&s.bribe.status==='offer');
  if(m.action==='renew'){const p=player(m.pid);return !!p&&p.c===s.user&&p.ce-s.day<190}
+ if(m.action==='renews')return (m.pids||[]).some(id=>{const p=player(id);return p&&p.c===s.user&&p.ce-s.day<190});
  return !m.read}
 function home(){
  const s=S(),c=me();
@@ -228,6 +229,7 @@ function msgView(m){
  if(m.action==='bribe'){const b=s.bribe;if(b&&b.id===m.bribe&&b.status==='offer')act=`<div class="row"><button data-act="bribe:${b.id}:accept">${t('Take the money')}</button><button class="pri" data-act="bribe:${b.id}:decline">${t('Decline politely')}</button><button data-act="bribe:${b.id}:report">${t('Report it to the board')}</button></div><div class="small mut">${t('Your choice can have consequences.')}</div>`}
  if(m.action==='counter'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='countered')act=`<div class="row"><button class="pri" data-act="counterok:${b.id}">${t('Offer')} ${G.money(b.counter)}</button><button data-act="rebid:${b.id}">${t('Negotiate')}</button><button data-act="player:${b.pid}">${t('View player')}</button></div>`}
  if(m.action==='talks'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='accepted')act=`<button class="pri" data-act="talks:${b.pid}">${t('Agree personal terms')}</button>`}
+ if(m.action==='renews')act=`<ul class="rnL">${(m.pids||[]).map(player).filter(p=>p&&p.c===s.user&&p.ce-s.day<190).map(p=>`<li><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span><b>${esc(p.n)}</b><span class="mut small">${rt(G.caOf(p))} · ${contractLeft(p)}</span><button data-act="renew:${p.id}">${t('Offer new contract')}</button></li>`).join('')||`<li>${t('No contracts are running out.')}</li>`}</ul>${G.samBtn?`<div class="row">${G.samBtn()}</div>`:''}`;
  if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${G.samBtn?G.samBtn():''}</div>`}
  if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
  if(G.evMsgAct&&(m.action==='ev'||m.action==='evp'))act=G.evMsgAct(m);

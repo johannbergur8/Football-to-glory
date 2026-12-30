@@ -7,7 +7,7 @@ Object.assign(G.dict,{
  "Delighted":"Í skýjunum","Satisfied":"Sátt við þig","Watching closely":"Fylgist grannt með","Losing patience":"Að missa þolinmæðina","Clearing your desk?":"Farðu að pakka?",
  "{n}% of the wage budget":"{n}% af launasjóði",
  "The board":"Stjórnin","The club":"Félagið","News desk":"Fréttaborðið","Transfer desk":"Félagaskiptaborðið","The physio":"Sjúkraþjálfarinn","The rumour line":"Slúðurlínan",
- "The press box":"Blaðamannastúkan","The office":"Skrifstofan","The academy":"Unglingastarfið","Contracts":"Samningamál","The assistant":"Aðstoðarþjálfarinn","Job offers":"Atvinnutilboð","The chairman":"Formaðurinn",
+ "The press box":"Blaðamannastúkan","The office":"Skrifstofan","The academy":"Unglingastarfið","Contracts":"Samningamál","The assistant":"Aðstoðarþjálfarinn","The hot tub":"Heiti potturinn","Job offers":"Atvinnutilboð","The chairman":"Formaðurinn",
  "Needs your answer":"Bíður svars","unread":"ólesin",
  "Average age":"Meðalaldur","Unavailable":"Ekki leikfærir","Contracts ending":"Samningar að renna út","within 6 months":"innan 6 mánaða",
  "Goalkeepers":"Markverðir","Defenders":"Varnarmenn","Midfielders":"Miðjumenn","Forwards":"Sóknarmenn","Avg.":"Meðal.",
@@ -35,8 +35,9 @@ const I={
  youth:ico('<path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'),
  contract:ico('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 17c2-2 3 1 5-1"/>'),
  job:ico('<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>'),
+ pott:ico('<path d="M3 13h18l-1.5 6.5a2 2 0 0 1-2 1.5h-11a2 2 0 0 1-2-1.5z"/><path d="M8 10c-1.5-1.5 1.5-3 0-5M12 10c-1.5-1.5 1.5-3 0-5M16 10c-1.5-1.5 1.5-3 0-5"/>'),
  welcome:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>')};
-const SENDER={board:'The board',news:'News desk',bid:'Transfer desk',offer:'Transfer desk',injury:'The physio',dilemma:'Dressing room',gossip:'The rumour line',press:'The press box',window:'The office',youth:'The academy',contract:'Contracts',staff:'The assistant',job:'Job offers',welcome:'The chairman'};
+const SENDER={board:'The board',news:'News desk',bid:'Transfer desk',offer:'Transfer desk',injury:'The physio',dilemma:'Dressing room',gossip:'The rumour line',press:'The press box',window:'The office',youth:'The academy',contract:'Contracts',staff:'The assistant',pott:'The hot tub',job:'Job offers',welcome:'The chairman'};
 G.dashSender=m=>{const k=SENDER[m.type]?m.type:'window';if(k==='dilemma'&&m.action==='ev')return {k,name:t('The club'),ico:I.news}; // félagsviðburðir koma ekki úr klefanum
  return {k:k==='offer'?'bid':k,name:t(SENDER[k]),ico:I[k==='offer'?'bid':k==='staff'?'contract':k]||I.window}};
 // félagslitur á skjáborðinu: lýstur (dökkt) eða dekktur (ljóst) í þrepum þar til hann sker sig úr spjaldinu; --clubA er enn skýrari og fer á línur og mæla

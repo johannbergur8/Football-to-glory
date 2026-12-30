@@ -105,6 +105,8 @@ G.dictOther=str=>{if(typeof str!=='string'||!str)return str;const to=G.lang,key=
  if(r===undefined)r=str;if(oldCache.size>600)oldCache.clear();oldCache.set(key,r);return r};
 // titill eða meginmál bréfs á því máli sem er valið núna
 G.msgTxt=(m,k)=>{if(m.fw&&G.fwLetter)return G.fwLetter(m,k)??m[k];if(m.l){return m.l===G.lang?m[k]:(m.o&&m.o[k])??m[k]}return G.dictOther(m[k])};
+// titill bréfs um opið mál (viðburð), svo svar aðstoðarþjálfarans segi hvaða mál það var
+G.opTitle=o=>{const m=o&&G.S&&G.S.inbox.find(x=>x.evid===o.id);if(!m)return '';const x=G.msgTxt(m,'title'),y=m.l===G.lang?m.o&&m.o.title:m.title;return y?G.pair(x,y):x};
 G.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 G.uid=()=>Math.floor(G.rand()*2**31).toString(36)+Date.now().toString(36).slice(-3);
 G.goalsW=n=>G.lang==='is'?(n%10===1&&n%100!==11?'mark':'mörk'):n===1?'goal':'goals'; // „1 mark“, „21 mark“, „3 mörk“

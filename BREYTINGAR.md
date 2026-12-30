@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.72 – Heiti potturinn og betri bréf
+- **Úr heita pottinum:** Gvendur (svartsýnn), Didda (kenndi handavinnu og skilur leikkerfi), Mundi (bjartsýnn) og Ægir baðvörður ræða síðasta leik. 52 samtöl sem fara eftir úrslitum, sigurgöngu, stöðu í töflunni, grannaslögum og rauðum spjöldum. Hjá erlendum félögum fylgjast þau með úr hverfislauginni á Íslandi.
+- **Afreksbréfin** segja nú hvað gerðist (og hvað Hallvarður gerði við kökuna) í stað þess að endurtaka verkefnið.
+- **Ákvarðanir aðstoðarþjálfarans** segja um hvaða mál þær eru.
+- **Samningar sem renna út** koma í einu bréfi með lista í stað bréfs fyrir hvern leikmann.
+- Lagað orðalag: „bann í 2 leik(i)“, „0 af 4 leikjum“, tónleikabréfið og tómt bréf þegar félagaskiptaglugginn lokar.
+
 ## 3.71 – Fyrsti leikurinn í síma
 - **Liðin þekkjast sundur.** Svarthvítar rendur gegn svarthvítum helmingum (KR gegn FH) runnu saman í litlum skjá. Útiliðið skiptir nú um treyju þegar litirnir líkjast úr fjarlægð.
 - **„Sjá leikinn í 3D“** er boðið á vellinum í símum sem ráða við það. Þrívíddin er líka skarpari í síma.
