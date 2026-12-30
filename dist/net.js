@@ -200,7 +200,7 @@ async function playRound(force){
   if(!lock.acquired){NET.busy=false;return}
   const {L,S}=await loadWorld(A.lid);
   if(L.round!==A.L.round||L.status!=='playing'){NET.busy=false;await refresh();return}
-  G.toast(t('Playing the round…')),mem=(await NET.db.collection(`leagues/${A.lid}/members`).get()).docs.map(d=>({uid:d.id,...d.data()}));
+  G.toast(t('Playing the round…'));const mem=(await NET.db.collection(`leagues/${A.lid}/members`).get()).docs.map(d=>({uid:d.id,...d.data()}));
   const prev=G.S;G.S=S;G.touch&&G.touch();
   for(const m of mem){const c=S.clubs[m.club];if(!c||L.clubOwners[m.club]!==m.uid)continue;if(m.formation)c.formation=m.formation;if(m.style!=null)c.style=m.style;if(m.lineup)c.lineup=m.lineup}
   const r=L.round,res=sim(S,L,r);

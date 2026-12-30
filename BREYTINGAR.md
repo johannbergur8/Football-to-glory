@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.82 – Hundurinn er kominn aftur
+
+- Þegar hundur hljóp inn á völlinn sást hann ekki, bara boltinn, og eltingarmaðurinn sást ekki heldur. Það er lagað. Allir 28 óvæntu viðburðirnir voru prófaðir.
+
 ## 3.81 – Hraðari leikur
 
 - **Leikvélin er um þrefalt hraðari** með sömu úrslit og líkur. Á hægum síma kemur „Fljót úrslit“ nú á tæpum tveimur sekúndum í stað tæpra þriggja, og leikir ganga jafnar og eyða minni rafhlöðu.

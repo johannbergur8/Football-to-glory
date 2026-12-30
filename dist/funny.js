@@ -175,7 +175,7 @@ function person3(c,x,y,s,shirt,ph,o={}){
  if(o.hat){c.fillStyle=o.hat;c.beginPath();c.arc(0,-k*1.76,k*.16,Math.PI,0);c.fill()}
  c.restore();
 }
-function dog(x,y,s,ph,d,col='#9a6233'){
+function dog(c,x,y,s,ph,d,col='#9a6233'){
  c.save();c.translate(x,y);c.scale(d,1);const leg=Math.sin(ph*22)*.35*s;
  c.strokeStyle=col;c.lineWidth=.28*s;c.lineCap='round';c.beginPath();
  c.moveTo(-.6*s,.2*s);c.lineTo(-.6*s+leg,.8*s);c.moveTo(.6*s,.2*s);c.lineTo(.6*s-leg,.8*s);c.stroke();
