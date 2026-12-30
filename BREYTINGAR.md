@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.92 – Hljóðið lagað
+
+- **Lagið eftir leiki er farið.** Tölvugerður söngur fór af stað 2,6 s eftir lokaflautið og hélt áfram í allt að korter úr mínútu eftir að farið var úr leiknum. Nú dvínar allt hljóð út á rúmri sekúndu þegar leik lýkur, líka það sem er tímasett fram í tímann, og ekkert heyrist þegar farið er úr flipanum eða skjánum er læst.
+- **Hljóðið fyrir leiki:** niðurinn í stúkunni var síað suð sem hækkaði og hljómaði eins og rok. Nú er það kliður úr mörgum röddum sem tala hver ofan í aðra. Gervisöngurinn er tekinn alveg út; stúkan klappar og trommar í staðinn.
+
 ## 3.91 – Línuritið eftir leik
 
 - Merki liðanna við enda línuritsins „Gangur leiksins“ sköruðust þegar liðin enduðu með svipað xG. Nú er alltaf bil á milli þeirra.

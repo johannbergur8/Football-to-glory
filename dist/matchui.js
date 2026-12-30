@@ -314,7 +314,7 @@ function onEvent(e){
    ...coachCut(e.t,!!drama),rep:reps};
   if(live.skp){live.celeb=live.flash=live.drama=null}
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.2,home?(drama?6:4):2.6,home?950:860,home?0:.55);
-   if(home){G.sfx.swell(drama?.4:.3,drama?5:3.4,380);if(live.phase!=='ff'&&G.sfx.chant){const mo=live.mood;if(mo)mo.clap=performance.now()+17000;setTimeout(()=>{if(live&&live.m===m&&G.sfx.on)G.sfx.chant(Math.floor(Math.random()*G.sfx.tunes),drama?.55:.42)},drama?4200:2700)}}
+   if(home){G.sfx.swell(drama?.4:.3,drama?5:3.4,380);if(live.phase!=='ff'){const mo=live.mood;if(mo)mo.clap=performance.now()+17000;setTimeout(()=>{if(live&&live.m===m&&G.sfx.on)G.sfx.claps(drama?.6:.45)},drama?4200:2700)}}
    else{setTimeout(()=>G.sfx.ooh&&G.sfx.ooh(1,.5),350);if(live.phase!=='ff'&&G.sfx.applause)G.sfx.applause(.2,3.2,.55)}}}
  else if(e.type==='card'){txt=`${e.min}′ ${e.card==='red'?t('Red card'):t('Yellow card')} · ${name(e.by)} · ${club(e.t)}`;cls=e.card==='red'?'red':'card';if(e.card==='red')live.flash={text:t('Red card'),sub:name(e.by),col:'#dc2626',until:performance.now()+1500};if(G.sfx&&e.t===0)G.sfx.boo(e.card==='red'?2.6:1.6)}
  else if(e.type==='save'){txt=e.pen?`${e.min}′ ${t('Penalty saved by')} ${name(e.by)}!`:`${e.min}′ ${t('Save by')} ${name(e.by)}`;if(G.sfx){G.sfx.swell(.16,1.3,620);if(G.sfx.applause&&live.phase!=='ff'&&(e.pen||e.xg>.2))G.sfx.applause(e.pen?.4:.22,e.pen?3:2,e.t===1?0:.55)}}
@@ -324,8 +324,7 @@ function onEvent(e){
  else if(e.type==='penalty'){txt=`${e.min}′ ${t('Penalty!')} · ${club(e.t)}`;cls='card';live.flash={text:t('Penalty!'),sub:club(e.t),col:'#eab308',until:performance.now()+1800};live.penFocus={x:e.t?11:PW-11,y:PH/2,k:e.k??Math.floor(live.pos)};if(G.sfx)G.sfx.swell(.22,2.2,700)}
  else if(e.type==='half'){if(G.sfx){G.sfx.whistle(2);if(G.sfx.applause)G.sfx.applause(.28,3.5);if(live.m.score[0]<live.m.score[1])setTimeout(()=>G.sfx.boo(2.4),900)}txt=t('Half time');cls='card';if(!live.skp){live.paused=true;live.halfBreak=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}}
  else if(e.type==='corner'){txt=`${e.min}′ ${t('Corner')} · ${club(e.t)}`}
- else if(e.type==='end'){txt=t('Full time');cls='card';if(G.sfx){G.sfx.whistle(3);const [a,b]=live.m.score,sx=G.sfx,mo=live.mood;if(mo)mo.clap=performance.now()+60000;setTimeout(()=>{if(a<b){sx.boo(b-a>1?3:1.8);if(sx.applause){sx.applause(.14,3.5);sx.applause(.3,4.5,.55)}}else{sx.swell(a>b?.45:.15,3.4);if(sx.applause)sx.applause(a>b?.45:.25,5)}},1300);
-   if(a>b&&sx.chant)setTimeout(()=>sx.on&&sx.chant(Math.floor(Math.random()*sx.tunes),.5),2600);else if(b>a&&sx.chant)setTimeout(()=>sx.on&&sx.chant(Math.floor(Math.random()*sx.tunes),.3,.55),2400)}}
+ else if(e.type==='end'){txt=t('Full time');cls='card';if(G.sfx){G.sfx.whistle(3);const [a,b]=live.m.score,sx=G.sfx,mo=live.mood;if(mo)mo.clap=performance.now()+60000;const lm=live.m;setTimeout(()=>{if(!live||live.m!==lm)return;if(a<b){sx.boo(b-a>1?3:1.8);if(sx.applause){sx.applause(.14,3.5);sx.applause(.3,4.5,.55)}}else{sx.swell(a>b?.45:.15,3.4);if(sx.applause)sx.applause(a>b?.45:.25,5)}},1300);}}
  if(e.type==='shot')live.momentum[Math.min(18,Math.floor(e.min/5))]+=(e.t?-1:1)*(e.xg*10+1);
  if(e.type==='shot'&&e.pen&&live.phase!=='ff'){live.slow={until:(e.k||live.pos)+Math.round(2.4/DT),rate:.35};setTimeout(()=>{if(live)live.penFocus=null},2500)}
  if(e.type==='offside'){txt=`${e.min}′ ${t('Offside')} · ${name(e.by)}`}
@@ -586,7 +585,7 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 G.matchSkip=()=>{if(!live)return false;if(live.intro){live.intro.dur=0;return true}if(live.fin&&live.finGo&&!live.finGone){live.finGo();return true}if(live.replay){live.replay=null;live.reps=null;live.snap=true;live.repOut=performance.now();return true}if(live.celeb&&live.celeb.hold){live.celeb.dur=0;return true}return false};
-function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)setTimeout(()=>G.sfx.stop(),4500);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
+function finish(f,m){if(live&&live.r3){try{live.r3.dispose()}catch(e){}}live=null;if(G.sfx)G.sfx.end(1.2);if(m._keep!=null)G.seedRng((m._keep^0x5bd1e995)>>>0||1);delete S().inMatch;G.finishUserMatch(f,m);G.UI.view='post';G.render();window.scrollTo(0,0)}
 
 {const D={"Match controls":"Stjórn leiksins","Make a substitution":"Gera skiptingu","Score":"Staðan","Injury: make a substitution":"Meiðsli: gerðu skiptingu","Your players":"Þínir leikmenn","Win probability":"Sigurlíkur","Draw":"Jafntefli","Watch in":"Horfa í","More":"Meira","Shouts":"Köll","Team":"Liðið"};if(G.dict)for(const k in D)if(!(k in G.dict))G.dict[k]=D[k]}
 // ---- Leikgreining aðstoðarþjálfarans: af hverju fór leikurinn svona, og ein tillaga ----

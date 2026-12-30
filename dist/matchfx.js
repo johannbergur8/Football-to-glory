@@ -105,7 +105,7 @@ try{A.on=localStorage.getItem('vs2snd')!=='0'}catch(e){}
 let NB=null;
 function noiseBuf(ctx){if(NB&&NB.sampleRate===ctx.sampleRate)return NB;return NB=noiseMake(ctx)}
 // allt hljóð fer um eina rás með þjöppu, svo lögin geti ekki bjagað þegar mikið gengur á
-function out(ctx){if(A.out&&A.out.context===ctx)return A.out;const g=ctx.createGain(),c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=14;c.ratio.value=5;c.attack.value=.004;c.release.value=.25;g.gain.value=1.35;g.connect(c).connect(ctx.destination);
+function out(ctx){if(A.out&&A.out.context===ctx)return A.out;if(ctx.state==='suspended'&&ctx.resume&&A.on&&!document.hidden)try{ctx.resume()}catch(e){}const g=ctx.createGain(),c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=14;c.ratio.value=5;c.attack.value=.004;c.release.value=.25;g.gain.value=1.35;g.connect(c).connect(ctx.destination);
  // bergmál leikvangsins: stutt endurkast sem söngur og flaut fá smá af
  const d=ctx.createDelay(.5),lp=ctx.createBiquadFilter(),fb=ctx.createGain(),rv=ctx.createGain();d.delayTime.value=.137;lp.type='lowpass';lp.frequency.value=1700;fb.gain.value=.38;rv.gain.value=1;rv.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(g);A.rev=rv;A.out=g;return g}
 const rev=ctx=>{out(ctx);return A.rev};
@@ -116,44 +116,43 @@ let CB=null;
 function clapBuf(ctx){if(CB&&CB.sampleRate===ctx.sampleRate)return CB;const sr=ctx.sampleRate,len=sr*3,b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);
  for(let k=0;k<430;k++){const t0=Math.floor(Math.random()*len),a=.25+Math.random()*.75,tau=sr*(.003+Math.random()*.007),n=Math.floor(tau*6);for(let i=0;i<n;i++)d[(t0+i)%len]+=(Math.random()*2-1)*a*Math.exp(-i/tau)}
  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<len;i++)d[i]*=.9/pk;return CB=b}
-// sérhljóð söngsins: [tíðni, Q, styrkur]
+// kliðurinn í stúkunni: 30 raddir sem tala hver ofan í aðra (raddbandapúls í gegnum tvo sérhljóðahljóma, atkvæði fyrir atkvæði),
+// reiknað einu sinni í 5 s lykkju. Áður var þetta síað suð sem hljómaði eins og rok.
+let BB=null;
+function babble(ctx){if(BB)return BB;const sr=22050,len=sr*5;let b;try{b=new AudioBuffer({length:len,sampleRate:sr,numberOfChannels:1})}catch(e){b=ctx.createBuffer(1,len,sr)}const d=b.getChannelData(0),R=Math.random;
+ for(let v=0;v<30;v++){const fem=R()<.4,base=fem?185+R()*60:95+R()*55,far=.25+R()*.75,lp=.4+far*.45;let pos=Math.floor(R()*len),left=len,ph=R(),y1=0,y2=0,w1=0,w2=0,l=0,z0=0;
+  while(left>0){const n=Math.min(left,Math.floor(sr*(.11+R()*.19))),quiet=R()<.27,F1=300+R()*480,F2=850+R()*1250,f0=base*(.86+R()*.34),df=(R()-.55)*.22,a=quiet?0:(.35+R()*.65)*far;
+   const r1=Math.exp(-Math.PI*95/sr),r2=Math.exp(-Math.PI*140/sr),a1=2*r1*Math.cos(2*Math.PI*F1/sr),a2=2*r2*Math.cos(2*Math.PI*F2/sr),b1=-r1*r1,b2=-r2*r2;
+   for(let i=0;i<n;i++){const u=i/n;ph+=f0*(1+df*u)/sr;if(ph>=1)ph-=1;const e=a*Math.sin(Math.PI*u),g=(ph<.42?.5-.5*Math.cos(Math.PI*ph/.42):ph<.6?1-(ph-.42)/.18:0)-.36+(R()-.5)*.3,x=g*e,p1=x+a1*y1+b1*y2;y2=y1;y1=p1;const p2=x+a2*w1+b2*w2;w2=w1;w1=p2;const q=p1*(1-r1)+p2*(1-r2)*3.4;l+=(q-z0*.82-l)*lp;z0=q;d[(pos+i)%len]+=l}
+   pos=(pos+n)%len;left-=n}}
+ // jafnspennan burt og styrkurinn staðlaður
+ let m=0;for(let i=0;i<len;i++)m+=d[i];m/=len;let q=0;for(let i=0;i<len;i++){d[i]-=m;q+=d[i]*d[i]}q=Math.sqrt(q/len)||1;for(let i=0;i<len;i++)d[i]=Math.max(-1,Math.min(1,d[i]*.2/q));return BB=b}
+// sérhljóð: [tíðni, Q, styrkur]
 const VOW={o:[[450,6,1],[800,7,.5],[2500,5,.1]],a:[[700,6,1],[1150,7,.6],[2600,5,.13]],e:[[420,6,1],[1900,8,.35],[2550,6,.13]],u:[[330,6,1],[750,7,.35]]};
-// stef stúkunnar, samin fyrir leikinn: [hálftónar frá grunntóni eða null fyrir þögn, slög]
-const TUNE=[{bpm:104,vow:'o',n:[[0,1.5],[2,.5],[4,1],[2,1],[0,1.5],[-3,.5],[0,2],[null,1],[0,1.5],[2,.5],[4,1],[7,1],[4,1.5],[2,.5],[0,2]]},
- {bpm:128,vow:'a',n:[[0,.5],[0,.5],[0,.25],[0,.25],[0,.5],[null,1],[0,.5],[0,.5],[0,.25],[0,.25],[0,.5],[null,1],[3,1],[3,1],[0,2],[null,1],[0,.5],[0,.5],[0,.25],[0,.25],[0,.5],[null,1],[5,1],[3,1],[0,2]]},
- {bpm:76,vow:'o',n:[[0,2],[5,2],[3,1.5],[2,.5],[0,2],[null,1],[0,2],[5,2],[7,1.5],[5,.5],[3,2]]},
- {bpm:112,vow:'e',n:[[7,1],[4,1],[7,1],[4,1],[5,.5],[4,.5],[2,1],[0,2],[null,1],[7,1],[4,1],[7,1],[4,1],[2,.5],[4,.5],[2,1],[0,2]]},
- {bpm:96,vow:'a',n:[[4,1],[4,.5],[2,.5],[0,2],[null,1],[2,1],[2,.5],[0,.5],[-3,2],[null,1],[4,1],[4,.5],[2,.5],[0,1],[2,1],[0,3]]},
- {bpm:138,vow:'o',n:[[0,.5],[4,.5],[7,1],[7,.5],[4,.5],[0,1],[null,.5],[0,.5],[4,.5],[7,1],[9,.5],[7,.5],[4,1],[null,.5],[0,.5],[4,.5],[7,1],[7,.5],[4,.5],[2,1],[0,2]]},
- {bpm:84,vow:'o',n:[[0,3],[-2,1],[0,3],[null,1],[3,3],[2,1],[0,4]]}];
-// þrír hópar radda (sagtönn í gegnum sérhljóðasíur), örlítið falskir og ósamtaka, eins og stúka
-function sing(ctx,t0,notes,o){const beat=60/o.bpm,bus=ctx.createGain(),mix=ctx.createGain(),lp=ctx.createBiquadFilter(),dst=pan(ctx,o.pan);bus.gain.value=1;mix.gain.value=o.v;lp.type='lowpass';lp.frequency.value=2400;
- for(const [f,q,a] of VOW[o.vow]||VOW.o){const b=ctx.createBiquadFilter(),g=ctx.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.value=a;bus.connect(b).connect(g).connect(mix)}
- mix.connect(lp);lp.connect(dst);const send=ctx.createGain();send.gain.value=.5;lp.connect(send).connect(rev(ctx));let end=t0;
- for(let s=0;s<3;s++){const osc=ctx.createOscillator(),sub=ctx.createOscillator(),g=ctx.createGain(),det=(s-1)*16+Math.random()*12-6,lag=s*.03+Math.random()*.035;osc.type=sub.type='sawtooth';osc.detune.value=det;sub.detune.value=det-1193;g.gain.value=0;osc.connect(g);sub.connect(g);g.connect(bus);
-  let t=t0+lag;for(const [n,b] of notes){const d=b*beat;if(n!=null){const f=o.root*Math.pow(2,n/12);osc.frequency.setValueAtTime(f,t);sub.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.setValueAtTime(.3,t+Math.max(.06,d-.1));g.gain.linearRampToValueAtTime(0,t+Math.max(.09,d-.03))}t+=d}
-  osc.start(t0);sub.start(t0);osc.stop(t+.1);sub.stop(t+.1);end=Math.max(end,t)}
- return end-t0}
 function noiseMake(ctx){const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}return b}
 G.sfx={
  get on(){return A.on},
  toggle(){A.on=!A.on;try{localStorage.setItem('vs2snd',A.on?'1':'0')}catch(e){}if(!A.on)this.stop();return A.on},
- start(level){ // kallað eftir smell notanda
+ start(level){ // kallað eftir smell notanda; pit: hljóðið þagnar þegar farið er úr leiknum eða flipanum
   if(!A.on)return;try{
    A.ctx=A.ctx||new (window.AudioContext||window.webkitAudioContext)();if(A.ctx.state==='suspended')A.ctx.resume();
-   this.stop();const ctx=A.ctx,src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);src.loop=true;
-   const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;const g=ctx.createGain();g.gain.value=.02+level*.07;
-   src.connect(bp).connect(g).connect(out(ctx));src.start();A.crowd=src;A.gain=g;A.bp=bp;A.lv=null;A.base=g.gain.value;
+   this.stop();const ctx=A.ctx,bp=ctx.createBiquadFilter(),g=ctx.createGain(),L=[];bp.type='lowpass';bp.frequency.value=2600;bp.Q.value=.3;g.gain.value=.03+level*.085;
+   for(const [rate,pn,v] of [[1,-.35,1],[.89,.4,.9],[1.12,0,.55]]){const src=ctx.createBufferSource(),q=ctx.createGain();src.buffer=babble(ctx);src.loop=true;src.playbackRate.value=rate;q.gain.value=v;if(ctx.createStereoPanner){const n=ctx.createStereoPanner();n.pan.value=pn;src.connect(q).connect(n).connect(bp)}else src.connect(q).connect(bp);src.start(0,Math.random()*4.5);L.push(src)}
+   bp.connect(g).connect(out(ctx));A.crowd={stop(){for(const x of L)try{x.stop()}catch(e){}}};A.gain=g;A.bp=bp;A.lv=null;A.base=g.gain.value;
   }catch(e){}
  },
  stop(){try{if(A.crowd)A.crowd.stop()}catch(e){}A.crowd=null},
+ // leiknum er lokið: allt sem er í gangi, líka það sem er tímasett fram í tímann, dvínar út og rásin er tekin úr sambandi
+ end(s=1.1){A.tok=(A.tok||0)+1;const o=A.out,ctx=A.ctx,cr=A.crowd;A.crowd=null;A.gain=null;A.bp=null;A.out=null;A.rev=null;if(!ctx||!o)return;
+  try{const n=ctx.currentTime;o.gain.cancelScheduledValues(n);o.gain.setValueAtTime(o.gain.value,n);o.gain.linearRampToValueAtTime(0,n+s);setTimeout(()=>{try{o.disconnect()}catch(e){}try{if(cr)cr.stop()}catch(e){}if(!A.crowd&&!A.out)try{ctx.suspend()}catch(e){}},s*1000+120)}catch(e){}},
  swell(amount,dur=2.5,freq=900,side=0){ // fagnaðarlæti eða „úúú“
   if(!A.on||!A.ctx||!A.gain)return;const ctx=A.ctx,now=ctx.currentTime;
   try{const src=ctx.createBufferSource();src.buffer=noiseBuf(ctx);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=.8;const g=ctx.createGain();
-   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amount,now+.25);g.gain.exponentialRampToValueAtTime(.001,now+dur);src.connect(bp).connect(g).connect(pan(ctx,side));src.start(now,Math.random());src.stop(now+dur+.1)}catch(e){}
+   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amount,now+.25);g.gain.exponentialRampToValueAtTime(.001,now+dur);src.connect(bp).connect(g).connect(pan(ctx,side));src.start(now,Math.random());src.stop(now+dur+.1);
+   const v=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),q=ctx.createGain();v.buffer=babble(ctx);v.loop=true;v.playbackRate.value=1.32;lp.type='lowpass';lp.frequency.value=freq*2.4;q.gain.setValueAtTime(0,now);q.gain.linearRampToValueAtTime(amount*.7,now+.3);q.gain.exponentialRampToValueAtTime(.001,now+dur);v.connect(lp).connect(q).connect(pan(ctx,side));v.start(now,Math.random()*5);v.stop(now+dur+.1)}catch(e){}
  },
  // niðurinn í stúkunni fylgir hættunni (0–1,3): hærri og bjartari þegar sótt er
- level(v){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const t=A.ctx.currentTime;if(t<(A.hold||0))return;if(A.lv!=null&&Math.abs(A.lv-v)<.02)return;A.lv=v;A.gain.gain.setTargetAtTime(A.base*(.75+v*2.1),t,v>.5?.35:1.1);if(A.bp)A.bp.frequency.setTargetAtTime(640+v*420,t,.6)},
+ level(v){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const t=A.ctx.currentTime;if(t<(A.hold||0))return;if(A.lv!=null&&Math.abs(A.lv-v)<.02)return;A.lv=v;A.gain.gain.setTargetAtTime(A.base*(.75+v*2.1),t,v>.5?.35:1.1);if(A.bp)A.bp.frequency.setTargetAtTime(2300+v*1900,t,.6)},
  // stutt búkhljóð þegar boltanum er spyrnt
  kick(v=.5){if(!A.on||!A.ctx)return;const ctx=A.ctx,n=ctx.currentTime;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(150+v*60,n);o.frequency.exponentialRampToValueAtTime(55,n+.09);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.05+v*.13,n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+.13);o.connect(g).connect(out(ctx));o.start(n);o.stop(n+.15);
    const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),q=ctx.createGain();s.buffer=noiseBuf(ctx);h.type='highpass';h.frequency.value=1600;q.gain.setValueAtTime(.02+v*.05,n);q.gain.exponentialRampToValueAtTime(.0001,n+.035);s.connect(h).connect(q).connect(out(ctx));s.start(n,Math.random());s.stop(n+.05)}catch(e){}},
@@ -166,8 +165,7 @@ G.sfx={
    const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(52,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(out(ctx));o.start(t);o.stop(t+.22)}}catch(e){}},
  boo(dur=2.2){ // baul: lágt, titrandi
   if(!A.on||!A.ctx)return;const ctx=A.ctx,now=ctx.currentTime;
-  try{const g=ctx.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.06,now+.3);g.gain.exponentialRampToValueAtTime(.001,now+dur);g.connect(out(ctx));
-   for(const f0 of [110,138,165]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f0;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=5+Math.random()*2;lg.gain.value=6;lfo.connect(lg).connect(o.frequency);o.connect(lp).connect(g);o.start();lfo.start();o.stop(now+dur);lfo.stop(now+dur)}}catch(e){}
+  try{for(const [rate,f,a] of [[.62,430,1],[.7,620,.6]]){const v=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();v.buffer=babble(ctx);v.loop=true;v.playbackRate.value=rate;b.type='lowpass';b.frequency.value=f*1.6;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.5*a,now+.35);g.gain.exponentialRampToValueAtTime(.001,now+dur);v.connect(b).connect(g).connect(out(ctx));v.start(now,Math.random()*5);v.stop(now+dur+.1)}}catch(e){}
  },
  whistle(n=1,short=false){
   if(!A.on||!A.ctx)return;const ctx=A.ctx;let t0=ctx.currentTime;
@@ -177,24 +175,24 @@ G.sfx={
  // lófatak (ekki í takt): v = styrkur, dur = lengd, side = hvoru megin í stúkunni
  applause(v=.4,dur=3,side=0){if(!A.on||!A.ctx||!A.crowd)return;const ctx=A.ctx,n=ctx.currentTime;try{const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=clapBuf(ctx);s.loop=true;b.type='bandpass';b.frequency.value=1650;b.Q.value=.5;h.type='highpass';h.frequency.value=650;
    g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.26*v,n+.45);g.gain.setValueAtTime(.26*v,n+Math.max(.5,dur-1.3));g.gain.exponentialRampToValueAtTime(.0001,n+dur);s.connect(b).connect(h).connect(g).connect(pan(ctx,side));s.start(n,Math.random()*2.5);s.stop(n+dur+.1)}catch(e){}},
- // söngur stúkunnar. k = stef, v = styrkur, side = 0 heimamenn, >0 gestirnir. Skilar lengd í sekúndum.
- chant(k=0,v=.4,side=0){if(!A.on||!A.ctx||!A.crowd)return 0;const ctx=A.ctx,T=TUNE[((k%TUNE.length)+TUNE.length)%TUNE.length];try{return sing(ctx,ctx.currentTime+.08,T.n,{bpm:T.bpm*(.97+Math.random()*.06),vow:T.vow,root:(side?233.1:207.7)*Math.pow(2,Math.floor(Math.random()*5-2)/12),v:.27*v,pan:side})}catch(e){return 0}},
- tunes:TUNE.length,
- // víkingaklappið: tromma, klapp og „húh“, hægt fyrst og svo hraðar og hraðar
+ // víkingaklappið: tromma og klapp, hægt fyrst og svo hraðar og hraðar
  viking(v=.5){if(!A.on||!A.ctx||!A.crowd)return 0;const ctx=A.ctx;let t=ctx.currentTime+.3;const gaps=[2.5,2.5,2.1,2.1,1.7,1.7,1.35,1.35,1.05,1.05,.85,.85,.7,.7,.58,.58,.5,.5,.44,.44,.4,.4];try{const cb=clapBuf(ctx);
    for(let i=0;i<gaps.length;i++){const w=v*(.75+i*.012);
     {const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(48,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2*w,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(out(ctx));o.start(t);o.stop(t+.32)}
     {const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=cb;b.type='bandpass';b.frequency.value=1500;b.Q.value=.6;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5*w,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.11);s.connect(b).connect(g).connect(out(ctx));s.start(t,Math.random()*2.8);s.stop(t+.13)}
     {const bus=ctx.createGain(),g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16*w,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.26);for(const [f,q,a] of VOW.u){const b=ctx.createBiquadFilter(),ga=ctx.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;ga.gain.value=a;bus.connect(b).connect(ga).connect(g)}g.connect(out(ctx));const sd=ctx.createGain();sd.gain.value=.6;g.connect(sd).connect(rev(ctx));
-     for(const dt of [-9,0,11]){const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=dt;o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(118,t+.22);o.connect(bus);o.start(t);o.stop(t+.28)}
      const s=ctx.createBufferSource(),ng=ctx.createGain();s.buffer=noiseBuf(ctx);ng.gain.value=1.6;s.connect(ng).connect(bus);s.start(t,Math.random());s.stop(t+.28)}
     t+=gaps[i]}
-   const d=t-ctx.currentTime;setTimeout(()=>{try{G.sfx.applause(v*.9,4);G.sfx.swell(v*.5,3.5,900)}catch(e){}},Math.max(0,(d-.2)*1000));return d+4}catch(e){return 0}},
+   const d=t-ctx.currentTime,tk=A.tok;setTimeout(()=>{if(A.tok!==tk)return;try{G.sfx.applause(v*.9,4);G.sfx.swell(v*.5,3.5,900)}catch(e){}},Math.max(0,(d-.2)*1000));return d+4}catch(e){return 0}},
  // upphafsatriðið: niðurinn rís á meðan myndavélin sígur og liðunum er klappað lof í lófa
- intro(dur=5.6){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const ctx=A.ctx,n=ctx.currentTime;try{A.hold=n+dur;A.lv=null;A.gain.gain.cancelScheduledValues(n);A.gain.gain.setValueAtTime(A.base*.55,n);A.gain.gain.linearRampToValueAtTime(A.base*1.9,n+dur);this.applause(.3,dur+.6)}catch(e){}},
+ intro(dur=5.6){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const ctx=A.ctx,n=ctx.currentTime;try{A.hold=n+dur;A.lv=null;A.gain.gain.cancelScheduledValues(n);A.gain.gain.setValueAtTime(A.base*.55,n);A.gain.gain.linearRampToValueAtTime(A.base*1.25,n+dur);this.applause(.14,dur+.4)}catch(e){}},
  // upphafsflautið og stúkan sem tekur við sér
  kickoff(){if(!A.on||!A.ctx)return;A.hold=0;A.lv=null;try{if(A.gain){const n=A.ctx.currentTime,v=A.gain.gain.value;A.gain.gain.cancelScheduledValues(n);A.gain.gain.setValueAtTime(v,n)}}catch(e){}this.whistle(1);this.swell(.3,2.8,900)},
  // aðeins fyrir prófanir: annað hljóðsamhengi
- _use(ctx){A.ctx=ctx;A.crowd=null;A.gain=null;A.out=null;A.rev=null;A.hold=0;NB=null;CB=null}
+ _use(ctx){A.ctx=ctx;A.crowd=null;A.gain=null;A.out=null;A.rev=null;A.hold=0;NB=null;CB=null;BB=null}
 };
+// kliðurinn er reiknaður á meðan upphitunarskjárinn er opinn, svo leikurinn hiksti ekki þegar hann byrjar
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',()=>setTimeout(()=>{try{if(A.on&&!BB&&G.UI&&G.UI.view==='prematch'&&typeof AudioBuffer==='function')babble(null)}catch(e){}},700),true);
+// farið úr flipanum eða skjánum læst: ekkert hljóð á meðan
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{const c=A.ctx;if(!c)return;try{if(document.hidden)c.suspend();else if(A.on&&A.crowd)c.resume()}catch(e){}});
 })(globalThis.G);

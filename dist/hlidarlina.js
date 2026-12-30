@@ -127,7 +127,7 @@ function stuka(i){
  feed(live,'fun mgr',tx);
  live.flash={text:ok?T('Stúkan tekur undir','The stand joins in'):T('Stúkan tekur ekki undir','The stand is not having it'),sub:L(o.l),col:ok?'#1F8A57':'#6b7280',until:performance.now()+2100};
  live.kallT=performance.now()+3200;live.kallP='clap';
- if(G.sfx)try{if(ok){if(o.k==='hi'&&home&&G.sfx.chant)G.sfx.chant(Math.floor(m.t)%5,.42);else if(G.sfx.applause)G.sfx.applause(o.k==='lo'?.3:.5,o.k==='lo'?2.2:3.4);if(o.k!=='lo'&&G.sfx.swell)G.sfx.swell(.3,2.6,880)}else if(o.k==='hi'&&G.sfx.boo)G.sfx.boo(1.8);else if(o.k==='mid'&&G.sfx.ooh)G.sfx.ooh(1,.35)}catch(e){}
+ if(G.sfx)try{if(ok){if(o.k==='hi'&&home&&G.sfx.claps)G.sfx.claps(.5);else if(G.sfx.applause)G.sfx.applause(o.k==='lo'?.3:.5,o.k==='lo'?2.2:3.4);if(o.k!=='lo'&&G.sfx.swell)G.sfx.swell(.3,2.6,880)}else if(o.k==='hi'&&G.sfx.boo)G.sfx.boo(1.8);else if(o.k==='mid'&&G.sfx.ooh)G.sfx.ooh(1,.35)}catch(e){}
  draw(live)}
 function minLeft(sec){return Math.max(1,Math.ceil(sec/60))}
 function html(live){
