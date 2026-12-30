@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.94 – Fleiri flottar brellur
+
+- Bestu sólararnir velja oftar flottu brellurnar (klobba, elastico, rúllettu, sombrero) og sjaldnar einföldu líkamsgöbbin. Að meðaltali takast um fimm slíkar í leik, liðin samanlagt.
+- Færanýting stillt örlítið svo markafjöldinn haldist: um 3,3 mörk í leik.
+
 ## 3.93 – Brellur á vellinum
 
 **Leikmenn sóla**

@@ -28,7 +28,7 @@ G.clubMorale=c=>{const sq=G.squad(c.id),mo=sq.length?G.avg(sq.map(p=>p.morale??7
 //  dfP/dfR/dfS minni framsókn, færri hlaup og skot, dfC fleiri hreinsanir, dfF fleiri brot, dfQ þéttur teigur: skot á Vörn eru síðri;
 //  atP/atS/atR: Sókn sækir meira, bakverðir fram), og = sjálfsmörk eftir fyrirgjöf, lsK = langskot skora sjaldnar (raun ~3–4% nýting)
 const EXD={xgA:.95,xgD:6.5,prog:.06,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike:.025,home:.027,boxFoul:1.15,gs:1,xgfix:.55,added:1,fkwall:1,wfb:.52,dfx:1,dfD:1.05,dfP:-.003,dfR:.75,dfS:.05,dfB:.05,dfPr:62,atP:.008,atS:.1,atR:1.5,og:.07,dfC:.25,dfF:1.15,lsK:.8,dfQ:.9,
- blkR:.9,blkP:.42,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.55,thr:.068,fin:.735,runs:1.3,offN:.55,hdrMul:.95,cmpT:.95,sep:1,gmk:.25,wfi:.8,mcr:.012,amr:1.2,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{eng:[1.1,1.12],ger:[1.14,1.18],esp:[.98,.96],isl:[.86,.85]},
+ blkR:.9,blkP:.42,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.55,thr:.068,fin:.72,runs:1.3,offN:.55,hdrMul:.95,cmpT:.95,sep:1,gmk:.25,wfi:.8,mcr:.012,amr:1.2,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{eng:[1.1,1.12],ger:[1.14,1.18],esp:[.98,.96],isl:[.86,.85]},
  // 3.60: mv = hreyfing og pressa eins og í alvöru leik (sjá movePlayers): menn ganga og skokka í stað þess að standa og taka á rás, dekkun er laus úti á velli
  //  og þétt við teiginn, sá sem pressar heldur stundum bara aftur af, og boltinn gengur hraðar. mv:0 er eldri hreyfing (fyrir samanburð í prófunum).
  mv:1,tkR:.55,gp0:1.3,gpL:20,prT:.5,t1:.13,t2:.46,dgA:36,dgK:2.8,dgB:60,ahd:4,dbl:26,rdP:.22,icP:.5,lsh:.36,cry:1.5,drS:.4,drM:0,ln:.42,cnR:2.9,ce:.6,pe:.82,cnK:2.6,acA:6.5,acB:3,gkM:.87,gkS:2.1,dfM:18.3,dfX:.08,fw1:.985,fw2:.94,
@@ -223,7 +223,7 @@ class Match{
   if(!q||qd<1.15||n>1||q.stun>this.t)return;const hx=(q.x-o.x)/qd,hy=(q.y-o.y)/qd;if(hx*d<.3)return;
   // framhjá þeim megin sem plássið er, helst í átt að markinu
   const room=s=>{const x=q.x+hy*s*2.4+hx*2,y=q.y-hx*s*2.4+hy*2;if(y<1.5||y>PH-1.5||x<1||x>PW-1)return -9;let m=9;for(const z of this.opp(o.t))if(z!==q)m=Math.min(m,dist(z.x,z.y,x,y));return m-Math.abs(y-PH/2)*(this.nx(o)>75?.12:.03)},a=room(1),c=room(-1);if(Math.max(a,c)<1.6)return;const s=a>c?1:-1;
-  const W=[['bolur',3,0,.6],['skaeri',2.6,.02,1.05],['drag',1.6,.01,.75]];if(dr>=14)W.push(['klobbi',1.7,.1,.55]);if(dr>=15.7)W.push(['elastico',1.7,.05,.6],['ruletta',1.3,.06,.8]);if(dr>=17)W.push(['hael',.7,.07,.55],['sombrero',.7,.1,.5]);if(dr>=18.2)W.push(['regnbogi',.35,.24,.7]);
+  const st=1-.55*clamp((dr-14)/4,0,1),W=[['bolur',3*st,0,.6],['skaeri',2.6*st,.02,1.05],['drag',1.6*st,.01,.75]];if(dr>=14)W.push(['klobbi',1.7,.1,.55]);if(dr>=15.7)W.push(['elastico',1.7,.05,.6],['ruletta',1.3,.06,.8]);if(dr>=17)W.push(['hael',.7,.07,.55],['sombrero',.7,.1,.5]);if(dr>=18.2)W.push(['regnbogi',.35,.24,.7]);
   let w=0;for(const z of W)w+=z[1];let r=R()*w,k=W[0];for(const z of W){r-=z[1];if(r<=0){k=z;break}}
   const ok=R()<clamp(X.trW+(dr-this.at(q,'def'))*X.trD-k[2],.2,.9);
   this._tr={o,q,k:k[0],s,ok,hx,hy,t0:this.t,te:this.t+k[3]};o.trT=this.t+16;o.trk=1;q.trk=2;o.drib=null;o.dec=2;this.emit('trick',{by:o.pl.id,on:q.pl.id,t:o.t,tr:k[0],s,ok,d:k[3]})
