@@ -22,15 +22,17 @@ G.staffWeeklyCost=()=>{const st=G.staff();return Object.values(st).reduce((a,l)=
 G.staffMul=role=>1+(G.staff()[role]-1)*.07;
 
 // ---- þekking á leikmönnum ----
-function hash(n){let h=n*2654435761>>>0;h^=h>>>15;return h}
+function hash(n){let h=n*2654435761>>>0;h^=h>>>15;return h>>>0}
 G.knows=p=>{
  const s=S();if(!s||s.user<0||s.net)return 100;if(p.c===s.user||(p.loan&&p.loan.from===s.user))return 100;
  const k=(s.know||{})[p.id]||0,me=s.clubs[s.user],lvl=G.staff().scout,club=p.c>=0?s.clubs[p.c]:null;
  let base=club&&me&&club.country===me.country?(G.leagueOf(club)===G.leagueOf(me)?45:28):12;base+=lvl*6;if(p.c<0)base-=5;
  return Math.min(100,Math.max(k,base));
 };
-G.caEst=p=>{const k=G.knows(p);if(k>=90)return G.caOf(p);const err=Math.round((100-k)/7);return G.caOf(p)+((hash(p.id)%(2*err+1))-err)};
-G.rtRange=p=>{const k=G.knows(p);if(k>=90)return null;const c=G.caEst(p),w=Math.max(1,Math.round((100-k)/9));return [Math.max(1,c-w),Math.min(99,c+w)]};
+// matið má aldrei fara út fyrir bilið sem sýnt er: raungetan er alltaf innan þess
+const rw=k=>Math.max(1,Math.round((100-k)/9));
+G.caEst=p=>{const k=G.knows(p);if(k>=90)return G.caOf(p);const err=Math.max(0,rw(k)-1);return G.caOf(p)+((hash(p.id)%(2*err+1))-err)};
+G.rtRange=p=>{const k=G.knows(p);if(k>=90)return null;const c=G.caEst(p),w=rw(k);return [Math.max(1,c-w),Math.min(99,c+w)]};
 // njósnir
 G.scoutSlots=()=>G.staff().scout;
 G.scoutPlayer=pid=>{

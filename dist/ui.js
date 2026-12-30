@@ -109,6 +109,8 @@ const NAV_ICO={home:svg('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 
  transfers:svg('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),net:svg('<circle cx="7" cy="12" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.6 10.6l4.8-2.3M9.6 13.4l4.8 2.3"/>'),
  more:svg('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')};
 // ef eitthvað bilar við teikningu: skýr skilaboð í stað þess að festast á „Loading…“
+// takkar í bréfum sem þarf að svara. Án félags (eftir brottrekstur) er málinu lokið, og eitt bilað bréf má aldrei fella alla síðuna
+const evAct=m=>{if(!G.evMsgAct)return '';const shut=`<div class="small mut">${G.lang==='is'?'Þessu máli er lokið.':'This matter is closed.'}</div>`;if(S().user<0&&!m.evDone)return shut;try{return G.evMsgAct(m)}catch(e){console.warn('bréf',e);return shut}};
 G.render=()=>{try{renderInner()}catch(e){console.error(e);const m=document.getElementById('main');if(m)m.innerHTML=`<div class="card"><h2>${G.lang==='is'?'Villa kom upp':'Something went wrong'}</h2><p>${G.lang==='is'?'Leikurinn gat ekki sýnt þessa síðu. Prófaðu að endurhlaða (Ctrl+Shift+R eða Cmd+Shift+R). Vistunin þín er óhreyfð.':'The game could not show this page. Try a hard reload (Ctrl+Shift+R or Cmd+Shift+R). Your save is untouched.'}</p><pre class="small mut" style="white-space:pre-wrap">${String(e&&e.message||e).replace(/</g,'&lt;')}\n${String(e&&e.stack||'').split('\n').slice(1,4).join('\n').replace(/</g,'&lt;')}</pre><div class="row"><button class="pri" onclick="location.reload()">${G.lang==='is'?'Endurhlaða':'Reload'}</button><button data-act="nav:home">${G.lang==='is'?'Pósthólf':'Inbox'}</button></div></div>`}};
 function renderInner(){try{document.title=G.lang==='is'?'Á hliðarlínunni':'On the Touchline'}catch(e){}
  if(!G.S&&UI.view==='saves'&&G.savesView){document.querySelector('.layout').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;$('#main').innerHTML=G.savesView();return}
@@ -170,7 +172,7 @@ G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new','re
 // ---- Pósthólf ----
 // „Bíður svars“ stendur þar til þú svarar, en ekki við mál sem eru fallin um sjálf sig (lokað tilboð, liðinn frestur)
 function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
- if(m.action==='ev'||m.action==='evp')return s.day-m.day<16&&!!G.evMsgAct&&/<button/.test(G.evMsgAct(m));
+ if(m.action==='ev'||m.action==='evp')return s.day-m.day<16&&/<button/.test(evAct(m));
  if(m.bid!=null){const b=s.bids.find(x=>x.id===m.bid);return !!b&&(m.action==='incoming'?b.status==='pending':m.action==='counter'?b.status==='countered':m.action==='talks'?b.status==='accepted':false)}
  if(m.action==='job')return (s.manager.offers||[]).some(o=>o.id===m.offer);
  if(m.action==='gossip')return !!(s.gossipOpen&&s.gossipOpen.id===m.gossip);
@@ -218,9 +220,20 @@ function home(){
  const inbox=`<section class="card dInbox"><div class="row sp"><h2>${t('Inbox')}${un?` <span class="cnt">${un} ${t('unread')}</span>`:''}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="dIn"><div class="mList">${msgs.map(item).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div class="mRead">${sel?msgView(sel):''}</div></div></section>`;
- return `<div class="dash">${next||stand?`<div class="grid homeTop">${next}${stand}</div>`:''}${G.SCEN&&G.SCEN.homeCard?G.SCEN.homeCard():''}${gauges}<div class="grid gs"><div class="dMain">${inbox}${med?`<section class="card dPress"><div class="row sp"><h2>${t('Press & pundits')}</h2><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></section>`:''}</div>
+ return `<div class="dash">${!c&&!s.net?jobless():''}${next||stand?`<div class="grid homeTop">${next}${stand}</div>`:''}${G.SCEN&&G.SCEN.homeCard?G.SCEN.homeCard():''}${gauges}<div class="grid gs"><div class="dMain">${inbox}${med?`<section class="card dPress"><div class="row sp"><h2>${t('Press & pundits')}</h2><button class="ghost small" data-act="nav:press">${t('All')}</button></div><div class="press">${med}</div></section>`:''}</div>
   <div class="dSide">${G.evHomeCard?G.evHomeCard(1):''}${chal}${news?`<div class="card"><h3>${t('World news')}</h3><ul class="wnews">${news}</ul></div>`:''}</div></div></div>`
 }
+// atvinnulaus stjóri: tilboð og laus störf efst á forsíðunni, þau raunhæfustu fyrst
+function jobless(){
+ const s=S(),m=s.manager,T=(a,b)=>G.lang==='is'?a:b,last=(m.seasons||[])[0],old=last&&s.clubs.find(c=>c.name===last.club),land=old?old.country:'';
+ const of=(m.offers||[]).filter(o=>s.day<=o.until),vac=s.clubs.filter(c=>c.vacant&&!(m.applied||{})[c.id]&&!of.some(o=>o.club===c.id)).map(c=>({c,p:G.clamp(.6-(c.rep-m.rep)/30,0,.9)})).map(x=>({...x,k:(x.p>=.25?100+x.c.rep:x.p*100)+(x.c.country===land?25:0)})).sort((a,b)=>b.k-a.k).slice(0,4);
+ const L=[['Síminn er á borðinu. Hann er reyndar á hljóði, kíktu á það.','The phone is on the table. It is on silent, by the way. Check that.'],['Þú átt nú möppu með uppstillingum sem enginn hefur séð. Mamma þín hefur séð hana.','You now own a folder of line-ups nobody has seen. Your mother has seen it.'],['Þú stilltir upp borðbúnaðinum í 4-4-2 í morgun. Það er kominn tími á nýtt starf.','You laid the breakfast table in a 4-4-2 this morning. It is time for a new job.'],['Nágranninn vill að þú hættir að gefa sér leiðbeiningar þegar hann slær garðinn.','The neighbour would like you to stop coaching him while he mows the lawn.']],l=L[Math.floor(s.day/7)%L.length];
+ const lk=p=>p>=.55?['var(--acc)',T('Góðar líkur','Good chance')]:p>=.3?['var(--acc)',T('Raunhæft','Realistic')]:p>.08?['var(--amb)',T('Langsótt','Long shot')]:['var(--mut)',T('Draumur','Dream on')];
+ const row=(c,x,b)=>`<tr><td><span class="row" style="gap:8px;flex-wrap:nowrap">${G.crest(c,24)}<span><b>${esc(c.name)}</b><span class="small mut" style="display:block">${esc(t(G.country(c.country).name))} · ${esc(G.leagueOf(c).name)}</span>${x}</span></span></td><td class="n">${b}</td></tr>`;
+ return `<section class="card" id="jobless"><h2>${T('Þú ert án félags','You are without a club')}</h2><p class="small">${T(l[0],l[1])}</p>
+ ${of.length?`<h3>${T('Tilboð til þín','Offers for you')}</h3><table>${of.map(o=>row(s.clubs[o.club],`<span class="small mut" style="display:block">${G.daysLeft(o.until-s.day)}</span>`,`<button class="pri small" data-act="job:${o.id}">${t('Accept job')}</button>`)).join('')}</table>`:''}
+ <h3>${T('Laus störf','Vacant jobs')}</h3>${vac.length?`<table>${vac.map(({c,p})=>{const q=lk(p);return row(c,`<span class="small" style="display:block;color:${q[0]}">${q[1]}</span>`,`<button class="small${of.length?'':' pri'}" data-act="apply:${c.id}">${T('Sækja um','Apply')}</button>`)}).join('')}</table>`:`<p class="small mut">${T('Ekkert laust í augnablikinu. Ýttu á Áfram: einhver verður rekinn fljótlega, þannig er boltinn.','Nothing right now. Press Continue: somebody will be sacked soon, such is football.')}</p>`}
+ <button class="ghost small" data-act="nav:career">${T('Öll laus störf','All vacancies')}</button></section>`}
 function msgView(m){
  const s=S();let act='';
  if(m.action==='incoming'){const b=s.bids.find(x=>x.id===m.bid);if(b&&b.status==='pending')act=`<div class="row"><button class="pri" data-act="in:${b.id}:accept">${t('Accept')} ${G.money(b.fee)}</button>${G.sellOnBtn?G.sellOnBtn(b):''}<button data-act="in:${b.id}:counter">${t('Ask for more')}</button><button class="dang" data-act="in:${b.id}:reject">${t('Reject')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
@@ -232,7 +245,7 @@ function msgView(m){
  if(m.action==='renews')act=`<ul class="rnL">${(m.pids||[]).map(player).filter(p=>p&&p.c===s.user&&p.ce-s.day<190).map(p=>`<li><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span><b>${esc(p.n)}</b><span class="mut small">${rt(G.caOf(p))} · ${contractLeft(p)}</span><button data-act="renew:${p.id}">${t('Offer new contract')}</button></li>`).join('')||`<li>${t('No contracts are running out.')}</li>`}</ul>${G.samBtn?`<div class="row">${G.samBtn()}</div>`:''}`;
  if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${G.samBtn?G.samBtn():''}</div>`}
  if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
- if(G.evMsgAct&&(m.action==='ev'||m.action==='evp'))act=G.evMsgAct(m);
+ if(m.action==='ev'||m.action==='evp')act=evAct(m);
  const sd=G.dashSender?G.dashSender(m):null;
  return `<div class="card mView" data-k="${sd?sd.k:''}" style="box-shadow:none;background:var(--soft)">${sd?`<div class="mHead"><span class="mIco" aria-hidden="true">${sd.ico}</span><span><b>${esc(sd.name)}</b><span class="k">${G.fmtDate(m.day)}</span></span></div>`:`<div class="k">${G.fmtDate(m.day)}</div>`}<h3>${esc(G.msgTxt(m,'title'))}</h3>${m.pic&&G.pressPic?`<div class="ppic">${G.pressPic(m.pic,m.id,m)}</div>`:''}<p style="margin:0;white-space:pre-line">${esc(G.renameText?G.renameText(G.msgTxt(m,'body')||''):(G.msgTxt(m,'body')||''))}</p>${act}</div>`
 }

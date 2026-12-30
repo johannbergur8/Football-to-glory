@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.75 – Njósnarinn fékk gleraugu
+
+- **Mat á leikmönnum annarra liða var rangt:** reiknivilla gerði matið á markaðnum allt að 36 stigum of lágt, svo góður leikmaður gat litið út eins og byrjandi (til dæmis „1–14“ í stað 33). Nú er raunveruleg geta alltaf innan bilsins sem er sýnt, og betri yfirnjósnari þrengir það. Einkunnirnar sjálfar breyttust ekki.
+- **Villa eftir brottrekstur:** ef ósvarað bréf frá skrifstofunni lá í innhólfinu þegar þú varst rekinn gat forsíðan hætt að birtast. Það er lagað, og eitt bilað bréf getur ekki lengur fellt síðuna.
+- **Nýtt á forsíðunni þegar þú ert án félags:** tilboð til þín og laus störf efst, þau raunhæfustu fyrst, með mati á líkunum. Uppsagnarbréfið er opnað fyrst en ekki gömul mál hjá fyrra félagi.
+
 ## 3.74 – Alvöru leikmenn í símann og nýtt þorp við völlinn
 
 - **Símar:** þrívíddin í símum notar nú sömu leikmenn og hreyfingar og í tölvum (áður voru þar einfaldar kubbafígúrur). Gamlir símar, hægt net og símar sem reynast of hægir fá áfram einfaldari útgáfuna. Hægt er að velja í stillingum undir „Gæði 3D“.

@@ -299,7 +299,9 @@ G.sack=()=>{
  if(G.mediaEvent)G.mediaEvent((G.lang==='is'?G.pair(`${club.name} rekur ${s.manager.name||'þjálfarann'}`,`${club.name} sack ${s.manager.name||'their manager'}`):G.pair(`${club.name} sack ${s.manager.name||'their manager'}`,`${club.name} rekur ${s.manager.name||'þjálfarann'}`)),(G.lang==='is'?G.pair('„Þetta lá í loftinu. Úrslitin voru einfaldlega ekki nógu góð.“','"It was coming. The results simply were not good enough."'):G.pair('"It was coming. The results simply were not good enough."','„Þetta lá í loftinu. Úrslitin voru einfaldlega ekki nógu góð.“')));
  G.inbox({type:'board',title:G.t('You have been sacked'),body:G.t('{club} have decided to end your contract. Look for a new job in the Jobs section.',{club:club.name}),important:true});
  s.manager.rep=Math.max(1,s.manager.rep-6);s.manager.sacked=true;s.manager.seasons.unshift({club:club.name,sacked:true,season:G.fmtDate(s.day,{year:'numeric'})});
- club.vacant=false;s.user=-1;s.manager.club=-1
+ club.vacant=false;s.user=-1;s.manager.club=-1;
+ // uppsagnarbréfið er opnað fyrst, ekki eldra mál gamla félagsins
+ if(G.UI){const b=s.inbox.find(x=>x.day===s.day&&x.type==='board'&&x.important);G.UI.msg=b?b.id:null}
 };
 
 // ---- Störf ----
