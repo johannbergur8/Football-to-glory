@@ -2,6 +2,25 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.60 – Spilið líkara alvöru fótbolta, nýtt gras og nýr byrjunarskjár
+**Hvernig leikurinn er spilaður** (á við um 2D, 3D og fljót úrslit; sömu reglur fyrir öll lið)
+- **Menn hreyfa sig allan tímann.** Áður stóðu leikmenn kyrrir rúman helming leiksins og tóku svo á rás. Nú ganga þeir og skokka á milli spretta. Kyrrstaða fór úr 53% í um 20% (mest í stoppum) og sprettir úr 5% í 2%.
+- **Pláss á vellinum.** Dekkun er laus úti á velli og þétt við teiginn. Áður var næsti mótherji að jafnaði 2,3 m frá boltamanninum og oftast alveg ofan í honum, nú 3,2 m.
+- **Pressa með hugsun.** Sá sem er best staddur markmegin stígur út. Stundum fer hann alla leið, stundum heldur hann bara aftur af. Tveir loka nálægt teignum, og lokað er á þann sem á að fá sendinguna.
+- **Boltinn gengur hraðar.** Stundum er sent í fyrstu snertingu, stundum er litið upp og beðið. Varnarmenn lesa sendingar og stíga inn í þær.
+- **Sendingar hægja á sér** á leiðinni eftir grasinu, og stuttar sendingar eru mýkri en langar.
+- **Skot þurfa sjónlínu.** Menn skjóta síður beint í varnarvegg.
+- **Hröðun og beygjur** eru takmarkaðar, svo menn hlaupa í sveig í stað þess að smella í nýja átt.
+- Úrslit, mörk, skot, brot og spjöld voru stillt aftur í þúsundum leikja svo erfiðleikinn sé sá sami og áður. Munur milli leikkerfa og leikstíla er minni en hann var.
+
+**3D-myndin**
+- Nýtt gras: náttúrulegri litur, flekkir og mýkri sláttur. Grasið utan vallar er ekki lengur einlitt.
+- Sá sem er með boltann rekur hann rólega fram, lítur upp og skimar í stað þess að standa og horfa niður.
+- Jaðrar myndarinnar dökkna örlítið eins og í sjónvarpslinsu.
+
+**Byrjunarskjárinn**
+- Mynd úr leiknum og ein setning sem segir hvað þetta er. Liðin koma strax á eftir. Í síma eru aðrir takkar neðst.
+
 ## 3.50 – Ferillinn týnist ekki og aðstoðarþjálfarinn semur
 - **Leikurinn á heimaskjáinn:** eigið tákn og heiti, og leikurinn opnast eins og app án vafrarandar. Í Android og í Chrome á tölvu er takki sem setur hann upp.
 - **Ábending í símanum:** eftir fyrsta leik sýnir heimaskjárinn hvernig ferillinn helst öruggur. „Seinna“ felur hana í fimm daga og í annað sinn alveg.

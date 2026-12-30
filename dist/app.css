@@ -900,3 +900,5 @@ button.plPos:disabled{opacity:.8;cursor:default}
  #continue{padding:9px 14px;min-height:46px;font-size:20px;border-radius:12px}
  main{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 }
+/* 3D: jaðrar myndarinnar dökkna örlítið, eins og í sjónvarpslinsu */
+.mvPitch:has(#lCamZ:not([hidden]))::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0006 128%),linear-gradient(180deg,#fff1 0,#fff0 22%)}

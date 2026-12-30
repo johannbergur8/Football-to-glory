@@ -44,13 +44,15 @@ const hardW=h=>L(SC.hard[h]);
 const seg=(name,opts,on)=>`<div class="nsSeg" role="group" aria-label="${esc(name)}">${opts.map(([k,l,n])=>`<button data-ns="${k}" aria-pressed="${on(k)}">${l}${n!=null?` <span class="ct">${n}</span>`:''}</button>`).join('')}</div>`;
 
 // ---------- Efsti hlutinn: grasið, hliðarlínan og leiðirnar tvær ----------
+// það sem nýir spilarar þurfa ekki strax: efst í tölvu, neðst í síma
+const auka=()=>`<button data-act="svopen">${t('Load a saved game')}</button><button data-act="netlobby">${t('Friends league')}</button>${G.abendingBtn?G.abendingBtn('upphafsskjár'):''}`;
 function hero(){
  const s=st(),n=GT.counts(),tot=n.m+n.c,hd=UI.held,op=GT.openTo(n);
- return `<header class="nsTop"><div class="nsBar"><h1>${T('Á hliðarlínunni','On the Touchline')}</h1>
-  <div class="nsTools"><button data-act="svopen">${t('Load a saved game')}</button><button data-act="netlobby">${t('Friends league')}</button>${G.abendingBtn?G.abendingBtn('upphafsskjár'):''}
+ return `<header class="nsTop"><div class="nsBar"><div class="nsNm"><h1>${T('Á hliðarlínunni','On the Touchline')}</h1><p>${T('Fótboltaleikur þar sem þú ert stjórinn. Veldu lið, stilltu upp og reyndu að halda vinnunni.','A football game where you are the manager. Pick a team, set it up and try to keep the job.')}</p></div>
+  <div class="nsTools">${auka()}
   <div class="nsTog" role="group" aria-label="${T('Tungumál','Language')}"><button data-ns="lang:is" lang="is" aria-pressed="${is()}">Íslenska</button><button data-ns="lang:en" lang="en" aria-pressed="${!is()}">English</button></div>
   <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps?G.innanApps():''}${G.verndLina?G.verndLina():''}
- <div class="nsLow"><div class="nsSay">${hd?`<p class="nsHeld"><span>${T(`Ferillinn með ${esc(hd.club)} bíður.`,`Your career with ${esc(hd.club)} is waiting.`)}</span><button data-ns="back">${T('Aftur í ferilinn','Back to the career')}</button></p>`:`<p>${T('Þú velur liðið. Við veljum veðrið.','You pick the team. We pick the weather.')}</p>`}${G.teljaLina?G.teljaLina():''}</div>
+ <div class="nsLow"><div class="nsSay">${hd?`<p class="nsHeld"><span>${T(`Ferillinn með ${esc(hd.club)} bíður.`,`Your career with ${esc(hd.club)} is waiting.`)}</span><button data-ns="back">${T('Aftur í ferilinn','Back to the career')}</button></p>`:`<p class="nsJ">${T('Þú velur liðið. Við veljum veðrið.','You pick the team. We pick the weather.')}</p>`}${G.teljaLina?G.teljaLina():''}</div>
   <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}">${G.spilaListi?`<button data-ns="mode:q" aria-pressed="${s.mode==='q'}"><b>${T('Spila strax','Play now')}</b><span>${T('Eitt lið, einn takki, leikur','One team, one tap, a match')}</span></button>`:''}
   <button data-ns="mode:sc" aria-pressed="${s.mode==='sc'}"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T(`${SC.list.length} áskoranir, ${op} af ${GT.list.length} hliðum opin`.replace(/1 af (\d) hliðum opin/,'1 af $1 hliðum opið'),`${SC.list.length} challenges, ${op} of ${GT.list.length} gates open`)}</span></button>
   <button data-ns="mode:free" aria-pressed="${s.mode==='free'}"><b>${T('Frjáls ferill','Free career')}</b><span>${T('Hvaða félag sem er, þínar reglur','Any club, your rules')}</span></button></div>
@@ -140,7 +142,7 @@ G.startScreen=()=>{
  $('.layout').hidden=false;$('.top').hidden=false;$('#nav').innerHTML='';$('#continue').hidden=true;
  $('#topClub').innerHTML=`<div><span class="mut small">${t('Football manager')}</span><b>${T('Á hliðarlínunni','On the Touchline')}</b></div>`;for(const k of ['topDate','topMoney','topWindow'])$('#'+k).textContent='';
  const main=$('#main'),key=[s.mode,s.tr,s.country,s.tier].join(),y=($('#nsScr')||{}).scrollTop||0,same=key===lastKey&&!!$('#nsScr');lastKey=key;
- main.innerHTML=`<div class="nsRoot" data-mode="${s.mode}">${hero()}<div class="nsBody"><section class="nsList" id="nsList">${list()}</section><aside class="nsPanel" id="nsPanel" aria-label="${T('Það sem er valið','Your selection')}"><div class="nsSel" id="nsSel">${panel()}</div>${foot()}</aside></div></div>`;
+ main.innerHTML=`<div class="nsRoot" data-mode="${s.mode}">${hero()}<div class="nsBody"><section class="nsList" id="nsList">${list()}</section><aside class="nsPanel" id="nsPanel" aria-label="${T('Það sem er valið','Your selection')}"><div class="nsSel" id="nsSel">${panel()}</div>${foot()}</aside></div><nav class="nsNed" aria-label="${T('Fleira','More')}">${auka()}${G.teljaLina?G.teljaLina():''}</nav></div>`;
  if(same&&$('#nsScr'))$('#nsScr').scrollTop=y;
  else if(innerWidth>980){const on=$('.nsScr [aria-pressed=true]'),sc=$('#nsScr');if(on&&sc){const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect(),h=on.closest('.gtS');if(h&&a.bottom>b.bottom){const q=h.getBoundingClientRect().top-b.top;sc.scrollTop+=a.bottom-b.top-q<b.height?q:a.bottom-b.bottom+28}else if(a.bottom>b.bottom)sc.scrollTop+=a.bottom-b.bottom+28}}
  const dark=document.documentElement.classList.contains('dark');main.querySelectorAll('[data-act^="theme"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===(dark?'theme:dark':'theme:light')));
@@ -332,5 +334,17 @@ button.nsRow:hover{background:var(--soft)}button.nsRow[aria-pressed=true]{backgr
 @media (max-width:379px){.trB b{font-size:15.5px!important}.nsTools>button{padding:6px 8px!important;font-size:13.5px!important}.nsTools{gap:5px!important}}
 @media (max-width:600px){.nsWays span{display:none}.nsWays b{font-size:21px;line-height:1}.nsWays button{padding:9px 10px 11px;justify-content:flex-end}}
 @media (max-width:1500px) and (min-width:981px){.nsWays{gap:10px}.nsWays button{min-width:0;padding-inline:14px}}
+/* mynd úr leiknum efst: nýir gestir sjá strax hvað þetta er */
+.nsNm p{margin:4px 0 0;font-size:17px;line-height:1.35;font-weight:500;max-width:52ch;text-shadow:0 1px 8px #0a2418}.nsNed{display:none}
+.nsRoot .nsTop{background:linear-gradient(90deg,#0b2a1b calc(100% - 760px),#0b2a1b66 calc(100% - 560px),#0b2a1b00 calc(100% - 420px)),url(hq/vollur.webp) 100% 50%/auto 112% no-repeat #0b2a1b}
+.nsRoot .nsTools>button,.nsRoot .nsTog{background:#0b2a1bcc}.nsRoot .nsTools>button:hover{background:#123f29}
+@media (min-width:981px){.nsRoot .nsWays button[aria-pressed=false]{background:#0b2a1be8}.nsRoot .nsWays button[aria-pressed=false]:hover{background:#123f29}.nsRoot .nsShelf{background:#0b2a1bd9}.nsTop{padding-top:22px}.nsLow{margin-top:16px}.nsSay .nsJ{display:none}}
+@media (max-width:980px){
+ .nsRoot .nsTop{padding:196px 16px 0;background:linear-gradient(180deg,#0b2a1b00 150px,#0b2a1bb3 206px,#0b2a1b 250px),url(hq/vollur-s.webp) 50% 0/auto 256px no-repeat #0b2a1b}
+ .nsTools{position:absolute;top:10px;right:12px;left:12px;justify-content:flex-end}.nsTop .nsTools>button{display:none}.nsRoot h1{font-size:clamp(44px,13.4vw,64px)}.nsNm p{font-size:16px}
+ .nsSay .nsJ,.nsSay .nsTel{display:none}.nsSay:not(:has(.nsHeld)){display:none}.nsRoot .nsTop:has(.nsApp){padding-top:120px}.nsRoot .nsQh p{display:none}.nsQh{margin-bottom:0!important}
+ .nsNed{display:flex;flex-wrap:wrap;gap:8px;padding:18px 16px calc(22px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.nsNed .nsTel{flex-basis:100%;max-width:none!important;font-size:13px!important;margin:6px 0 0!important;color:var(--mut)}
+}
+@media (min-width:601px) and (max-width:980px){.nsRoot .nsTop{padding-top:206px;background:linear-gradient(180deg,#0b2a1b00 150px,#0b2a1bb3 226px,#0b2a1b 270px),url(hq/vollur.webp) 40% 0/auto 272px no-repeat #0b2a1b}}
 `;document.head.append(css);
 })(globalThis.G=globalThis.G||{});

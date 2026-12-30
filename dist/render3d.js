@@ -12,7 +12,7 @@ G.R3={
  hq:()=>!!HQ,
  create(host,opt){try{return build(host,opt)}catch(e){console.warn('3D villa',e);return null}}
 };
-const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm3=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const hh=(id,x)=>((Math.imul(id+1,2654435761)^Math.imul(x+7,40503))>>>0)%1000/1000; // stöðug tala fyrir hvern leikmann
 const lumOf=c=>c.r*.3+c.g*.59+c.b*.11;
@@ -30,7 +30,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=350'),import('./hq/moves.js?v=350').catch(()=>null),import('./hq/moves2.js?v=350').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=360'),import('./hq/moves.js?v=360').catch(()=>null),import('./hq/moves2.js?v=360').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -237,7 +237,9 @@ function build(host,opt){
   {const a=p.psp==null?0:(sp-p.psp)/d;p.psp=sp;p.acc=(p.acc||0)+(cl(a,-9,9)-(p.acc||0))*(1-Math.exp(-d/.2));p.lean+=(cl(p.acc*.034,-.22,.2)*cl(sp/2,0,1)-p.lean)*Math.min(1,d*6)}p.sad+=((o.sad?1:0)-p.sad)*Math.min(1,d*3);
   const bend=(p.lean+p.sad*.2)*bw;if(bend>.004)p.B.Spine.quaternion.multiply(Q.setFromEuler(E1.set(bend,0,0)));if(p.sad>.02)p.B.Neck.quaternion.multiply(Q.setFromEuler(E1.set(p.sad*.45,0,0)));
   // höfuð og herðar fylgja boltanum, og augun fara niður þegar hann er við fæturna
-  else if(o.ball&&!lie){const h=cl(wrap(bA-p.face),-1.3,1.3)*bw;p.hd=(p.hd||0)+(h-(p.hd||0))*Math.min(1,d*6);const dn=(o.ball.z>1.2?0:cl(.34-bd*.045,0,.3))*bw;p.hp=(p.hp||0)+(dn-(p.hp||0))*Math.min(1,d*5);
+  else if(o.ball&&!lie){
+   // sá sem er með boltann lítur upp á milli snertinga og skimar eftir samherja
+   const upp=o.own&&!o.ctl?sm3(Math.sin(p.it*1.9+p.id*1.7)*1.6+.35):0,h=(cl(wrap(bA-p.face),-1.3,1.3)*(1-upp)+upp*.75*Math.sin(p.it*.83+p.id))*bw;p.hd=(p.hd||0)+(h-(p.hd||0))*Math.min(1,d*6);const dn=(o.ball.z>1.2?0:cl(.34-bd*.045,0,.3))*bw*(1-upp);p.hp=(p.hp||0)+(dn-(p.hp||0))*Math.min(1,d*5);
    p.B.Spine.quaternion.multiply(Q.setFromEuler(E1.set(0,p.hd*.2,0)));p.B.Neck.quaternion.multiply(Q.setFromEuler(E1.set(p.hp*.5,p.hd*.38,0)));if(p.B.Head)p.B.Head.quaternion.multiply(Q.setFromEuler(E1.set(p.hp*.5,p.hd*.36,0)))}
   // hendur á lofti (samherjar fagna) eða hendur á höfði (dauðafæri fór forgörðum)
   const kn=p.kn=(p.kn||0)+((o.cel===5?1:0)-(p.kn||0))*Math.min(1,d*(o.cel===5?7:4)),hg=p.hg=(p.hg||0)+((o.cel===4?1:0)-(p.hg||0))*Math.min(1,d*5);
