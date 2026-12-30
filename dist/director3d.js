@@ -233,7 +233,7 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
  // ---- endursýningar ----
  else{const r=L.replay,fl=r.fl,gx=r.gx,dir=gx?1:-1,sh=fl?fl.p0:[gx-dir*14,CY,0],ux=fl?fl.p1[0]-sh[0]:dir,uy=fl?fl.p1[1]-sh[1]:0,l=Math.hypot(ux,uy)||1;
   if(cut){c.lx=b.x;c.ly=b.y;c.lz=1}damp(c,'lx',b.x,.55,dt);damp(c,'ly',b.y,.55,dt);damp(c,'lz',cl(b.z,.8,1.9),.6,dt);
-  if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const lx=mix(c.lx,sh[0],.25);look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(mix(9.5,7,sm(0,5,age)),D),11,34);d=22}
+  if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const nr=1-sm(13,19,Math.abs(gx-sh[0])),lx=mix(mix(c.lx,sh[0],.25),(sh[0]+gx)/2-dir*1.2,nr*.85);look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(mix(10,mix(7,9.6,nr),sm(0,5,age)),D),11,34);d=22}
   else if(mode==='net'){const s=(sh[1]>CY?-1:1);pos=[gx+dir*3.6,2.15,CY+s*2.6];look=[mix(gx-dir*7,c.lx,.7),mix(.9,c.lz,.6),mix(CY,c.ly,.75)];fov=44;d=18}
   else{const s=uy>0?-1:1;pos=[sh[0]-ux/l*6.8-uy/l*s*1.9,1.9,sh[1]-uy/l*6.8+ux/l*s*1.9];pos[2]=cl(pos[2],-3,PH+3);look=[mix(sh[0],gx,.75),mix(1,c.lz,.5),mix(sh[1],fl?fl.p1[1]:CY,.75)];fov=mix(38,33,sm(0,4,age));d=20}}
  return {pos,look,fov,near,mode,cut,half:d||24}};

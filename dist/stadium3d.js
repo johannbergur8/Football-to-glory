@@ -14,7 +14,7 @@ function noise(){if(CACHE.noise)return CACHE.noise;const n=256,c=canvas(n,n),g=c
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return CACHE.noise=t}
 function grass(kind,hq){const key='g'+kind+hq;if(CACHE[key])return CACHE[key];
  const w=hq?4096:2048,c=canvas(w,Math.round(w*PH/PW)),g=c.getContext('2d'),k=w/PW,H=c.height,snow=kind==='snow';
- const pal={night:['#557a42','#4a6d39'],day:['#64804a','#566f3e'],late:['#758a4b','#647840'],grey:['#5b7446','#4e663b'],wet:['#4b6a39','#405c30'],snow:['#839775','#798e6c']}[kind];
+ const pal={night:['#5f7a42','#526b37'],day:['#64804a','#566f3e'],late:['#758a4b','#647840'],grey:['#5b7446','#4e663b'],wet:['#4b6a39','#405c30'],snow:['#839775','#798e6c']}[kind];
  // sláttumynstur: 18 rendur eftir vellinum og daufari rendur þvert á
  for(let i=0;i<18;i++){g.fillStyle=pal[i%2];g.fillRect(Math.round(i*w/18),0,Math.ceil(w/18)+1,H)}
  for(let i=1;i<18;i++){const x=i*w/18;for(let y=0;y<H;y+=2)for(let n=0;n<2;n++){const d=(Math.random()+Math.random()-1)*.07*k;g.fillStyle=pal[d>0?(i+1)%2:i%2];g.fillRect(x+Math.min(0,d),y,Math.abs(d),2)}}
@@ -75,16 +75,23 @@ G.R3env=(T_,S,o)=>{
   S.background=new T.Color(pal[2])}
  const fogC=night?0x18222f:grey?0xb4bec6:late?0xe3cdae:0xc9d9e5;S.fog=new T.Fog(fogC,kind==='fog'?45:260,kind==='fog'?190:1500);
  // ---- birta: sólin/aðalljósin koma alltaf myndavélarmegin svo búningarnir sjáist ----
- S.add(new T.HemisphereLight(night?0xcfdcf2:late?0xeef0f6:0xe6eef8,night?0x3f5a34:snow?0x9aa39a:0x56703c,night?1.15:grey?2.0:late?1.75:1.55));
- const key=new T.DirectionalLight(night?0xfff8ec:late?0xffd2a0:grey?0xf3f5f7:0xfff3dd,night?1.9:grey?1.25:late?3.1:2.9);key.position.set(...(night?[34,86,58]:late?[-92,56,64]:[-52,88,50]));
+ const ibl=!lite&&o.env;if(ibl){S.environment=ibl;S.environmentIntensity=night?1.5:grey?1.05:.8}const hemi=new T.HemisphereLight(night?0xcfdcf2:late?0xeef0f6:0xe6eef8,night?0x3f5a34:snow?0x9aa39a:0x56703c,(night?1.15:grey?2.0:late?1.75:1.55)*(ibl?.5:1));S.add(hemi);
+ const key=new T.DirectionalLight(night?0xfff8ec:late?0xffd2a0:grey?0xf3f5f7:0xfff3dd,night?1.9:grey?1.25:late?3.1:2.9);key.position.set(...(night?[34,86,58]:late?[-92,56,64]:big&&!lite?[-66,66,58]:[-52,88,50]));
  const fillL=new T.DirectionalLight(night?0xe6efff:0xcfe0f5,night?.95:.35);fillL.position.set(night?-46:60,60,night?-52:-50);S.add(fillL);
  if(hq){key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-46,right:46,top:34,bottom:-34,near:10,far:330});key.shadow.bias=-.0005;key.shadow.normalBias=.02;key.shadow.radius=night||grey?5:2.5}
  S.add(key,key.target);const keyOff=key.position.clone();
  const LIGHT=new T.Color(night?0xdfe6f2:late?0xffe6c8:grey?0xe8ecef:0xffffff).multiplyScalar(night?.62:grey?.8:.95);
  // ---- völlur ----
- const pm=new T.MeshStandardMaterial({map:grass(snow?'snow':wet?'wet':night?'night':grey?'grey':late?'late':'day',hq),roughness:wet?.74:.96,metalness:0});
- if(hq)pm.onBeforeCompile=sh=>{sh.uniforms.uNz={value:noise()};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNz;').replace('#include <map_fragment>',`#include <map_fragment>
-   {vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.55).g,b=texture2D(uNz,q*.071+.3).g,c=texture2D(uNz,q*1.9).g;diffuseColor.rgb*=.66+.28*a+.22*b+.18*c;}`)};
+ const pm=new T.MeshStandardMaterial({map:grass(snow?'snow':wet?'wet':night?'night':grey?'grey':late?'late':'day',hq),roughness:wet?.62:.96,metalness:0});
+ // áferð, dýpt og sláttur: stráin liggja til skiptis hvort í sína áttina, svo rendurnar lýsast eða dökkna eftir því hvaðan er horft
+ if(hq)pm.onBeforeCompile=sh=>{sh.uniforms.uNz={value:noise()};
+  if(!lite){sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(position,1.)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   {vec2 q=vMapUv*vec2(105.,68.);const float e=.035;float h0=texture2D(uNz,q*1.3).g,hx=texture2D(uNz,(q+vec2(e,0.))*1.3).g,hy=texture2D(uNz,(q+vec2(0.,e))*1.3).g;vec2 b=vec2(texture2D(uNz,q*.19).g,texture2D(uNz,q*.19+.5).g)-.5;
+    vec3 wn=normalize(vec3((h0-hx)*${snow?'.5':'1.15'}+b.x*.12,1.,(h0-hy)*${snow?'.5':'1.15'}+b.y*.12));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   ${wet?'{vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.0016).g*.6+texture2D(uNz,q*.0041+.4).g*.4;roughnessFactor=mix(.56,.78,smoothstep(.38,.62,a));}':''}`)}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNz;').replace('#include <map_fragment>',`#include <map_fragment>
+   {vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.55).g,b=texture2D(uNz,q*.071+.3).g,c=texture2D(uNz,q*1.9).g;diffuseColor.rgb*=.66+.28*a+.22*b+.18*c;${lite?'':'float s=sign(fract(vMapUv.x*9.)-.5);vec3 vd=normalize(cameraPosition-vWq);diffuseColor.rgb*=1.-.1*s*vd.z*(1.-.5*abs(vd.y));'}}`)};
  // sama áferð á grasinu utan vallar, svo það sé ekki einlitt
  const rough=(m,s,k)=>{if(hq)m.onBeforeCompile=sh=>{sh.uniforms.uNz={value:noise()};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(position,1.)).xz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNz;varying vec2 vWq;').replace('#include <map_fragment>',`#include <map_fragment>
    {float a=texture2D(uNz,vWq*.31*${s}).g,b=texture2D(uNz,vWq*.043*${s}+.3).g,c=texture2D(uNz,vWq*.0061*${s}+.6).g;diffuseColor.rgb*=mix(1.,.45+.38*a+.36*b+.36*c,${k});}`)};return m};
@@ -188,6 +195,11 @@ G.R3env=(T_,S,o)=>{
   for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const H=mid?32:22,X=x*(HX+9),Z=z*(HZ+13),par=z>0?near:S,p=new T.Mesh(new T.CylinderGeometry(.22,.42,H,8),std(night?0x4a5560:0x9aa4ad,.6));p.position.set(X,H/2,Z);par.add(p);
    const b=new T.Group();box(b,5,3,.25,0,0,-.2,std(0x30373e));for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(b,.95,1,.2,(i-1.5)*1.2,(j-.5)*1.35,0,lampM);b.position.set(X,H+1,Z);b.lookAt(0,0,0);par.add(b);glow(par,X*.985,H+1,Z*.985,15)}
  }
+ // ---- skuggi af stúkunni myndavélarmegin: ósýnilegur kassi sem varpar skugga á völlinn þótt stúkan sjálf sé falin ----
+ if(hq&&!lite&&!night&&!grey&&(big||mid)){const cm0=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),ca=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),cm0);m.position.set(x,y,z);m.castShadow=true;S.add(m)};
+  if(big){const H=huge?36:31,D=huge?28:22;ca(230,1,D,0,H,51+D/2)}else{ca(108,.8,16,0,14,47)}}
+ // ---- geislar frá flóðljósum ----
+ if(!lite&&night&&G.R3beams){const k=(kind==='fog'?.3:wet||snow?.2:.085)*(big?1:.8),l=big?[-48,-10,29].map(x=>[x,huge?35:30,-(40+15.5-4.4)]):[[-1,-1],[1,-1]].map(([x,z])=>[x*(HX+9),mid?33:23,z*(HZ+13)]);G.R3beams(T,S,l,k)}
  // ---- fánar: rísa upp úr stúkunni þegar heimaliðið skorar ----
  {const N=big?26:mid?14:7,geo=new T.PlaneGeometry(1,1,8,3),ig=new T.InstancedBufferGeometry();geo.translate(.5,0,0);ig.index=geo.index;ig.setAttribute('position',geo.attributes.position);ig.setAttribute('uv',geo.attributes.uv);const P=new Float32Array(N*3),D=new Float32Array(N*2);
   for(let i=0;i<N;i++){const s=i%3,sd=i%2?1:-1;let x,y,z;if(big){const r=2+rnd()*16;if(s===0){x=(rnd()-.5)*70;z=-40-r*.8;y=1.3+r*.44+1.6}else{x=sd*(59.5+r*.8);z=(rnd()-.5)*56;y=1.3+r*.44+1.6}}else if(mid){const r=2+rnd()*8;x=sd*(59.5+r*.8);z=(rnd()-.5)*50;y=1+r*.44+1.6}else{x=sd*(HX+7.6);z=(rnd()-.5)*40;y=2}P.set([x,y,z],i*3);D.set([rnd()*20,.8+rnd()*.5],i*2)}

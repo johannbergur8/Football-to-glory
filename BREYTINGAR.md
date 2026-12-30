@@ -2,6 +2,17 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.70 – Birta, skuggar og blautt gras í 3D
+Gildir í bestu gæðum í 3D (í tölvu er það sjálfgefið).
+- **Himinninn lýsir völlinn:** leikmenn og gras fá birtu frá himninum og sólinni eftir tíma dags og veðri í stað flatrar lýsingar.
+- **Skuggar af stúkunum** falla yfir völlinn á björtum dögum. Leikmenn dökkna þegar þeir hlaupa inn í skuggann.
+- **Gras með dýpt:** stráin sjást í nærmynd, og sláttuförin lýsast eða dökkna eftir því hvaðan er horft.
+- **Blautt gras glansar** í rigningu.
+- **Flóðljósin:** ljómi frá björtum flötum og geislar í þoku og rigningu, í nærmyndum.
+- **Gras, mold, vatn eða snjór** þyrlast upp í tæklingum og skotum.
+- **Litvinnsla** eins og í sjónvarpi. Hún slekkur á sér ef tölvan ræður ekki við hana.
+- **Endursýning á víti** sýnir nú markið, ekki bara skyttuna.
+
 ## 3.60 – Spilið líkara alvöru fótbolta, nýtt gras og nýr byrjunarskjár
 **Hvernig leikurinn er spilaður** (á við um 2D, 3D og fljót úrslit; sömu reglur fyrir öll lið)
 - **Menn hreyfa sig allan tímann.** Áður stóðu leikmenn kyrrir rúman helming leiksins og tóku svo á rás. Nú ganga þeir og skokka á milli spretta. Kyrrstaða fór úr 53% í um 20% (mest í stoppum) og sprettir úr 5% í 2%.
