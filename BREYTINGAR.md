@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.74 – Alvöru leikmenn í símann og nýtt þorp við völlinn
+
+- **Símar:** þrívíddin í símum notar nú sömu leikmenn og hreyfingar og í tölvum (áður voru þar einfaldar kubbafígúrur). Gamlir símar, hægt net og símar sem reynast of hægir fá áfram einfaldari útgáfuna. Hægt er að velja í stillingum undir „Gæði 3D“.
+- **Umhverfið:** ný fjöll með giljum og snjó, bárujárnshús með gluggum og hurðum í stað einlitra kubba, ljós í gluggum á kvöldin og mýkri birta frá flóðljósunum. Áhorfendur við grindverkið sjást nú almennilega.
+- Húðlitur leikmanna og þjálfarans kom of dökkur út; þjálfarinn fær nú þann lit sem þú valdir. Strik sem svifu yfir vellinum í roki og samskeyti á himninum eru farin.
+- **Leikvélin:** góður markvörður og góð vörn skipta nú meira máli. Áður borgaði sig nánast eingöngu að kaupa framherja. Sömu reglur gilda fyrir öll lið.
+- Stjórnin metur liðið út frá ellefu manna liðinu sem getur spilað, ekki bara ellefu hæstu tölunum í hópnum.
+
 ## 3.73 – Stjórnin kann að telja
 
 - **Villa sem gerði annað tímabilið ósanngjarnt:** stjórnin setti markmið nýs tímabils í byrjun sumars út frá þeim leikmönnum sem voru tiltækir þann dag. Þegar hin liðin áttu marga menn með landsliðum (til dæmis á HM) leit miðlungslið út fyrir að vera best, og stjórnin gat beðið Everton um titilinn. Nú er miðað við allan hópinn.

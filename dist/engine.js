@@ -31,7 +31,7 @@ const EXD={xgA:.95,xgD:6.5,prog:.05,aerial:1,crossDef:4,hdrK:3.5,volley:.12,bike
  blkR:.9,blkP:.42,blkFk:.15,blkOG:.003,blkC:.25,missC:.27,shoot:1.47,fin:.93,cmpT:.95,sep:1,gmk:.25,wfi:.8,mcr:.012,amr:1.2,prD:1.45,sepR:7,sepK:.55,ld2:.72,ld3:.6,ldB:1.1,gcT:.05,lgF:{eng:[1.1,1.12],ger:[1.14,1.18],esp:[.98,.96],isl:[.86,.85]},
  // 3.60: mv = hreyfing og pressa eins og í alvöru leik (sjá movePlayers): menn ganga og skokka í stað þess að standa og taka á rás, dekkun er laus úti á velli
  //  og þétt við teiginn, sá sem pressar heldur stundum bara aftur af, og boltinn gengur hraðar. mv:0 er eldri hreyfing (fyrir samanburð í prófunum).
- mv:1,tkR:.36,gp0:1.3,gpL:20,prT:.5,t1:.13,t2:.46,dgA:36,dgK:2.8,dgB:60,ahd:4,dbl:26,rdP:.22,icP:.5,lsh:.36,cry:1.5,drS:.4,drM:0,ln:.42,cnR:2.9,ce:.6,pe:.82,cnK:2.6,acA:6.5,acB:3};G.EXD=EXD;
+ mv:1,tkR:.36,gp0:1.3,gpL:20,prT:.5,t1:.13,t2:.46,dgA:36,dgK:2.8,dgB:60,ahd:4,dbl:26,rdP:.22,icP:.5,lsh:.36,cry:1.5,drS:.4,drM:0,ln:.42,cnR:2.9,ce:.6,pe:.82,cnK:2.6,acA:6.5,acB:3,gkM:.87,gkS:2.1,dfM:18.3,dfX:.08};G.EXD=EXD;
 function xgAt(x,y,t){ // líkur á marki úr stöðu (x,y) fyrir lið t
  const gx=t?0:PW,d=dist(x,y,gx,PH/2),ang=Math.abs(Math.atan2(GOAL_W/2,Math.max(.5,Math.abs(gx-x)))*2)/Math.PI;
  const E=G.EXP||EXD;return Math.min(.75,((E.xgA??.85)*Math.exp(-d/(E.xgD??7.2))+.12*ang)*K.xgScale)
@@ -289,7 +289,10 @@ class Match{
  shoot(o,xg){
   const b=this.ball,t=o.t,gx=t?0:PW;
   b.x=clamp(b.x,.4,PW-.4);b.y=clamp(b.y,.2,PH-.2); // skot alveg við endalínu: annars er boltinn kominn yfir línuna og flýgur í öfuga átt, út í buskann
-  this.st[t].shots++;o.sh++;const _xgAdd=v=>{this.st[t].xg+=v;o.xg=(o.xg||0)+v};
+  this.st[t].shots++;o.sh++;
+  // 3.74: góður varnarmaður nálægt skotmanni spillir færinu, slakur bjargar engu (miðað við meðalmann, svo markafjöldinn helst)
+  {const X=this.X;if(X.dfX&&!this.ball.pen&&!this._pen){const [q,d]=this.nearestOpp(o);if(q&&d<4)xg*=G.clamp(1-(this.at(q,'def')-X.dfM)*X.dfX*(d<2?1:.6),.55,1.5)}}
+  const _xgAdd=v=>{this.st[t].xg+=v;o.xg=(o.xg||0)+v};
   const onT=G.clamp(.2+this.at(o,'sho')/20*.3-(this.nearestOpp(o)[1]<2?.08:0)-this.wx.shot+(this.ball.pen||this._pen?.45:0),.12,.85);
   let tech=this._tech||null;this._tech=null;
   // vippa: markvörðurinn kominn út úr markinu og skotið af löngu færi
@@ -327,7 +330,7 @@ class Match{
    this.st[t].ot++;
    const gk=this.opp(t).find(q=>q.pos==='GK');
    const gkq=gk?this.at(gk,'gk')/20:.3,shq=shooter?this.at(shooter,'sho')/20:.5;
-   const pGoal=G.clamp(b.xg/K.onT*this.X.fin*(1+(shq-.5)*.5-(gkq-.5)*.9)*(1+this.wx.slip)*(b.tech==='header'?((G.EXP||EXD).hdrMul??.62):b.tech==='volley'?((G.EXP||EXD).volMul??.85):1)*(b.lf??1),.02,.9);
+   const pGoal=G.clamp(b.xg/K.onT*this.X.fin*(1+(shq-.5)*.5-(this.X.gkM-.5)*.9-(gkq-this.X.gkM)*this.X.gkS)*(1+this.wx.slip)*(b.tech==='header'?((G.EXP||EXD).hdrMul??.62):b.tech==='volley'?((G.EXP||EXD).volMul??.85):1)*(b.lf??1),.02,.9);
    const scored=R()<pGoal;
    if(scored)return this.goal(t,shooter);
    this.st[1-t].saves++;if(gk)gk.sv++;

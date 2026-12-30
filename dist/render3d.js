@@ -6,9 +6,10 @@ let T=null,loading=null,R3ready=false;
 const PW=105,PH=68;
 G.R3={
  ok:()=>!!T&&R3ready,
- load(){if(loading)return loading;loading=import('./vendor/three.module.min.js').then(m=>{T=m;return G.R3.quality()==='ultra'?loadHQ().then(()=>true,e=>{console.warn('Hágæða leikmenn óvirkir',e);return true}):true}).then(r=>{R3ready=!!r;return r}).catch(e=>{console.warn('3D óvirkt',e);T=false;return false});return loading},
- // hágæða (alvöru leikmenn) sjálfgefið í tölvum, venjuleg gæði í símum
- quality(){try{return localStorage.vs2q||(matchMedia('(pointer:coarse)').matches?'high':'ultra')}catch(e){return 'high'}},
+ load(){if(loading)return loading;loading=import('./vendor/three.module.min.js').then(m=>{T=m;const q=G.R3.quality();return q==='ultra'||q==='mid'?Promise.race([loadHQ(),new Promise((a,b)=>{if(q==='mid')setTimeout(()=>b('hægt net'),15000)})]).then(()=>true,e=>{console.warn('Hágæða leikmenn óvirkir',e);return true}):true}).then(r=>{R3ready=!!r;return r}).catch(e=>{console.warn('3D óvirkt',e);T=false;return false});return loading},
+ // hágæða sjálfgefið í tölvum. Símar fá sömu leikmenn með einfaldari birtu ('mid'), nema eldri tæki, hægt net eða sími sem reyndist of hægur síðast ('high')
+ quality(){try{if(localStorage.vs2q)return localStorage.vs2q;if(!matchMedia('(pointer:coarse)').matches)return 'ultra';
+  const n=navigator,c=n.connection;return localStorage.vs2qA==='high'||c&&(c.saveData||/2g|3g/.test(c.effectiveType||''))||n.deviceMemory&&n.deviceMemory<4||n.hardwareConcurrency&&n.hardwareConcurrency<4?'high':'mid'}catch(e){return 'high'}},
  hq:()=>!!HQ,
  create(host,opt){try{return build(host,opt)}catch(e){console.warn('3D villa',e);return null}}
 };
@@ -30,7 +31,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=373'),import('./hq/moves.js?v=373').catch(()=>null),import('./hq/moves2.js?v=373').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=374'),import('./hq/moves.js?v=374').catch(()=>null),import('./hq/moves2.js?v=374').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -132,26 +133,26 @@ const RING=['jog','jogFL','strafeL','jogBL','jogback','jogBR','strafeR','jogFR']
 const LEFT=/^(pass|strike|pen|poke|trap|knee)$/;
 
 function build(host,opt){
- const q0=G.R3.quality(),hq=q0!=='low',ultra=q0==='ultra'&&!!HQ,wx=opt.wx||{kind:'clear',night:false},night=!!wx.night,cold=(wx.temp??12)<4,snow=wx.kind==='snow';
+ const q0=G.R3.quality(),hq=q0!=='low',full=q0==='ultra'&&!!HQ,ultra=(full||q0==='mid')&&!!HQ,wx=opt.wx||{kind:'clear',night:false},night=!!wx.night,cold=(wx.temp??12)<4,snow=wx.kind==='snow';
  const R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
  R.setPixelRatio(1);let QS=hq?matchMedia('(pointer:coarse)').matches?cl((window.devicePixelRatio||1)*.85,1,2):1:.6;const QMAX=QS;R.shadowMap.enabled=hq;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=night?1.04:1;R.outputColorSpace=T.SRGBColorSpace;
  const el=R.domElement;el.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';host.prepend(el);
  const S=new T.Scene(),P=(x,y,h=0)=>new T.Vector3(x-PW/2,h,y-PH/2);
  // birta frá himninum (ljos3d.js): sama sólarátt og aðalljósið
  const gry=(wx.kind||'clear')!=='clear',ko=parseFloat(String(wx.kickoff||'15').replace(':','.')),lt=!night&&!gry&&ko>=17.4,wt=/rain|sleet/.test(wx.kind||''),LO={night,grey:gry,late:lt,snow,wet:wt,sun:night?[34,86,58]:lt?[-92,56,64]:[-66,66,58]};
- let post=null,ibl=null;if(ultra&&hq&&G.R3ibl){try{ibl=G.R3ibl(T,R,LO)}catch(e){console.warn('ibl',e)}try{post=opt.post===false?null:G.R3post(T,R,LO)}catch(e){console.warn('post',e)}}
+ let post=null,ibl=null;if(full&&G.R3ibl){try{ibl=G.R3ibl(T,R,LO)}catch(e){console.warn('ibl',e)}try{post=opt.post===false?null:G.R3post(T,R,LO)}catch(e){console.warn('post',e)}}
  const spray=ultra&&hq&&G.R3spray?G.R3spray(T,S,LO):null,SPR=[];
- const env=G.R3env(T,S,{...opt,env:ibl,post:!!post,hq,lite:!ultra,home:opt.home||[opt.homeCol||'#c8102e','#ffffff'],away:opt.away});
+ const env=G.R3env(T,S,{...opt,env:ibl,post:!!post,hq,lite:!full,home:opt.home||[opt.homeCol||'#c8102e','#ffffff'],away:opt.away});
  // ---- leikmenn ----
  // raunverulegir leikmenn: hlutlaus húð og sama andlit, en almenn tilbrigði í hári, skeggi og skóm (ekki líking við neinn)
  const RHC=[0x2b1d13,0x17110d,0x3d2a1b,0x5b3f28,0x1f1712];
  function makeHQ(kit,num,gkCol,id,o={}){
   // raunverulegir leikmenn fá allir sama hlutlausa útlitið (enginn uppdiktaður húð- eða hárlitur, ekkert skegg); aðeins skáldaðir fá sitt eigið
-  const lk=o.look,gk=!!gkCol,rl=!!o.real,skin=lk&&lk.skin||(rl?0xe6c3a2:SKT[Math.floor(hh(id,1)*SKT.length)]),hc=lk&&lk.hc||(rl?RHC[Math.floor(hh(id,2)*RHC.length)]:HC[Math.floor(hh(id,2)*HC.length)]),buzz=lk&&lk.buzz!=null?lk.buzz:hh(id,3)<.35,br=hh(id,4),beard=lk&&lk.beard!=null?lk.beard:br<.2?.85:br<.5?.32:0,shirt=col(lk?lk.shirt:gk?gkCol:kit.main),trim=col(lk?lk.trim:gk?'#14171a':kit.trim),lum=lumOf(shirt),busy=!gk&&kit.pat&&kit.pat!=='plain'&&kit.pat!=='pinstripes';
+  const lk=o.look,gk=!!gkCol,rl=!!o.real,skin=lk&&lk.skin||(rl?0xfff1e4:SKT[Math.floor(hh(id,1)*SKT.length)]),hc=lk&&lk.hc||(rl?RHC[Math.floor(hh(id,2)*RHC.length)]:HC[Math.floor(hh(id,2)*HC.length)]),buzz=lk&&lk.buzz!=null?lk.buzz:hh(id,3)<.35,br=hh(id,4),beard=lk&&lk.beard!=null?lk.beard:br<.2?.85:br<.5?.32:0,shirt=col(lk?lk.shirt:gk?gkCol:kit.main),trim=col(lk?lk.trim:gk?'#14171a':kit.trim),lum=lumOf(shirt),busy=!gk&&kit.pat&&kit.pat!=='plain'&&kit.pat!=='pinstripes';
   const ink=o.plain?'#ffffff':busy?(lum+lumOf(trim)>1.15?'#14171a':'#ffffff'):lum>.42?'#14171a':'#ffffff',halo=busy?(ink==='#ffffff'?'rgba(10,12,14,.85)':'rgba(255,255,255,.9)'):'rgba(0,0,0,0)';
   const shorts=col(lk?lk.pants:gk?gkCol:kit.shortsCol||kit.trim),socks=col(lk?lk.pants:gk?gkCol:kit.sockCol||kit.main);if(gk)shorts.multiplyScalar(.5);
   const V=c=>({value:c}),bright=c=>{const l=lumOf(c);return l<.004?c.clone().lerp(new T.Color(0x2a2d33),.6):c};
-  const u={uPat:V(gk?0:PATS[kit.pat]||0),uShirt:V(bright(shirt)),uTrim:V(trim),uTrim2:V(lk?shorts:gk?trim:col(kit.main)),uPant:V(lk?1:0),uFill:V(lk?lk.fill||0:0),uShorts:V(bright(shorts)),uSocks:V(bright(socks)),uSkin:V(col(skin)),uArm:V(HQ.skinAvg),uHair:V(col(hc)),uBoot:V(col(lk?lk.boot:BOOT[Math.floor(hh(id,8)*BOOT.length)])),uGlove:V(col(gk?0xf2f4f5:0x16181b)),
+  const u={uPat:V(gk?0:PATS[kit.pat]||0),uShirt:V(bright(shirt)),uTrim:V(trim),uTrim2:V(lk?shorts:gk?trim:col(kit.main)),uPant:V(lk?1:0),uFill:V(lk?lk.fill||0:0),uShorts:V(bright(shorts)),uSocks:V(bright(socks)),uSkin:V(lk&&lk.skin?(c=>new T.Color(Math.min(1.7,c.r/HQ.skinAvg.r),Math.min(1.7,c.g/HQ.skinAvg.g),Math.min(1.7,c.b/HQ.skinAvg.b)))(col(skin)):col(skin)),uArm:V(HQ.skinAvg),uHair:V(col(hc)),uBoot:V(col(lk?lk.boot:BOOT[Math.floor(hh(id,8)*BOOT.length)])),uGlove:V(col(gk?0xf2f4f5:0x16181b)),
    uSl:V(lk?lk.sl:gk||hh(id,9)<(cold?.8:.12)?.9:.44),uGl:V(lk?9:gk||cold&&hh(id,10)<.45?.735:9),uFlip:V(1),uHd:V(new T.Vector2(beard,lk&&lk.bald?-1:buzz?.9:.96)),uVol:V(buzz?0:.016),uNorm:V(new T.Vector4(1/Math.max(.2,lumOf(HQ.shirtAvg)),1/Math.max(.2,lumOf(HQ.shortsAvg)),1/Math.max(.2,lumOf(HQ.sockAvg)),1/Math.max(.05,lumOf(HQ.shoeAvg)))),uNum:V(lk?lk.tex:numTex(num,o.name,ink,halo,o.sp))};
   const g=new T.Group(),rig=HQ.rig.clone(true),by={};rig.traverse(b=>by[b.name]=b);const sk=new T.Skeleton(HQ.order.map(n=>by[n]),HQ.inv),sph=new T.Sphere(new T.Vector3(0,.9,0),1.7);
   const mk=(geo,mat)=>{const m=new T.SkinnedMesh(geo,mat);m.boundingSphere=sph;m.castShadow=hq;m.receiveShadow=hq;m.bind(sk,new T.Matrix4());rig.add(m);return m};
@@ -343,7 +344,7 @@ function build(host,opt){
  // ---- dómarar: litur sem hvorki liðin né markverðirnir nota ----
  const used=[opt.home&&opt.home[0],opt.away&&opt.away[0],...(opt.gk||[])].filter(Boolean).map(col),refC=['#101418','#f2d21b','#22b8cf','#e8590c'].map(c=>[c,Math.min(9,...used.map(u=>{const a=col(c);return Math.hypot(a.r-u.r,a.g-u.g,a.b-u.b)}))]).sort((a,b)=>b[1]-a[1])[0][0];
  const refKit={main:refC,trim:refC==='#101418'?'#3a4149':'#101418',pat:'plain',shortsCol:'#14171a',sockCol:'#14171a'},mkP=(kit,num,gkCol,id,o)=>ultra?makeHQ(kit,num,gkCol,id,o):lowPlayer(kit,num,gkCol,id,o);
- const bench=ultra&&hq&&G.R3bench&&opt.bench?G.R3bench(T,{S,env,mkP,animate,arm,aim,start,HQ,PW,PH,cold,night,hh,cl,opt,wrap}):null;
+ const bench=full&&G.R3bench&&opt.bench?G.R3bench(T,{S,env,mkP,animate,arm,aim,start,HQ,PW,PH,cold,night,hh,cl,opt,wrap}):null;
  const ref=mkP(refKit,'',null,901,{plain:1}),lin=[902,903].map(i=>mkP(refKit,'',null,i,{plain:1}));ref.rx=52.5;ref.ry=30;lin[0].rx=70;lin[1].rx=35;
  const flagG=lin.map(()=>{const g=new T.Group(),s=new T.Mesh(new T.CylinderGeometry(.012,.012,.5,6),new T.MeshStandardMaterial({color:0x222222})),f=new T.Mesh(new T.PlaneGeometry(.34,.28),new T.MeshStandardMaterial({color:0xf2c51d,side:T.DoubleSide}));s.position.y=-.25;f.position.set(.17,-.38,0);g.add(s,f);S.add(g);return g});
  const card=new T.Mesh(new T.PlaneGeometry(.11,.15),new T.MeshBasicMaterial({color:0xf5d20a,side:T.DoubleSide}));card.visible=false;S.add(card);
@@ -357,7 +358,7 @@ function build(host,opt){
  function render(st){ // st: {L,pos,list,kits,gk,focus,num,snap,pen,hold,fast}
   const now=performance.now(),rdt=Math.min(.1,(now-last)/1000);last=now;const L=st.L,M=G.M3,p=st.pos;
   // sjálfvirk upplausn: ef tölvan nær ekki 30 römmum á sekúndu minnkar hún aðeins, og hækkar aftur ef svigrúm er
-  if(rdt>.036&&rdt<.1){slowT+=rdt;fastT=0;if(slowT>1.6&&post){post.dispose();post=null;slowT=0;env.noPost&&env.noPost()}else if(slowT>1.6&&QS>.55){QS=Math.max(.55,QS*.85);slowT=0;setSize()}}else{slowT=Math.max(0,slowT-rdt*.5);if(rdt<.0125){fastT+=rdt;if(fastT>8&&QS<QMAX){QS=Math.min(QMAX,QS*1.1);fastT=0;setSize()}}}
+  if(rdt>.036&&rdt<.1){slowT+=rdt;fastT=0;if(slowT>1.6&&post){post.dispose();post=null;slowT=0;env.noPost&&env.noPost()}else if(slowT>1.6&&QS>.55){QS=Math.max(.55,QS*.85);slowT=0;setSize()}else if(slowT>4&&ultra&&!full){try{localStorage.vs2qA='high'}catch(e){}slowT=0}}else{slowT=Math.max(0,slowT-rdt*.5);if(rdt<.0125){fastT+=rdt;if(fastT>8&&QS<QMAX){QS=Math.min(QMAX,QS*1.1);fastT=0;setSize()}}}
   const snap=!!st.snap||lp==null||Math.abs(p-lp)>14,dp=snap?0:Math.max(0,p-lp);lp=p;if(snap)M.reset(L);
   // leiktími sem leið: í kyrrstöðu (fögnuður, hlé) gengur hreyfingin á rauntíma
   const adt=st.idle?rdt:Math.min(.12,dp*M.DT),hold=st.hold||0;CAP=rdt>1e-4?rdt*3.1:9;FAST=rdt>1e-4&&adt/rdt>2.2;

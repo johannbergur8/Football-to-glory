@@ -82,7 +82,7 @@ G.drawWeather=(c,W,H,w,now,d3)=>{
    // í 3D: minni, mjúkar flygsur með dýpt (fjær = minni og daufari) í stað stórra hvítra punkta
    if(r3)c.fillStyle=`rgba(255,255,255,${(.25+s*.5).toFixed(2)})`;c.beginPath();c.arc(x,y,r3?Math.max(.7,W/1500)*(.6+s*1.8):Math.max(1,W/700)*(1+s*1.4),0,7);c.fill()}}
  if(w.kind==='fog'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(220,226,232,.55)');g.addColorStop(.6,'rgba(220,226,232,.28)');g.addColorStop(1,'rgba(220,226,232,.4)');c.fillStyle=g;c.fillRect(0,0,W,H)}
- if(w.wind>.5){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=Math.max(1,W/1000);c.beginPath();for(let i=0;i<10;i++){const y=((i*.37)%1)*H,x=((t*.35*w.dir+i*.17)%1+1)%1*W;c.moveTo(x,y);c.quadraticCurveTo(x+w.dir*W*.03,y-H*.01,x+w.dir*W*.06,y)}c.stroke()}
+ if(w.wind>.5&&d3!=='r3'){c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=Math.max(1,W/1000);c.beginPath();for(let i=0;i<10;i++){const y=((i*.37)%1)*H,x=((t*.35*w.dir+i*.17)%1+1)%1*W;c.moveTo(x,y);c.quadraticCurveTo(x+w.dir*W*.03,y-H*.01,x+w.dir*W*.06,y)}c.stroke()}
 };
 
 // ---------- Áhorfendur ----------

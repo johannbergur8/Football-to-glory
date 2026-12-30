@@ -138,6 +138,11 @@ G.squad=clubId=>{const S=G.S;if(!S._sq||S._sqv!==S._ver){S._sq=new Map();for(con
 G.touch=()=>{G.S._ver=(G.S._ver||0)+1};
 // fullur styrkur: meiddir, menn í banni og þeir sem eru með landsliðum telja með (væntingar stjórnar, orðspor, kaup tölvuliða)
 G.clubFull=clubId=>{const sq=G.squad(clubId).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
+// styrkur ellefu manna liðs eins og hann nýtist á vellinum: hver í sinni stöðu, og markvörður og framherjar vega þyngst (mælt í leikvélinni)
+const LW={GK:1.9,DF:.75,MF:.9,FW:1.75};
+G.clubXI=clubId=>{const c=G.S.clubs[clubId],sh=G.FORMATIONS[c.formation]||G.FORMATIONS['4-4-2'],sq=G.squad(clubId),used=new Set();let s=0,w=0;
+ for(const [pos] of sh){let b=null,br=-1;for(const p of sq){if(used.has(p.id))continue;const r=G.ratingIn({...p,cond:100},pos);if(r>br){br=r;b=p}}if(!b)continue;used.add(b.id);const k=LW[G.POS_GROUP[pos]]||1;s+=br*k;w+=k}
+ return w?s/w:40};
 G.clubStrength=clubId=>{const sq=G.squad(clubId).filter(p=>!p.inj&&!p.ban&&!(p.intl>G.S.day)).map(p=>G.caOf(p)).sort((a,b)=>b-a);return G.avg(sq.slice(0,11))||40};
 
 // ---- Leikjaplan ----
@@ -397,7 +402,7 @@ function mini(country,tier,seed){
 // og ef tímabilið er hafið líka við stöðuna í töflunni.
 G.boardTarget=club=>{
  const lg=G.leagueOf(club),n=lg.clubs.length,rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,played=(lg.table[club.id]||{}).p||0;
- const pre=[...lg.clubs].sort((a,b)=>G.clubFull(b)-G.clubFull(a)).indexOf(club.id)+1;
+ const xs=new Map(lg.clubs.map(id=>[id,G.clubXI(id)])),pre=[...lg.clubs].sort((a,b)=>xs.get(b)-xs.get(a)).indexOf(club.id)+1;
  const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
  const top='Promotion or a top finish';
  // markmiðið passar við væntingar: topp þrír aðeins fyrir lið sem búist er við að endi þar, annars topp sex (Evrópusæti)
