@@ -929,3 +929,28 @@ button.plPos:disabled{opacity:.8;cursor:default}
 
 /* hljóðtakki */
 .hljT{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.hljT svg{width:18px;height:18px;fill:currentColor;flex:none}.hljT[aria-pressed=false],.mvIco.hljAf{color:var(--red,#e5484d)}.hljK .hljR{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}.hljK input[type=range]{flex:1;min-width:110px;accent-color:var(--acc)}.hljK .small{margin-top:10px}
+
+/* leikdagurinn í hverfinu (leikdagur.js) */
+.hv{position:relative;margin:0 0 12px;border-radius:14px;overflow:hidden;height:clamp(168px,24vw,262px);background:#8ab760}
+.hvSvg{display:block;width:100%;height:100%}
+.hvT{position:absolute;left:0;right:0;top:0;padding:12px 16px 34px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:#fff;background:linear-gradient(rgba(8,30,52,.6),rgba(8,30,52,0));pointer-events:none}
+.hvT b{font-family:var(--disp);font-weight:900;font-size:clamp(22px,3.2vw,32px);line-height:1}
+.hvT span{font-weight:700;font-size:14px;background:var(--red);color:#fff;border-radius:8px;padding:3px 9px}
+.hvR{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.hvC .small{line-height:1.45}
+.hvBt{display:flex;flex-wrap:wrap;gap:6px}.hvBt button{white-space:normal;text-align:left;flex:1 1 auto;background:var(--panel);border:1px solid var(--line)}
+.hvW{transform:translateX(var(--x));animation:hvW var(--t) linear var(--d) infinite}
+@keyframes hvW{0%{transform:translateX(-50px);opacity:1}94%{opacity:1}100%{transform:translateX(640px);opacity:0}}
+.hvl .a,.hvl .b{transform-origin:0 -13px;animation:hvL .62s ease-in-out infinite alternate}.hvl .b{animation-delay:-.62s}
+@keyframes hvL{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+.hvS{animation:hvS 5s ease-in-out var(--d,0s) infinite alternate}@keyframes hvS{from{transform:translate(0,2px)}to{transform:translate(4px,-5px)}}
+.hvB{animation:hvB 9s ease-in-out infinite alternate}@keyframes hvB{from{transform:translate(-8px,1px)}to{transform:translate(10px,-1px)}}
+.hvF{animation:hvF 46s linear infinite}@keyframes hvF{from{transform:translate(-620px,38px)}to{transform:translate(760px,-34px)}}
+.hvG{animation:hvG 2.6s ease-in-out var(--d,0s) infinite alternate}@keyframes hvG{from{transform:translateY(-1px)}to{transform:translateY(1.5px)}}
+.hvV{animation:hvV 7s ease-in-out var(--d,0s) infinite alternate}@keyframes hvV{from{transform:translate(-14px,6px)}to{transform:translate(18px,-8px)}}
+.hvH{animation:hvH 14s ease-in-out infinite}@keyframes hvH{0%,60%,100%{transform:translateY(36px);opacity:0}70%,88%{transform:none;opacity:1}}
+.hvO{animation:hvO 11s ease-in-out infinite alternate}@keyframes hvO{from{transform:translateY(24px)}to{transform:none}}
+.hvD{animation:hvD 8s ease-in-out infinite alternate}@keyframes hvD{from{opacity:.25}to{opacity:.95}}
+.hvSvg .hvRg{animation:hvRn .9s linear infinite}@keyframes hvRn{from{transform:translate(0,0)}to{transform:translate(-12.475px,58.689px)}}
+.hvSvg .hvN{animation:hvNn 6s linear infinite}@keyframes hvNn{to{transform:translateY(60px)}}
+@media (max-width:560px){.hv{border-radius:12px;height:176px}.pmFacts.hvR{grid-template-columns:1fr;gap:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 0}.hvR .pmF{border:0;background:none;padding:7px 12px;gap:2px}.hvT{padding:10px 12px 30px}}
+@media (prefers-reduced-motion:reduce){.hv *{animation:none!important}}

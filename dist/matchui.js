@@ -269,6 +269,7 @@ function coachCut(t2,drama){if(!is3d||!live.r3||!live.r3.bench||live.phase==='ff
 function introCard(c,cv){const I=live.intro,n=performance.now(),a=G.clamp((n-I.t0-700)/450,0,1)*G.clamp((I.t0+I.dur-n)/350,0,1),e=a*a*(3-2*a);if(e<=0)return;
  const s=S(),f=live.f,H=s.clubs[f.h],A=s.clubs[f.a],W=cv.width,Hh=cv.height,u=Math.max(11,W/62);let comp='',sub=['',''];
  try{if(f.cup){const cu=G.cupOf(f);comp=G.cupName(cu)+(G.roundName?' · '+G.roundName(cu,f.ri):'')}else{const lg=G.leagueOf(H);comp=lg.name+' · '+t('Round {n}',{n:f.r});const tb=G.standings(lg);if(tb.some(r=>r.p>0))sub=[H,A].map(k=>{const i=tb.findIndex(r=>r.id===k.id),r=tb[i];return i>=0?(G.lang==='is'?(i+1)+'. sæti · '+r.pts+' stig':'Position '+(i+1)+' · '+r.pts+' pts'):''})}}catch(err){}
+ try{const sl=!f.neutral&&!s.mom&&G.slagurOf&&G.slagurOf(f.h,f.a);if(sl)comp=sl[G.lang==='is'?0:1]+' · '+comp}catch(err){}
  const F1='900 '+Math.round(u*2.5)+'px BSD,"Barlow Condensed",sans-serif',F2='600 '+Math.round(u*1.02)+'px Barlow,sans-serif';c.save();c.font=F1;const nm=[H.name,A.name],wN=Math.max(c.measureText(nm[0]).width,c.measureText(nm[1]).width),w1=(c.font=F2,Math.max(wN,c.measureText(sub[0]).width,c.measureText(sub[1]).width)),half=Math.min(W*.4,w1+u*3.2),gap=u*3.4,bw=half*2+gap,bh=u*5.6,x0=W/2-bw/2,y0=Hh-bh-u*3.4;
  c.beginPath();c.rect(W/2-bw/2*e,y0-u*2.2,bw*e,bh+u*2.4);c.clip();
  c.fillStyle='rgba(8,20,15,.92)';c.fillRect(x0,y0,bw,bh);c.fillStyle='#EDF2EC';c.fillRect(W/2-gap/2,y0,gap,bh);

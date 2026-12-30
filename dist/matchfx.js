@@ -193,6 +193,9 @@ G.sfx={
      const s=ctx.createBufferSource(),ng=ctx.createGain();s.buffer=noiseBuf(ctx);ng.gain.value=1.6;s.connect(ng).connect(bus);s.start(t,Math.random());s.stop(t+.28)}
     t+=gaps[i]}
    const d=t-ctx.currentTime,tk=A.tok;setTimeout(()=>{if(A.tok!==tk)return;try{G.sfx.applause(v*.9,4);G.sfx.swell(v*.5,3.5,900)}catch(e){}},Math.max(0,(d-.2)*1000));return d+4}catch(e){return 0}},
+ // bílflautur: á litlu völlunum er horft úr bílunum og flautað þegar heimaliðið skorar (stutt og lágt)
+ bilflautur(v=.5){if(!A.on||!A.ctx||!A.crowd)return;const ctx=A.ctx,n=ctx.currentTime+.5;try{for(let i=0;i<5;i++){const f=330+Math.random()*130,p=(Math.random()-.5)*1.4,b=ctx.createBiquadFilter(),m=ctx.createGain();b.type='lowpass';b.frequency.value=1500;m.gain.value=0;let t=n+Math.random()*.7;const k=2+Math.floor(Math.random()*2);for(let j=0;j<k;j++){const d=.12+Math.random()*.2;m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(.02*v,t+.015);m.gain.setValueAtTime(.02*v,t+d);m.gain.linearRampToValueAtTime(0,t+d+.03);t+=d+.12}
+  for(const q of [1,1.26]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f*q;o.connect(b);o.start(n);o.stop(t+.1)}b.connect(m).connect(pan(ctx,p));const sd=ctx.createGain();sd.gain.value=.5;m.connect(sd).connect(rev(ctx))}}catch(e){}},
  // upphafsatriðið: niðurinn rís á meðan myndavélin sígur og liðunum er klappað lof í lófa
  intro(dur=5.6){if(!A.on||!A.ctx||!A.gain||!A.crowd)return;const ctx=A.ctx,n=ctx.currentTime;try{A.hold=n+dur;A.lv=null;A.gain.gain.cancelScheduledValues(n);A.gain.gain.setValueAtTime(A.base*.55,n);A.gain.gain.linearRampToValueAtTime(A.base*1.25,n+dur);this.applause(.14,dur+.4)}catch(e){}},
  // upphafsflautið og stúkan sem tekur við sér

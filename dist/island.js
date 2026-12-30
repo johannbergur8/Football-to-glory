@@ -96,7 +96,7 @@ const V={
 };
 const V2={ // minni vellir: [heiti, staður, umhverfi, gervigras, bakki]
  'Kormákur/Hvöt':['Blönduósvöllur','Blönduós','sveit'],'Magni':['Grenivíkurvöllur','Grenivík','fjordur'],'Þróttur V.':['Vogavöllur','Vogar','nes'],
- 'Víðir':['Garðsvöllur','Garður','strond'],'Reynir S.':['Sandgerðisvöllur','Sandgerði','nes'],'Tindastóll':['Sauðárkróksvöllur','Sauðárkrókur','fjordur',1],'Höttur':['Vilhjálmsvöllur','Egilsstaðir','gardur'],
+ 'Víðir':['Garðsvöllur','Garður','strond'],'Reynir S.':['Sandgerðisvöllur','Sandgerði','nes'],'Tindastóll':['Sauðárkróksvöllur','Sauðárkrókur','fjordur',1],'Höttur':['Vilhjálmsvöllur','Egilsstaðir','hlid'],
  'Sindri':['Sindravellir','Höfn','vestfirdir'],'KF':['Ólafsfjarðarvöllur','Ólafsfjörður','fjordur'],'Hamar':['Grýluvöllur','Hveragerði','hlid'],'Árborg':['Selfossvöllur','Selfoss','sveit'],'Álftanes':['Bessastaðavöllur','Álftanes','nes'],
  'KFR':['Hvolsvöllur','Hvolsvöllur','sveit'],'Skallagrímur':['Skallagrímsvöllur','Borgarnes','strond'],'Þorlákur':['Þorlákshafnarvöllur','Þorlákshöfn','nes'],'Uppsveitir':['Flúðavöllur','Flúðir','sveit'],'Stokkseyri':['Stokkseyrarvöllur','Stokkseyri','strond'],
  'Hörður Í.':['Torfnesvöllur','Ísafjörður','vestfirdir',1],'KFS':['Hásteinsvöllur','Vestmannaeyjar','eyjar',1],'Hafnir':['Hafnavöllur','Reykjanesbær','nes'],'RB':['Njarðvíkurvöllur','Njarðvík','nes'],'Hamrarnir':['Þórsvöllur','Akureyri','fjordur'],'Kría':['Gróttuvöllur','Seltjarnarnes','strond',1]};

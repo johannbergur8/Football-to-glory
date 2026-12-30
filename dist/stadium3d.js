@@ -38,10 +38,10 @@ function grass(kind,hq,lite,gv){const key='g'+kind+hq+(lite?1:0)+(gv?'v':'');if(
 // skálduð fyrirtæki á skiltunum
 const ADS=[['HLIÐARLÍNAN','#10231b','#7ee2a8'],['SPARKVARPIÐ','#2b1460','#ffffff'],['PYLSUVAGNINN','#a01919','#ffe9c7'],['MÁVAVARNIR EHF.','#0c5468','#ffffff'],['KLEINUR & KAKÓ','#5b3416','#ffe2b0'],['SIGGI SÓFI SPÁIR','#d9a514','#231a02'],['LÚLLI LÍNUVÖRÐUR','#1b46c2','#ffffff'],['REGNSTAKKAR VALDÍSAR','#0f6b45','#ffffff']];
 G.R3ads=ADS;
-function adTex(){if(CACHE.ad)return CACHE.ad;const c=canvas(4096,96),g=c.getContext('2d'),W=c.width/ADS.length;
- ADS.forEach(([txt,bg,fg],i)=>{const x=i*W;g.fillStyle=bg;g.fillRect(x,0,W,96);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x,0,W,30);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+W-3,0,3,96);
+function adTex(own){const A=own&&own.length?[ADS[0],own[0],ADS[2],ADS[3],ADS[1],own[1]||ADS[4],ADS[5],ADS[7]]:ADS,key='ad'+(own&&own.length?own.map(x=>x[0]).join():'');if(CACHE[key])return CACHE[key];const c=canvas(4096,96),g=c.getContext('2d'),W=c.width/A.length;
+ A.forEach(([txt,bg,fg],i)=>{const x=i*W;g.fillStyle=bg;g.fillRect(x,0,W,96);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x,0,W,30);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+W-3,0,3,96);
   g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=66;do{g.font=`800 ${s}px BSD,"Barlow Condensed",Arial`;s-=2}while(g.measureText(txt).width>W-50&&s>20);g.fillText(txt,x+W/2,52)});
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=8;return CACHE.ad=t}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=8;return CACHE[key]=t}
 // fólk í stúku: fjórar týpur, hendur niðri (efri röð) og hendur á lofti (neðri röð); hægri helmingur er litagríma fyrir treyjuna
 function fans(){if(CACHE.fans)return CACHE.fans;const cw=64,ch=128,c=canvas(cw*8,ch*2),g=c.getContext('2d'),SK=['#e8bf9c','#d6a37d','#a8744f','#6b4630'],HR=['#2a1c12','#120e0b','#7a5530','#b9b2a6'];
  for(let i=0;i<4;i++)for(const up of [0,1])for(const mask of [0,1]){const X=i*cw+(mask?cw*4:0),Y=up*ch;g.save();g.translate(X,Y);g.beginPath();g.rect(1,0,cw-2,ch);g.clip();
@@ -101,7 +101,7 @@ G.R3env=(T_,S,o)=>{
  // ---- auglýsingaskilti ----
  // skiltin eru ljósaskilti: textinn rennur hægt (stendur kyrr með stillingunni „minni hreyfing“)
  const adT=[],adStill=o.lite||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const ads=(x,z,w,ry,off,par)=>{const t=adTex().clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;adT.push(t);const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
+ const ads=(x,z,w,ry,off,par)=>{const t=adTex(lay&&lay.ads).clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;adT.push(t);const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
   const b=new T.Mesh(new T.BoxGeometry(w,.96,.2),std(0x15191d));b.position.y=.48;b.castShadow=hq;g.add(f,b);g.position.set(x,0,z);g.rotation.y=ry;par.add(g)};
  // í bestu gæðum standa varamannaskýlin í röðinni fjær (bench3d.js) og skiltin eru rofin við þau
  if(o.bench&&!o.lite&&G.R3bench){const cut=[-HX-3.5,-14.1,-4.9,4.9,14.1,HX+3.5];for(let i=0;i<6;i+=2){const a=cut[i],b=cut[i+1];ads((a+b)/2,-HZ-3.6,b-a,0,.02+(a+HX+3.5)/84,S)}}else ads(0,-HZ-3.6,PW+7,0,.02,S);ads(-HX-4.6,0,PH+6,Math.PI/2,.31,S);ads(HX+4.6,0,PH+6,-Math.PI/2,.66,S);ads(0,HZ+3.6,PW+7,Math.PI,.5,near);
@@ -153,7 +153,8 @@ G.R3env=(T_,S,o)=>{
  const fascia=(par,len,h,x,y,z,ry)=>{const c=canvas(1024,48),g=c.getContext('2d');g.fillStyle=home[0];g.fillRect(0,0,1024,48);g.fillStyle=lum(home[0])>.6?'#14181c':'#ffffff';g.font='800 34px BSD,"Barlow Condensed",Arial';g.textBaseline='middle';g.textAlign='center';const nm=(o.name||'').toUpperCase();for(const px of [256,768])g.fillText(nm,px,26,470);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=len/42;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(len,h),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.8:.82)}));m.position.set(x,y,z);m.rotation.y=ry;par.add(m)};
  const roofM=std(night?0x232a33:0xb9c0c7,.6,{metalness:.2,side:T.DoubleSide});
- if(lay)G.R3isl({T,S,near,std,box,stand,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,lampM,glow,fascia,roofM,dark,wall,rough},o);
+ const occ=[],hvC=lay&&!inni&&G.R3hverfi?{occ}:null;let hv=null;
+ if(lay)G.R3isl({hv:hvC,T,S,near,std,box,stand,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,lampM,glow,fascia,roofM,dark,wall,rough},o);
  else if(big){
   const t1={rows:24,y0:1.3},h1=t1.y0+24*.44,d2=15.5,t2={rows:huge?26:18,y0:h1+2.6,rowH:.56},f2=Math.min(1,fill*.97),dep2=t2.rows*rowD,h2=t2.y0+t2.rows*t2.rowH,F=[[S,'far'],[near,'near']];
   for(const [par,nm] of F){const s=nm==='far'?-1:1;stand(par,{len:111,...t1,z:s*40,ry:s<0?0:Math.PI,awayFrom:nm==='far'?.36:9});
@@ -177,7 +178,7 @@ G.R3env=(T_,S,o)=>{
  // ---- umhverfið utan vallar (minni vellir) ----
  if(!big&&!inni){
   const gc=snow?0xc7d0cf:night?0x22301f:grey?0x5e6a48:0x6b7a4c,field=new T.Mesh(new T.CircleGeometry(1400,40),rough(std(gc,1),'.5','1.'));field.rotation.x=-Math.PI/2;field.position.y=-.09;S.add(field);
-  if(nord){ // fjöll: hryggir og gil í stað sléttra keilna, gras neðst, klettar ofar og snjór efst (litur í hverjum punkti)
+  if(nord&&!(hvC&&lay.sc!=='eyjar')){ // fjöll: hryggir og gil í stað sléttra keilna, gras neðst, klettar ofar og snjór efst (litur í hverjum punkti)
    const K=c=>new T.Color(c),C0=K(night?0x141d22:sc&&sc.hamrar?(late?0x6f7a4a:0x62793f):late?0x5a6048:grey?0x55604f:0x5b6a4c),C1=K(night?0x1a222e:sc&&sc.hamrar?0x6d6f66:late?0x665f60:0x5c6670),C2=K(night?0x8391a6:late?0xf4dcc4:0xf1f5f8),mt=new T.MeshStandardMaterial({vertexColors:true,roughness:1}),c=new T.Color();
    const fj=sc?sc.fj:[13,640,240,75,135],FN=fj[0],cov=fj[5]||1;for(let i=0;i<FN;i++){const a=cov<1?fj[6]+(FN>1?(i/(FN-1)-.5):0)*cov*6.283:i/FN*6.283+rnd()*.3,R=fj[1]+rnd()*fj[2],h=fj[3]+rnd()*fj[4],r=sc?Math.min(R*.62,sc.hamrar?70+rnd()*30:120+h*1.1+rnd()*90):190+rnd()*170,N=56,M=16,ph=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],pos=[],col=[],idx=[],line=(snow?.18:sc&&sc.snj?.5:.62)+rnd()*.12;
     const ht=(t,u)=>{const k=1-u,rg=Math.abs(Math.sin(t*2.5+ph[0]))*.55+Math.abs(Math.sin(t*5.5+ph[1]+u*1.3))*.3+Math.abs(Math.sin(t*12+ph[2]-u*3))*.15;const e=Math.pow(k,1.22)*(1-.62*rg*Math.sin(Math.min(1,u*1.15)*Math.PI));return sc&&sc.flat?Math.min(1,e*1.7)*(.93+.07*rg):sc&&sc.hamrar?Math.pow(k,.55)*(1-.22*rg):e};
@@ -189,12 +190,12 @@ G.R3env=(T_,S,o)=>{
     const m=new T.Mesh(geo,mt);m.position.set(Math.cos(a)*R,0,Math.sin(a)*R);S.add(m)}}
   const dum=new T.Object3D(),houses=[],trees=[];
   const autt=(x,z)=>{if(!lay)return true;const hf=sc.haf||lay.haf&&[0,-1],n1=lay.sc==='strond'?60:lay.sc==='eyjar'?215:138;if(hf&&(hf[0]&&x*hf[0]>n1||hf[1]&&z*hf[1]>n1))return false;return !(lay.b||[]).some(b=>Math.abs(x-b[1])<b[3]/2+8&&Math.abs(z-b[2])<b[4]/2+8)&&!(lay.braut&&Math.abs(x)<92&&Math.abs(z)<62)&&!(lay.krani&&x>20&&x<75&&z<0&&z>-95)};
-  for(let i=0;i<(sc?sc.h:nord?60:34);i++){const a=rnd()*6.283,R=125+rnd()*130,x=Math.cos(a)*R*1.15,z=Math.sin(a)*R;if(autt(x,z))houses.push([x,z,rnd()])}
+  if(!hvC)for(let i=0;i<(sc?sc.h:nord?60:34);i++){const a=rnd()*6.283,R=125+rnd()*130,x=Math.cos(a)*R*1.15,z=Math.sin(a)*R;if(autt(x,z))houses.push([x,z,rnd()])}
   // húsveggur: bárujárn, gluggar með hvítum ramma og dyr (grátónar, liturinn kemur frá hverju húsi)
   const wallT=()=>{const k='hus'+night;if(CACHE[k])return CACHE[k];const c=canvas(256,192),g=c.getContext('2d');g.fillStyle='#e9e9e9';g.fillRect(0,0,256,192);for(let x=0;x<256;x+=6){g.fillStyle='rgba(0,0,0,.09)';g.fillRect(x,0,2,192);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+3,0,1,192)}g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,180,256,12);
    for(const [x,y] of [[34,28],[108,28],[182,28],[34,106],[182,106]]){g.fillStyle='#ffffff';g.fillRect(x-5,y-5,50,54);g.fillStyle=night?'#ffd58a':'#39495a';g.fillRect(x,y,40,44);if(!night){g.fillStyle='rgba(190,215,235,.45)';g.beginPath();g.moveTo(x,y+30);g.lineTo(x+26,y);g.lineTo(x+40,y);g.lineTo(x+40,y+6);g.lineTo(x,y+44);g.fill()}g.fillStyle='#ffffff';g.fillRect(x+18,y,4,44);g.fillRect(x,y+14,40,3)}g.fillStyle='#ffffff';g.fillRect(106,102,46,82);g.fillStyle='#5a3f33';g.fillRect(111,107,36,77);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return CACHE[k]=t};{}
-  for(let i=0;i<(sc?sc.t:o.country==='isl'?34:150);i++){const a=rnd()*6.283,R=(sc&&sc.t>150?82:96)+rnd()*(sc&&sc.t>150?90:120),x=Math.cos(a)*R*1.1,z=Math.sin(a)*R;if(autt(x,z))trees.push([x,z,rnd()])}
+  if(!hvC)for(let i=0;i<(sc?sc.t:o.country==='isl'?34:150);i++){const a=rnd()*6.283,R=(sc&&sc.t>150?82:96)+rnd()*(sc&&sc.t>150?90:120),x=Math.cos(a)*R*1.1,z=Math.sin(a)*R;if(autt(x,z))trees.push([x,z,rnd()])}
   const inst=(geo,mat,arr,fn)=>{const m=new T.InstancedMesh(geo,mat,arr.length);arr.forEach((q,i)=>{fn(q,i,dum,m);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)});m.instanceMatrix.needsUpdate=true;S.add(m)};
   const WC=['#f1efe8','#e9dfc7','#cfd8dc','#a8483b','#4d6f8a','#d8bd72','#f4f2ec','#6f8a6d'].map(c=>new T.Color(c).multiplyScalar(night?.28:1)),RC=['#a33327','#2f4d6b','#3a3f45','#3e6b4c','#7a2f26'].map(c=>new T.Color(c).multiplyScalar(night?.3:1));
   const hs=q=>[6.5+q[2]*3.5,4.6+((q[2]*7)%1)*1.8,7.5+((q[2]*13)%1)*4];
@@ -202,6 +203,7 @@ G.R3env=(T_,S,o)=>{
   {const v=(...a)=>a.map(([x,y])=>new T.Vector2(x,y)),gb=new T.ExtrudeGeometry(new T.Shape(v([-.5,0],[0,.45],[.5,0])),{depth:1,bevelEnabled:false});gb.translate(0,0,-.5);inst(gb,new T.MeshStandardMaterial({roughness:.95}),houses,(q,i,d,m)=>{const [w,h,l]=hs(q);d.position.set(q[0],h,q[1]);d.rotation.set(0,Math.floor(q[2]*4)*.4,0);d.scale.set(w,w*.75,l);m.setColorAt(i,WC[Math.floor(q[2]*91)%WC.length].clone().multiplyScalar(.9))});
    const sh=new T.Shape(v([-.58,-.07],[0,.45],[.58,-.07],[.58,.0],[0,.53],[-.58,.0])),rg=new T.ExtrudeGeometry(sh,{depth:1.1,bevelEnabled:false});rg.translate(0,0,-.55);inst(rg,new T.MeshStandardMaterial({roughness:.8}),houses,(q,i,d,m)=>{const [w,h,l]=hs(q);d.position.set(q[0],h,q[1]);d.rotation.set(0,Math.floor(q[2]*4)*.4,0);d.scale.set(w,w*.75,l);m.setColorAt(i,RC[Math.floor(q[2]*53)%RC.length])})}
   if(night){inst(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xffcf80,side:T.DoubleSide}),houses.flatMap(q=>[[q[0],q[1],q[2],-1],[q[0],q[1],q[2],1]]),(q,i,d)=>{const [w,h,l]=hs(q),ry=Math.floor(q[2]*4)*.4;d.position.set(q[0]+Math.sin(ry)*(q[1]<0?1:-1)*(l/2+.06)+Math.cos(ry)*q[3]*w*.22,h*.5,q[1]+Math.cos(ry)*(q[1]<0?1:-1)*(l/2+.06)-Math.sin(ry)*q[3]*w*.22);d.rotation.set(0,ry,0);d.scale.set(1.1,1.2,1)})}
+  if(hvC)try{hv=G.R3hverfi(Object.assign(hvC,{T,S,near,std,box,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,rough,L:lay,sc,lite:!!o.lite,still:adStill,glow,lampM,wallT,kind,noise,temp:wx.temp,name:o.name}))}catch(e){console.warn('hverfi',e)}
   const tc=new T.Color(snow?0x8fa091:night?0x16241a:o.country==='isl'?0x4f6b3a:0x3f6b34),tg=nord?new T.ConeGeometry(1,3,7):new T.IcosahedronGeometry(1.25,1);tg.translate(0,nord?1.6:1.7,0);
   inst(tg,new T.MeshStandardMaterial({roughness:1,flatShading:true}),trees,(q,i,d,m)=>{const s=(nord?1:1.7)+q[2]*1.8;d.position.set(q[0],0,q[1]);d.rotation.set(0,q[2]*6,0);d.scale.set(s,s*(1+q[2]*.4),s);m.setColorAt(i,tc.clone().multiplyScalar(.8+q[2]*.5))});
   // flóðljósamöstur
@@ -246,6 +248,6 @@ G.R3env=(T_,S,o)=>{
   aim(x,z,half){const s=G.clamp(half,14,52),c=key.shadow.camera,q=s*2/2048*8;x=Math.round(x/q)*q;z=Math.round(z/q)*q;key.target.position.set(x,0,z);key.position.set(x+keyOff.x,keyOff.y,z+keyOff.z);if(Math.abs(c.right-s)>4||c.right!==c._s){c.left=-s;c.right=s;c.top=s*.8;c.bottom=-s*.8;c._s=s;c.updateProjectionMatrix()}},
   net(side,y,z,a,now,hold){const n=goals[side>0?1:0];n.hit={t:now,y,z,a,hold}},
   relax(){for(const n of goals)if(n.hit)n.hit.hold=false},
-  tick(now,dt){uni.uT.value=now/1000%10000;if(!adStill)for(const t of adT)t.offset.x=(t.offset.x+Math.min(.1,dt)*.0042)%1;for(const i of [0,1]){exc[i]+=(want[i]-exc[i])*Math.min(1,dt*(want[i]>exc[i]?4.5:.7));}uni.uExc.value.set(exc[0],exc[1]);for(const n of goals)n.upd(now)}}
+  tick(now,dt){uni.uT.value=now/1000%10000;if(!adStill)for(const t of adT)t.offset.x=(t.offset.x+Math.min(.1,dt)*.0042)%1;for(const i of [0,1]){exc[i]+=(want[i]-exc[i])*Math.min(1,dt*(want[i]>exc[i]?4.5:.7));}uni.uExc.value.set(exc[0],exc[1]);for(const n of goals)n.upd(now);if(hv&&hv.tick)hv.tick(now)}}
 };
 })(globalThis.G);

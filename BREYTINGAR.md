@@ -2,6 +2,18 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.98 – Leikdagur í hverfinu
+- **Öll 74 íslensku félögin eiga sér nú hverfi.** Fyrir leik birtist teiknuð mynd af umhverfi vallarins: hús, fjöll, sjór og kennileiti staðarins, fólk í litum félagsins á leið á völlinn, pylsuvagn, skilti, rúta gestanna og veður dagsins.
+- Hverju félagi fylgja texti um hverfið, hvað er í sjoppunni og persóna sem mætir á alla leiki. Fólkið, sjoppurnar og fyrirtækin eru skáldskapur en staðhættirnir raunverulegir.
+- Útileikir: vegalengd og ferðatími rútunnar, og ferjan ef annað liðið er úr Eyjum.
+- Korterið fyrir heimaleik: spjalla við fólkið í röðinni, kíkja í sjoppuna eða hjálpa til við völlinn. Smávægileg áhrif á stuðningsfólk og stjórn, engin á leikinn sjálfan.
+- Rúmlega þrjátíu nafngreindir slagir (Hafnarfjarðarslagurinn, Akureyrarslagurinn, Tröllaskagaslagurinn …) fyrir leik, í upphafsatriðinu og á félagssíðunni.
+- Kallkerfið á vellinum og hverfið sjálft heyrast í lýsingunni.
+- **Þrívíddin:** götur með húsum, görðum, ljósastaurum og bílum á ferð, bílastæði við völlinn, bílar við hliðarlínuna á litlum völlum, fólk á leið á völlinn, pylsuvagn, fánar og borði. Kennileiti eftir stöðum: sundlaugar, kirkjur, gróðurhús, hverir, foss, jökull, brú, ár, tjarnir, bátar, ferja, hvalur, hestar, kindur, fuglar og fleira sem best er að finna sjálfur.
+- Fjöllin eru samfelldir fjallgarðar með klettum, giljum og snjólínu eftir hita, í stað stakra tinda. Gluggar lýsa á kvöldin.
+- Auglýsingaskiltin eru úr hverfinu.
+- Á litlum völlum er flautað úr bílunum þegar heimaliðið skorar (fylgir hljóðtakkanum).
+
 ## 3.97 – Sjórinn í flóðljósum
 
 - Sjórinn við vellina varð hvítur í kvöldleikjum í bestu gæðum. Nú er hann dökkur á kvöldin.
