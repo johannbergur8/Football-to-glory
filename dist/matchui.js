@@ -331,7 +331,7 @@ function onEvent(e){
  if(e.type==='shot'&&e.pen&&live.phase!=='ff'){live.slow={until:(e.k||live.pos)+Math.round(2.4/DT),rate:.35};setTimeout(()=>{if(live)live.penFocus=null},2500)}
  if(e.type==='offside'){txt=`${e.min}′ ${t('Offside')} · ${name(e.by)}`}
  sfxEvent(e);
- const T3=G.TR3,lq=is3d&&live.r3&&live.phase!=='ff'&&speed<=1&&rateOf()<=2.2;
+ const T3=G.TR3,lq=is3d&&live.r3&&live.phase!=='ff'&&speed<=1;
  if(e.type==='trick'&&T3&&e.ok&&T3.fancy(e.tr)&&lq&&!live.slow&&!matchMedia('(prefers-reduced-motion: reduce)').matches)live.slow={until:e.k+Math.round((e.d+.8)/DT),rate:.6};
  if(e.type==='skill'){const n=T3&&T3.NM[e.tr],il=G.lang==='is';if(n&&n.q){const nm=il?n.is:n.en,q=n.q[Math.floor(Math.random()*n.q.length)][il?0:1];txt=`${e.min}′ ${nm} ${name(e.by)}`;cls='skill';
    if(live.phase!=='ff'&&!live.flash&&!live.celeb)live.flash={text:nm,sub:name(e.by)+' · '+q,col:e.t===live.uT?'#16a34a':'#eab308',top:1,until:performance.now()+3000};if(G.sfx&&live.phase!=='ff'){G.sfx.swell(e.t===0?.24:.14,2,1050,e.t===0?0:.5);if(G.sfx.applause)G.sfx.applause(.22,2,e.t===0?0:.55)}}
@@ -553,7 +553,7 @@ function loop(now){
  if(!live.kick0&&!live.intro&&now>live.t00+(is3d?900:250)){live.kick0=1;if(G.sfx&&G.sfx.kickoff)G.sfx.kickoff()}
  // vélin sleppir vítapunktinum alltaf, líka þótt spólað hafi verið yfir spyrnuna
  if(live.penFocus&&live.pos>live.penFocus.k+16/DT)live.penFocus=null;
- if(is3d&&live.r3&&!live.replay&&!live.celeb&&!live.paused&&!live.gag&&live.phase!=='ff'&&speed<=1&&rateOf()<=2.2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=G.M3.saveRep(live);if(r){const g=m.p[r.by];live.replay={...r,pos:r.from,t0:now,label:t('Replay'),sub:g?G.sn(g.pl.n):''};live.snap=true}
+ if(is3d&&live.r3&&!live.replay&&!live.celeb&&!live.paused&&!live.gag&&live.phase!=='ff'&&speed<=1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=G.M3.saveRep(live);if(r){const g=m.p[r.by];live.replay={...r,pos:r.from,t0:now,label:t('Replay'),sub:g?G.sn(g.pl.n):''};live.snap=true}
   else{const q=G.M3.trickRep(live);if(q){const g=m.p[q.trk.i],n=G.TR3.NM[q.trk.kind];live.replay={...q,pos:q.from,t0:now,label:t('Replay'),sub:n[G.lang==='is'?'is':'en'].replace('!','')+(g?' · '+G.sn(g.pl.n):'')};live.flash=null;live.snap=true}}}
  if(live.replay&&!live.paused){const r=live.replay,prev=r.pos;r.pos+=dt*r.rate/DT;
   if(r.pos>=r.to||!live.fr[Math.floor(r.pos)]){const n=live.reps&&live.reps.shift();live.snap=true;if(n&&live.fr[n.from])live.replay={...n,pos:n.from,t0:now-1000};else{live.replay=null;live.repOut=now;if(live.reps&&live.phase==='clip'&&live.hit<0)live.clipEnd=Math.min(live.clipEnd,live.pos+1);live.reps=null}}}
@@ -562,8 +562,11 @@ function loop(now){
   // dauður bolti (beðið eftir hornspyrnu, aukaspyrnu, útsparki): spólað hratt yfir biðina
   const deadF=live.fr[Math.floor(live.pos)],R3=is3d&&!!live.r3&&!!G.M3,inPen=live.penUntil&&live.pos<live.penUntil,dead=deadF&&(R3?deadF.d3:deadF.dead)&&!inPen?4:1;
   // í 3D er klippt yfir langa bið (eins og í sjónvarpi) í stað þess að spóla hratt
-  if(R3&&dead>1&&live.phase!=='ff')skipDead();const LA=R3?G.M3.LOOK:1;
-  if(live.phase==='play'){live.pos+=dt*rateOf()*slow*dead/DT;simTo(Math.ceil(live.pos)+LA);live.pos=Math.min(live.pos,last())}
+  if(R3&&dead>1&&live.phase!=='ff')skipDead();const full3=R3&&view==='full',LA=R3?G.M3.LOOK+(full3?6:0):1;
+  // „Allur leikurinn“ í 3D: spilað hratt, en hægt mjúklega niður í rauntíma þegar skot eða flott brella er að koma
+  let rate=rateOf();if(full3&&speed<3){for(const {e,k} of live.q){const a=e.type==='shot'?[13,8]:e.type==='trick'&&e.ok&&G.TR3&&G.TR3.fancy(e.tr)?[6,Math.round((e.d+1.1)/DT)]:null;if(a&&k-live.pos<a[0])live.near=Math.max(live.near||0,k+a[1])}
+   const near=live.pos<live.near||inPen,to=near?Math.min(rate,speed<=1?1.25:2.2):rate;live.vr=live.vr==null?to:live.vr+(to-live.vr)*(1-Math.exp(-dt*(near?9:3)));rate=live.vr}
+  if(live.phase==='play'){live.pos+=dt*rate*slow*dead/DT;simTo(Math.ceil(live.pos)+LA);live.pos=Math.min(live.pos,last())}
   else if(live.phase==='ff'){
    // myndin stendur kyrr á meðan, svo hermt er eins hratt og tölvan leyfir (~14 ms á ramma);
    // skjámyndin er þó sýnd í minnst 0,7 sek svo ekki verði hratt flökt milli dökks og ljóss

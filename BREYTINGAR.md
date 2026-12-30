@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.95 – Allur leikurinn í réttum hraða þegar eitthvað gerist
+
+- Í „Allur leikurinn“ í þrívídd var allt spilað á fjórföldum hraða, líka skot og brellur. Nú hægir leikurinn mjúklega á sér í nær rauntíma þegar skot eða flott brella er að koma og fer svo aftur á ferð.
+- Endursýningar af markvörslum og brellum birtast nú líka í „Allur leikurinn“. Áður sáust þær bara í „Lykilatvik“.
+- Heill leikur á venjulegum hraða tekur um 22 mínútur.
+
 ## 3.94 – Fleiri flottar brellur
 
 - Bestu sólararnir velja oftar flottu brellurnar (klobba, elastico, rúllettu, sombrero) og sjaldnar einföldu líkamsgöbbin. Að meðaltali takast um fimm slíkar í leik, liðin samanlagt.
