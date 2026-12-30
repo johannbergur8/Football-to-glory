@@ -524,7 +524,7 @@ Object.assign(G.dict,{"Assistant manager":"Aðstoðarþjálfarinn","Team talk":"
 "A fair draw ({xg}).":"Sanngjarnt jafntefli ({xg}).","We should have won this ({xg}).":"Við hefðum átt að vinna þennan ({xg}).","A point we can be happy with ({xg}).":"Stig sem við getum verið sáttir við ({xg}).",
 "They got too much space: {a} shots against our {b}.":"Þeir fengu of mikið pláss: {a} skot gegn {b} hjá okkur.","{n} of the goals we conceded came from set pieces.":"Mörk sem við fengum á okkur eftir föst leikatriði: {n}.",
 "Poor finishing: only {a} of {b} shots on target.":"Léleg nýting: aðeins {a} af {b} skotum á markið.","{name} had a difficult day ({r}).":"{name} átti erfiðan dag ({r}).",
-"Try Balanced: going all out left us open at the back.":"Prófaðu „Jafnvægi“: sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengilið eða 4-4-2 / 5-3-2.",
+"Try Balanced: going all out left us open at the back.":"Prófaðu „Jafnvægi“: sóknin skildi vörnina eftir opna.","Tighten the midfield: a defensive midfielder, or 4-4-2 / 5-3-2.":"Þéttu miðjuna: varnartengill eða 4-4-2 / 5-3-2.",
 "We could not keep the ball. More players in midfield would help.":"Við héldum boltanum illa. Fleiri miðjumenn myndu hjálpa.","We need stronger players in the air at the back.":"Okkur vantar sterkari skallamenn í vörnina.",
 "Keep doing the same things: the goals will come.":"Haltu áfram á sömu braut: mörkin koma.","Keep the same setup.":"Haltu sama skipulagi."});
 // æfingar (2.66)

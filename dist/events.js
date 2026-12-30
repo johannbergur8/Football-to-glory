@@ -178,7 +178,7 @@ const LATER={
  podcast:x=>{const p=S().players.find(q=>q.id===x.v.pid);fx(x,{mod:MOD.leak});return {t:{is:'Hlaðvarpið lak leikplaninu',en:'The podcast leaked the game plan'},b:{is:`Í nýjasta þættinum sagði ${p?p.n:'leikmaðurinn'} óvart frá öllum föstu leikatriðunum. Næstu mótherjar hlustuðu greinilega.`,en:`In the latest episode ${p?p.n:'the player'} accidentally described every set-piece routine. The next opponents were clearly listening.`}}}
 };
 function openEvent(){
- const s=S(),c=me(),ev=st();
+ if(G.maUpp&&!G.maUpp())return;const s=S(),c=me(),ev=st();
  const pool=EV.filter(e=>!(ev.cd[e.k]>s.day));if(!pool.length)return;
  G.shuffle(pool);
  for(const e of pool){let v=null;try{v=e.cond(c)}catch(err){v=null}if(!v)continue;
@@ -210,7 +210,7 @@ const OK_Q=[{is:'„Þú stóðst við þetta. Ég gleymi því ekki.“',en:'"Y
 const BAD_Q=[{is:'„Þú lofaðir. Ég er hættur að hlusta á þig.“',en:'"You promised. I have stopped listening to you."'},{is:'„Loforð þín eru eins og rangstöðugildran okkar: virka aldrei.“',en:'"Your promises are like our offside trap: they never work."'}];
 const PK={start:{need:2,of:4},apps:{need:3,of:5}};
 function promiseCheck(){
- const s=S(),c=me(),ev=st();if(ev.prom.length>=2||ev.talk||ev.talkNext>s.day)return;
+ if(G.maUpp&&!G.maUpp())return;const s=S(),c=me(),ev=st();if(ev.prom.length>=2||ev.talk||ev.talkNext>s.day)return;
  const lg=G.leagueOf(c),row=lg&&lg.table[c.id],played=row?row.p:0;if(played<4)return;
  const xi=(c.lineup&&c.lineup.xi)||[];
  const cand=G.squad(c.id).filter(p=>p.age>=19&&!p.inj&&!p.ban&&!p.loan&&!p.listed&&!xi.includes(p.id)&&!(ev.pcd[p.id]>s.day)&&!ev.prom.some(q=>q.pid===p.id)&&(p.morale??70)<90&&(ev.starts[p.id]||0)<=played*.3)

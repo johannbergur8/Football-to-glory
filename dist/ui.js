@@ -76,7 +76,7 @@ function frame(){
  $('#topDate').textContent=G.fmtDate(s.day);
  $('#topMoney').textContent=c?t('Balance')+' '+G.money(c.bal):'';
  const w=c?G.windowAt(c.country,s.day):null;$('#topWindow').textContent=w?t('Window open'):t('Window closed');$('#topWindow').style.color=w?'var(--acct)':'var(--mut)';
- const unread=s.inbox.filter(m=>!m.read).length;
+ const unread=G.olesin();
  if(s.net){
   $('#topDate').textContent=t('Friends league');$('#topMoney').textContent='';$('#topWindow').textContent='';
   $('#nav').innerHTML=[['net','Friends league'],['squad','Squad'],['tactics','Tactics'],['league','League']].map(([v,l])=>`<button data-act="nav:${v}" aria-current="${UI.view===v}">${t(l)}</button>`).join('');
@@ -138,7 +138,7 @@ function nextBoard(f,when=''){
  // of líkir litir (t.d. Everton og Crystal Palace, báðir bláir): útiliðið fær annan lit sinn
  const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))},dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
  let hc=H.col[0],ac=A.col[0];if(dist(hc,ac)<110){const alt=[A.col[1],A.col[2]].filter(Boolean).sort((x,y)=>dist(hc,y)-dist(hc,x))[0];if(alt&&dist(hc,alt)>dist(hc,ac))ac=alt}
- const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg?`${G.ord(k+1)} ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
+ const lg=G.leagueOf(c),rows=lg?G.standings(lg):[],sub=cl=>{const k=rows.findIndex(r=>r.id===cl.id);return k>=0&&G.leagueOf(cl)===lg&&rows.some(r=>r.p>0)?`${G.ord(k+1)} ${t('place')} · ${rows[k].pts} ${t('pts')}`:esc(G.leagueOf(cl).name)};
  const W=G.weatherFor?G.weatherFor(f,c.country):null,wx=W&&G.weatherText?G.weatherText(W):'';
  const comp=f.cup?esc(G.cupName(G.cupOf(f)))+' · '+esc(G.roundName(G.cupOf(f),f.ri)):esc(lg.name)+' · '+t('Round')+' '+f.r;
  const derby=G.isRival&&G.isRival(f.h,f.a);
@@ -168,7 +168,7 @@ function seasonBox(lg,rows,i){
 }
 
 // bilstöngin: næstu ólesnu skilaboð (elstu fyrst) áður en haldið er áfram
-G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new','review'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read);if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
+G.nextUnread=()=>{const s=S();if(!s||!me()||['prematch','post','match','new','review'].includes(UI.view))return false;const un=s.inbox.filter(m=>!m.read&&G.brefLykil(m));if(!un.length)return false;const m=un[un.length-1];UI.view='home';UI.msg=m.id;G.render();const el=document.querySelector('.msg.on,.msg[aria-current=true]');el&&el.scrollIntoView({block:'nearest'});return true};
 // ---- Pósthólf ----
 // „Bíður svars“ stendur þar til þú svarar, en ekki við mál sem eru fallin um sjálf sig (lokað tilboð, liðinn frestur)
 function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
@@ -180,9 +180,11 @@ function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
  if(m.action==='renew'){const p=player(m.pid);return !!p&&p.c===s.user&&p.ce-s.day<190}
  if(m.action==='renews')return (m.pids||[]).some(id=>{const p=player(id);return p&&p.c===s.user&&p.ce-s.day<190});
  return !m.read}
+G.tharfSvar=needsReply;
 function home(){
  const s=S(),c=me();
- const msgs=s.inbox.slice(0,60);if(!UI.msg&&msgs[0])UI.msg=(msgs.slice(0,6).find(m=>m.body||m.action)||msgs[0]).id;
+ // það sem bíður svars er alltaf efst
+ const need=s.inbox.slice(0,60).filter(needsReply),msgs=[...need,...s.inbox.slice(0,60).filter(m=>!need.includes(m))];if(!UI.msg&&msgs[0])UI.msg=G.brefFremst();
  const sel=s.inbox.find(m=>m.id===UI.msg);if(sel)sel.read=true;
  const f=G.userFixture();
  const lg=c?G.leagueOf(c):null,rows=lg?G.standings(lg):[],i=rows.findIndex(r=>r.id===s.user);
@@ -215,8 +217,8 @@ function home(){
  const med=(s.media||[]).slice(0,3).map(n=>mediaCard(n)).join('');
  const chal=c&&s.challenges&&s.challenges.list.length?`<div class="card"><h3>${t('This week\'s tasks')}</h3><ul class="chal">${s.challenges.list.map(x=>`<li class="small ${x.done?'done':x.failed?'failed':''}"><i aria-hidden="true">${x.done?'✓':x.failed?'✕':''}</i><span>${esc(G.challengeText(x.k))}</span></li>`).join('')}</ul></div>`:'';
  const news=s.news.slice(0,6).map(n=>`<li class="small"><span class="mut">${G.fmtDate(n.day,{day:'numeric',month:'short'})}</span> ${esc(G.isFix(G.dictOther(n.text)))}</li>`).join('');
- const un=s.inbox.filter(m=>!m.read).length;
- const item=m=>{const sd=G.dashSender?G.dashSender(m):{k:'window',name:'',ico:''};return `<button class="msg ${m.read?'':'unread'}" data-act="msg:${m.id}" data-k="${sd.k}" aria-current="${m.id===UI.msg}"><span class="mIco" aria-hidden="true">${sd.ico}</span><span class="mTx"><span class="mFrom">${esc(sd.name)}${needsReply(m)?` <em>${t('Needs your answer')}</em>`:''}</span><b>${esc(G.msgTxt(m,'title'))}</b></span><span class="mDay">${G.fmtDate(m.day,{day:'numeric',month:'short'})}</span><span class="ic"></span></button>`};
+ const un=G.olesin();
+ const item=m=>{const sd=G.dashSender?G.dashSender(m):{k:'window',name:'',ico:''};return `<button class="msg ${m.read||!G.brefLykil(m)?'':'unread'}" data-act="msg:${m.id}" data-k="${sd.k}" aria-current="${m.id===UI.msg}"><span class="mIco" aria-hidden="true">${sd.ico}</span><span class="mTx"><span class="mFrom">${esc(sd.name)}${needsReply(m)?` <em>${t('Needs your answer')}</em>`:''}</span><b>${esc(G.msgTxt(m,'title'))}</b></span><span class="mDay">${G.fmtDate(m.day,{day:'numeric',month:'short'})}</span><span class="ic"></span></button>`};
  const inbox=`<section class="card dInbox"><div class="row sp"><h2>${t('Inbox')}${un?` <span class="cnt">${un} ${t('unread')}</span>`:''}</h2><button class="ghost small" data-act="readall">${t('Mark all read')}</button></div>
   <div class="dIn"><div class="mList">${msgs.map(item).join('')||`<div class="empty">${t('No messages')}</div>`}</div>
   <div class="mRead">${sel?msgView(sel):''}</div></div></section>`;
@@ -652,7 +654,7 @@ function settings(){
  <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label>
  <label class="small">${t('3D quality')}<select onchange="try{localStorage.vs2q=this.value}catch(e){}"><option value="ultra" ${(G.R3&&G.R3.quality())==='ultra'?'selected':''}>${t('Ultra (real players, about 5 MB extra)')}</option><option value="mid" ${(G.R3&&G.R3.quality())==='mid'?'selected':''}>${t('Real players, simpler light (phones)')}</option><option value="high" ${(G.R3&&G.R3.quality())==='high'?'selected':''}>${t('High (shadows, sharp)')}</option><option value="low" ${(G.R3&&G.R3.quality())==='low'?'selected':''}>${t('Low (faster)')}</option></select></label></div>
  <div class="row"><button class="dang" data-act="newgame">${t('Start a new career')}</button></div><div class="small mut">${t('Your career is saved in this browser automatically.')}</div></div>
- ${G.hljKort?G.hljKort():''}
+ ${G.naediKort?G.naediKort():''}${G.hljKort?G.hljKort():''}
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}
@@ -749,7 +751,7 @@ G.onContinue=()=>{closeModal();
   const r=G.continueGame();btn.disabled=false;G.save();
   if(r.stop==='review'){UI.view='review';G.render();window.scrollTo(0,0);return}
   if(r.stop==='match'){UI.view='prematch';G.render();window.scrollTo(0,0);return}
-  UI.view='home';UI.msg=S().inbox[0]?.id;G.render();if(r.stop==='inbox')toMsg()
+  UI.view='home';UI.msg=G.brefFremst();G.render();if(r.stop==='inbox')toMsg()
  },10)
 };
 // bréfið er langt fyrir neðan leikspjaldið (alltaf í síma, á lágum skjám í tölvu), svo síðan fer þangað þegar eitthvað nýtt kemur

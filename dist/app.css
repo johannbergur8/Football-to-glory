@@ -954,3 +954,5 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .hvSvg .hvN{animation:hvNn 6s linear infinite}@keyframes hvNn{to{transform:translateY(60px)}}
 @media (max-width:560px){.hv{border-radius:12px;height:176px}.pmFacts.hvR{grid-template-columns:1fr;gap:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 0}.hvR .pmF{border:0;background:none;padding:7px 12px;gap:2px}.hvT{padding:10px 12px 30px}}
 @media (prefers-reduced-motion:reduce){.hv *{animation:none!important}}
+
+.chDone{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--accs);color:var(--acct);font-size:14px}

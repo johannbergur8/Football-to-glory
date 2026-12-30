@@ -187,7 +187,7 @@ const LATER={
 // þessir viðburðir tala um næsta (eða síðasta) heimaleik og passa ekki í löngu fríi
 const ONLY_SEASON=['dugout','proposal','choir','gloves','dance','floodlight','teambus'];
 function openEvent(){
- const s=S(),c=me(),f=st(),ev=ev0();if(!ev)return;const nf=G.userFixture&&G.userFixture(),soon=nf&&nf.d-s.day<=21;
+ if(G.maUpp&&!G.maUpp())return;const s=S(),c=me(),f=st(),ev=ev0();if(!ev)return;const nf=G.userFixture&&G.userFixture(),soon=nf&&nf.d-s.day<=21;
  const pool=EV.filter(e=>!(f.cd[e.k]>s.day)&&(soon||!ONLY_SEASON.includes(e.k)));if(!pool.length)return;
  G.shuffle(pool);
  for(const e of pool){let v=null;try{v=e.cond(c)}catch(err){v=null}if(!v)continue;

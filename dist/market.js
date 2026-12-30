@@ -220,24 +220,29 @@ function aiTransfers(){
 }
 // Samningar renna út: tölvulið framlengja oftast, aðrir fara á frjálsa sölu
 G.expireContracts=(summer)=>{
- const s=S();
+ const s=S(),farnir=[],haettir=[];
  for(const p of s.players){
-  if(p.c<0||p.loan||p.ce>s.day)continue;
-  if(p.c===s.user){G.inbox({type:'news',title:G.t('{player} has left the club',{player:p.n}),body:G.t('His contract expired.')});p.c=-1;p.wage=0;G.touch();continue}
+  if(p.c<0||p.loan||p.ce>s.day||G.sumarLand&&G.sumarLand(s.clubs[p.c])===!!summer)continue; // á miðju tímabili rennur enginn samningur út
+  if(p.c===s.user){farnir.push(p);p.c=-1;p.wage=0;G.touch();continue}
   const rk=G.squadRank(p),keep=rk<=18&&p.age<34&&G.rand()<(rk<=5?.93:.75); // félög missa bestu mennina sína sjaldan frítt
   if(keep)G.setContract(p,G.ri(1,3),G.fairWage(p,s.clubs[p.c].rep));else{p.c=-1;p.wage=0;G.touch()}
  }
  // tölvulið grisja of stóra hópa á sumrin (annars stækka hóparnir endalaust með unglingum)
- if(summer)for(const c of s.clubs){if(c.id===s.user)continue;const sq=G.squad(c.id).filter(p=>!p.loan);if(sq.length<=27)continue;
+ for(const c of s.clubs){if(c.id===s.user||(G.sumarLand?G.sumarLand(c)===!!summer:!summer))continue;const sq=G.squad(c.id).filter(p=>!p.loan);if(sq.length<=27)continue;
   const gk=sq.filter(p=>p.pos==='GK').length;
   const cut=sq.map(p=>[p,G.caOf(p)-(p.age<=21?Math.max(0,p.pot-G.caOf(p))*.4:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(p=>!(p.pos==='GK'&&gk<=3)).slice(0,sq.length-26);
   for(const p of cut){p.c=-1;p.wage=0;if(c.lineup){c.lineup.xi=c.lineup.xi.map(x=>x===p.id?null:x);c.lineup.bench=c.lineup.bench.filter(x=>x!==p.id)}}G.touch()}
  // gamlir leikmenn leggja skóna á hilluna
  for(const p of s.players){
-  if(summer&&p.age>=35&&G.rand()<(p.age-34)*.25||p.c<0&&p.age>=33&&G.rand()<.4){
-   p.retired=true;if(p.c===s.user)G.inbox({type:'news',title:G.t('{player} retires',{player:p.n}),body:G.t('He has decided to end his career.')})
+  const lok=p.c>=0&&(G.sumarLand?G.sumarLand(s.clubs[p.c])!==!!summer:!!summer);
+  if(lok&&p.age>=35&&G.rand()<(p.age-34)*.25||p.c<0&&p.age>=33&&G.rand()<.4){
+   p.retired=true;if(s.user>=0&&p.c===s.user)haettir.push(p)
   }
  }
+ // eitt bréf um alla sem fara, ekki eitt á mann
+ if(farnir.length||haettir.length){const nf=A=>A.map(p=>`${p.n} (${p.pos}, ${p.age})`).join(', '),n=farnir.length+haettir.length,is=G.lang==='is',one=farnir[0]||haettir[0];
+  if(n===1)G.inbox({type:'news',pid:one.id,title:G.t(farnir.length?'{player} has left the club':'{player} retires',{player:one.n}),body:G.t(farnir.length?'His contract expired.':'He has decided to end his career.')});
+  else{const I=`${farnir.length?'Samningar runnu út: '+nf(farnir)+'.':''}${farnir.length&&haettir.length?'\n\n':''}${haettir.length?'Lögðu skóna á hilluna: '+nf(haettir)+'.':''}`,E=`${farnir.length?'Contracts expired: '+nf(farnir)+'.':''}${farnir.length&&haettir.length?'\n\n':''}${haettir.length?'Retired: '+nf(haettir)+'.':''}`,ti=n%10===1&&n!==11?`${n} leikmaður farinn frá félaginu`:`${n} leikmenn farnir frá félaginu`,te=`${n} players have left the club`;G.inbox({type:'news',important:true,title:is?G.pair(ti,te):G.pair(te,ti),body:is?G.pair(I,E):G.pair(E,I)})}}
  // samningslausir sem enginn vill
  for(const p of s.players)if(p.c<0&&!p.retired&&G.rand()<(p.real?.12:p.age>=29?.45:.25))p.retired=true;
  s.players=s.players.filter(p=>!p.retired);G.touch()
@@ -312,7 +317,7 @@ G.marketDay=()=>{
   if(p)G.inbox({type:'bid',bid:b.id,title:G.t('Deal for {player} collapsed',{player:p.n}),body:G.t('The transfer window closed before the deal was completed.')})}
  // lokadagur gluggans: viðvörun daginn áður, og meira líf á markaðnum síðasta daginn
  {const w=s.user>=0?G.userWindow():null;
-  if(w&&w.cl-s.day===1&&s.dlWarn!==w.cl){s.dlWarn=w.cl;G.inbox({type:'window',important:true,title:G.t('The transfer window closes tomorrow'),body:G.t('Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.')})}
+  if(w&&w.cl-s.day===1&&s.dlWarn!==w.cl){s.dlWarn=w.cl;G.inbox({type:'window',w:'c1',important:true,title:G.t('The transfer window closes tomorrow'),body:G.t('Deals must be completed by the end of tomorrow. Offers and talks that are still open after that will fall through.')})}
   if(w&&w.cl===s.day&&s.dlDay!==w.cl){s.dlDay=w.cl;s.lastInBid=null;if(G.media)G.media({kind:'news',pic:'press',outlet:(G.lang==='is'?G.pair('Hliðarlínan','The Touchline'):G.pair('The Touchline','Hliðarlínan')),author:(G.lang==='is'?G.pair('Fréttastofa','Newsdesk'):G.pair('Newsdesk','Fréttastofa')),role:'',title:(G.lang==='is'?G.pair('Lokadagur félagaskiptagluggans!','Transfer deadline day!'):G.pair('Transfer deadline day!','Lokadagur félagaskiptagluggans!')),body:(G.lang==='is'?G.pair('Símarnir hringja stanslaust á skrifstofum félaganna. Allt getur gerst í dag.','Phones are ringing non-stop at the clubs. Anything can happen today.'):G.pair('Phones are ringing non-stop at the clubs. Anything can happen today.','Símarnir hringja stanslaust á skrifstofum félaganna. Allt getur gerst í dag.'))});
    aiBidsForUser();aiTransfers();aiTransfers()}}
  aiBidsForUser();aiTransfers();aiFreeAgents();aiDebt();

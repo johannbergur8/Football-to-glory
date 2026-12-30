@@ -47,10 +47,10 @@ G.checkChallenges=(f,m,uT)=>{const s=S(),ch=s.challenges;if(!ch)return;const gf=
  const ok={win:gf>ga,clean:ga===0,score3:gf>=3,youth:m.p.some(o=>o.t===uT&&o.pl.age<=21&&(o.mins||0)>=45),unbeaten:gf>=ga,comeback:behind&&gf>=ga};
  for(const x of ch.list){if(x.done||x.k==='unbeaten'||!ok[x.k])continue;x.done=true;const rw=CH[x.k][1];
   if(rw.conf)c.conf=Math.min(100,(c.conf||50)+rw.conf);if(rw.morale)for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+rw.morale);
-  if(G.toast)G.toast(G.t('Weekly task done: {c}',{c:G.challengeText(x.k)}))}
+  if(!s.chNew||s.chNew.d!==s.day)s.chNew={d:s.day,k:[]};s.chNew.k.push(x.k)}
  if(gf<ga){const u=ch.list.find(x=>x.k==='unbeaten');if(u)u.failed=true}};
 function endChallenges(){const s=S(),ch=s.challenges,c=me();if(!ch||!c)return;const u=ch.list.find(x=>x.k==='unbeaten'&&!x.failed&&!x.done);
- if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1);if(G.toast)G.toast(G.t('Weekly task done: {c}',{c:G.challengeText('unbeaten')}))}}
+ if(u){u.done=true;for(const p of G.squad(s.user))p.morale=Math.min(100,(p.morale||70)+1)}}
 function weekly(){
  endChallenges();newChallenges();
  const s=S();
@@ -80,7 +80,7 @@ function minSquad(){
   p.pot=G.clamp(Math.round(G.caOf(p)+8+c.youth*3+Math.abs(G.gauss(0,5))),G.caOf(p)+3,95);
   G.setContract(p,2,Math.max(50,Math.round(G.fairWage(p,c.rep,c)*.4/50)*50));s.players.push(p);add.push(p);n++;if(pos==='GK')gk++}
  G.touch();
- G.inbox({type:'youth',important:true,title:G.t('Youth players promoted'),body:G.t('The squad was too small, so the youth coach has promoted: {list}. Sign more players when the window opens.',{list:add.map(p=>p.n+' ('+p.pos+', '+p.age+')').join(', ')})})
+ G.inbox({type:'youth',important:true,auto:1,title:G.t('Youth players promoted'),body:G.t('The squad was too small, so the youth coach has promoted: {list}. Sign more players when the window opens.',{list:add.map(p=>p.n+' ('+p.pos+', '+p.age+')').join(', ')})})
 }
 function daily(){
  minSquad();
@@ -291,7 +291,7 @@ G.boardReview=(afterMatch,result)=>{
  // nýr þjálfari fær tíma: að jafnaði a.m.k. hálft tímabil nema allt sé í rúst
  const games=(lg.clubs.length-1)*2,inCharge=s.day-s.manager.joined;
  if((club.conf<12&&row.p>=Math.ceil(games*.45)&&inCharge>150)||(club.conf<4&&inCharge>120&&row.p>=8))G.sack();
- else if(club.conf<25&&!club.warned){club.warned=true;G.inbox({type:'board',title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
+ else if(club.conf<25&&!club.warned){club.warned=true;G.inbox({type:'board',important:true,title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
  if(club.conf>40)club.warned=false
 };
 G.sack=()=>{
@@ -374,10 +374,10 @@ G.dayTick=()=>{
  if(mo===8&&d===1&&G.cupsEuroSeason)G.cupsEuroSeason();
  // gluggar opnast og lokast
  if(s.user>=0){const c=me().country,w=G.windowAt(c,s.day),wy=G.windowAt(c,s.day-1);
-  if(w&&!wy)G.inbox({type:'window',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
-  if(!w&&wy)G.inbox({type:'window',title:G.t('The transfer window has closed'),body:(b=>G.lang==='is'?G.pair(b[0],b[1]):G.pair(b[1],b[0]))([['Dagbjört hefur slökkt á faxtækinu, breitt yfir það teppi og beðið um hljóð. Hópurinn er eins og hann er fram að næsta glugga.','Dagbjört has switched off the fax machine, put a blanket over it and asked for silence. The squad is what it is until the next window.'],['Síminn hringir ekki lengur. Dagbjört segir að þetta sé besti dagur ársins. Hópurinn er eins og hann er fram að næsta glugga.','The phone has stopped ringing. Dagbjört says this is the best day of the year. The squad is what it is until the next window.'],['Umboðsmennirnir eru farnir aftur í holurnar sínar. Hópurinn er eins og hann er fram að næsta glugga.','The agents have gone back to their burrows. The squad is what it is until the next window.']][Math.floor(G.rand()*3)])})}
+  if(w&&!wy)G.inbox({type:'window',w:'o',title:G.t('The transfer window is open'),body:G.t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
+  if(!w&&wy)G.inbox({type:'window',w:'c',title:G.t('The transfer window has closed'),body:(b=>G.lang==='is'?G.pair(b[0],b[1]):G.pair(b[1],b[0]))([['Dagbjört hefur slökkt á faxtækinu, breitt yfir það teppi og beðið um hljóð. Hópurinn er eins og hann er fram að næsta glugga.','Dagbjört has switched off the fax machine, put a blanket over it and asked for silence. The squad is what it is until the next window.'],['Síminn hringir ekki lengur. Dagbjört segir að þetta sé besti dagur ársins. Hópurinn er eins og hann er fram að næsta glugga.','The phone has stopped ringing. Dagbjört says this is the best day of the year. The squad is what it is until the next window.'],['Umboðsmennirnir eru farnir aftur í holurnar sínar. Hópurinn er eins og hann er fram að næsta glugga.','The agents have gone back to their burrows. The squad is what it is until the next window.']][Math.floor(G.rand()*3)])})}
  // samningar að renna út hjá notandanum
- if(s.user>=0&&d===1&&!(G.samAuto&&G.samAuto())){const ut=G.squad(s.user).filter(p=>p.ce-s.day<180&&p.ce-s.day>150||p.ce-s.day<75&&p.ce-s.day>45).sort((a,b)=>G.caOf(b)-G.caOf(a));
+ if(s.user>=0&&d===1&&!(G.samAuto&&G.samAuto())){const ut=G.squad(s.user).filter(p=>p.ce-s.day<186&&p.ce-s.day>153||p.ce-s.day<75&&p.ce-s.day>45).sort((a,b)=>G.caOf(b)-G.caOf(a));
    // fleiri en einn: eitt bréf með lista í stað bréfs fyrir hvern
    if(ut.length>1)G.inbox({type:'contract',pids:ut.map(p=>p.id),title:G.t('{n} contracts expire soon',{n:ut.length}),body:G.t('Offer them new contracts or they can leave on a free transfer. The assistant can also take care of it.'),action:'renews'});
    else for(const p of ut)G.inbox({type:'contract',pid:p.id,title:G.t('{player}\'s contract expires soon',{player:p.n}),body:G.t('Offer him a new contract or he can leave on a free transfer.'),action:'renew'})}
@@ -399,8 +399,7 @@ G.continueGame=()=>{
   if(s.review&&!s.review.seen)return {stop:'review',days:n};
   if(G.todayUserFixture())return {stop:'match',days:n};
   const fresh=s.inbox.filter(m=>m.id>startInbox&&!m.read);
-  if(fresh.some(m=>m.action||m.important))return {stop:'inbox',days:n};
-  if(fresh.length&&n>=1&&fresh.some(m=>['window','board','youth'].includes(m.type)))return {stop:'inbox',days:n};
+  if(fresh.some(G.brefStopp||(m=>m.important)))return {stop:'inbox',days:n};
   if(s.user<0&&n>=7)return {stop:'week',days:n}
  }
  return {stop:'limit',days:n}

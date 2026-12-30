@@ -117,7 +117,7 @@ G.officeStart=(k,b)=>{
  return {ok:true,msg:r.small?T([`${ty.n[0]}: af stað! Fyrsta greiðsla: ${G.money(up)}.`,`${ty.n[1]}: work has begun! ${G.money(up)} paid up front.`]):T(once('yes',YES)),p}};
 function projWeek(p){
  const s=S(),c=s.clubs[p.club],o=st(),ty=TYPES[p.k],mine=c.id===s.user;
- if(mine&&p.left>0&&c.bal<-eco(c).tv*.04){if(!p.hold){p.hold=1;G.inbox({type:'board',title:T([`${ty.n[0]}: verkið er stopp`,`${ty.n[1]}: work has stopped`]),body:T(['Verktakinn fékk ekki greitt og situr nú í bílnum sínum fyrir utan. Hann er með nesti fyrir viku. Verkið fer aftur af stað þegar félagið á fyrir reikningnum.','The builder has not been paid and is sitting in his car outside. He has food for a week. Work will resume when the club can pay the bill.'])})}return}
+ if(mine&&p.left>0&&c.bal<-eco(c).tv*.04){if(!p.hold){p.hold=1;G.inbox({type:'board',important:true,title:T([`${ty.n[0]}: verkið er stopp`,`${ty.n[1]}: work has stopped`]),body:T(['Verktakinn fékk ekki greitt og situr nú í bílnum sínum fyrir utan. Hann er með nesti fyrir viku. Verkið fer aftur af stað þegar félagið á fyrir reikningnum.','The builder has not been paid and is sitting in his car outside. He has food for a week. Work will resume when the club can pay the bill.'])})}return}
  p.hold=0;
  const due=Math.min(p.left,Math.ceil(p.left/Math.max(1,p.wl)));if(due>0){if(mine)pay(c,-due,'proj');p.left-=due;p.paid+=due}
  p.wl--;
@@ -202,7 +202,7 @@ function pickMsg(){
  // framhald og mál tengd framkvæmdum ganga fyrir, og sama manneskjan skrifar ekki tvisvar í röð ef hægt er
  const w=ok.map(m=>(m.after?3:m.proj?4:1)*(m.w===o.lastW?.15:1));let r=G.rand()*G.sum(w);return ok.find((m,i)=>(r-=w[i])<0)||ok[0]}
 function openMsg(k){
- const s=S(),o=st(),m=k?MSG.find(q=>q.k===k):pickMsg();if(!m)return false;
+ if(!k&&G.maUpp&&!G.maUpp())return false;const s=S(),o=st(),m=k?MSG.find(q=>q.k===k):pickMsg();if(!m)return false;
  const x=ctx(),per=PPL[m.w],id=G.uid(),last=o.last[m.w];let b=T(typeof m.b==='function'?m.b(x):m.b);
  if(m.bo){const q=o.mem[m.after[0]];b=T(m.bo[q?q.o:0]||Object.values(m.bo)[0])+b}
  // persónan rifjar upp síðasta svar þitt (einu sinni)

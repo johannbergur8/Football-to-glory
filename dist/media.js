@@ -98,7 +98,24 @@ const T={
   {en:'The {club} kit man claims {mgr} once tried to substitute the mascot.',is:'Búningastjóri {club} heldur því fram að {mgr} hafi eitt sinn reynt að skipta lukkudýrinu inn á.'}
  ]
 };
+// fleiri ummæli í sömu tóntegundum
+const Q=(en,is)=>({en:'"'+en+'"',is:'„'+is+'“'}),QX={
+ hype:{win:[Q('I hugged a man I do not know. He turned out to support the other team. It was still a good hug.','Ég faðmaði mann sem ég þekki ekki. Hann hélt með hinu liðinu. Þetta var samt gott faðmlag.'),Q('Ring the school. Tomorrow is cancelled.','Hringið í skólann. Morgundagurinn fellur niður.'),Q('{score}! I am having it printed on a mug.','{score}! Ég læt prenta þetta á bolla.'),Q('{star} touched the ball and my coffee started dancing.','{star} snerti boltann og kaffið mitt fór að dansa.')],
+  loss:[Q('We did not lose. We ran out of time while behind.','Við töpuðum ekki. Tíminn kláraðist þegar við vorum undir.'),Q('Champions fall over. Then they get up. Sometimes they fall over again first.','Meistarar detta. Svo standa þeir upp. Stundum detta þeir aftur fyrst.'),Q('I have already forgotten the score. Do not remind me.','Ég er búinn að gleyma úrslitunum. Ekki minna mig á þau.')],
+  draw:[Q('A point! You can build a house out of points if you collect enough of them.','Stig! Úr stigum má byggja hús ef maður safnar nógu mörgum.'),Q('Nobody lost. I am choosing to celebrate that.','Enginn tapaði. Ég ætla að fagna því.')]},
+ grumpy:{win:[Q('Even a stopped clock wins two matches a season.','Meira að segja biluð klukka vinnur tvo leiki á tímabili.'),Q('Good result. Terrible socks.','Góð úrslit. Hræðilegir sokkar.'),Q('They are smiling now. I have seen November.','Þeir brosa núna. Ég hef séð nóvember.'),Q('I counted four good passes. I will send flowers.','Ég taldi fjórar góðar sendingar. Ég sendi blóm.')],
+  loss:[Q('My grandmother marks tighter, and she only marks the calendar.','Amma dekkar betur, og hún merkir bara í dagatalið.'),Q('I went home at half-time and I regret staying that long.','Ég fór heim í hálfleik og sé eftir að hafa verið svona lengi.'),Q('{mgr} says they will learn from it. They should be professors by now.','{mgr} segir að þeir læri af þessu. Þeir ættu að vera orðnir prófessorar.')],
+  draw:[Q('Ninety minutes, and both teams asked for more time to think.','Níutíu mínútur og bæði lið báðu um lengri umhugsunartíma.'),Q('I have seen paint with better movement off the ball.','Ég hef séð málningu með betri hlaup án bolta.')]},
+ tactical:{win:[Q('I had to buy a fourth laptop to follow the rotations.','Ég þurfti að kaupa fjórðu fartölvuna til að fylgja skiptingunum á miðjunni.'),Q('{opp} defended in a 4-4-2. By the end it was more of an apology.','{opp} varðist í 4-4-2. Undir lokin var þetta frekar afsökunarbeiðni.'),Q('Page nine of my report is just the word "yes".','Blaðsíða níu í skýrslunni minni er bara orðið „já“.')],
+  loss:[Q('The plan was fine. It was the players of {opp} who would not follow it.','Planið var gott. Það voru leikmenn {opp} sem neituðu að fara eftir því.'),Q('I have coloured the problem areas red. It is now a red page.','Ég litaði vandamálasvæðin rauð. Þetta er núna rauð síða.'),Q('An xG of {xg}. You could fit that in a teaspoon.','xG upp á {xg}. Það kemst fyrir í teskeið.')],
+  draw:[Q('Balanced, like a table with one short leg and a folded napkin.','Í jafnvægi, eins og borð með einn stuttan fót og samanbrotna servíettu.'),Q('My model predicted a draw. My model always predicts a draw.','Líkanið mitt spáði jafntefli. Líkanið mitt spáir alltaf jafntefli.')]},
+ explayer:{win:[Q('I felt it in my knee before kick-off. The knee is never wrong.','Ég fann þetta á mér í hnénu fyrir leik. Hnéð hefur aldrei rangt fyrir sér.'),Q('We had one of those nights in 1997. I am told it was a good one.','Við áttum svona kvöld árið 1997. Mér er sagt að það hafi verið gott.'),Q('{star} would have carried my boots. Today I would carry his.','{star} hefði borið skóna mína. Í dag bæri ég hans.'),Q('That is the walk of a team that knows where the sauna is.','Svona ganga menn sem vita hvar gufubaðið er.')],
+  loss:[Q('In my day we apologised to the bus driver after a match like that.','Á mínum tíma báðum við rútubílstjórann afsökunar eftir svona leik.'),Q('The showers will be quiet. Somebody will hum, and it will be the wrong song.','Það verður þögn í sturtunum. Einhver raular og það verður rangt lag.'),Q('You can see it in the shoulders. They have moved up to the ears.','Þetta sést á öxlunum. Þær eru komnar upp að eyrum.')],
+  draw:[Q('Nobody sings on the bus after a draw. They hum.','Enginn syngur í rútunni eftir jafntefli. Menn raula.'),Q('I once celebrated a draw. I had misread the scoreboard.','Ég fagnaði einu sinni jafntefli. Ég las vitlaust á töfluna.')]}
+};
 const pick=a=>G.pickNew(a);
+// ummæli eftir leik: sama setningin kemur ekki aftur fyrr en hinar eru búnar
+const kv=(m,k)=>G.pickFresh?G.pickFresh('q'+m+k,T.q[m][k].concat(QX[m][k])):pick(T.q[m][k]);
 // Eigin nöfn á sérfræðingum og slúðurpennum (vistuð bara í vafra spilarans)
 G.mediaPeople=()=>({pundits:PUNDITS.map(p=>p.n),jokers:JOKERS.slice()});
 G.customNames=()=>{try{return JSON.parse(localStorage.vs2names||'{}')}catch{return {}}};
@@ -127,11 +144,11 @@ G.mediaAfterMatch=(f,m)=>{
  const v={club:c.name,opp:opp.name,mgr:s.manager.name||((G.lang==='is'?G.pair('þjálfarinn','the manager'):G.pair('the manager','þjálfarinn'))),score:gf+'–'+ga,star:bestPlayer(m,uT),xg:(m.st[uT].xg*1.3).toFixed(2)};
  const kind=upset?'upset':res>=3?'winBig':res>0?'win':res===0?'draw':res<=-3?'lossBig':'loss';
  const out=pick(OUTLETS),pd=pick(PUNDITS),qk=res>0?'win':res<0?'loss':'draw';
- const title=fill(L(pick(T[kind])),v),body=fill(L(pick(T.q[pd.mood][qk])),v);
+ const title=fill(L(pick(T[kind])),v),body=fill(L(kv(pd.mood,qk)),v);
  const pic=res>0?'celebrate':res<0?'sad':'stadium';
  G.media({kind:'match',pic,mgr:true,outlet:out.name,author:pd.n,role:L(pd.role),title,body});
  if(big||upset||res<=-3||(G.isRival&&G.isRival(f.h,f.a))||G.rand()<.25)G.inbox({type:'press',pic,mgr:true,title:out.name+': '+title,body:body+' — '+pd.n+', '+L(pd.role)});
- if(big||upset){const pd2=pick(PUNDITS.filter(p=>p!==pd));G.media({kind:'match',outlet:pick(OUTLETS).name,author:pd2.n,role:L(pd2.role),title:fill(L(pick(T[kind])),v),body:fill(L(pick(T.q[pd2.mood][qk])),v)})}
+ if(big||upset){const pd2=pick(PUNDITS.filter(p=>p!==pd));G.media({kind:'match',outlet:pick(OUTLETS).name,author:pd2.n,role:L(pd2.role),title:fill(L(pick(T[kind])),v),body:fill(L(kv(pd2.mood,qk)),v)})}
 };
 G.mediaEvent=(title,body,author,pic,extra)=>{const pd=author?{n:author,role:''}:pick(PUNDITS);G.media({...(extra||{}),kind:'news',pic:pic||'press',mgr:!pic||pic==='press'||pic==='signing',outlet:pick(OUTLETS).name,author:pd.n,role:pd.role?L(pd.role):'',title,body})};
 
@@ -142,7 +159,7 @@ function weekly(){
  if(G.rand()<.22&&!(s.gossipOpen)){
   const sq=G.squad(c.id).filter(p=>!p.real&&p.age>=18),mgr=s.manager.name||((G.lang==='is'?G.pair('Þjálfarinn','The manager'):G.pair('The manager','Þjálfarinn')));
   const fr=(k,a)=>G.pickFresh?G.pickFresh(k,a):pick(a);
-  const aboutPlayer=sq.length&&G.rand()<.8,item=aboutPlayer?fr('club',T.club):fr('mgr',T.mgrClub.concat((G.MORE&&G.MORE.mgrClub)||[])),p=aboutPlayer?pick(sq):null;
+  const aboutPlayer=sq.length&&G.rand()<.8&&(!G.maUpp||G.maUpp()),item=aboutPlayer?fr('club',T.club):fr('mgr',T.mgrClub.concat((G.MORE&&G.MORE.mgrClub)||[])),p=aboutPlayer?pick(sq):null;
   const body=fill(L(item),{player:p?p.n:'',mgr,club:c.name}),author=pick(JOKERS),id=G.uid();
   G.media({kind:'gossip',pic:item.pic,mgr:!p,outlet:GOSSIP_OUTLET.name,author,role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:(G.lang==='is'?G.pair(`Slúður: ${p?p.n:mgr}`,`Gossip: ${p?p.n:mgr}`):G.pair(`Gossip: ${p?p.n:mgr}`,`Slúður: ${p?p.n:mgr}`)),body});
   if(p&&item.party)p.cond=Math.max(40,p.cond-12);
@@ -197,7 +214,7 @@ function checkLeak(){
  G.media({kind:'news',pic:'press',mgr:true,outlet:pick(OUTLETS).name,author:'Lúlli Línuvörður',role:(G.lang==='is'?G.pair('gamall pistlahöfundur','veteran columnist'):G.pair('veteran columnist','gamall pistlahöfundur')),
   title:(G.lang==='is'?G.pair(`Hneyksli: ${v.mgr} tók við greiðslu fyrir spilatíma`,`Scandal: ${v.mgr} took money for playing time`):G.pair(`Scandal: ${v.mgr} took money for playing time`,`Hneyksli: ${v.mgr} tók við greiðslu fyrir spilatíma`)),
   body:(G.lang==='is'?G.pair(`„Ég hef verið í þessu í fjörutíu ár og hef aldrei séð annað eins. Stjórn ${v.club} hlýtur að bregðast við.“`,`"Forty years in this game and I have never seen anything like it. The ${v.club} board must act."`):G.pair(`"Forty years in this game and I have never seen anything like it. The ${v.club} board must act."`,`„Ég hef verið í þessu í fjörutíu ár og hef aldrei séð annað eins. Stjórn ${v.club} hlýtur að bregðast við.“`))});
- G.inbox({type:'board',title:(G.lang==='is'?G.pair('Stjórnin er reið','The board is furious'):G.pair('The board is furious','Stjórnin er reið')),body:(G.lang==='is'?G.pair('Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.','The payment story is in the press. Board confidence has collapsed and you had to pay the money back.'):G.pair('The payment story is in the press. Board confidence has collapsed and you had to pay the money back.','Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.'))});
+ G.inbox({type:'board',important:true,title:(G.lang==='is'?G.pair('Stjórnin er reið','The board is furious'):G.pair('The board is furious','Stjórnin er reið')),body:(G.lang==='is'?G.pair('Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.','The payment story is in the press. Board confidence has collapsed and you had to pay the money back.'):G.pair('The payment story is in the press. Board confidence has collapsed and you had to pay the money back.','Málið með greiðsluna er komið í fjölmiðla. Traust stjórnar hefur hrunið og þú þurftir að endurgreiða upphæðina.'))});
  s.bribe=null;
  if(c&&c.conf<12&&G.sack)G.sack();
 }

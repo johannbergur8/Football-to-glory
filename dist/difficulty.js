@@ -87,7 +87,7 @@ if(baseReview)G.boardReview=(afterMatch,result)=>{
   if(warned&&c2.conf<16&&row.p>=Math.ceil(games*.4)&&inCharge>120)G.sack();
  }
  // heitt sæti varar við um leið og traustið fer undir 25 (líka eftir leik), svo brottrekstur komi ekki fyrirvaralaust
- if(G.diff()==='hard'&&s.user>=0&&c2.conf<25&&!c2.warned){c2.warned=true;G.inbox({type:'board',title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
+ if(G.diff()==='hard'&&s.user>=0&&c2.conf<25&&!c2.warned){c2.warned=true;G.inbox({type:'board',important:true,title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
 };
 // Rólegt: einn síðasti séns á tímabili
 const baseSack=G.sack;

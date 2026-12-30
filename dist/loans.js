@@ -59,7 +59,7 @@ G.loansDay=()=>{
  for(const p of s.players){if(!p.loan||s.day<p.loan.until)continue;
   const back=p.loan.from,cur=s.clubs[p.c];unlist(cur,p);p.wage=p.loan.wage;const wasMine=p.c===s.user||back===s.user;
   p.c=back;delete p.loan;G.touch();
-  if(wasMine){G.inbox({type:'news',title:(is()?G.pair(`Láninu er lokið: ${p.n}`,`${p.n}’s loan has ended`):G.pair(`${p.n}’s loan has ended`,`Láninu er lokið: ${p.n}`)),body:(is()?G.pair(`Hann er kominn aftur til ${s.clubs[back].name}.`,`He has returned to ${s.clubs[back].name}.`):G.pair(`He has returned to ${s.clubs[back].name}.`,`Hann er kominn aftur til ${s.clubs[back].name}.`))});if(me().lineup)G.fillLineup(me())}
+  if(wasMine){G.inbox({type:'news',title:(is()?G.pair(`Láninu er lokið: ${p.n}`,`${p.n}’s loan has ended`):G.pair(`${p.n}’s loan has ended`,`Láninu er lokið: ${p.n}`)),body:(is()?G.pair(`Hann er kominn aftur til ${G.gen(s.clubs[back].name)}.`,`He has returned to ${s.clubs[back].name}.`):G.pair(`He has returned to ${s.clubs[back].name}.`,`Hann er kominn aftur til ${s.clubs[back].name}.`))});if(me().lineup)G.fillLineup(me())}
  }
 };
 })(globalThis.G);

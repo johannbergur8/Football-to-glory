@@ -2,6 +2,21 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.99 – Minna ónæði
+Spiluð voru nokkur tímabil með átta félögum (KR, Haukar, Fylkir, Smári, Leeds, Port Vale, Real Madrid, Brann) og talið hversu oft leikurinn truflar.
+- **„Áfram“ stoppar mun sjaldnar.** Aðeins þegar leikur er framundan eða mál bíður svars. Fyrsta tímabilið með KR fór úr 179 smellum í um 90.
+- **Nýtt í Stillingum: Hversu oft má trufla þig?** Sjaldan, hæfilega eða oft. Tilboð, samningar og stjórnin koma alltaf til skila.
+- Bréfið sem bíður svars opnast fyrst og er efst í pósthólfinu. Talan við pósthólfið telur bara það sem skiptir máli og svöruð eða gömul mál hætta að telja.
+- Verkefni vikunnar skjóta ekki lengur upp tilkynningum yfir skjáinn. Þau birtast í einni línu eftir leik.
+- **Samningar enda þegar tímabilið er búið:** um áramót á Íslandi, í Noregi og Svíþjóð, annars staðar 30. júní. Áður misstu íslensk lið leikmenn á miðju sumri. Þeir sem fara koma í einu bréfi.
+- Aðstoðarþjálfarinn framlengir samninga sjálfur í nýjum ferlum. Rofinn er undir Hópur.
+- Landslið velja mest 27 leikmenn eftir stöðum. Áður gátu tólf úr sama félagi verið kallaðir.
+- Sama tilvitnun sérfræðings kemur ekki aftur og aftur á sama tímabili.
+- Vítakeppni gengur sjálf áfram á milli spyrna.
+- Viðvaranir stjórnarinnar um starfið þitt stoppa „Áfram“ svo þær fari ekki fram hjá þér.
+- Atvinnulaus stjóri fær ekki lengur haug af bréfum um leikmenn sem hætta.
+- Staða í deild sést ekki fyrir leik á meðan deildin er ekki byrjuð.
+
 ## 3.98 – Leikdagur í hverfinu
 - **Öll 74 íslensku félögin eiga sér nú hverfi.** Fyrir leik birtist teiknuð mynd af umhverfi vallarins: hús, fjöll, sjór og kennileiti staðarins, fólk í litum félagsins á leið á völlinn, pylsuvagn, skilti, rúta gestanna og veður dagsins.
 - Hverju félagi fylgja texti um hverfið, hvað er í sjoppunni og persóna sem mætir á alla leiki. Fólkið, sjoppurnar og fyrirtækin eru skáldskapur en staðhættirnir raunverulegir.

@@ -209,12 +209,13 @@ function pose(kick,ms){
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
 
 // ---------- Sýningin ----------
+let naest=0;
 function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);clearTimeout(anim.tm);anim=null}}
 function kick(){
  const pn=pend();if(!pn||!pn.log||anim||pn.shown>=pn.log.length)return;
  const i=pn.shown;pn.shown++;G.save(); // vistað áður en spyrnan sést
  anim={i,ph:0};draw(true);
- const k=pn.log[i],end=()=>{stopAnim();draw(true)};
+ const k=pn.log[i],end=()=>{stopAnim();draw(true);clearTimeout(naest);if(pn.shown<pn.log.length)naest=setTimeout(()=>{if(pend()===pn&&!anim&&G.UI.view==='pens'&&!document.hidden)kick()},1500)}; // næsta spyrna kemur sjálf, takkinn flýtir
  const hit=()=>{if(!anim)return;const mine=k[0]===pn.u;if(G.sfx&&G.sfx.on)try{k[2]==='g'?G.sfx.swell(mine?.5:.16,mine?3:1.8,mine?940:760):G.sfx.swell(mine?.14:.34,1.8,640)}catch(e){}caption(esc(res(pn,i)),good(pn,k));dots(pn,i+1)};
  if(calm()){pose(k,null);anim.tm=setTimeout(()=>{hit();pose(k,Infinity);anim&&(anim.tm=setTimeout(end,500))},1200);return}
  const t0=performance.now(),tHit=TL.hush+TL.run+TL.fly;
@@ -264,6 +265,7 @@ const lack=pn=>Math.max(0,Math.min(5,pn.el[pn.u].length)-(pick?pick.length:0));
 const mainLbl=pn=>!pn.log?(lack(pn)?T(`Veldu ${lack(pn)} í viðbót`,`Pick ${lack(pn)} more`):T('Hefja keppnina','Start the shoot-out')):anim?T('Flýta','Speed up'):pn.shown>=pn.log.length?T('Áfram','Continue')+' →':T('Sjá spyrnu','Watch the kick');
 function draw(keep){const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.pkMain')?1:0,y=window.scrollY;G.render();if(keep)window.scrollTo(0,y);if(f){const b=document.querySelector('.pkMain');b&&b.focus({preventScroll:true})}}
 function act(a,x){
+ clearTimeout(naest);
  const pn=pend();if(!pn)return;
  if(a==='t'&&!pn.log){const id=+x,i=pick.indexOf(id);if(i>=0)pick.splice(i,1);else if(pick.length<5)pick.push(id);else{G.toast(T('Fimm eru komnir. Taktu einn út fyrst.','You have five already. Take one out first.'));return}draw(true);return}
  if(a==='u'&&!pn.log){const i=pick.indexOf(+x);if(i>0){[pick[i-1],pick[i]]=[pick[i],pick[i-1]];draw(true)}return}
