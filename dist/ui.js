@@ -20,7 +20,11 @@ const rtp=(p,hi,lo)=>{const r=G.rtRange&&G.rtRange(p);if(!r)return rt(G.caOf(p),
 const potText=p=>{if(G.potTxt)return `<span title="${esc(G.potTip(p))}">${G.potTxt(p)}</span>`;if(G.knows&&G.knows(p)<60)return '?';const c=G.caOf(p),gap=p.pot-c;if(p.age>=25)return '—';return gap<3?'—':gap<8?'+':gap<16?'++':'+++'};
 const statusTag=p=>p.intl>S().day?`<span class="pos MF">${t('INTL')}</span>`:p.inj?`<span class="pos FW" title="${esc(G.injName(p))}">${t('INJ')} ${Math.ceil(p.inj)}${t('d')}</span>`:p.ban?`<span class="pos FW">${t('BAN')} ${p.ban}</span>`:p.listed?`<span class="pos GK">${t('LIST')}</span>`:'';
 const contractLeft=p=>{const d=p.ce-S().day;return d<0?t('At season end'):d<365?Math.round(d/30)+' '+t('mo'):(G.lang==='is'?(d/365).toFixed(1).replace('.',','):(d/365).toFixed(1))+' '+t('yrs')};
-function toast(msg){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.append(box)}const el=document.createElement('div');el.className='toast';el.textContent=msg;box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3600)}
+function toast(msg){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.append(box)}
+ // í síma sést eitt boð í einu (annars hylja þau hálfan skjáinn); hin bíða, mest þrjú
+ if(innerWidth<=760&&box.children.length){toastQ=toastQ.filter(x=>x!==msg);if(box.lastChild.textContent!==msg)toastQ.push(msg);if(toastQ.length>3)toastQ.shift();return}
+ const el=document.createElement('div');el.className='toast';el.textContent=msg;box.append(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{el.remove();if(toastQ.length)toast(toastQ.shift())},toastQ.length?2000:innerWidth<=760?2700:3600)}
+let toastQ=[];
 G.toast=toast;
 
 // ---- Litir félagsins: leikurinn tekur lit þíns félags ----

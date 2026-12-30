@@ -30,7 +30,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=370'),import('./hq/moves.js?v=370').catch(()=>null),import('./hq/moves2.js?v=370').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=371'),import('./hq/moves.js?v=371').catch(()=>null),import('./hq/moves2.js?v=371').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -134,7 +134,7 @@ const LEFT=/^(pass|strike|pen|poke|trap|knee)$/;
 function build(host,opt){
  const q0=G.R3.quality(),hq=q0!=='low',ultra=q0==='ultra'&&!!HQ,wx=opt.wx||{kind:'clear',night:false},night=!!wx.night,cold=(wx.temp??12)<4,snow=wx.kind==='snow';
  const R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
- R.setPixelRatio(1);let QS=hq?1:.6;const QMAX=QS;R.shadowMap.enabled=hq;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=night?1.04:1;R.outputColorSpace=T.SRGBColorSpace;
+ R.setPixelRatio(1);let QS=hq?matchMedia('(pointer:coarse)').matches?cl((window.devicePixelRatio||1)*.85,1,2):1:.6;const QMAX=QS;R.shadowMap.enabled=hq;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=night?1.04:1;R.outputColorSpace=T.SRGBColorSpace;
  const el=R.domElement;el.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';host.prepend(el);
  const S=new T.Scene(),P=(x,y,h=0)=>new T.Vector3(x-PW/2,h,y-PH/2);
  // birta frá himninum (ljos3d.js): sama sólarátt og aðalljósið

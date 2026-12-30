@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.71 – Fyrsti leikurinn í síma
+- **Liðin þekkjast sundur.** Svarthvítar rendur gegn svarthvítum helmingum (KR gegn FH) runnu saman í litlum skjá. Útiliðið skiptir nú um treyju þegar litirnir líkjast úr fjarlægð.
+- **„Sjá leikinn í 3D“** er boðið á vellinum í símum sem ráða við það. Þrívíddin er líka skarpari í síma.
+- **Eitt boð í einu** neðst á skjánum í síma. Áður hlóðust þrjú upp og huldu hálfan skjáinn.
+- **Lagað:** þegar stokkið var beint í úrslitin í fyrri hálfleik kom hálfleiksgluggi með lokatölunum.
+- **Lagað:** sæti og stig liðanna skárust af á spjaldinu í upphafi leiks í síma.
+
 ## 3.70 – Birta, skuggar og blautt gras í 3D
 Gildir í bestu gæðum í 3D (í tölvu er það sjálfgefið).
 - **Himinninn lýsir völlinn:** leikmenn og gras fá birtu frá himninum og sólinni eftir tíma dags og veðri í stað flatrar lýsingar.

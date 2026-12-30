@@ -26,12 +26,16 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const cdist=(a,b)=>{const x=hex(a),y=hex(b);return x.reduce((s,v,i)=>s+(v-y[i])**2,0)};
 function kitsFor(home,away){
  const st=c=>G.kitStyle?G.kitStyle(c):{pat:'plain',collar:0};
- const h={main:home.col[0],trim:home.col[1],...st(home)};let a={main:away.col[0],trim:away.col[1],...st(away)};
- if(cdist(h.main,a.main)<22000)a={main:away.alt[0],trim:away.alt[1],pat:'plain',collar:st(away).collar};
- if(cdist(h.main,a.main)<22000)a={main:'#f8fafc',trim:'#0f172a',pat:'plain',collar:1};
- return [h,a]
+ const h={main:home.col[0],trim:home.col[1],...st(home)},a={main:away.col[0],trim:away.col[1],...st(away)};
+ // liturinn eins og hann sést úr fjarlægð: röndóttar og tvískiptar treyjur blandast. Svarthvítar rendur gegn svarthvítum helmingum renna saman, þótt aðallitirnir séu ólíkir
+ const sh=k=>({stripes:.5,hoops:.5,halves:.5,sash:.2,pinstripes:.15})[k.pat]||0,eff=k=>'#'+hex(k.main).map((v,i)=>Math.round(v*(1-sh(k))+hex(k.trim)[i]*sh(k)).toString(16).padStart(2,'0')).join('');
+ const sep=(x,y)=>sh(x)<.4||cdist(y.main,x.main)>=9000&&cdist(y.main,x.trim)>=9000,ok=k=>{try{return cdist(h.main,k.main)>=22000&&cdist(eff(h),eff(k))>=13000&&sep(h,k)&&sep(k,h)}catch(e){return cdist(h.main,k.main)>=22000}};
+ const P=(main,trim)=>({main,trim,pat:'plain',collar:st(away).collar});
+ return [h,[a,P(away.alt[0],away.alt[1]),P('#f8fafc','#0f172a'),P('#0f172a','#f8fafc'),P('#facc15','#0f172a'),P('#ea580c','#ffffff'),P('#0ea5e9','#ffffff')].find(ok)||(cdist(h.main,a.main)>=22000?a:P('#f8fafc','#0f172a'))]
 }
 // markverðir: hvor í sínum lit og ekki gulur (sami litur og gula spjaldið)
+// símar byrja í tvívídd; sá sem hefur ekki valið sjálfur fær þrívíddina boðna á vellinum
+const syna3d=()=>{try{if(is3d||localStorage.vs2three!=null||!matchMedia('(pointer:coarse)').matches)return false;const g=document.createElement('canvas').getContext('webgl2');if(!g)return false;const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return true}catch(e){return false}};
 const gkCol=(kits)=>{const pool=['#22d3ee','#f97316','#111827','#a3e635','#e879f9','#facc15'],out=[];for(const k of kits){const c=pool.find(c=>kits.every(q=>cdist(q.main,c)>15000)&&!out.includes(c))||pool[out.length];out.push(c)}return out};
 
 // ---- Fyrir leik ----
@@ -144,7 +148,7 @@ function liveHtml(H,A){
   <div class="tvClk"><span class="mvClock live" id="lClock">0′</span></div>
  </div>
  <div class="tvSub"><small id="lgA"></small><span class="tvInfo">${esc(liveInfo())}</span><small id="lgB"></small></div>
- <div class="mvStage"><div class="mvPitch"><canvas id="lPitch" aria-label="${t('Live match')}"></canvas><div class="camZ" id="lCamZ" ${is3d?'':'hidden'}><button type="button" data-cz="1" aria-label="${t('Move the camera closer')}" title="${t('Move the camera closer')}">+</button><button type="button" data-cz="-1" aria-label="${t('Move the camera further away')}" title="${t('Move the camera further away')}">−</button></div></div><div class="card mvSubs" id="lSubs" hidden></div></div>
+ <div class="mvStage"><div class="mvPitch"><canvas id="lPitch" aria-label="${t('Live match')}"></canvas>${syna3d()?`<button type="button" id="l3dT" class="mv3dT">${G.lang==='is'?'Sjá leikinn í 3D':'Watch in 3D'}</button>`:''}<div class="camZ" id="lCamZ" ${is3d?'':'hidden'}><button type="button" data-cz="1" aria-label="${t('Move the camera closer')}" title="${t('Move the camera closer')}">+</button><button type="button" data-cz="-1" aria-label="${t('Move the camera further away')}" title="${t('Move the camera further away')}">−</button></div></div><div class="card mvSubs" id="lSubs" hidden></div></div>
  </div>
  <div class="mvCtl" role="toolbar" aria-label="${t('Match controls')}">
   <div class="mvGrp"><button id="lPause" class="mvPlay">${t('Pause')}</button>
@@ -177,7 +181,7 @@ function bindLive(){
  $('#lPause').textContent=live.paused?t('Resume'):t('Pause');
  const set3d=v=>{if(v===is3d)return;is3d=v;if(is3d&&G.R3)G.R3.load();if(!is3d&&live.r3){live.r3.dispose();live.r3=null}try{localStorage.vs2three=is3d?'1':'0'}catch{}$('#l3d').setAttribute('aria-pressed',is3d);$('#l2d').setAttribute('aria-pressed',!is3d);live.cam=null;const z=$('#lCamZ');if(z)z.hidden=!is3d};
  const cz=$('#lCamZ');if(cz){const mark=r=>{for(const b of cz.querySelectorAll('button'))b.disabled=+b.dataset.cz>0?r.max:r.min};mark(G.M3.zoomBy(0));cz.onclick=e=>{const b=e.target.closest('[data-cz]');if(!b)return;e.stopPropagation();mark(G.M3.zoomBy(+b.dataset.cz))}}
- $('#l3d').onclick=()=>set3d(true);$('#l2d').onclick=()=>set3d(false);
+ $('#l3d').onclick=()=>set3d(true);$('#l2d').onclick=()=>set3d(false);{const b=$('#l3dT');if(b)b.onclick=()=>{b.remove();set3d(true)}}
  for(const b of document.querySelectorAll('[data-mt]'))b.onclick=()=>setTab(b.dataset.mt);setTab(live.tab||'ev');
  const sb=()=>{pauseLive();const el=$('#lSubs');if(el&&!el.hidden&&el.scrollIntoView&&innerWidth<=980)el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
  $('#lRatings').onclick=e=>{const r=e.target.closest('[data-psub]');if(!r||!live)return;G.subsSelect(live,+r.dataset.psub);if(live.paused)subsPanel();else sb()};
@@ -187,7 +191,7 @@ function bindLive(){
  $('#lStyle').value=String(m.style[live.uT]);$('#lStyle').onchange=e=>{m.style[live.uT]=+e.target.value};
  {const b=$('#lBig');if(b&&G.Mood){const u=v=>{const on=G.Mood.big(v);b.setAttribute('aria-pressed',on);b.querySelector('.mvLbl').textContent=on?t('Smaller picture'):t('Big picture');b.title=b.textContent;resize()};u();b.onclick=()=>u(b.getAttribute('aria-pressed')!=='true')}}
  $('#lRef').onclick=argueRef;if(live.mgrCards>=2){$('#lRef').disabled=true;$('#lStyle').disabled=true}
- $('#lSkip').onclick=()=>{m.autoUser=true;while(!m.over)simStep();live.pos=live.fr.length-1;live.phase='play'};
+ $('#lSkip').onclick=()=>{m.autoUser=true;live.skp=1;while(!m.over)simStep();live.pos=live.fr.length-1;live.phase='play'};
 }
 // rifrildi við dómarann
 const REF_LINES={
@@ -236,7 +240,7 @@ function subsPanel(){
  el.hidden=false;el.classList.toggle('hb',!!live.halfBreak);
  const isl=G.lang==='is',sc=m.score;
  const hb=live.halfBreak?(()=>{const L=G.matchAnalysis(m.st,m.events,u,m.score,null,m.style[u],true);
-  return `<div class="hbHead"><div><div class="k">${t('Half time')} · ${isl?'Búningsklefinn':'The dressing room'}</div><div class="hbSc">${sc[0]} – ${sc[1]}</div><div class="small mut">${t('make changes, then start the second half.')}</div></div><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>
+  return `<div class="hbHead"><div><div class="k">${t('Half time')} · ${isl?'Búningsklefinn':'The dressing room'}</div><div class="hbSc">${sc[0]} – ${sc[1]}</div><div class="small mut">${t('Make changes, then start the second half.')}</div></div><button class="pri" id="lHalfGo">${t('Start second half')} →</button></div>
   <div class="hbGrid"><div class="hbCoach"><b class="small">${t('Assistant manager')}</b><ul>${L.map(l=>`<li class="${l.startsWith('→')?'tip':''}">${esc(l.replace(/^→\s*/,''))}</li>`).join('')}</ul></div>
   <div class="hbTalk"><b class="small">${t('Team talk')}</b>${live.talk?`<p class="hbSaid">${esc(live.talk)}</p>${live.talkA?`<div class="small tkLine">${esc(live.talkA)}</div>`:''}`:`<div class="hbBtns">${['encourage','demand','calm'].map(k=>`<button data-talk="${k}"><b>${t(TALK_LBL[k])}</b><small>${esc(TALK_SUB[k][isl?1:0])}</small></button>`).join('')}</div>`}</div></div>`})():
   `<div class="row sp mvSubHead"><b>${live.injPause?t('Injury: make a substitution'):t('Paused')}</b><button class="pri" data-resume="1">${ICO.play} ${t('Resume')}</button></div>`;
@@ -263,7 +267,7 @@ function coachCut(t2,drama){if(!is3d||!live.r3||!live.r3.bench||live.phase==='ff
 function introCard(c,cv){const I=live.intro,n=performance.now(),a=G.clamp((n-I.t0-700)/450,0,1)*G.clamp((I.t0+I.dur-n)/350,0,1),e=a*a*(3-2*a);if(e<=0)return;
  const s=S(),f=live.f,H=s.clubs[f.h],A=s.clubs[f.a],W=cv.width,Hh=cv.height,u=Math.max(11,W/62);let comp='',sub=['',''];
  try{if(f.cup){const cu=G.cupOf(f);comp=G.cupName(cu)+(G.roundName?' · '+G.roundName(cu,f.ri):'')}else{const lg=G.leagueOf(H);comp=lg.name+' · '+t('Round {n}',{n:f.r});const tb=G.standings(lg);if(tb.some(r=>r.p>0))sub=[H,A].map(k=>{const i=tb.findIndex(r=>r.id===k.id),r=tb[i];return i>=0?(G.lang==='is'?(i+1)+'. sæti · '+r.pts+' stig':'Position '+(i+1)+' · '+r.pts+' pts'):''})}}catch(err){}
- const F1='900 '+Math.round(u*2.5)+'px BSD,"Barlow Condensed",sans-serif',F2='600 '+Math.round(u*1.02)+'px Barlow,sans-serif';c.save();c.font=F1;const nm=[H.name,A.name],w1=Math.max(c.measureText(nm[0]).width,c.measureText(nm[1]).width),half=Math.min(W*.4,w1+u*3.2),gap=u*3.4,bw=half*2+gap,bh=u*5.6,x0=W/2-bw/2,y0=Hh-bh-u*3.4;
+ const F1='900 '+Math.round(u*2.5)+'px BSD,"Barlow Condensed",sans-serif',F2='600 '+Math.round(u*1.02)+'px Barlow,sans-serif';c.save();c.font=F1;const nm=[H.name,A.name],wN=Math.max(c.measureText(nm[0]).width,c.measureText(nm[1]).width),w1=(c.font=F2,Math.max(wN,c.measureText(sub[0]).width,c.measureText(sub[1]).width)),half=Math.min(W*.4,w1+u*3.2),gap=u*3.4,bw=half*2+gap,bh=u*5.6,x0=W/2-bw/2,y0=Hh-bh-u*3.4;
  c.beginPath();c.rect(W/2-bw/2*e,y0-u*2.2,bw*e,bh+u*2.4);c.clip();
  c.fillStyle='rgba(8,20,15,.92)';c.fillRect(x0,y0,bw,bh);c.fillStyle='#EDF2EC';c.fillRect(W/2-gap/2,y0,gap,bh);
  c.fillStyle=live.kits[0].main;c.fillRect(x0,y0,u*.5,bh);c.fillStyle=live.kits[1].main;c.fillRect(x0+bw-u*.5,y0,u*.5,bh);
@@ -308,6 +312,7 @@ function onEvent(e){
    else reps=sp>=3&&!drama?null:{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((sp===0?(drama?7:5.5):drama?4.6:3.4)/DT)),to:kk+Math.round(.7/DT),rate:(drama?.38:.56)*(sp===0?.78:sp>=2?1.3:1),...lab}}
   live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:d3?[drama?6200:4700,drama?5600:4300,drama?4800:3500,drama?3800:2600][sp]:[drama?4300:3000,drama?3600:2600,2200,1700][sp],hold:true,drama:!!drama,
    ...coachCut(e.t,!!drama),rep:reps};
+  if(live.skp){live.celeb=live.flash=live.drama=null}
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.2,home?(drama?6:4):2.6,home?950:860,home?0:.55);
    if(home){G.sfx.swell(drama?.4:.3,drama?5:3.4,380);if(live.phase!=='ff'&&G.sfx.chant){const mo=live.mood;if(mo)mo.clap=performance.now()+17000;setTimeout(()=>{if(live&&live.m===m&&G.sfx.on)G.sfx.chant(Math.floor(Math.random()*G.sfx.tunes),drama?.55:.42)},drama?4200:2700)}}
    else{setTimeout(()=>G.sfx.ooh&&G.sfx.ooh(1,.5),350);if(live.phase!=='ff'&&G.sfx.applause)G.sfx.applause(.2,3.2,.55)}}}
@@ -317,7 +322,7 @@ function onEvent(e){
  else if(e.type==='injury'){txt=`${e.min}′ ${t('Injury')} · ${name(e.by)}`;cls='red';if(e.t===live.uT){live.paused=true;live.injPause=true;$('#lPause').textContent=t('Resume');subsPanel();G.toast(t('{player} is injured. Make a substitution.',{player:name(e.by)}))}}
  else if(e.type==='sub'){txt=`${e.min}′ ${t('Substitution')} · ${club(e.t)}: ${t('on')} ${name(e.in)}, ${t('off')} ${name(e.out)}`;if(G.sfx&&G.sfx.applause&&live.phase!=='ff')G.sfx.applause(e.t===0?.2:.1,2.2,e.t===0?0:.55)}
  else if(e.type==='penalty'){txt=`${e.min}′ ${t('Penalty!')} · ${club(e.t)}`;cls='card';live.flash={text:t('Penalty!'),sub:club(e.t),col:'#eab308',until:performance.now()+1800};live.penFocus={x:e.t?11:PW-11,y:PH/2,k:e.k??Math.floor(live.pos)};if(G.sfx)G.sfx.swell(.22,2.2,700)}
- else if(e.type==='half'){if(G.sfx){G.sfx.whistle(2);if(G.sfx.applause)G.sfx.applause(.28,3.5);if(live.m.score[0]<live.m.score[1])setTimeout(()=>G.sfx.boo(2.4),900)}txt=t('Half time');cls='card';live.paused=true;live.halfBreak=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}
+ else if(e.type==='half'){if(G.sfx){G.sfx.whistle(2);if(G.sfx.applause)G.sfx.applause(.28,3.5);if(live.m.score[0]<live.m.score[1])setTimeout(()=>G.sfx.boo(2.4),900)}txt=t('Half time');cls='card';if(!live.skp){live.paused=true;live.halfBreak=true;const pb=$('#lPause');if(pb)pb.textContent=t('Resume');subsPanel()}}
  else if(e.type==='corner'){txt=`${e.min}′ ${t('Corner')} · ${club(e.t)}`}
  else if(e.type==='end'){txt=t('Full time');cls='card';if(G.sfx){G.sfx.whistle(3);const [a,b]=live.m.score,sx=G.sfx,mo=live.mood;if(mo)mo.clap=performance.now()+60000;setTimeout(()=>{if(a<b){sx.boo(b-a>1?3:1.8);if(sx.applause){sx.applause(.14,3.5);sx.applause(.3,4.5,.55)}}else{sx.swell(a>b?.45:.15,3.4);if(sx.applause)sx.applause(a>b?.45:.25,5)}},1300);
    if(a>b&&sx.chant)setTimeout(()=>sx.on&&sx.chant(Math.floor(Math.random()*sx.tunes),.5),2600);else if(b>a&&sx.chant)setTimeout(()=>sx.on&&sx.chant(Math.floor(Math.random()*sx.tunes),.3,.55),2400)}}

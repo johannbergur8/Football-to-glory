@@ -12,8 +12,8 @@ function noise(){if(CACHE.noise)return CACHE.noise;const n=256,c=canvas(n,n),g=c
  // strá: stutt lóðrétt strik svo grasið fái áferð í nærmynd
  for(let i=0;i<5200;i++){const x=Math.random()*n,y=Math.random()*n,v=Math.random();g.strokeStyle=v<.5?`rgba(0,0,0,${.12+v*.3})`:`rgba(255,255,255,${(v-.4)*.4})`;g.lineWidth=.7+Math.random();g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y-3-Math.random()*6);g.stroke()}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return CACHE.noise=t}
-function grass(kind,hq){const key='g'+kind+hq;if(CACHE[key])return CACHE[key];
- const w=hq?4096:2048,c=canvas(w,Math.round(w*PH/PW)),g=c.getContext('2d'),k=w/PW,H=c.height,snow=kind==='snow';
+function grass(kind,hq,lite){const key='g'+kind+hq+(lite?1:0);if(CACHE[key])return CACHE[key];
+ const w=hq&&!lite?4096:2048,c=canvas(w,Math.round(w*PH/PW)),g=c.getContext('2d'),k=w/PW,H=c.height,snow=kind==='snow';
  const pal={night:['#5f7a42','#526b37'],day:['#64804a','#566f3e'],late:['#758a4b','#647840'],grey:['#5b7446','#4e663b'],wet:['#4b6a39','#405c30'],snow:['#839775','#798e6c']}[kind];
  // sláttumynstur: 18 rendur eftir vellinum og daufari rendur þvert á
  for(let i=0;i<18;i++){g.fillStyle=pal[i%2];g.fillRect(Math.round(i*w/18),0,Math.ceil(w/18)+1,H)}
@@ -82,7 +82,7 @@ G.R3env=(T_,S,o)=>{
  S.add(key,key.target);const keyOff=key.position.clone();
  const LIGHT=new T.Color(night?0xdfe6f2:late?0xffe6c8:grey?0xe8ecef:0xffffff).multiplyScalar(night?.62:grey?.8:.95);
  // ---- völlur ----
- const pm=new T.MeshStandardMaterial({map:grass(snow?'snow':wet?'wet':night?'night':grey?'grey':late?'late':'day',hq),roughness:wet?.62:.96,metalness:0});
+ const pm=new T.MeshStandardMaterial({map:grass(snow?'snow':wet?'wet':night?'night':grey?'grey':late?'late':'day',hq,lite),roughness:wet?.62:.96,metalness:0});
  // áferð, dýpt og sláttur: stráin liggja til skiptis hvort í sína áttina, svo rendurnar lýsast eða dökkna eftir því hvaðan er horft
  if(hq)pm.onBeforeCompile=sh=>{sh.uniforms.uNz={value:noise()};
   if(!lite){sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(position,1.)).xyz;');

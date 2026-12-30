@@ -902,3 +902,5 @@ button.plPos:disabled{opacity:.8;cursor:default}
 }
 /* 3D: jaðrar myndarinnar dökkna örlítið, eins og í sjónvarpslinsu */
 .mvPitch:has(#lCamZ:not([hidden]))::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 58%,#0006 128%),linear-gradient(180deg,#fff1 0,#fff0 22%)}
+.mv3dT{position:absolute;left:10px;bottom:10px;z-index:3;min-height:40px;padding:8px 14px;border-radius:99px;border:0;background:#f3f7f1;color:#0f2a1d;font:700 15px/1.1 var(--body,inherit);box-shadow:0 4px 16px #0006}
+#lPitch[data-st=rep]~.mv3dT,#lPitch[data-st=celeb]~.mv3dT,.mvPitch:has(#lCamZ:not([hidden])) .mv3dT{display:none}
