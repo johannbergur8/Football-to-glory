@@ -2,6 +2,21 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.93 – Brellur á vellinum
+
+**Leikmenn sóla**
+- Níu brellur sem sjást í þrívídd: klobbi, elastico, rúlletta, sombrero, regnbogi, hælbrella, skæri, boltinn dreginn til baka og líkamsgabb.
+- Knatttækni ræður hver reynir og hvað tekst. Skæri og líkamsgabb eru algengust; regnbogann sér maður sjaldan.
+- Um 15 tilraunir í leik og um 63% takast. Mistakist brellan tapast boltinn, stundum með broti.
+- Varnarmaðurinn bregst við: fer í ranga átt, opnar klofið, horfir á eftir boltanum og dettur stundum.
+- Myndavélin færist nær, flottustu brellurnar fást hægar, með borða og hægri endursýningu (mest fjórar í leik). Ekkert hægist ef slökkt er á hreyfingum í tækinu.
+- Lýsendurnir eiga sérstakar línur fyrir hverja brellu.
+
+**Hreyfingar**
+- Leikmaður sem ætlar að senda til hliðar eða aftur opnar líkamann áður en hann sparkar.
+- Stuttar sendingar aftur fyrir sig eru stundum með hælnum hjá flinkum leikmönnum.
+- Markafjöldi stilltur aftur eftir brellurnar: um 3,3 mörk í leik að meðaltali.
+
 ## 3.92 – Hljóðið lagað
 
 - **Lagið eftir leiki er farið.** Tölvugerður söngur fór af stað 2,6 s eftir lokaflautið og hélt áfram í allt að korter úr mínútu eftir að farið var úr leiknum. Nú dvínar allt hljóð út á rúmri sekúndu þegar leik lýkur, líka það sem er tímasett fram í tímann, og ekkert heyrist þegar farið er úr flipanum eða skjánum er læst.

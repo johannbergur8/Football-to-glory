@@ -26,9 +26,34 @@ const L={
   {is:'„Einleikur! Varnarmennirnir stóðu eins og keilur á bílastæði.“',en:'"A solo goal! The defenders stood there like cones in a car park."'}
  ],
  skill:[
-  {is:'„Hælspyrna, snúningur og varnarmaðurinn situr á rassinum. Áhorfendur elska þetta.“',en:'"A flick, a turn and the defender is on his backside. The crowd love it."'},
+  {is:'„Þarna fór varnarmaðurinn í kaffi, sko! Áhorfendur elska þetta.“',en:'"The defender went off for coffee there! The crowd love it."'},
   {is:'„Hann sólar hann! Siggi Súpa segir að þetta hafi verið óþarfi. Siggi Súpa brosir samt.“',en:'"He skins him! Siggi Soup says that was unnecessary. Siggi Soup is smiling, though."'},
   {is:'„Boltinn límdur við fótinn. Varnarmaðurinn fékk ekki einu sinni að snerta treyjuna.“',en:'"The ball glued to his foot. The defender did not even get to touch his shirt."'}
+ ],
+ // hver brella á sínar línur svo lýsingin passi við það sem sést á vellinum
+ skill_klobbi:[
+  {is:'„KLOBBI! Siggi Súpa er staðinn upp. Það gerist tvisvar á ári.“',en:'"NUTMEG! Siggi Soup is on his feet. That happens twice a year."'},
+  {is:'„Beint í gegnum klofið! Þar þarf að loka dyrunum, Siggi, það er dragsúgur.“',en:'"Straight through the legs! Somebody shut that door, Siggi, there is a draught."'}
+ ],
+ skill_elastico:[
+  {is:'„Út með utanfótarsnertingu og inn með innanfótar! Ég reyndi þetta heima. Lampinn er ónýtur.“',en:'"Out with the outside of the boot, in with the inside! I tried that at home. The lamp is gone."'},
+  {is:'„Hvert fór boltinn? Siggi veit það ekki. Ég veit það ekki. Varnarmaðurinn veit það alls ekki.“',en:'"Where did the ball go? Siggi does not know. I do not know. The defender certainly does not know."'}
+ ],
+ skill_ruletta:[
+  {is:'„Heill snúningur á boltanum! Siggi Súpa svimar og er samt sitjandi.“',en:'"A full spin on the ball! Siggi Soup is dizzy and he is sitting down."'},
+  {is:'„Hringur og burt! Svona snýst þvottavélin mín líka, bara með meiri látum.“',en:'"Round and away! My washing machine spins like that, only louder."'}
+ ],
+ skill_sombrero:[
+  {is:'„Hann vippar yfir hann og sækir boltann hinum megin! Eins og póstsending til sjálfs sín.“',en:'"He lifts it over him and collects it on the other side! Like posting a parcel to yourself."'},
+  {is:'„Yfir hausinn! Varnarmaðurinn horfir upp, Siggi horfir upp, ég horfi upp.“',en:'"Over the head! The defender looks up, Siggi looks up, I look up."'}
+ ],
+ skill_regnbogi:[
+  {is:'„REGNBOGI! Með hælnum yfir allt saman! Siggi, haltu á hitabrúsanum mínum.“',en:'"A RAINBOW FLICK! With the heel, over everything! Siggi, hold my flask."'},
+  {is:'„Svona á bara að vera til á YouTube! Þetta gerðist hér, hjá okkur, og ég missti næstum af því út af kleinunni!“',en:'"That should only exist on YouTube! It happened here, in front of us, and I nearly missed it because of a doughnut!"'}
+ ],
+ skill_hael:[
+  {is:'„Með hælnum! Hann á augu í hnakkanum, Siggi. Mömmur eiga þau líka.“',en:'"With the heel! He has eyes in the back of his head, Siggi. Mothers have those too."'},
+  {is:'„Hælsnerting og farinn! Varnarmaðurinn er enn að tala við skuggann.“',en:'"A touch of heel and he is gone! The defender is still talking to the shadow."'}
  ],
  bicycle:[
   {is:'„Hann reynir hjólhestaspyrnu! Djarft, Siggi. Djarft.“',en:'"He tries a bicycle kick! Bold, Siggi. Bold."'}
@@ -103,7 +128,7 @@ const L={
   {is:'„Leikurinn er hafinn. Siggi Súpa spáir 2–1. Hann spáir alltaf 2–1.“',en:'"We are off. Siggi Soup predicts 2–1. He always predicts 2–1."'}
  ]
 };
-const RATE={bicycleGoal:1,chipGoal:1,soloGoal:1,skill:.5,bicycle:1,goal:1,late:1,own:1,save:.35,miss:.3,yellow:.45,red:1,corner:.08,offside:.35,half:1,end:1,injury:1,sub:.18,penalty:1,penmiss:1,kickoff:1};
+const RATE={bicycleGoal:1,chipGoal:1,soloGoal:1,skill:.5,skill_klobbi:.8,skill_elastico:.8,skill_ruletta:.8,skill_sombrero:.8,skill_regnbogi:1,skill_hael:.8,bicycle:1,goal:1,late:1,own:1,save:.35,miss:.3,yellow:.45,red:1,corner:.08,offside:.35,half:1,end:1,injury:1,sub:.18,penalty:1,penmiss:1,kickoff:1};
 const recent=[];
 G.commentary=(kind,vars,rand)=>{
  const list=L[kind];if(!list)return '';const r=rand||Math.random;if(r()>(RATE[kind]??.3))return '';

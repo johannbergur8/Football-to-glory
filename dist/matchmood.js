@@ -54,7 +54,7 @@ M.banner=(L,text,sub,col,ms)=>{L.flash={text,sub,col,until:performance.now()+ms}
 // borði neðst til vinstri í sjónvarpsstíl (rennur inn, aldrei blikk)
 M.lower=(c,W,H,fl,now)=>{if(fl.t0==null||fl.tk!==fl.text){fl.t0=now;fl.tk=fl.text}let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
  const a=sm(0,rm?200:320,now-fl.t0)*sm(0,260,fl.until-now),u=Math.max(9,Math.min(W/64,H/36)),F1=`900 ${Math.round(u*2.9)}px BSD,"Barlow Condensed",sans-serif`,F2=`600 ${Math.round(u*1.25)}px Barlow,sans-serif`;
- c.save();c.textAlign='left';c.textBaseline='middle';c.font=F1;const w1=c.measureText(fl.text).width;c.font=F2;const w2=fl.sub?c.measureText(fl.sub).width:0,w=Math.min(W*.86,Math.max(w1,w2)+u*3.4),h=u*(fl.sub?6:4.2),x=u*1.8+(rm?0:(a-1)*u*3),y=H-h-u*2;
+ c.save();c.textAlign='left';c.textBaseline='middle';c.font=F1;const w1=c.measureText(fl.text).width;c.font=F2;const w2=fl.sub?c.measureText(fl.sub).width:0,w=Math.min(W*.86,Math.max(w1,w2)+u*3.4),h=u*(fl.sub?6:4.2),x=u*1.8+(rm?0:(a-1)*u*3),y=fl.top?u*1.6:H-h-u*2;
  c.globalAlpha=a;c.fillStyle='rgba(9,20,15,.9)';c.beginPath();c.roundRect(x,y,w,h,u*.5);c.fill();c.fillStyle=fl.col||'#16a34a';c.beginPath();c.roundRect(x,y,u*.8,h,[u*.5,0,0,u*.5]);c.fill();
  c.fillStyle='#F4F8F4';c.font=F1;c.fillText(fl.text,x+u*1.9,y+(fl.sub?u*2.25:h/2),w-u*2.6);if(fl.sub){c.fillStyle='#B9C9BF';c.font=F2;c.fillText(fl.sub,x+u*1.9,y+u*4.55,w-u*2.6)}c.restore()};
 if(G.dict)for(const [k,v] of Object.entries({'Big picture':'Stór mynd','Smaller picture':'Minni mynd'}))if(!(k in G.dict))G.dict[k]=v;

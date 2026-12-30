@@ -14,7 +14,7 @@ const tlOf=L=>L.tl||(L.tl={ev:[],fl:[],act:[],segs:[],outs:[],cards:[],pass:1,dk
 const back=(a,p,d=0)=>{for(let i=a.length-1;i>=0;i--)if(a[i].k<=p+d)return a[i];return null},put=(a,x)=>{a.push(x);if(a.length>40)a.splice(0,12);return x};
 M.seg=(L,p)=>back(tlOf(L).segs,p);M.out=(L,p)=>back(tlOf(L).outs,p);M.cardAt=(L,p)=>back(tlOf(L).cards,p);
 const idxOf=(L,id)=>{const p=L.m.p;for(let i=p.length-1;i>=0;i--)if(p[i].pl.id===id&&!p[i].subbedOff)return i;return -1};
-M.ev=(L,e,k)=>{const tl=tlOf(L);tl.ev.push({type:e.type,k,by:e.by,t:e.t,on:e.on,tech:e.tech,pen:e.pen,cross:e.cross,long:e.long,card:e.card,claim:e.claim,own:e.own,xg:e.xg,ont:e.type==='shot'?e.on:undefined});if(tl.ev.length>600)tl.ev.splice(0,300)};
+M.ev=(L,e,k)=>{const tl=tlOf(L);tl.ev.push({type:e.type,k,by:e.by,t:e.t,on:e.on,tech:e.tech,pen:e.pen,cross:e.cross,long:e.long,card:e.card,claim:e.claim,tr:e.tr,s:e.s,ok:e.ok,d:e.d,own:e.own,xg:e.xg,ont:e.type==='shot'?e.on:undefined});if(tl.ev.length>600)tl.ev.splice(0,300)};
 // ---- ferill bolta eftir atvik: þyngdarafl, gras, net og skilti ----
 function fall(p,v,o){const out=[],d=1/50;let [x,y,z]=p,[a,b,c]=v,net=null,vis=1;
  for(let i=0;i<170;i++){out.push([x,y,z,vis]);c-=9.8*d;x+=a*d;y+=b*d;z+=c*d;
@@ -109,12 +109,15 @@ M.rec=L=>{const tl=tlOf(L),F=L.fr,k=F.length-1,f=F[k],q=F[k-1],m=L.m,b=m.ball,mi
    if(gh){ // markvörður losar boltann úr höndunum: rúllar stutt, kastar meðallangt, sparkar langt
     const gk=L0<15?'gkroll':L0<34?'gkthrow':'dropkick',gp=pos(gh.i),z0={gkroll:.2,gkthrow:2.05,dropkick:.5}[gk];f.b[2]=z0;gh.x.kb=k;act(gk,e.by,k,{ang:Math.atan2(V[0],V[1])});
     if(gk==='dropkick'){gh.x.kb=k-1.5;const u=Math.hypot(V[0],V[1])||1;fly({k0:k-1.5,k1:k,p0:[gp[0]+V[0]/u*.45,gp[1]+V[1]/u*.45,1.15],p1:[f.b[0],f.b[1],z0],arc:.2,kb:k,kind:'drop'})}}
-   else act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9});if(thr)f.b[2]=1.9;tl.sp=null}
+   else act(thr?'throw':e.cross||L0>17?'strike':'pass',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],soft:L0<9,len:L0,he:!thr&&L0<15&&hash(k,e.by)<.34&&(o=>o&&o.pos!=='GK'&&G.POS_GROUP[o.pos]!=='DF'&&(o.pl.a&&o.pl.a.dri||0)>=12)(m.p[idxOf(L,e.by)])});if(thr)f.b[2]=1.9;tl.sp=null}
   else if(e.type==='tackle'){const i=idxOf(L,e.by);if(i>=0){const a=pos(i),g=pos(i,q),sp=Math.hypot(a[0]-g[0],a[1]-g[1])/DT,slide=f.own!==i&&hash(k,e.by)<(sp>4?.3:sp>2.2?.17:.08);act(slide?'slide':'poke',e.by,k,{at:[q.b[0],q.b[1]],face:1})}}
   else if(e.type==='interception')act('poke',e.by,k,{});
   else if(e.type==='foul'){act(hash(k,e.by)<.6?'slide':'poke',e.by,k,{face:1,at:[f.b[0],f.b[1]]});if(e.on!=null)act('trip',e.on,k+.6,{})}
   else if(e.type==='clear'&&!(dead&&q.bs!=='dead')){if(e.claim){const gi=idxOf(L,e.by),gp=pos(gi);act('high',e.by,k,{ok:1,face:1});if(gi>=0&&f.own===gi){const x=fly({k0:k-1,k1:k,p0:[...q.b],p1:[gp[0],gp[1],2.25],arc:.2,kind:'claim',hands:gi,kb:k+400});tl.gh={x,i:gi}}}else{const hd=q.b[2]>.8||q.bs==='cross';act(hd?'head':'strike',e.by,k,{ang:Math.atan2(V[0],V[1]),at:[f.b[0],f.b[1]],hard:1});if(hd)duel(e.by,k)}}
-  else if(e.type==='skill')act('skill',e.by,k,{});
+  // brellur (brellur3d.js): tímasettar miðað við sprettinn framhjá varnarmanninum
+  else if(e.type==='trick'){const T=tl.trk||(tl.trk=[]);T.push({i:idxOf(L,e.by),q:idxOf(L,e.on),kind:e.tr,s:e.s,k0:k,k1:k+Math.ceil(e.d/DT-1e-6),ok:e.ok,off:null});if(T.length>30)T.splice(0,12)}
+  else if(e.type==='trickx'){const T=tl.trk,a=T&&T[T.length-1];if(a&&k<=a.k1)a.off=k}
+  else if(e.type==='skill'){const T=tl.trk||(tl.trk=[]),a=T[T.length-1],i=idxOf(L,e.by);if(e.tr&&a&&a.i===i){a.k1=k;if(/elastico|ruletta|skaeri/.test(e.tr)&&hash(k,i)<.15)act('trip',e.on,k+.7,{})}else if(!e.tr&&(!a||k-a.k1>10)&&idxOf(L,e.on)>=0)T.push({i,q:idxOf(L,e.on),kind:'bolur',s:hash(k,i)<.5?1:-1,k0:k-3,k1:k,ok:true,off:null})}
   else if(e.type==='injury'&&e.by!=null)act('trip',e.by,k,{long:1});
   else if(e.type==='place'&&tl.sp&&tl.sp.kind!=='throw')act('place',e.by,k+3,{});
   else if(e.type==='card')put(tl.cards,{k,i:idxOf(L,e.by),red:e.card==='red'});
@@ -212,10 +215,10 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   const rt=cl((st.rate||1)/1.25,1,9),la=Math.min(8,3.5*Math.sqrt(rt)),rf=Math.pow(rt,.85),f=st.focus||b,q=st.focus?f:(M.ball(L,Math.min(F.length-2,p+la),0)||f);let fx=mix(f.x,q.x,.55),fy=mix(f.y,q.y,.55);if(b.mode==='aft'||cel){fx=cl(b.x,6,PW-6);fy=mix(CY,cl(b.y,0,PH),.7)}
   const dz=sm(22,42,Math.abs(fx-52.5)),bx=sm(24,14,Math.min(f.x,PW-f.x))*sm(26,17,Math.abs(f.y-CY)),
    // nær þegar leikurinn er við teiginn, aðeins utar á meðan löng sending er á lofti
-   fast=cl((Math.hypot(q.x-f.x,q.y-f.y)/(la*DT)-13)*.4,0,5)*(st.focus?0:1),H0=(mix(27.5,22.5,dz*(rm?.4:1))-bx*2.2*(rm?0:1)+fast*(rm?0:1))*M.zoom()*(rt>4?1.2:rt>1.8?1.08:1)*(aspect<1.3?1.12:1),hw=Math.min(20,H0*aspect/2),tx=cl(fx+Math.sign(fx-52.5)*2.5*dz,hw-5.5,PW+5.5-hw), // markið og netið eru alltaf í mynd
+   fast=cl((Math.hypot(q.x-f.x,q.y-f.y)/(la*DT)-13)*.4,0,5)*(st.focus?0:1),tr=!rm&&rt<2&&tl.trk?tl.trk.find(a=>a.off==null&&a.q>=0&&p>a.k0-8&&p<a.k1+(a.ok?5:1)):null,H0=(tr?G.TR3&&G.TR3.fancy(tr.kind)?.6:.72:1)*(mix(27.5,22.5,dz*(rm?.4:1))-bx*2.2*(rm?0:1)+fast*(rm?0:1))*M.zoom()*(rt>4?1.2:rt>1.8?1.08:1)*(aspect<1.3?1.12:1),hw=Math.min(20,H0*aspect/2),tx=cl(fx+Math.sign(fx-52.5)*2.5*dz,hw-5.5,PW+5.5-hw), // markið og netið eru alltaf í mynd
    ty=mix(CY-1,fy,.7)-1.5;
   if(cut||c.mx==null){c.mx=tx;c.my=ty;c.mh=H0}
-  damp(c,'mx',tx,(rm?1.5:.95)/rf,dt);damp(c,'my',ty,(rm?2:1.25)/rf,dt);damp(c,'mh',H0,1.6,dt);
+  damp(c,'mx',tx,(rm?1.5:.95)/rf,dt);damp(c,'my',ty,(rm?2:1.25)/rf,dt);damp(c,'mh',H0,tr||c.trz?1.05:1.6,dt);c.trz=!!tr||c.trz&&Math.abs(c.mh-H0)>.8;
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
  // upphafsatriði: kraninn sígur úr stúkunni niður að miðjuhringnum
  else if(mode==='intro'){const a=cl((now-L.intro.t0)/Math.max(1,L.intro.len||5600),0,1),e=a*a*(3-2*a),sd=L.uT?-1:1;near=false;
@@ -231,6 +234,9 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   if(mode==='card'){const u=sy>CY?-1:1;if(cut){c.lx=sx-dr*.8;c.ly=sy}damp(c,'lx',sx-dr*.8,.5,dt);damp(c,'ly',sy,.5,dt);pos=[c.lx-dr*1.2,1.65,c.ly+u*(7.4-age*.12)];look=[c.lx,1.28,c.ly];fov=24;d=12}
   else{if(cut){c.lx=sx;c.ly=sy}damp(c,'lx',sx,.4,dt);damp(c,'ly',sy,.4,dt);const u=sy>CY?-1:1;pos=[c.lx+dr*(5.8-age*.15),1.6,c.ly+u*2.4];look=[c.lx,1.3,c.ly];fov=24;d=12}}
  // ---- endursýningar ----
+ else if(mode==='brella'){const r=L.replay,a=r.trk,A=at(a.i),B=at(a.q),h=a.h??0,sh=Math.sin(h),ch=Math.cos(h),s=a.s;if(cut&&A&&B){c.bx=(A.x+B.x)/2;c.by=(A.y+B.y)/2;c.lx=c.bx;c.ly=c.by;c.lz=.92}
+  const go=sm(a.k1-.5,a.k1+3,p),wA=mix(.5,.95,go),ax=A&&B?mix(B.x,A.x,wA):c.lx,ay=A&&B?mix(B.y,A.y,wA):c.ly;damp(c,'lx',ax,.42,dt);damp(c,'ly',ay,.42,dt);damp(c,'lz',cl(mix(.92,b.z,r.air?.55:0),.9,2.1),.34,dt);
+  const X=r.air?6.6:5.3,Zf=r.air?1.2:2.4,px=mix(c.bx,c.lx,.45),py=mix(c.by,c.ly,.45);pos=[px+ch*X*s+sh*Zf,r.air?1.7:1.2,py-sh*X*s+ch*Zf];look=[c.lx,c.lz,c.ly];fov=r.air?44:33;d=14}
  else{const r=L.replay,fl=r.fl,gx=r.gx,dir=gx?1:-1,sh=fl?fl.p0:[gx-dir*14,CY,0],ux=fl?fl.p1[0]-sh[0]:dir,uy=fl?fl.p1[1]-sh[1]:0,l=Math.hypot(ux,uy)||1;
   if(cut){c.lx=b.x;c.ly=b.y;c.lz=1}damp(c,'lx',b.x,.55,dt);damp(c,'ly',b.y,.55,dt);damp(c,'lz',cl(b.z,.8,1.9),.6,dt);
   if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const nr=1-sm(13,19,Math.abs(gx-sh[0])),lx=mix(mix(c.lx,sh[0],.25),(sh[0]+gx)/2-dir*1.2,nr*.85);look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(mix(10,mix(7,9.6,nr),sm(0,5,age)),D),11,34);d=22}
@@ -242,6 +248,10 @@ let ZM=null;const ZS=[1.12,1,.86,.74,.63];
 M.zoom=()=>{if(ZM==null){let i=2;try{const v=localStorage.vs2cam;if(v!=null&&ZS[+v])i=+v}catch(e){}ZM=i}return ZS[ZM]};
 M.zoomBy=d=>{M.zoom();ZM=cl(ZM+d,0,ZS.length-1);try{localStorage.vs2cam=ZM}catch(e){}return {i:ZM,min:ZM===0,max:ZM===ZS.length-1}};
 // ---- endursýning af góðri markvörslu (ein, úr einu sjónarhorni). Aðeins þegar leikurinn bíður hvort sem er ----
+// hæg endursýning á flottri brellu, úr lágri myndavél, þegar leikurinn róast eða klippunni er að ljúka (mest fjórar í leik)
+M.trickRep=L=>{const tl=tlOf(L),A=tl.trk,p=L.pos;if(!A||!G.TR3||(L.brRep||0)>=4)return null;let a=null;for(let i=A.length-1;i>=0&&!a;i--)if(A[i].k1<p&&G.TR3.fancy(A[i].kind))a=A[i];if(!a||!a.ok||a.rp||a.off!=null||p<a.k1+7||p>a.k1+32)return null;
+ const f=L.fr[Math.floor(p)]||{};if(!(f.bs==='dead'||L.phase==='clip'&&L.hit<0&&p>=L.clipEnd-2||p>a.k1+20&&M.danger(L,p).v<.3))return null;if(tl.outs.some(o=>o.k>a.k1&&o.kind==='goal'))return null;
+ a.rp=1;L.brRep=(L.brRep||0)+1;const air=/sombrero|regnbogi/.test(a.kind);return {from:Math.max(0,a.k0-1),to:a.k1+(air?7.5:4.5),rate:.5,ang:'brella',trk:a,air}};
 M.saveRep=L=>{const p=L.pos,tl=tlOf(L),R=M.out(L,p);if(!R||R.kind!=='save'||R.rp||p<R.k+8||p>R.k+22)return null;
  const fl=tl.fl.find(x=>x.kind==='save'&&Math.abs(x.k1-R.k)<1.5);if(!fl){R.rp=1;return null}
  const A=L.fr[Math.floor(p)],held=!R.dead&&A&&A.own===fl.gi;if(!R.dead&&!held){R.rp=1;return null}
