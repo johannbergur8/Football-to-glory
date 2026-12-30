@@ -2,6 +2,21 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 3.90 – Hreyfingar eins og í alvöru leik
+
+Horft var á úrslitaleik HM 2022 (FIFA á YouTube) og okkar leik við hliðina, og hreyfingar allra leikmanna mældar á móti opnum rakningargögnum úr tveimur alvöru leikjum (Metrica Sports, sample-data á GitHub: staða allra 22 manna 25 sinnum á sekúndu). Gögnin eru aðeins notuð til samanburðar og fylgja leiknum ekki. Mælirinn (maelir.cjs) reiknar sömu 35 tölur úr báðum.
+
+Það sem var skrítið og er lagað:
+- **Menn sneru við í sífellu:** 7,1 sinni á mínútu á móti 0,56 í alvöru. Nú 1,6. Liðið stökk á milli tveggja uppstillinga um leið og boltinn skipti um lið (og líka þegar hann var laus), sá sem pressar var valinn upp á nýtt fimm sinnum á sekúndu og varnarmenn skiptu um mann á 0,6 s fresti. Nú skiptir liðið um gír á 1–2 sekúndum, pressan og dekkunin hafa tregðu og hreyfingin er mjúk (ferðin vex og dvínar, enginn skýtur yfir staðinn sinn).
+- **Sá sem er með boltann stóð kyrr:** miðgildi hraða 0,7 m/s á móti 2,8 í alvöru. Nú rekur hann boltann með sér (2,3), burt frá næsta manni og í sveig.
+- **Liðin fylgja boltanum:** lengd hópsins 33–37 m (var 39) og varnarlínan færist fram og aftur með boltanum eins og í alvöru.
+- **Markverðir:** stóðu um 10 m frá miðju marksins þegar boltinn var úti á kanti við endalínu. Nú innan við stöng, framar þegar boltinn er langt í burtu og rólegri.
+- **Dómarinn:** var stundum í sama lit og markvörðurinn. Nú alltaf í lit sem hvorki liðin né markverðirnir nota, heldur sig utan teigs og rykkist ekki.
+- **Grasið:** bjartara og rendurnar daufari, eins og í sjónvarpi.
+
+Hraðadreifing [stendur, gengur, skokkar, hleypur, hratt, sprettur]: alvöru 10/41/37/9/3/1, okkar 12/41/32/9/5/2. Meðalhraði í sókn 2,23 í báðum.
+Úrslit óbreytt (500–700 leikir hver): mörk 3,2 í leik, heimasigrar/jafntefli/útisigrar um 52/22/26, vægi getumunar það sama (0,17). Leikkerfin eru heldur jafnari en áður. Vélin er jafn hröð.
+
 ## 3.82 – Hundurinn er kominn aftur
 
 - Þegar hundur hljóp inn á völlinn sást hann ekki, bara boltinn, og eltingarmaðurinn sást ekki heldur. Það er lagað. Allir 28 óvæntu viðburðirnir voru prófaðir.

@@ -14,7 +14,7 @@ function noise(){if(CACHE.noise)return CACHE.noise;const n=256,c=canvas(n,n),g=c
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return CACHE.noise=t}
 function grass(kind,hq,lite){const key='g'+kind+hq+(lite?1:0);if(CACHE[key])return CACHE[key];
  const w=hq&&!lite?4096:2048,c=canvas(w,Math.round(w*PH/PW)),g=c.getContext('2d'),k=w/PW,H=c.height,snow=kind==='snow';
- const pal={night:['#5f7a42','#526b37'],day:['#64804a','#566f3e'],late:['#758a4b','#647840'],grey:['#5b7446','#4e663b'],wet:['#4b6a39','#405c30'],snow:['#839775','#798e6c']}[kind];
+ const pal={night:['#5d8040','#547638'],day:['#648746','#5a7c3d'],late:['#758f48','#6a843f'],grey:['#5a7a43','#516f3b'],wet:['#4a7038','#426631'],snow:['#839775','#798e6c']}[kind];
  // sláttumynstur: 18 rendur eftir vellinum og daufari rendur þvert á
  for(let i=0;i<18;i++){g.fillStyle=pal[i%2];g.fillRect(Math.round(i*w/18),0,Math.ceil(w/18)+1,H)}
  for(let i=1;i<18;i++){const x=i*w/18;for(let y=0;y<H;y+=2)for(let n=0;n<2;n++){const d=(Math.random()+Math.random()-1)*.07*k;g.fillStyle=pal[d>0?(i+1)%2:i%2];g.fillRect(x+Math.min(0,d),y,Math.abs(d),2)}}
@@ -91,12 +91,12 @@ G.R3env=(T_,S,o)=>{
     vec3 wn=normalize(vec3((h0-hx)*${snow?'.5':'1.15'}+b.x*.12,1.,(h0-hy)*${snow?'.5':'1.15'}+b.y*.12));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    ${wet?'{vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.0016).g*.6+texture2D(uNz,q*.0041+.4).g*.4;roughnessFactor=mix(.56,.78,smoothstep(.38,.62,a));}':''}`)}
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNz;').replace('#include <map_fragment>',`#include <map_fragment>
-   {vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.55).g,b=texture2D(uNz,q*.071+.3).g,c=texture2D(uNz,q*1.9).g;diffuseColor.rgb*=.66+.28*a+.22*b+.18*c;${lite?'':'float s=sign(fract(vMapUv.x*9.)-.5);vec3 vd=normalize(cameraPosition-vWq);diffuseColor.rgb*=1.-.1*s*vd.z*(1.-.5*abs(vd.y));'}}`)};
+   {vec2 q=vMapUv*vec2(105.,68.);float a=texture2D(uNz,q*.55).g,b=texture2D(uNz,q*.071+.3).g,c=texture2D(uNz,q*1.9).g;diffuseColor.rgb*=.66+.28*a+.22*b+.18*c;${lite?'':'float s=sign(fract(vMapUv.x*9.)-.5);vec3 vd=normalize(cameraPosition-vWq);diffuseColor.rgb*=1.-.06*s*vd.z*(1.-.5*abs(vd.y));'}}`)};
  // sama áferð á grasinu utan vallar, svo það sé ekki einlitt
  const rough=(m,s,k)=>{if(hq)m.onBeforeCompile=sh=>{sh.uniforms.uNz={value:noise()};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(position,1.)).xz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNz;varying vec2 vWq;').replace('#include <map_fragment>',`#include <map_fragment>
    {float a=texture2D(uNz,vWq*.31*${s}).g,b=texture2D(uNz,vWq*.043*${s}+.3).g,c=texture2D(uNz,vWq*.0061*${s}+.6).g;diffuseColor.rgb*=mix(1.,.45+.38*a+.36*b+.36*c,${k});}`)};return m};
  const pitch=new T.Mesh(new T.PlaneGeometry(PW,PH),pm);pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;S.add(pitch);
- const apC=snow?0xb9c4b8:night?0x46653a:grey?0x4c6540:late?0x647742:0x546d40,apron=new T.Mesh(new T.PlaneGeometry(PW+40,PH+40),rough(std(apC,wet?.74:.98),'1.','1.'));apron.rotation.x=-Math.PI/2;apron.position.y=-.03;apron.receiveShadow=true;S.add(apron);
+ const apC=snow?0xb9c4b8:night?0x486b39:grey?0x4d6a3f:late?0x657c41:0x55733f,apron=new T.Mesh(new T.PlaneGeometry(PW+40,PH+40),rough(std(apC,wet?.74:.98),'1.','1.'));apron.rotation.x=-Math.PI/2;apron.position.y=-.03;apron.receiveShadow=true;S.add(apron);
  // ---- auglýsingaskilti ----
  // skiltin eru ljósaskilti: textinn rennur hægt (stendur kyrr með stillingunni „minni hreyfing“)
  const adT=[],adStill=o.lite||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
