@@ -107,9 +107,10 @@ G.FORMATIONS={
 // Hvaða staða passar hvaða stöðu (1 = full, 0.85 nálægt)
 // Hversu vel leikmaður nýtist í annarri stöðu en sinni aðalstöðu. Nálægar stöður á miðjunni (aftari miðja, miðja,
 // framliggjandi miðja) eru nærri jafngóðar; kantar sín á milli og kantur/sókn eru líka nálægt.
-const FIT={DM:{MC:.96,AM:.88,DC:.87},MC:{DM:.96,AM:.94,ML:.86,MR:.86,DC:.8},AM:{MC:.94,DM:.88,ST:.88,ML:.9,MR:.9},
- ML:{MR:.92,AM:.9,ST:.86,MC:.86,DL:.85},MR:{ML:.92,AM:.9,ST:.86,MC:.86,DR:.85},ST:{AM:.88,ML:.86,MR:.86},
- DC:{DM:.87,DL:.86,DR:.86,MC:.8},DL:{DR:.9,ML:.87,DC:.86},DR:{DL:.9,MR:.87,DC:.86}};
+// 4.07: mildara en áður (ábending spilara). Eiginleikarnir lækka einkunnina sjálfir þegar staðan hentar illa, svo frádrátturinn hér má vera minni.
+const FIT={DM:{MC:.97,AM:.92,DC:.92},MC:{DM:.97,AM:.95,ML:.91,MR:.91,DC:.87},AM:{MC:.95,DM:.92,ST:.93,ML:.94,MR:.94},
+ ML:{MR:.95,AM:.94,ST:.92,MC:.91,DL:.91},MR:{ML:.95,AM:.94,ST:.92,MC:.91,DR:.91},ST:{AM:.93,ML:.92,MR:.92},
+ DC:{DM:.92,DL:.91,DR:.91,MC:.87},DL:{DR:.94,ML:.92,DC:.91,MR:.86,DM:.85},DR:{DL:.94,MR:.92,DC:.91,ML:.86,DM:.85}};
 // Leikmaður getur átt margar stöður: pos er aðalstaðan og pos2 aukastöðurnar, sterkasta fyrst („MC/DM/AM“)
 const P2={};
 G.pos2s=p=>p.pos2?P2[p.pos2]||(P2[p.pos2]=p.pos2.split('/')):[];
@@ -119,6 +120,6 @@ G.posFit=(player,pos)=>{
  const key=player.pos+(player.pos2||'')+'>'+pos;if(FC[key])return FC[key];
  let f=(FIT[player.pos]||{})[pos]||0;
  G.pos2s(player).forEach((q,i)=>{f=Math.max(f,q===pos?.96-.01*Math.min(i,3):((FIT[q]||{})[pos]||0)-.04)});
- return FC[key]=f>.5?f:G.POS_GROUP[player.pos]===G.POS_GROUP[pos]?.85:.62
+ return FC[key]=f>.5?f:G.POS_GROUP[player.pos]===G.POS_GROUP[pos]?.89:.75
 };
 })(globalThis.G=globalThis.G||{});

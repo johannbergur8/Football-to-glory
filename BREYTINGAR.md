@@ -2,6 +2,14 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.07 – Röng staða?
+Ábending frá spilara: einkunnin lækkaði of mikið þegar leikmaður var settur í sína raunverulegu stöðu.
+- **„Röng staða?“ á leikmannaspjaldinu:** veldu stöðuna sem hann spilar í raun og veru. Einkunnin helst nákvæmlega eins og gamla staðan verður aukastaða. Alltaf hægt að taka til baka.
+- Hægt er að láta höfundinn vita um leið, nafnlaust, svo þetta lagist hjá öllum.
+- Leikkerfið bendir á það þegar leikmaður missir mikið á því að spila utan sinnar stöðu.
+- **Mildari frádráttur:** kantmaður frammi missir nú um 2 stig í stað 6, bakvörður á kantinum um 8 í stað 11 og miðjumaður í vörninni um 11 í stað 16. Sömu reglur gilda fyrir öll lið.
+- Aðeins fyrir raunverulega útileikmenn í þínu liði.
+
 ## 4.06 – Heil tímabil
 Fimmti hluti næturvinnunnar: rúmlega 30 tímabil spiluð með 13 félögum, frá Kára í 2. deild til Real Madrid, og með ÍA 1995 og Leeds 1992 í tímavélinni. Engar villur komu upp.
 - **Risarnir í Evrópu eru risar.** Meistari Íslands vann Manchester United í þriðja hverjum leik í tímavélinni og komst einu sinni í átta liða úrslit Meistaradeildarinnar. Nú vinnst slíkur leikur í um það bil einu sinni af tuttugu, svo ævintýrið er enn mögulegt.
