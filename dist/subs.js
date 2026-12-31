@@ -27,7 +27,7 @@ G.subsBox=(live,hb)=>{
  const so=s.sel!=null?m.p[s.sel]:null,sp=s.pick!=null?bench.find(p=>p.id===s.pick):null,full=s.q.length>=left;
  const xm=Math.max(...on.map(o=>o.bx)),x0=Math.min(...on.map(o=>o.bx)),xs=Math.max(.3,xm-x0),ym=on.map(o=>o.by),y0=Math.min(...ym),ys=Math.max(.3,Math.max(...ym)-y0);
  const toks=on.map(o=>{const i=m.p.indexOf(o),qd=s.q.find(x=>x.o===o),r=now(o),d=sp&&!qd?fit(sp,o.pos)-r:null;
-  return `<button class="sbT${so===o?' sel':''}${qd?' qd':''}${o.injured?' inj':''}" style="left:${(7+(o.bx-x0)/xs*85).toFixed(1)}%;top:${(12+(o.by-y0)/ys*72).toFixed(1)}%" data-sbo="${i}" ${qd?'':'draggable="true"'} title="${esc(o.pl.n)} · ${o.pos} · ${T('orka','energy')} ${Math.round(o.e)}%" aria-pressed="${so===o}">
+  return `<button class="sbT${so===o?' sel':''}${qd?' qd':''}${o.injured?' inj':''}" style="left:${(9.5+(o.bx-x0)/xs*81).toFixed(1)}%;top:${(12+(o.by-y0)/ys*72).toFixed(1)}%" data-sbo="${i}" ${qd?'':'draggable="true"'} title="${esc(o.pl.n)} · ${o.pos} · ${T('orka','energy')} ${Math.round(o.e)}%" aria-pressed="${so===o}">
    <span class="c" style="--e:${Math.round(o.e)}%;--ec:${eCol(o.e)}"><b>${qd?fit(qd.p,o.pos):r}</b></span>${d!=null?`<em class="${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}<span class="nm">${qd?`<s>${esc(last(o.pl.n))}</s> ${esc(last(qd.p.n))}`:`<i>${o.pos}</i>${esc(last(o.pl.n))}`}</span></button>`}).join('');
  const free=bench.filter(p=>!s.q.some(x=>x.p===p)).sort((a,b)=>so?fit(b,so.pos)-fit(a,so.pos):0),best=so&&free[0];
  const rows=free.map(p=>{const v=so?fit(p,so.pos):G.caOf(p),d=so?v-now(so):null;

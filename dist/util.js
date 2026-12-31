@@ -119,6 +119,8 @@ G.num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,G.lang==='is'?
 G.dec=(v,n)=>(+v||0).toFixed(n).replace('.',G.lang==='is'?',':'.');
 // eftirnafn eins og það er notað á vellinum: „Van Dijk“, „De Bruyne“, „Mac Allister“, „Vinícius Júnior“
 // sæti: „11.“ á íslensku, „11th“ á ensku
+// tala og orð í réttri tölu: 1 leikur, 21 leikur, 11 leikir
+G.fjT=(n,is,en)=>n+'\u00a0'+(G.lang==='is'?is[n%10===1&&n%100!==11?0:1]:en[n===1?0:1]);
 G.ord=n=>G.lang==='is'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 G.sn=n=>{const w=String(n||'').trim().split(/\s+/);if(w.length<2)return w[0]||'';if(/^(jr\.?|j[úu]nior|filho|neto)$/i.test(w[w.length-1]))return w.slice(-2).join(' ');
  let i=w.length-1;while(i>1&&/^(van|von|vom|de|der|den|del|della|di|da|do|dos|das|du|el|al|le|la|ter|ten|te|mac|mc|st\.?|saint|ben|bin|abu|san|'t|van't)$/i.test(w[i-1]))i--;const r=w.slice(i).join(' ');return r[0].toUpperCase()+r.slice(1)};

@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.05 – Læsilegra og síminn á hlið
+Fjórði hluti næturvinnunnar: 18 síður skoðaðar á báðum málum, í síma og tölvu, í ljósu og dökku.
+- **Síminn á hlið í leik:** völlurinn fyllir nú hæðina vinstra megin og stjórntækin eru hægra megin. Áður sást bara hálfur völlurinn undir haus og valmynd.
+- **Stigin sjást í töflunni í síma.** Í deildum með löng félagsnöfn (t.d. enska) duttu þau út fyrir skjáinn hægra megin.
+- **Skýrari litir:** gráir, grænir, rauðir og gulir textar eru dekkri í ljósu útliti og bjartari í dökku. Læst afrek, úrslit í bikar og stafirnir S, J og T eru nú vel læsilegir.
+- **Leikjalistinn í síma** er mun þéttari: dagsetningin er í einni línu.
+- Stærri takkar í útlitsvali þjálfarans og samningastillingum.
+- Nöfn á skiptingaspjaldinu styttast sjaldnar og markvörðurinn klippist ekki við brúnina.
+- Rétt tala í texta: „1 leikur“ en ekki „1 leikir“, „3 stöður eru tómar“ en ekki „staða/stöður“, og „1st“ í ensku.
+
 ## 4.04 – Markið, rigningin og stúkan
 Annar og þriðji hluti næturvinnunnar: atvikin á vellinum og útlitið í þrívídd.
 - **Boltinn sést í netinu:** myndavélin bíður tæpa sekúndu eftir marki, menn lyfta höndum þar sem þeir standa, og svo er klippt á fagnið. Heildarbiðin er sú sama eða 0,4 sekúndum lengri.

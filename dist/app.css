@@ -13,9 +13,9 @@
 @font-face{font-family:BSD;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:BSD;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* Útlit: Flóðljós. Dökkt (kvöldleikur) er sjálfgefið; ljóst er dagleikur. --club er litur félagsins þíns (settur í ui.js) */
-:root{--bg:#EDF2EE;--panel:#FFFFFF;--tx:#13231C;--mut:#5B6E64;--line:#DCE5DF;--soft:#F1F5F2;--acc:#1F8A57;--accs:#DDF1E6;--acct:#17734A;--red:#C9353B;--reds:#FBE3E4;--amb:#A86A05;--ambs:#FBF0D6;--blue:#1D4ED8;--sh:0 1px 2px #0b281f12,0 8px 24px #0b281f10;
- --club:#1F8A57;--clubt:#fff;--clubs:#1F8A5722;--chalk:#13231C;--disp:BSD,'Barlow Condensed',Impact,sans-serif;color-scheme:light}
-:root.dark{--bg:#0C281F;--panel:#123629;--tx:#EDF2EC;--mut:#8EA89B;--line:rgba(237,242,236,.12);--soft:#184235;--acc:#3FC28A;--accs:rgba(63,194,138,.16);--acct:#62D8A4;--red:#F0565A;--reds:rgba(240,86,90,.16);--amb:#E9B949;--ambs:rgba(233,185,73,.15);--blue:#8DB7FF;--sh:none;--chalk:#EDF2EC;color-scheme:dark}
+:root{--bg:#EDF2EE;--panel:#FFFFFF;--tx:#13231C;--mut:#4F6157;--line:#DCE5DF;--soft:#F1F5F2;--acc:#1B7E4F;--accs:#DDF1E6;--acct:#17734A;--red:#BD2A31;--reds:#FBE3E4;--amb:#8C5600;--ambs:#FBF0D6;--blue:#1D4ED8;--sh:0 1px 2px #0b281f12,0 8px 24px #0b281f10;
+ --club:#1B7E4F;--clubt:#fff;--clubs:#1B7E4F22;--chalk:#13231C;--disp:BSD,'Barlow Condensed',Impact,sans-serif;color-scheme:light}
+:root.dark{--bg:#0C281F;--panel:#123629;--tx:#EDF2EC;--mut:#A6BDB1;--line:rgba(237,242,236,.12);--soft:#184235;--acc:#3FC28A;--accs:rgba(63,194,138,.16);--acct:#62D8A4;--red:#FF7F82;--reds:rgba(240,86,90,.16);--amb:#E9B949;--ambs:rgba(233,185,73,.15);--blue:#8DB7FF;--sh:none;--chalk:#EDF2EC;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.45 Barlow,system-ui,sans-serif}
 h1,h2,h3,.hd{font-family:var(--disp);font-weight:800;margin:0;line-height:1.05;letter-spacing:.01em}
@@ -192,7 +192,7 @@ nav.side .badge{background:var(--club);color:var(--clubt);font-family:var(--disp
 .nextb .md{text-align:center;padding:12px 16px;margin:0 8px;background:rgba(8,20,15,.55);border-radius:14px;backdrop-filter:blur(3px)}
 .nextb .md .vs{font:900 26px var(--disp);opacity:.9}
 .nextb .md .when{font:800 23px/1.05 var(--disp);margin-top:4px}
-.nextb .md .where{font-size:13.5px;opacity:.9;margin-top:5px}
+.nextb .md .where{font-size:13.5px;margin-top:5px}
 .nextb .md .tg{display:inline-block;margin-top:9px;background:rgba(0,0,0,.38);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;text-shadow:none}
 .season{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .season .big{font:900 70px/0.8 var(--disp)}
@@ -247,8 +247,8 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:2px;
 .press.news .pcard.lead .ppic{aspect-ratio:16/10;margin:0}
 .press.news .pcard.lead b{font:800 26px/1.1 var(--disp)}
 .press.news .pcard.lead p{font-size:15px}
-.pcard .mast{color:hsl(var(--oh,140) 65% 62%);font-weight:800;letter-spacing:.01em}
-:root:not(.dark) .pcard .mast{color:hsl(var(--oh,140) 60% 32%)}
+.pcard .mast{color:hsl(var(--oh,140) 70% 74%);font-weight:800;letter-spacing:.01em}
+:root:not(.dark) .pcard .mast{color:hsl(var(--oh,140) 65% 26%)}
 @media (max-width:700px){.press.news .pcard.lead{grid-template-columns:1fr}.press.news .pcard.lead b{font-size:21px}}
 /* fyrir leik */
 .pm .nextb{margin:8px 0 10px}
@@ -256,8 +256,8 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:2px;
 .pmFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .pmF{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .pmF .row{gap:6px;flex-wrap:nowrap}.pmF .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
-.fpill{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:800;margin-left:2px;color:#fff;background:#94a3b8}
-.fpill.W{background:#22a861}.fpill.L{background:#e05252}
+.fpill{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:800;margin-left:2px;color:#fff;background:#5f6f7f}
+.fpill.W{background:#17804a}.fpill.L{background:#c5353b}
 .odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.odds div{background:var(--card,#0002);border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0}
 .odds small{display:block;font-size:11px;color:var(--mut)}.odds b{font:800 20px var(--disp)}
 @media (max-width:1000px){.pmFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -302,7 +302,7 @@ tr.me td{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
 .bcol{display:flex;flex-direction:column;justify-content:space-around;min-width:170px;gap:6px}
 .btie{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}
 .btie .bt{display:flex;justify-content:space-between;gap:8px;padding:4px 8px}.btie .bt+.bt{border-top:1px solid var(--line)}
-.btie .bt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btie .bt.lo{opacity:.5}.btie .bt.me{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
+.btie .bt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btie .bt.lo{opacity:.78}.btie .bt.me{background:color-mix(in srgb,var(--club) 14%,var(--panel))}
 
 /* === 2.70: „premium“ útlit (einkunnakvarði, leik lokið, leikmannaspjald, smáatriði) === */
 /* einkunnir á samræmdum 5 þrepa kvarða: 1 veikt · 2 undir · 3 í lagi · 4 gott · 5 frábært */
@@ -935,7 +935,7 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .hvSvg{display:block;width:100%;height:100%}
 .hvT{position:absolute;left:0;right:0;top:0;padding:12px 16px 34px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:#fff;background:linear-gradient(rgba(8,30,52,.6),rgba(8,30,52,0));pointer-events:none}
 .hvT b{font-family:var(--disp);font-weight:900;font-size:clamp(22px,3.2vw,32px);line-height:1}
-.hvT span{font-weight:700;font-size:14px;background:var(--red);color:#fff;border-radius:8px;padding:3px 9px}
+.hvT span{font-weight:700;font-size:14px;background:#BD2A31;color:#fff;border-radius:8px;padding:3px 9px}
 .hvR{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.hvC .small{line-height:1.45}
 .hvBt{display:flex;flex-wrap:wrap;gap:6px}.hvBt button{white-space:normal;text-align:left;flex:1 1 auto;background:var(--panel);border:1px solid var(--line)}
 .hvW{transform:translateX(var(--x));animation:hvW var(--t) linear var(--d) infinite}
@@ -972,3 +972,27 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .rifrB{position:absolute;z-index:4;left:0;right:0;margin-inline:auto;width:max-content;bottom:12px;display:flex;gap:8px;align-items:center;line-height:1.1;padding:8px;border-radius:14px;background:rgba(8,20,15,.82);color:#EDF2EC;font:600 15px/1.1 Barlow,sans-serif;max-width:calc(100% - 16px)}
 .rifrB span{padding:0 6px;white-space:nowrap}.rifrB button{white-space:nowrap;min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:#f3f7f1;color:#0f2a1d;font:700 15px/1.1 Barlow,sans-serif;cursor:pointer}.rifrB button:hover{background:#fff}.rifrB button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
 @media(max-width:560px){.rifrB{bottom:8px;gap:6px;padding:6px}.rifrB span{display:none}.rifrB button{padding:8px 11px;font-size:14px}}
+/* 4.05: læsileiki */
+:root.dark .formrow .L,:root.dark .dot.L{background:#F0565A}:root.dark .mFrom em{color:#F3CB6B}.autoxi{min-height:40px;cursor:pointer}.autoxi input{width:20px;height:20px;flex:none}
+.stat.las{border:1px dashed var(--line);background:transparent}.stat.las b{color:var(--mut)}
+.fxT td:first-child{white-space:nowrap}.fxT td.n{white-space:nowrap}
+@media(max-width:560px){.fxT .fxW{display:none}.fxT td{padding-inline:4px}.fxT td:nth-child(3){width:64%}.fxT td:nth-child(4){font-size:12.5px}.fxT td:nth-child(3) svg,.fxT td:nth-child(3) img{vertical-align:middle}.avsw button.small{min-height:38px;padding:6px 12px}.samV button,.samV button.small{min-height:40px}.tog button,.mvCtl .tog button{min-height:40px}}
+/* löng félagsnöfn í síma: stigin og markamunurinn eiga að sjást, svo S/J/T víkja */
+@media(max-width:480px){.lgL th:nth-child(4),.lgL td:nth-child(4),.lgL th:nth-child(5),.lgL td:nth-child(5),.lgL th:nth-child(6),.lgL td:nth-child(6){display:none}}
+@media(max-width:480px){.top .club b.lng{font-size:20px;line-height:1.3}}
+/* síminn á hlið í leik: völlurinn fyllir hæðina vinstra megin, stjórntækin hægra megin */
+@media (orientation:landscape) and (max-height:500px){
+ body[data-view=match] header.top,body[data-view=match] nav.side{display:none!important}
+ body[data-view=match] .layout{display:block;padding:0;margin:0;max-width:none}
+ body[data-view=match] #main{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);margin:0;max-width:none}
+ .mv{display:grid!important;grid-template-columns:minmax(0,calc((100dvh - 46px)*1.48)) minmax(210px,1fr);grid-template-rows:auto 1fr;gap:8px 10px;align-items:start}
+ .mvMain{display:contents}
+ .mvScreen,.mv.isPaused .mvScreen{grid-column:1;grid-row:1/span 2;position:sticky;top:0;margin:0;max-width:none;width:100%;padding:0}
+ .mvStage .mvPitch{max-width:none;margin:0}.mvScreen .mvPitch{border-radius:0}
+ .tvSub{display:none}.tvBar{height:44px;min-height:44px;border-radius:0}.tvFull{display:none!important}.tvAb{display:block!important;font-size:21px!important}
+ .mv.isPaused .mvScreen{z-index:70}
+ .mvCtl{grid-column:2;grid-row:1;position:static;z-index:auto;margin:8px 8px 0 0;display:flex;flex-wrap:wrap;gap:6px;border-radius:12px;padding:8px}.mvCtl .mvPlay{flex:1 1 100px}
+ .mvSide{grid-column:2;grid-row:2;position:static;max-height:none;margin:0 8px 12px 0}
+ .mvStage>.mvSubs:not([hidden]),.mvStage>#evKM{position:fixed;inset:0;margin:0;max-height:none;overflow:auto;z-index:60;border-radius:0;border:0;padding:12px max(16px,env(safe-area-inset-left));background:var(--panel)}
+}
+@media (max-width:480px){.sbT .nm i{display:none}.sbT .nm{max-width:80px;padding:1px 4px}}
