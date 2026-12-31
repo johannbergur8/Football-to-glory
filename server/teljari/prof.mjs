@@ -45,6 +45,15 @@ athuga('OPTIONS leyfir POST', r.headers.get('Access-Control-Allow-Methods') === 
 r = await senda(null, { method: 'GET' });
 athuga('GET /t → 405', r.status === 405, r.status);
 
+// --- þrepin í leiknum eru leyfð ---
+for (const e of ['hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3']) {
+  r = await senda({ e });
+  athuga(e + ' → 204', r.status === 204, r.status);
+  athuga(e + ' skráð', ((await rod(e)) || {}).fjoldi === 1);
+}
+await db.prepare('DELETE FROM teljari').run();
+await db.prepare('DELETE FROM gestir').run();
+
 // --- ógild gögn ---
 r = await senda('ekki json');
 athuga('ekki JSON → 400', r.status === 400, r.status);
@@ -189,7 +198,7 @@ r = await ab({ t: '  <img src=x onerror=alert(1)>\r\n\n\n\nVantar 6. deild\u202e
 athuga('ábending → 204 með CORS', r.status === 204 && r.headers.get('Access-Control-Allow-Origin') === UPPRUNI, r.status);
 let A = await allarAb();
 athuga('ábending vistuð hreinsuð', A.length === 1 && A[0].texti === '<img src=x onerror=alert(1)>\n\nVantar 6. deild' && A[0].utgafa === '3.30' && A[0].taeki === 'Sími, Safari' && A[0].skjar === 'home' && A[0].villa === 'TypeError: x' && A[0].lokid === 0, JSON.stringify(A));
-athuga('hvorki IP né hakk fylgir ábendingu', Object.keys(A[0]).join() === 'id,timi,texti,utgafa,taeki,skjar,villa,lokid' && !JSON.stringify(A).includes('198.51.100'));
+athuga('hvorki IP né hakk fylgir ábendingu', Object.keys(A[0]).join() === 'id,timi,texti,utgafa,taeki,skjar,villa,lokid,kodi,svar,svarad,lesid' && !JSON.stringify(A).includes('198.51.100'));
 r = await ab({ t: 'æ'.repeat(1500) });
 A = await allarAb();
 athuga('langur texti styttur í 1000', r.status === 204 && A[1].texti.length === 1000 && A[1].utgafa === '');
@@ -217,6 +226,43 @@ r = await br({ id: 1, a: 'eyda' });
 athuga('eyða', r.status === 200 && (await allarAb()).length === 5); await r.text();
 r = await br({ id: 1, a: 'eyda' });
 athuga('eyða aftur → 404', r.status === 404); await r.text();
+// --- svar til baka ---
+{
+  const K = 'ab'.repeat(16), K2 = 'cd'.repeat(16);
+  const sp = (k, o = {}) => mf.dispatchFetch('http://teljari.test/svor', { method: o.method || 'POST', headers: { Origin: o.origin || UPPRUNI }, body: o.method === 'GET' ? undefined : JSON.stringify({ k }) });
+  r = await ab({ t: 'með númeri', k: K }, { ip: '198.51.100.20' });
+  await ab({ t: 'ógilt númer', k: "x' OR 1=1" }, { ip: '198.51.100.20' });
+  let B = await allarAb();
+  const m = B.find((x) => x.texti === 'með númeri'), o = B.find((x) => x.texti === 'ógilt númer');
+  athuga('númer vistað, ógilt númer ekki', m.kodi === K && o.kodi === '');
+  r = await sp([K]);
+  athuga('ekkert svar enn', r.status === 200 && (await r.json()).length === 0);
+  r = await br({ id: m.id, a: 'svara', t: 'Takk! ' + '<b>komið</b>' }, 'rangt');
+  athuga('svara með röngum lykli → 401', r.status === 401, r.status); await r.text();
+  r = await br({ id: m.id, a: 'svara', t: '   ' });
+  athuga('tómt svar → 400', r.status === 400, r.status); await r.text();
+  r = await br({ id: o.id, a: 'svara', t: 'Takk' });
+  athuga('ekki hægt að svara án númers → 404', r.status === 404, r.status); await r.text();
+  r = await br({ id: m.id, a: 'svara', t: 'Takk! <b>komið</b>' });
+  B = await allarAb();
+  athuga('svar vistað og lokið', r.status === 200 && B.find((x) => x.id === m.id).svar === 'Takk! <b>komið</b>' && B.find((x) => x.id === m.id).lokid === 1 && B.find((x) => x.id === m.id).lesid === 0); await r.text();
+  r = await sp([K2]);
+  athuga('annað númer fær ekkert', (await r.json()).length === 0);
+  r = await sp([K2, K]);
+  const S = await r.json();
+  athuga('svarið skilar sér með CORS', S.length === 1 && S[0].k === K && S[0].s === 'Takk! <b>komið</b>' && r.headers.get('Access-Control-Allow-Origin') === UPPRUNI, JSON.stringify(S));
+  athuga('merkt séð', (await allarAb()).find((x) => x.id === m.id).lesid === 1);
+  r = await sp([K], { origin: 'https://annad.example' });
+  athuga('svör frá rangri síðu → 403', r.status === 403, r.status); await r.text();
+  r = await sp(['rugl']);
+  athuga('ógild númer → 400', r.status === 400, r.status); await r.text();
+  r = await sp([K], { method: 'GET' });
+  athuga('GET /svor → 405', r.status === 405, r.status); await r.text();
+  const G3 = await (await mf.dispatchFetch('http://teljari.test/tolur', { headers: { Authorization: 'Bearer ' + LYKILL } })).json();
+  const g = G3.abendingar.find((x) => x.id === m.id);
+  athuga('/tolur segir hvort hægt sé að svara en sýnir ekki númerið', g.haegt === 1 && g.lesid === 1 && !JSON.stringify(G3).includes(K));
+  await br({ id: m.id, a: 'eyda' }); await br({ id: o.id, a: 'eyda' });
+}
 await db.prepare("UPDATE abendingar SET timi = '2025-01-01T00:00:00.000Z' WHERE id = 2").run();
 { const w = await mf.getWorker(); await w.scheduled({ cron: '5 0 * * *' }); }
 athuga('ársgamlar ábendingar hverfa', (await allarAb()).length === 4 && !(await allarAb()).some((x) => x.id === 2));

@@ -26,5 +26,10 @@ CREATE TABLE IF NOT EXISTS abendingar (
   taeki  TEXT    NOT NULL DEFAULT '',  -- sími eða tölva og heiti vafra
   skjar  TEXT    NOT NULL DEFAULT '',  -- hvar í leiknum ábendingin var skrifuð
   villa  TEXT    NOT NULL DEFAULT '',  -- síðasta villa sem kom upp í leiknum, ef einhver var
-  lokid  INTEGER NOT NULL DEFAULT 0    -- 1 þegar eigandinn hefur afgreitt hana
+  lokid  INTEGER NOT NULL DEFAULT 0,   -- 1 þegar eigandinn hefur afgreitt hana
+  kodi   TEXT    NOT NULL DEFAULT '',  -- slembinúmer sem vafri spilarans bjó til fyrir þessa einu ábendingu, svo svarið rati til baka
+  svar   TEXT    NOT NULL DEFAULT '',  -- svar eigandans, birtist spilaranum í leiknum
+  svarad TEXT    NOT NULL DEFAULT '',  -- ISO-tími svarsins
+  lesid  INTEGER NOT NULL DEFAULT 0    -- 1 þegar svarið hefur verið sótt í leiknum
 ) STRICT;
+CREATE INDEX IF NOT EXISTS abendingar_kodi ON abendingar (kodi) WHERE kodi <> '';

@@ -51,9 +51,9 @@ function hero(){
  return `<header class="nsTop"><div class="nsBar"><div class="nsNm"><h1>${T('Á hliðarlínunni','On the Touchline')}</h1><p>${T('Fótboltaleikur þar sem þú ert stjórinn. Veldu lið, stilltu upp og reyndu að halda vinnunni.','A football game where you are the manager. Pick a team, set it up and try to keep the job.')}</p></div>
   <div class="nsTools">${auka()}
   <div class="nsTog" role="group" aria-label="${T('Tungumál','Language')}"><button data-ns="lang:is" lang="is" aria-pressed="${is()}">Íslenska</button><button data-ns="lang:en" lang="en" aria-pressed="${!is()}">English</button></div>
-  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps?G.innanApps():''}${G.verndLina?G.verndLina():''}
+  <div class="nsTog" role="group" aria-label="${T('Útlit','Theme')}"><button data-act="theme:light" aria-label="${T('Ljóst','Light')}">☀</button><button data-act="theme:dark" aria-label="${T('Dökkt','Dark')}">☾</button></div></div></div>${G.innanApps&&s.mode!=='q'?G.innanApps():''}${G.verndLina?G.verndLina():''}
  <div class="nsLow"><div class="nsSay">${hd?`<p class="nsHeld"><span>${T(`Ferillinn með ${esc(hd.club)} bíður.`,`Your career with ${esc(hd.club)} is waiting.`)}</span><button data-ns="back">${T('Aftur í ferilinn','Back to the career')}</button></p>`:`<p class="nsJ">${T('Þú velur liðið. Við veljum veðrið.','You pick the team. We pick the weather.')}</p>`}${G.teljaLina?G.teljaLina():''}</div>
-  <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}">${G.spilaListi?`<button data-ns="mode:q" aria-pressed="${s.mode==='q'}"><b>${T('Spila strax','Play now')}</b><span>${T('Eitt lið, einn takki, leikur','One team, one tap, a match')}</span></button>`:''}
+  <div class="nsWays" role="group" aria-label="${T('Leiðir','Ways to play')}">${G.spilaListi?`<button data-ns="mode:q" aria-pressed="${s.mode==='q'}"><b>${T('Byrja hér','Start here')}</b><span>${T('Eitt lið, einn takki, leikur','One team, one tap, a match')}</span></button>`:''}
   <button data-ns="mode:sc" aria-pressed="${s.mode==='sc'}"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T(`${SC.list.length} áskoranir, ${op} af ${GT.list.length} hliðum opin`.replace(/1 af (\d) hliðum opin/,'1 af $1 hliðum opið'),`${SC.list.length} challenges, ${op} of ${GT.list.length} gates open`)}</span></button>
   <button data-ns="mode:free" aria-pressed="${s.mode==='free'}"><b>${T('Frjáls ferill','Free career')}</b><span>${T('Hvaða félag sem er, þínar reglur','Any club, your rules')}</span></button></div>
   <button class="nsShelf${tot?'':' tom'}" data-ns="cab" aria-label="${T('Opna bikaraskápinn','Open the trophy cabinet')}">${tot?`<span title="${T('Bikarar','Trophies')}">${GT.cupSvg('cup',26)}<b>${n.c}</b></span>`+['g','s','b'].map(k=>`<span title="${esc(L(SC.med[k]))}">${SC.medalSvg(k,22)}<b>${n[k]}</b></span>`).join(''):`${SC.medalSvg('',26)}<span class="nsDust">${T('Engin medalía enn.<br>Skápurinn er nýryksugaður.','No medals yet.<br>The cabinet is freshly hoovered.')}</span>`}</button></div></header>`
@@ -173,14 +173,15 @@ async function begin(Q){
  const s=st();if(busy||!Q&&!canGo())return;
  const D=!Q&&s.mode==='sc'?SC.def(s.sc):null;
  if(UI.held&&!(D&&D.mom)){const ok=await GT.askKeep(UI.held);if(!ok)return;UI.held=null}
- busy=true;const cc=Q?Q.cc:D?D.cc:s.country,yr=Q?0:D?D.y||0:yrOf(),q0=Q&&G.country(cc).tiers[0].clubs.find(c=>c[0]===Q.n),c0=Q?{name:Q.n,short:q0[1],col:[q0[2],q0[3]]}:D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
+ busy=true;const cc=Q?Q.cc:D?D.cc:s.country,yr=Q?0:D?D.y||0:yrOf(),q0=Q&&Q.n&&G.country(cc).tiers[0].clubs.find(c=>c[0]===Q.n);let c0=Q&&!Q.n?null:Q?{name:Q.n,short:q0[1],col:[q0[2],q0[3]]}:D?SC.clubOf(D):known(cc,yr)[s.tier].find(x=>x.id===s.club);
  const ov=document.createElement('div');ov.className='nsLoad';ov.setAttribute('role','status');document.body.append(ov);
- const say=async(k,a)=>{ov.innerHTML=`<div>${G.crest(c0,96)}<h2>${esc(D?L(D.n):c0.name)}</h2>${ball()}<p>${a}</p><ol>${[1,2,3].map(i=>`<li class="${i<=k?'on':''}"></li>`).join('')}</ol></div>`;await painted()};
+ const say=async(k,a)=>{ov.innerHTML=`<div>${c0?`${G.crest(c0,96)}<h2>${esc(D?L(D.n):c0.name)}</h2>`:`<h2>${T('Hatturinn er á borðinu','The hat is on the table')}</h2>`}${ball()}<p>${a}</p><ol>${[1,2,3].map(i=>`<li class="${i<=k?'on':''}"></li>`).join('')}</ol></div>`;await painted()};
  try{
   ls.set('vs2mgr',s.name.trim());UI.gateNew=0;
   await say(1,D&&D.mom?T('Kveiki á flóðljósunum','Switching on the floodlights'):T('Bý til heiminn: félög, leikmenn og leikjaplan','Building the world: clubs, players and fixtures'));
   if(yr&&G.sagaLoad)await Promise.all(G.sagaCountries().map(c=>G.sagaLoad(c)));
   const W=world(cc,yr);G.S=W;
+  if(Q&&!Q.n){const x=G.spilaHattur(W.clubs.filter(c=>c.country===cc&&c.tier===0),G.clubStrength);Q.n=x.name;c0=x;if(G.telja)G.telja('hattur')}
   const club=Q?W.clubs.find(c=>c.country===cc&&c.tier===0&&c.name===Q.n):D?W.clubs.find(c=>c.country===cc&&c.name===D.club):W.clubs[s.club];if(!club)throw new Error(D?D.club:'club');
   if(D&&D.mom){W.manager.name=s.name.trim()||t('Manager');W.manager.club=club.id;await say(2,T('Leita að lyklinum að klefanum','Looking for the dressing room key'));
    G.MOM.begin(D,club);UI.preview=null;UI.newState={sc:D.id,name:s.name};UI.msg=null;G.MOM.open(D);window.scrollTo(0,0);ov.remove();busy=false;if(G.telja)G.telja('career');return}
@@ -192,7 +193,7 @@ async function begin(Q){
   G.inbox({type:'welcome',title:t('Welcome to {club}',{club:club.name}),body:t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
   const w=G.windowAt(club.country,W.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});
   if(D)SC.letter();
-  await say(2,T('Dreg í bikarkeppnirnar','Drawing the cup ties'));
+  await say(2,Q&&Q.hat?T(`Upp úr hattinum kom ${club.name}`,`Out of the hat: ${club.name}`):T('Dreg í bikarkeppnirnar','Drawing the cup ties'));
   if(!W.cups&&G.cupsInit)G.cupsInit();
   if(Q){await say(3,T('Kalla liðin inn á völlinn','Calling the teams out'));await G.spilaByrja(club,painted)}
   else await say(3,T('Vista og opna skrifstofuna','Saving and unlocking the office'));
@@ -209,7 +210,7 @@ G.startCareer=begin;
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-ns]');if(!el||G.S&&!busy||busy)return;const [k,v]=el.dataset.ns.split(':'),s=st();
  if(k==='go'){begin();return}
- if(k==='spila'){const i=v.indexOf('|');begin({cc:v.slice(0,i),n:v.slice(i+1)});return}
+ if(k==='spila'){if(v==='?'){begin({cc:is()?'isl':'eng',n:'',hat:1});return}const i=v.indexOf('|');begin({cc:v.slice(0,i),n:v.slice(i+1)});return}
  if(k==='cab'){GT.cabinet();return}
  if(k==='back'){GT.release();return}
  if(k==='gate'){toGate(+v);return}

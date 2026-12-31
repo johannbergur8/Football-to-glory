@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.08 – Fyrstu mínúturnar
+Margir nýir gestir hættu áður en fyrsta leiknum lauk. Þessi útgáfa er fyrir þá.
+- **Einn stór takki á forsíðunni:** „Spila strax“ dregur lið úr hattinum og flautar á. Liðin eru strax fyrir neðan, fyrir þá sem vilja velja sjálfir.
+- **Styttri leikir:** „Mörk og færi“ er nýtt og sjálfgefið áhorf. Leikurinn tekur um eina til þrjár mínútur í stað tæpra fjögurra. „Öll atvik“ er enn í boði, og val sem þú hefur gert áður helst.
+- **Leikurinn bíður eftir þér:** ef síðan lokast í miðjum leik heldur hann áfram þar sem frá var horfið, með sömu stöðu.
+- Hálfleikur: breytingar gilda núna frá fyrstu mínútu seinni hálfleiks, og í síma er skrunað að búningsklefanum.
+- **Ábendingar:** hægt er að skrifa nafnið sitt á Facebook með (valfrjálst), og svarið birtist í leiknum næst þegar þú opnar hann.
+- Nafnlaus talning á því hve langt er horft á leiki, svo hægt sé að sjá hvort þetta hjálpar. Slökkva má á henni í stillingum eins og áður.
+
 ## 4.07 – Röng staða?
 Ábending frá spilara: einkunnin lækkaði of mikið þegar leikmaður var settur í sína raunverulegu stöðu.
 - **„Röng staða?“ á leikmannaspjaldinu:** veldu stöðuna sem hann spilar í raun og veru. Einkunnin helst nákvæmlega eins og gamla staðan verður aukastaða. Alltaf hægt að taka til baka.

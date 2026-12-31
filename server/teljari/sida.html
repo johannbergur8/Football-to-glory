@@ -79,6 +79,8 @@ ul{margin:0;padding-left:20px;max-width:68ch}
 .abl .lok .tx{color:var(--mut)}
 .abl .rod{justify-content:space-between}
 .abl button{min-height:36px;padding:6px 12px;font-size:14px}
+.abl .sv{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--acc);white-space:pre-wrap;overflow-wrap:anywhere}
+.abl .svf{display:grid;gap:8px;margin:10px 0 0}.abl .svf[hidden]{display:none}.abl textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.45;min-height:84px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;resize:vertical}
 .abl .vl{margin:0 0 8px;font-size:13px;color:var(--red);overflow-wrap:anywhere}
 details>summary{cursor:pointer;font-weight:600;padding:10px 0}
 li{margin-bottom:6px}
@@ -152,6 +154,8 @@ const ATVIK = [
   { k: 'start', heiti: 'Byrjuðu á leik', eint: 'leikur', fleirt: 'leikir' },
   { k: 'match', heiti: 'Kláruðu leik', eint: 'leikur', fleirt: 'leikir' },
 ];
+// þrepin í leiknum sjálfum: aðeins í „Hvar hættir fólk“, ekki í yfirlitinu
+const THREP = ['hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3'].map((k) => ({ k }));
 const TIMABIL = [['dag', 'Í dag'], ['vika', 'Þessi vika'], ['man', 'Þessi mánuður'], ['alls', 'Frá upphafi']];
 
 // ---- lykillinn: úr tenglinum (#lykill) eða úr geymslu vafrans ----
@@ -218,7 +222,7 @@ function sambandsleysi() {
 function reikna(g) {
   const idag = String(g.nu).slice(0, 10), man = manudagur(idag), manudur = idag.slice(0, 7);
   const t = {};
-  for (const [k] of TIMABIL) { t[k] = {}; for (const a of ATVIK) t[k][a.k] = { fjoldi: 0, vafrar: 0 }; }
+  for (const [k] of TIMABIL) { t[k] = {}; for (const a of [...ATVIK, ...THREP]) t[k][a.k] = { fjoldi: 0, vafrar: 0 }; }
   const dagar = new Map();
   for (const r of g.dagar || []) {
     if (!t.dag[r.atvik]) continue;
@@ -268,13 +272,22 @@ function yfirlit(R) {
 function leidin(R) {
   const d = R.t.dag, allir = d.open.vafrar, s = el('section', null, el('h2', { text: 'Hvar hættir fólk í dag?' }));
   if (!allir) { s.append(el('p', { class: 'mut', text: 'Enginn hefur opnað leikinn í dag.' })); return s; }
-  const ol = el('ol', { class: 'spjald leid' });
-  for (const [k, heiti] of [['open', 'Opnuðu leikinn'], ['career', 'Hófu feril eða áskorun'], ['start', 'Byrjuðu á leik'], ['match', 'Kláruðu leik']]) {
-    const n = d[k].vafrar, p = Math.min(100, Math.round(n / allir * 100));
-    const sula = el('i'); sula.style.width = p + '%';
-    ol.append(el('li', null, el('span', { class: 'lh', text: heiti }), el('span', { class: 'lb', 'aria-hidden': 'true' }, sula), el('span', { class: 'lt' }, el('b', { text: tala(n) }), ' ' + p + '%')));
+  const stigi = (threp, heild) => {
+    const ol = el('ol', { class: 'spjald leid' });
+    for (const [k, heiti] of threp) {
+      const n = d[k].vafrar, p = Math.min(100, Math.round(n / heild * 100));
+      const sula = el('i'); sula.style.width = p + '%';
+      ol.append(el('li', null, el('span', { class: 'lh', text: heiti }), el('span', { class: 'lb', 'aria-hidden': 'true' }, sula), el('span', { class: 'lt' }, el('b', { text: tala(n) }), ' ' + p + '%')));
+    }
+    return ol;
+  };
+  s.append(stigi([['open', 'Opnuðu leikinn'], ['career', 'Hófu feril eða áskorun'], ['start', 'Byrjuðu á leik'], ['match', 'Kláruðu leik']], allir), el('p', { class: 'mut small', text: 'Hlutfall af gestum dagsins. Sá sem heldur áfram með eldri feril telst ekki hafa hafið feril, en telst með í leikjunum. Leikir sem hefjast eru taldir frá 30. desember 2026.' }));
+  const horfa = d.horfa.vafrar;
+  if (horfa) {
+    s.append(el('h3', { text: 'Þau sem horfðu á leik' }), stigi([['horfa', 'Byrjuðu að horfa'], ['m15', 'Náðu 15. mínútu'], ['half', 'Náðu hálfleik'], ['horfd', 'Horfðu til enda']], horfa));
+    const auka = [[d.hattur.vafrar, 'ýttu á stóra takkann á forsíðunni'], [d.d3.vafrar, 'horfðu í þrívídd'], [d.aftur.vafrar, 'héldu áfram með leik sem hafði lokast']].filter((x) => x[0]).map(([n, x]) => tala(n) + ' ' + x);
+    s.append(el('p', { class: 'mut small', text: (auka.length ? 'Í dag: ' + auka.join(', ') + '. ' : '') + 'Þrepin í leiknum eru talin frá 31. desember 2026.' }));
   }
-  s.append(ol, el('p', { class: 'mut small', text: 'Hlutfall af gestum dagsins. Sá sem heldur áfram með eldri feril telst ekki hafa hafið feril, en telst með í leikjunum. Leikir sem hefjast eru taldir frá 30. desember 2026.' }));
   return s;
 }
 
@@ -381,20 +394,33 @@ function rit(heiti, gogn, eint, fleirt, fyrst) {
 
 // ---- ábendingar úr leiknum: textinn er skrifaður af ókunnugum og fer alltaf inn sem textContent ----
 const klukkan = (t) => { const d = new Date(t), tvo = (n) => String(n).padStart(2, '0'); return stutt(iso(d)) + ' kl. ' + tvo(d.getUTCHours()) + ':' + tvo(d.getUTCMinutes()); };
-async function breyta(id, a) {
+async function breyta(id, a, t) {
   let svar = null;
-  try { svar = await fetch('/abending', { method: 'POST', headers: { Authorization: 'Bearer ' + lykill, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, a }) }); } catch {}
+  try { svar = await fetch('/abending', { method: 'POST', headers: { Authorization: 'Bearer ' + lykill, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, a, t }) }); } catch {}
   if (svar && (svar.ok || svar.status === 404)) return hlada();
   alert('Þetta tókst ekki. Athugaðu netið og reyndu aftur.');
 }
 function abending(x) {
   const takki = (texti, a) => { const b = el('button', { type: 'button', text: texti }); b.addEventListener('click', () => { if (a !== 'eyda' || confirm('Eyða þessari ábendingu? Hún kemur ekki aftur.')) breyta(x.id, a); }); return b; };
   const um = [klukkan(x.timi), x.taeki, x.skjar, x.utgafa && 'útgáfa ' + x.utgafa].filter(Boolean).join(', ');
+  // svarið birtist spilaranum næst þegar hann opnar leikinn í sama vafra
+  const form = el('div', { class: 'svf', hidden: '' });
+  const svaraTakki = el('button', { type: 'button', text: x.svar ? 'Svara aftur' : 'Svara' });
+  svaraTakki.addEventListener('click', () => {
+    if (!form.hidden) { form.hidden = true; return; }
+    const reitur = el('textarea', { maxlength: '500', 'aria-label': 'Svar til spilarans' });
+    reitur.value = x.svar || 'Takk fyrir ábendinguna! Þetta er komið í leikinn.';
+    const senda = el('button', { type: 'button', class: 'adal', text: 'Senda svar' });
+    senda.addEventListener('click', async () => { if (!reitur.value.trim()) return reitur.focus(); senda.disabled = true; await breyta(x.id, 'svara', reitur.value.trim()); senda.disabled = false; });
+    form.replaceChildren(reitur, el('div', { class: 'rod' }, el('span', { class: 'mut small', text: 'Birtist í leiknum næst þegar viðkomandi opnar hann.' }), senda));
+    form.hidden = false; reitur.focus();
+  });
   return el('li', { class: 'spjald' + (x.lokid ? ' lok' : '') },
     el('p', { class: 'tx', text: x.texti }),
+    x.svar ? el('p', { class: 'sv' }, el('b', { text: 'Þú svaraðir: ' }), x.svar, el('span', { class: 'mut small', text: x.lesid ? '  Komið til skila.' : '  Bíður eftir að viðkomandi opni leikinn.' })) : null,
     x.villa ? el('p', { class: 'vl', text: 'Villa í leiknum: ' + x.villa }) : null,
     el('div', { class: 'rod' }, el('span', { class: 'mut small', text: um }),
-      el('span', { class: 'rod' }, x.lokid ? takki('Opna aftur', 'opna') : takki('Lokið', 'lokid'), takki('Eyða', 'eyda'))));
+      el('span', { class: 'rod' }, x.haegt ? svaraTakki : null, x.lokid ? takki('Opna aftur', 'opna') : takki('Lokið', 'lokid'), takki('Eyða', 'eyda'))), form);
 }
 function abendingar(g) {
   const allar = g.abendingar || [], nyjar = allar.filter((x) => !x.lokid), lok = allar.filter((x) => x.lokid);

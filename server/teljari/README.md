@@ -4,7 +4,7 @@ Lítill þjónn sem telur nafnlaust hve margir opna leikinn, hefja feril eða á
 
 ## Hvað er talið
 
-Leikurinn (`dist/teljari.js`) sendir eitt af fimm atvikum:
+Leikurinn (`dist/teljari.js`) sendir eitt af tólf atvikum:
 
 | Atvik | Hvenær |
 |---|---|
@@ -13,6 +13,13 @@ Leikurinn (`dist/teljari.js`) sendir eitt af fimm atvikum:
 | `strax` | Ferill hafinn með „Spila strax“. Telst líka sem `career`. |
 | `start` | Leikur hafinn, horft á hann eða spilaður hratt. Talið frá 30. desember 2026. |
 | `match` | Leikur kláraður, líka æfingaleikir og leikir í áskorunum. Vinadeildin er ekki talin. |
+| `hattur` | Ferill hafinn með stóra takkanum á forsíðunni, þar sem liðið er dregið. Telst líka sem `strax` og `career`. |
+| `horfa` | Byrjað að horfa á leik (ekki hröð úrslit). |
+| `m15`, `half`, `horfd` | Horft fram á 15. mínútu, fram að hálfleik og til enda. |
+| `aftur` | Leik haldið áfram sem hafði lokast í miðju kafi. |
+| `d3` | Horft á leik í þrívídd. |
+
+Sjö síðustu atvikin eru talin frá 31. desember 2026 og send mest einu sinni í hverri heimsókn.
 
 Aðeins heiti atviksins er sent og ekkert er geymt í vafranum. Ein undantekning: slökkvi gestur á talningunni man vafrinn það val.
 
@@ -29,15 +36,17 @@ Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og t
 
 ## Ábendingar
 
-Undir „Senda ábendingu“ í leiknum skrifar spilari texta og sendir sjálfur (`dist/abending.js`). Með fylgja útgáfa leiksins, gróft heiti tækis og vafra, hvar í leiknum textinn var skrifaður og síðasta villa ef einhver var. Hvorki nafn, IP-tala, hakk né ferillinn er geymt með textanum.
+Undir „Senda ábendingu“ í leiknum skrifar spilari texta og sendir sjálfur (`dist/abending.js`). Með fylgja útgáfa leiksins, gróft heiti tækis og vafra, hvar í leiknum textinn var skrifaður og síðasta villa ef einhver var. Spilari getur skrifað nafnið sitt á Facebook ef hann vill heyra af breytingunni; það fer þá aftast í textann og er eytt með honum. Hvorki IP-tala, hakk né ferillinn er geymt með textanum.
 
 Hver gestur getur sent fimm á dag og alls er tekið við 400 á dag. Ábending er geymd þar til eigandinn eyðir henni, þó aldrei lengur en í ár.
+
+Hver ábending ber slembinúmer sem vafri spilarans býr til. Þegar eigandinn ýtir á „Svara“ á tölusíðunni birtist svarið í leiknum næst þegar hann er opnaður í sama vafra (`POST /svor`). Númerið er nýtt fyrir hverja ábendingu og tengir þær ekki saman.
 
 ## Skrár
 
 | Skrá | Hlutverk |
 |---|---|
-| `worker.js` | Þjónninn. `POST /t` tekur við talningu, `POST /a` við ábendingum úr leiknum, `GET /tolur` skilar tölum og ábendingum sem JSON og `POST /abending` merkir ábendingu lokna eða eyðir henni (bæði þurfa lykil) og `GET /` er tölusíðan. |
+| `worker.js` | Þjónninn. `POST /t` tekur við talningu, `POST /a` við ábendingum úr leiknum, `POST /svor` skilar svari við ábendingu, `GET /tolur` skilar tölum og ábendingum sem JSON og `POST /abending` merkir ábendingu lokna eða eyðir henni (bæði þurfa lykil) og `GET /` er tölusíðan. |
 | `sida.html` | Tölusíðan. Hún fylgir þjóninum sem textaeining og sækir `/tolur` með lyklinum. |
 | `schema.sql` | Töflurnar í gagnagrunninum. |
 | `prof.mjs` | Próf sem keyra þjóninn í staðbundnu Workers-umhverfi. |

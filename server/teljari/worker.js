@@ -1,9 +1,10 @@
 // Á hliðarlínunni – nafnlaus teljari (Cloudflare Worker + D1).
 //
-// POST /t      Leikurinn sendir eitt atvik: síðan opnuð, ferill eða áskorun hafin, leikur spilaður. Ekkert annað fylgir.
+// POST /t      Leikurinn sendir eitt atvik: síðan opnuð, ferill hafinn, leikur hafinn, hálfleikur og svo framvegis. Ekkert annað fylgir.
 // POST /a      Ábending sem spilari skrifar og sendir sjálfur úr leiknum. Mest fimm á dag frá sama gesti.
+// POST /svor   Leikurinn spyr hvort svar sé komið við ábendingum sem voru sendar úr þessum vafra (slembinúmer þeirra fylgja).
 // GET  /tolur  Tölurnar og ábendingarnar sem JSON. Þarf lykil (Authorization: Bearer …).
-// POST /abending  Merkja ábendingu lokna, opna hana aftur eða eyða. Þarf lykil.
+// POST /abending  Svara ábendingu, merkja hana lokna, opna hana aftur eða eyða. Þarf lykil.
 // GET  /       Einkasíðan sem sýnir tölurnar. Hún sækir /tolur með lyklinum.
 //
 // Ekkert er geymt í vafra gestsins. Til að telja hvern gest einu sinni á dag býr þjónninn til hakk úr IP-tölu, tegund vafra
@@ -17,9 +18,11 @@ import SIDA from './sida.html';
 // Síður sem mega senda talningu. Breytan UPPRUNI (kommuaðskilin) í stillingum þjónsins tekur við af þessu ef hún er til.
 const SJALFGEFINN_UPPRUNI = 'https://johannbergur8.github.io';
 const leyfdir = (env) => new Set(String(env.UPPRUNI || SJALFGEFINN_UPPRUNI).split(',').map((s) => s.trim()).filter(Boolean));
-const ATVIK = new Set(['open', 'career', 'strax', 'start', 'match']);
+const ATVIK = new Set(['open', 'career', 'strax', 'start', 'match', 'hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3']);
 const HAMARK_BODY = 200; // bæti; raunveruleg beiðni er um 40
 const HAMARK_ABENDING = 8000; // bæti; textinn sjálfur er mest 1000 stafir
+const HAMARK_SVAR = 3000; // bæti; svarið er mest 500 stafir
+const KODI = /^[0-9a-f]{32}$/;
 const A_DAG_GESTUR = 5;
 const A_DAG_ALLS = 400;
 
@@ -33,6 +36,7 @@ export default {
     try {
       if (url.pathname === '/t') return await skra(request, env);
       if (url.pathname === '/a') return await abending(request, env);
+      if (url.pathname === '/svor') return await svor(request, env);
       if (url.pathname === '/tolur') return await tolur(request, env);
       if (url.pathname === '/abending') return await breyta(request, env);
       if (url.pathname === '/') return sida(request);
@@ -144,10 +148,27 @@ async function abending(request, env) {
   }
   if (!laust) return new Response(null, { status: 429, headers: cors });
 
-  await env.DB.prepare('INSERT INTO abendingar (timi, texti, utgafa, taeki, skjar, villa) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-    .bind(new Date().toISOString(), texti, hreinn(b.v, 12), hreinn(b.u, 60), hreinn(b.s, 40), hreinn(b.x, 300))
+  const kodi = typeof b.k === 'string' && KODI.test(b.k) ? b.k : '';
+  await env.DB.prepare('INSERT INTO abendingar (timi, texti, utgafa, taeki, skjar, villa, kodi) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+    .bind(new Date().toISOString(), texti, hreinn(b.v, 12), hreinn(b.u, 60), hreinn(b.s, 40), hreinn(b.x, 300), kodi)
     .run();
   return new Response(null, { status: 204, headers: cors });
+}
+
+// Svör við ábendingum sem bera þessi slembinúmer. Aðeins sá sem sendi ábendinguna á númerið.
+async function svor(request, env) {
+  const { svar, cors } = hlid(request, env);
+  if (svar) return svar;
+  const b = await lesaHlut(request, 1000);
+  const kodar = b && Array.isArray(b.k) ? [...new Set(b.k.filter((x) => typeof x === 'string' && KODI.test(x)))].slice(0, 10) : [];
+  if (!kodar.length) return new Response(null, { status: 400, headers: cors });
+  const spurn = kodar.map((_, i) => '?' + (i + 1)).join(', ');
+  const { results } = await env.DB.prepare("SELECT kodi AS k, svar AS s FROM abendingar WHERE svar <> '' AND kodi IN (" + spurn + ')').bind(...kodar).all();
+  if (results.length) {
+    const merki = results.map((_, i) => '?' + (i + 1)).join(', ');
+    await env.DB.prepare('UPDATE abendingar SET lesid = 1 WHERE lesid = 0 AND kodi IN (' + merki + ')').bind(...results.map((x) => x.k)).run();
+  }
+  return json(results, 200, cors);
 }
 
 async function skra(request, env) {
@@ -218,7 +239,13 @@ async function breyta(request, env) {
   if (request.method !== 'POST') return json({ villa: 'Aðeins POST' }, 405, { Allow: 'POST' });
   const nei = await laest(request, env);
   if (nei) return nei;
-  const b = await lesaHlut(request, HAMARK_BODY);
+  const b = await lesaHlut(request, HAMARK_SVAR);
+  if (b && b.a === 'svara' && Number.isSafeInteger(b.id)) {
+    const texti = hreinn(b.t, 500);
+    if (!texti) return json({ villa: 'Svarið er tómt' }, 400);
+    const r = await env.DB.prepare("UPDATE abendingar SET svar = ?2, svarad = ?3, lesid = 0, lokid = 1 WHERE id = ?1 AND kodi <> ''").bind(b.id, texti, new Date().toISOString()).run();
+    return r.meta.changes > 0 ? json({ ok: true }) : json({ villa: 'Ekki hægt að svara þessari' }, 404);
+  }
   if (!b || !Number.isSafeInteger(b.id) || !Object.hasOwn(ADGERD, b.a)) return json({ villa: 'Ógild beiðni' }, 400);
   const r = await env.DB.prepare(ADGERD[b.a]).bind(b.id).run();
   return r.meta.changes > 0 ? json({ ok: true }) : json({ villa: 'Fannst ekki' }, 404);
@@ -233,7 +260,7 @@ async function tolur(request, env) {
   const [dagar, alls, abendingar] = await env.DB.batch([
     env.DB.prepare('SELECT dagur, atvik, fjoldi, dags FROM teljari WHERE dagur >= ?1 ORDER BY dagur, atvik').bind(fra),
     env.DB.prepare('SELECT atvik, SUM(fjoldi) AS fjoldi, SUM(dags) AS dags, MIN(dagur) AS fyrst FROM teljari GROUP BY atvik'),
-    env.DB.prepare('SELECT id, timi, texti, utgafa, taeki, skjar, villa, lokid FROM abendingar ORDER BY lokid, id DESC LIMIT 300'),
+    env.DB.prepare("SELECT id, timi, texti, utgafa, taeki, skjar, villa, lokid, kodi <> '' AS haegt, svar, svarad, lesid FROM abendingar ORDER BY lokid, id DESC LIMIT 300"),
   ]);
   return json({ nu: new Date().toISOString(), dagar: dagar.results, alls: alls.results, abendingar: abendingar.results });
 }

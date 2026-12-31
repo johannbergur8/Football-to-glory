@@ -406,8 +406,15 @@ class Match{
   this.ball.state='dead';this.pauseFor=G.rf(45,70);this.spTaker=null;
   for(const o of this.p){if(o.off)continue;let x=this.homeX(o);if(this.nx(o,x)>PW/2-1)x=o.t?PW/2+1:PW/2-1;o.sp={x,y:o.by*PH}}
   {const k=this.koTaker(1-t);if(k)k.sp={x:PW/2-this.dirOf(1-t)*.5,y:PH/2}} // sá sem hefur leik gengur sjálfur að miðjunni
-  this.afterPause=()=>this.kickoff(1-t)
+  this.afterPause=this.framhald({k:'midja',t:1-t})
  }
+ // Það sem gerist þegar hléinu lýkur. Lýsingin (.d) fylgir fallinu svo hægt sé að geyma leik í gangi (framhald.js)
+ framhald(d){
+  const f=d.k==='midja'?()=>this.kickoff(d.t):d.k==='viti'?()=>{const {pk,px,s}=d;pk.x=px-s*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this.ball.y=PH/2;this._pen=true;this.shoot(pk,.76)}:()=>{const {x,y,kind}=d;let o=d.o;if(o.off&&this.spTaker&&!this.spTaker.off)o=this.spTaker;o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);if(kind==='corner'||kind==='goalkick'||kind==='throw')this._dir=[o,this.t];
+   if(kind==='corner'){const targets=this.team(o.t).filter(q=>q!==o&&this.nx(q)>85);if(targets.length)this.pass(o,G.pick(targets),true)}
+   if(kind==='free'&&this.nx(o)>72&&xgAt(x,y,o.t)>.02&&R()<.45){this._fk=true;this.shoot(o,xgAt(x,y,o.t)*((G.EXP||EXD).fkwall?.75:.6))}
+  };
+  f.d=d;return f}
  outSide(){
   const b=this.ball,t=1-b.lastTouch;b.y=G.clamp(b.y,0,PH);
   let best=null,d=1e9;for(const o of this.team(t)){if(o.pos==='GK')continue;const k=dist(o.x,o.y,b.x,b.y);if(k<d){d=k;best=o}}
@@ -450,10 +457,7 @@ class Match{
     let ln=1e9;for(const q of opp.slice(n))ln=Math.min(ln,Math.abs(gx-q.sp.x));ln=Math.max(ln<1e9?ln:6,Math.abs(gx-x)<16?0:5.5)+.7; // varnarlínan (fjarlægð frá endalínu)
     for(const q of this.team(o.t))if(q!==o&&q.pos!=='GK'&&(G.POS_GROUP[q.pos]!=='DF'||q.pos==='DC'))q.sp={x:gx-d*Math.max(ln,G.rf(7,16)),y:PH/2+G.rf(-10,10)}}}
   if(this.X.sep&&(kind==='corner'||kind==='free'))this.spread(o);
-  this.afterPause=()=>{if(o.off&&this.spTaker&&!this.spTaker.off)o=this.spTaker;o.x=x-this.dirOf(o.t)*.6;o.y=y;this.giveBall(o,kind==='corner'?.2:.5);if(kind==='corner'||kind==='goalkick'||kind==='throw')this._dir=[o,this.t];
-   if(kind==='corner'){const targets=this.team(o.t).filter(q=>q!==o&&this.nx(q)>85);if(targets.length)this.pass(o,G.pick(targets),true)}
-   if(kind==='free'&&this.nx(o)>72&&xgAt(x,y,o.t)>.02&&R()<.45){this._fk=true;this.shoot(o,xgAt(x,y,o.t)*((G.EXP||EXD).fkwall?.75:.6))}
-  }
+  this.afterPause=this.framhald({k:'spyrna',o,x,y,kind})
  }
  // uppstilling í föstum leikatriðum: enginn stendur ofan í öðrum (samherjar 1,8 m, mótherjar 0,95 m). Veggurinn og spyrnumaðurinn standa kyrrir.
  spread(tk){
@@ -497,7 +501,7 @@ class Match{
     if(z===pk)z.sp={x:px-d*2.2,y:PH/2+.8};
     else if(z.pos==='GK')z.sp=z.t===t?null:{x:gx,y:PH/2};
     else{const side=k++%2?1:-1,row=Math.floor(k/2);z.sp={x:edge-d*(1+((k*7)%5)*.9),y:PH/2+side*(9+row*2.6)}}}
-   this.pauseFor=G.rf(9,12);this.afterPause=()=>{pk.x=px-d*.6;pk.y=PH/2;this.giveBall(pk,0);this.ball.x=px;this.ball.y=PH/2;this._pen=true;this.shoot(pk,.76)};return}
+   this.pauseFor=G.rf(9,12);this.afterPause=this.framhald({k:'viti',pk,px,s:d});return}
   this.setPiece(o,o.x,o.y,'free')
  }
  // ---- Hreyfing leikmanna ----

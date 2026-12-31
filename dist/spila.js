@@ -40,9 +40,16 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-sp]');if(
 
 // ---- „Spila strax“: listinn ----
 const DEILDIR={is:['isl','eng'],en:['eng','isl']};
-G.spilaListi=(zone,shield)=>`<div class="nsScr nsQ" id="nsScr"><div class="nsQh"><h2>${T('Veldu lið og við flautum á','Pick a team and we kick off')}</h2><p>${T('Þú ferð beint á völlinn í fyrsta leik tímabilsins. Þér líkar við liðið? Þá heldurðu bara áfram með það.','You go straight to the first match of the season. Like the team? Then you simply carry on with it.')}</p></div>
- ${DEILDIR[G.lang==='is'?'is':'en'].map(cc=>{const t=G.country(cc).tiers[0];return `<section><h3>${esc(t.name)}</h3><div class="nsQg">${t.clubs.map(([n,s,a,b])=>{const c={name:n,short:s,col:[a,b]};return `<button data-ns="spila:${cc}|${esc(n)}">${zone(c,shield(c,44))}<b>${esc(n)}</b></button>`}).join('')}</div></section>`}).join('')}
- <p class="nsQm"><button data-ns="mode:free">${T('Sjá öll félög í níu löndum','See every club in nine countries')}</button></p></div>`;
+// Einn stór takki sem fer beint í leik (liðið dregið úr hattinum), svo liðin fyrir þá sem vilja velja sjálfir.
+// Áður var „Spila strax“ flipi sem var þegar valinn: í síma gerðist ekkert sýnilegt þegar ýtt var á hann og liðin voru fyrir neðan skjáinn.
+const leidir=()=>`<div class="nsQw"><button data-ns="mode:sc"><b>${T('Veldu áskorun','Pick a challenge')}</b><span>${T('Bjargaðu liði á síðustu mínútunum','Save a team in the final minutes')}</span></button><button data-ns="mode:free"><b>${T('Frjáls ferill','Free career')}</b><span>${T('Hvaða félag sem er, þínar reglur','Any club, your rules')}</span></button></div>`;
+G.spilaListi=(zone,shield)=>`<div class="nsScr nsQ" id="nsScr"><button class="nsHat" data-ns="spila:?"><b>${T('Spila strax','Play now')}</b><span>${T('Við drögum lið úr hattinum og flautum á','We draw a team from the hat and kick off')}</span></button>
+ <div class="nsQh"><h2>${T('Eða veldu þitt lið','Or pick your team')}</h2><p>${T('Þú ferð beint á völlinn í fyrsta leik tímabilsins. Þér líkar við liðið? Þá heldurðu bara áfram með það.','You go straight to the first match of the season. Like the team? Then you simply carry on with it.')}</p></div>
+ ${DEILDIR[G.lang==='is'?'is':'en'].map((cc,i)=>{const t=G.country(cc).tiers[0];return `<section><h3>${esc(t.name)}</h3><div class="nsQg">${t.clubs.map(([n,s,a,b])=>{const c={name:n,short:s,col:[a,b]};return `<button data-ns="spila:${cc}|${esc(n)}">${zone(c,shield(c,44))}<b>${esc(n)}</b></button>`}).join('')}</div></section>${i?'':'<div class="nsDag"></div>'+leidir()}`}).join('')}
+ <p class="nsQm"><button data-ns="mode:free">${T('Sjá öll félög í níu löndum','See every club in nine countries')}</button></p>
+ ${G.innanApps()}</div>`;
+// hatturinn: lið úr efri hlutanum en ekki það allra besta, svo fyrsti leikurinn sé hvorki gefinn né vonlaus
+G.spilaHattur=(clubs,str)=>{const a=clubs.slice().sort((x,y)=>str(y.id)-str(x.id)),n=a.length;return a[1+Math.floor(Math.random()*Math.max(1,Math.min(n-1,Math.round(n*.55))))]};
 
 // ---- frá nýjum ferli að upphafsflautinu: dagarnir líða, svo er leikurinn opnaður ----
 G.spilaByrja=async(club,bid)=>{
@@ -57,8 +64,12 @@ const st=document.createElement('style');st.textContent=`
 .nsQg button{display:flex;flex-direction:column;padding:0;border-radius:12px;overflow:hidden;background:var(--panel);text-align:left;min-height:0;border:2px solid transparent}.nsQg button:hover{border-color:var(--chalk)}
 .nsQg .nsZ{min-height:66px;padding:8px 12px}.nsQg b{padding:9px 12px 10px;font-size:15.5px;line-height:1.2;overflow-wrap:anywhere}
 .nsQm{margin:20px 0 0}
+.nsRoot .nsHat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:min(100%,560px);min-height:88px;padding:14px 20px;margin:4px 0 20px;border-radius:14px;background:var(--acc);color:#fff;text-align:center}:root.dark .nsRoot .nsHat{color:#06281a}.nsHat b{font:900 38px/1 var(--disp)}.nsHat span{font-size:16px;font-weight:600;line-height:1.25}.nsRoot .nsHat:hover{filter:brightness(1.06)}.nsRoot .nsHat:active{transform:translateY(1px)}
+.nsQw{display:none}.nsDag:empty{display:none}.nsDag{margin-top:18px}
 .nsApp{background:#f3f7f1;color:#10291c;border-radius:12px;padding:12px 14px;margin:10px 0 0;font-size:15px}.nsApp p{margin:0 0 10px}.nsApp div{display:flex;gap:8px;flex-wrap:wrap}.nsApp button{background:#10291c;color:#f3f7f1}.nsApp button+button{background:transparent;color:#10291c;border:1px solid #10291c55}
-@media (max-width:980px){.nsRoot[data-mode=q] .nsBody{padding-inline:0}.nsQ{padding-inline:0;margin-inline:0}.nsQh h2{font-size:28px}.nsQh p{font-size:15.5px}}
-@media (max-width:600px){.nsQg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nsQg .nsZ{min-height:58px;padding:6px 8px}.nsQg .nsZ .crest{width:38px;height:38px}.nsQg b{padding:7px 8px 9px;font-size:14px}}`;
+@media (max-width:980px){.nsRoot[data-mode=q] .nsWays{display:none}.nsRoot[data-mode=q] .nsTop:not(:has(.nsHeld)){padding-bottom:14px}.nsRoot[data-mode=q] .nsLow:not(:has(.nsHeld)){display:none}.nsRoot .nsHat{width:100%;margin:2px 0 16px}
+.nsQw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 4px}.nsQw button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:13px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;white-space:normal}.nsQw b{font:900 21px/1.05 var(--disp)}.nsQw span{font-size:14px;font-weight:500;line-height:1.3;color:var(--mut)}
+.nsRoot[data-mode=q] .nsBody{padding-inline:0}.nsQ{padding-inline:0;margin-inline:0}.nsQh h2{font-size:28px}.nsQh p{font-size:15.5px}}
+@media (max-width:600px){.nsRoot[data-mode=q] .nsTop:not(:has(.nsHeld)){padding-top:148px;background:linear-gradient(180deg,#0b2a1b00 96px,#0b2a1bb3 158px,#0b2a1b 206px),url(hq/vollur-s.webp) 50% 0/auto 216px no-repeat #0b2a1b}.nsQg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nsQg .nsZ{min-height:58px;padding:6px 8px}.nsQg .nsZ .crest{width:38px;height:38px}.nsQg b{padding:7px 8px 9px;font-size:14px}}`;
 document.head.append(st)
 })(globalThis.G);

@@ -1,6 +1,8 @@
 // abending.js — „Senda ábendingu“: spilarinn skrifar nokkrar línur og þær birtast á einkasíðu eigandans (server/teljari/ í kóðasafninu).
 // Aðeins það sem skrifað er fer af stað, ásamt útgáfu leiksins, tegund vafra, hvar í leiknum það var skrifað og síðustu villu ef einhver var.
-// Það stendur í glugganum. Hvorki nafn, IP-tala né ferillinn fylgir. Virkt þar sem þjónninn tekur við (sama og talningin); annars sést ekkert.
+// Það stendur í glugganum. Nafn fylgir aðeins ef spilarinn skrifar það sjálfur (svo hægt sé að láta vita þegar búið er að laga); það er ekki geymt í vafranum.
+// Hver ábending fær slembinúmer sem vafrinn geymir, svo svar eigandans rati í leikinn hjá þeim sem skrifaði hana.
+// Hvorki IP-tala né ferillinn fylgir. Virkt þar sem þjónninn tekur við (sama og talningin); annars sést ekkert.
 (function(G){
 'use strict';
 if(typeof document==='undefined'||!G)return;
@@ -14,32 +16,52 @@ const utgafa=()=>{const s=document.querySelector('script[src*="abending.js"]'),m
 G.vafri=()=>{const u=navigator.userAgent||'',os=/iPhone|iPod/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac':/Linux|CrOS/.test(u)?'Linux':'';
  const b=/FBAN|FBAV|FB_IAB/.test(u)?'Facebook':/Instagram/.test(u)?'Instagram':/EdgA?\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/OPR\/|Opera/.test(u)?'Opera':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
  return [os,b].filter(Boolean).join(', ')};
-let drog='',ur='';
-const lina=()=>T(`Með fylgir: útgáfa ${utgafa()||'?'}, ${G.vafri()||'óþekktur vafri'}${villa?' og síðasta villa sem kom upp':''}. Hvorki nafn né ferillinn þinn.`,`Sent along: version ${utgafa()||'?'}, ${G.vafri()||'unknown browser'}${villa?' and the last error that came up':''}. Not your name or your career.`);
+// ---- svör: númer ábendinganna minna, mest tíu, í mesta lagi í hálft ár ----
+const MIN='ahl_abend',HALFTAR=182*864e5;
+const minar=()=>{try{const a=JSON.parse(localStorage.getItem(MIN)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[0-9a-f]{32}$/.test(x.k)&&Date.now()-x.d<HALFTAR):[]}catch(e){return []}};
+const geyma=a=>{try{if(a.length)localStorage.setItem(MIN,JSON.stringify(a.slice(-10)));else localStorage.removeItem(MIN);return true}catch(e){return false}};
+const numer=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
+let svor=[],spurt=false;
+async function saekjaSvor(){
+ if(spurt||!stadur())return;const a=minar();if(!a.length)return;spurt=true;
+ try{const r=await fetch(SLOD.replace(/a$/,'svor'),{method:'POST',body:JSON.stringify({k:a.map(x=>x.k)}),credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;
+  const l=await r.json();if(!Array.isArray(l))return;svor=l.filter(x=>x&&typeof x.s==='string').map(x=>({...x,t:(a.find(y=>y.k===x.k)||{}).t||''}));synaSvar()}catch(e){}}
+// aldrei ofan í leik eða annan glugga: beðið þar til það er rólegt
+function synaSvar(){
+ if(!svor.length)return;if(document.querySelector('dialog[open],.modal,.nsLoad')||G.liveMatch&&G.liveMatch()||G.UI&&G.UI.view==='match'){setTimeout(synaSvar,4000);return}
+ const x=svor.shift(),d=document.createElement('dialog');d.className='abD';d.id='abSv';d.setAttribute('aria-labelledby','abSvH');
+ d.innerHTML=`<h2 id="abSvH">${T('Svar við ábendingunni þinni','A reply to your feedback')}</h2>${x.t?`<p class="small mut">${T('Þú skrifaðir','You wrote')}: ${esc(G.lang==='is'?`„${x.t}“`:`“${x.t}”`)}</p>`:''}<p class="abSvT">${esc(x.s)}</p><div class="row"><button type="button" class="ghost" data-ab="aftur">${T('Senda aðra ábendingu','Send more feedback')}</button><span style="flex:1"></span><button type="button" class="pri" data-ab="lesid" autofocus>${T('Flott','Great')}</button></div>`;
+ document.body.append(d);d.addEventListener('close',()=>{geyma(minar().filter(y=>y.k!==x.k));d.remove();setTimeout(synaSvar,600)});if(d.showModal)d.showModal();else d.setAttribute('open','')}
+setTimeout(saekjaSvor,2500);
+let drog='',ur='',nafn='';
+const lina=()=>T(`Með fylgir: útgáfa ${utgafa()||'?'}, ${G.vafri()||'óþekktur vafri'}${villa?' og síðasta villa sem kom upp':''}. Ferillinn þinn fylgir ekki. Svar birtist hér í leiknum; vafrinn geymir númer ábendingarinnar til þess.`,`Sent along: version ${utgafa()||'?'}, ${G.vafri()||'unknown browser'}${villa?' and the last error that came up':''}. Your career is not sent. A reply shows up here in the game; your browser keeps the number of your feedback for that.`);
 G.abending=fra=>{
  if(!stadur())return;ur=fra||'';let d=document.getElementById('abD');if(d)d.remove();
  d=document.createElement('dialog');d.id='abD';d.className='abD';d.setAttribute('aria-labelledby','abH');
  d.innerHTML=`<form method="dialog"><h2 id="abH">${T('Senda ábendingu','Send feedback')}</h2>
   <p>${T('Hvað vantar, hvað er bilað eða hvað er glatað? Allt er lesið.','What is missing, broken or just plain bad? Everything is read.')}</p>
-  <label class="sr" for="abT">${T('Ábendingin','Your feedback')}</label><textarea id="abT" rows="5" maxlength="${MAX}" placeholder="${T('Mig vantar …','I would like …')}"></textarea>
-  <p class="small mut">${esc(lina())} ${T('Ef þú vilt svar skaltu skrifa hvernig má ná í þig.','If you want a reply, say how to reach you.')}</p>
+  <label class="sr" for="abT">${T('Ábendingin','Your feedback')}</label><textarea id="abT" rows="5" maxlength="${MAX-100}" placeholder="${T('Mig vantar …','I would like …')}"></textarea>
+  <label class="abL" for="abN">${T('Nafnið þitt á Facebook','Your name on Facebook')} <span class="mut">${T('(valfrjálst)','(optional)')}</span></label><input id="abN" type="text" maxlength="60" autocomplete="name" aria-describedby="abNh">
+  <p class="small mut" id="abNh">${T('Þá getum við líka sent þér skilaboð þar. Nafnið er aðeins notað til þess og er geymt með ábendingunni í mesta lagi í ár.','Then we can also message you there. The name is used only for that and is kept with your feedback for a year at most.')}</p>
+  <p class="small mut">${esc(lina())}</p>
   <p class="abV" id="abV" role="alert"></p>
   <div class="row"><button type="button" data-ab="loka">${T('Hætta við','Cancel')}</button><span style="flex:1"></span><button type="button" class="pri" data-ab="senda">${T('Senda','Send')}</button></div></form>`;
  document.body.append(d);const t=d.querySelector('#abT');t.value=drog;t.oninput=()=>{drog=t.value};
+ const nm=d.querySelector('#abN');nm.value=nafn;nm.oninput=()=>{nafn=nm.value};nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();senda()}};
  d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});
  if(d.showModal)d.showModal();else d.setAttribute('open','');if(matchMedia('(pointer:fine)').matches)t.focus()
 };
 async function senda(){
  const d=document.getElementById('abD');if(!d)return;const t=d.querySelector('#abT'),v=d.querySelector('#abV'),b=d.querySelector('[data-ab=senda]'),x=t.value.trim();
  if(x.length<3){v.textContent=T('Skrifaðu nokkur orð fyrst.','Write a few words first.');t.focus();return}
- b.disabled=true;v.textContent='';let r=null;
- try{r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:x.slice(0,MAX),v:utgafa(),u:G.vafri(),s:ur,x:villa}),credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){}
- if(r&&r.ok){drog='';d.innerHTML=`<div class="abTk"><h2>${T('Takk!','Thank you!')}</h2><p>${T('Þetta er komið á skrifborðið hjá formanninum. Hann setti kaffibolla ofan á það, sem þýðir að það skiptir máli.','It is on the chairman’s desk. He has put a coffee cup on top of it, which means it matters.')}</p><button class="pri" data-ab="loka">${T('Loka','Close')}</button></div>`;d.querySelector('button').focus();return}
+ const k=numer(),nf=nafn.replace(/\s+/g,' ').trim().slice(0,60);b.disabled=true;v.textContent='';let r=null;
+ try{r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:x.slice(0,MAX-100)+(nf?'\n\nNafn á Facebook: '+nf:''),v:utgafa(),u:G.vafri(),s:ur,x:villa,k}),credentials:'omit',referrerPolicy:'no-referrer'})}catch(e){}
+ if(r&&r.ok){drog='';if(k)geyma([...minar(),{k,t:x.length>90?x.slice(0,88)+'…':x,d:Date.now()}]);d.innerHTML=`<div class="abTk"><h2>${T('Takk!','Thank you!')}</h2><p>${T('Þetta er komið á skrifborðið hjá formanninum. Hann setti kaffibolla ofan á það, sem þýðir að það skiptir máli. Svarið birtist hér í leiknum.','It is on the chairman’s desk. He has put a coffee cup on top of it, which means it matters. The reply will show up here in the game.')}</p><button class="pri" data-ab="loka">${T('Loka','Close')}</button></div>`;d.querySelector('button').focus();return}
  b.disabled=false;v.textContent=r&&r.status===429?T('Þú hefur sent nokkrar ábendingar í dag. Reyndu aftur á morgun.','You have sent several today. Try again tomorrow.'):T('Þetta fór ekki af stað. Athugaðu netið og reyndu aftur. Textinn er enn hér.','That did not go through. Check your connection and try again. Your text is still here.')
 }
 // stutt ábending sem annar hluti leiksins sendir þegar spilarinn ýtir á takka sem segir það (stada.js)
 G.abendingSenda=async(t,fra)=>{if(!stadur())return false;try{const r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:String(t).slice(0,MAX),v:utgafa(),u:'',s:fra||'',x:''}),credentials:'omit',referrerPolicy:'no-referrer'});return r.ok}catch(e){return false}};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='senda')senda();else if(a==='eink')einkunn(x)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='lesid'||a==='aftur'){const d=document.getElementById('abSv');if(d)d.close?d.close():d.remove();if(a==='aftur')setTimeout(()=>G.abending('svar'),50)}else if(a==='senda')senda();else if(a==='eink')einkunn(x)});
 G.abendingBtn=(fra,cls='')=>stadur()?`<button type="button" class="${cls}" data-ab="opna:${fra}">${T('Senda ábendingu','Send feedback')}</button>`:'';
 G.abendingKort=()=>stadur()?`<div class="card"><h2>${T('Senda ábendingu','Send feedback')}</h2><p class="small">${T('Leikurinn er enn í smíðum. Segðu frá því sem vantar eða er bilað.','The game is still being built. Tell us what is missing or broken.')}</p><div class="row">${G.abendingBtn('stillingar','pri')}</div></div>`:'';
 // eftir leik: ein lítil lína neðst
@@ -59,6 +81,8 @@ if(base)G.render=(...a)=>{const r=base(...a);try{if(G.UI&&stadur()){
 const st=document.createElement('style');st.textContent=`
 .abD{border:0;border-radius:16px;padding:22px;background:var(--panel);color:var(--tx,inherit);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #0008}.abD::backdrop{background:#000a}
 .abD h2{margin:0 0 6px}.abD p{margin:0 0 10px}.abD textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;resize:vertical;min-height:110px;margin-bottom:10px}
+.abL{display:block;font-weight:600;margin:0 0 5px}.abL span{font-weight:400}.abD input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;margin-bottom:6px}
+.abSvT{font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
 .abD .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .abV{color:var(--red);font-weight:600}.abV:empty{display:none}.abTk{text-align:left}
 .abFt{text-align:center;margin:14px 0 0}.abFt button{margin-left:8px}

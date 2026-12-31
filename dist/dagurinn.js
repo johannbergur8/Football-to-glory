@@ -128,7 +128,7 @@ let first=true;
   if(first){first=false;if(/[?&]dagur\b/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}setTimeout(DAG.open,60)}}
  }catch(e){console.warn('dagurinn',e)}return r}}
 
-{const b=G.startScreen;if(b)G.startScreen=(...a)=>{const r=b(...a);try{const l=document.querySelector('.nsRoot[data-mode="q"] .nsQh');if(l&&!document.querySelector('.dagB'))l.insertAdjacentHTML('beforebegin',bar())}catch(e){console.warn('dagurinn',e)}return r}}
+{const b=G.startScreen;if(b)G.startScreen=(...a)=>{const r=b(...a);try{const l=document.querySelector('.nsRoot[data-mode="q"] .nsDag');if(l&&!document.querySelector('.dagB'))l.innerHTML=bar()}catch(e){console.warn('dagurinn',e)}return r}}
 
 const st=document.createElement('style');st.textContent=`
 .dagB{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;margin:0 0 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line);white-space:normal;min-height:64px}
