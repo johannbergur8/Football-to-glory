@@ -62,7 +62,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16&255)*.3+(n>>8&255)*
 G.R3env=(T_,S,o)=>{
  T=T_;let seed=(o.seed||7)%2147483647||7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
  const wx=o.wx||{kind:'clear'},night=!!wx.night,kind=wx.kind||'clear',grey=kind!=='clear',ko=parseFloat(String(wx.kickoff||'15').replace(':','.')),late=!night&&!grey&&ko>=17.4,snow=kind==='snow',wet=kind==='rain'||kind==='sleet',hq=o.hq,lite=o.lite;
- const cap=o.cap||5000,fill=G.clamp(o.fill??.7,.08,1),lay=o.lay&&G.R3isl?o.lay:null,sc=lay?G.R3sc(lay.sc):null,inni=!!(lay&&lay.inni),big=!lay&&cap>=22000,huge=!lay&&cap>=42000,mid=!lay&&cap>=6000&&!big,nord=o.country==='isl'||o.country==='nor';
+ const stor=o.lay&&o.lay.stor&&G.R3stor?o.lay:null,cap=stor?stor.alls:o.cap||5000,fill=G.clamp(o.fill??.7,.08,1),lay=o.lay&&!o.lay.stor&&G.R3isl?o.lay:null,sc=lay?G.R3sc(lay.sc):null,inni=!!(lay&&lay.inni),big=!!stor||!lay&&cap>=22000,huge=!stor&&!lay&&cap>=42000,mid=!stor&&!lay&&cap>=6000&&!big,nord=o.country==='isl'||o.country==='nor';
  const V=(x,y,z)=>new T.Vector3(x,y,z),std=(color,rough=.85,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,...extra}),near=new T.Group();S.add(near);
  const tick=[];
  // ---- himinn: mjúkar litaskiptingar og ský ----
@@ -101,7 +101,7 @@ G.R3env=(T_,S,o)=>{
  // ---- auglýsingaskilti ----
  // skiltin eru ljósaskilti: textinn rennur hægt (stendur kyrr með stillingunni „minni hreyfing“)
  const adT=[],adStill=o.lite||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const ads=(x,z,w,ry,off,par)=>{const t=adTex(lay&&lay.ads).clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;adT.push(t);const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
+ const ads=(x,z,w,ry,off,par)=>{const t=adTex((lay||stor||{}).ads).clone();t.repeat.set(w/84,1);t.offset.x=off;t.needsUpdate=true;adT.push(t);const g=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(w,.92),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.95:.86)}));f.position.set(0,.48,.11);
   const b=new T.Mesh(new T.BoxGeometry(w,.96,.2),std(0x15191d));b.position.y=.48;b.castShadow=hq;g.add(f,b);g.position.set(x,0,z);g.rotation.y=ry;par.add(g)};
  // í bestu gæðum standa varamannaskýlin í röðinni fjær (bench3d.js) og skiltin eru rofin við þau
  if(o.bench&&!o.lite&&G.R3bench){const cut=[-HX-3.5,-14.1,-4.9,4.9,14.1,HX+3.5];for(let i=0;i<6;i+=2){const a=cut[i],b=cut[i+1];ads((a+b)/2,-HZ-3.6,b-a,0,.02+(a+HX+3.5)/84,S)}}else ads(0,-HZ-3.6,PW+7,0,.02,S);ads(-HX-4.6,0,PH+6,Math.PI/2,.31,S);ads(HX+4.6,0,PH+6,-Math.PI/2,.66,S);ads(0,HZ+3.6,PW+7,Math.PI,.5,near);
@@ -128,8 +128,8 @@ G.R3env=(T_,S,o)=>{
   const m=new T.Mesh(g,cm);m.frustumCulled=false;par.add(m)};
  const SP=lite?1.05:.6,rowD=.8;
  // sætaraðir: áferð með þrepum, sætum í félagslit og tröppum á 14 metra fresti
- const seats=(rows,col)=>{const k='s'+rows+(col||home[0])+night;if(CACHE[k])return CACHE[k];const sC=col?new T.Color(col).lerp(new T.Color('#2b3138'),.22):seatC,c=canvas(256,rows*16),g=c.getContext('2d'),s='#'+sC.getHexString(),d='#'+sC.clone().multiplyScalar(.45).getHexString();
-  for(let r=0;r<rows;r++){g.fillStyle=d;g.fillRect(0,r*16,256,16);g.fillStyle=s;for(let x=21;x<256;x+=9.4)g.fillRect(x,r*16+3,7.6,8)}g.fillStyle='#8a9098';g.fillRect(0,0,18,c.height);g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<c.height;y+=8)g.fillRect(0,y,18,3);
+ const seats=(rows,col)=>{const k='s'+rows+(col||home[0])+night;if(CACHE[k])return CACHE[k];const lit=col==='lit'?[home[0],home[1],'#7d858d','#20262c',home[0]].map(x=>new T.Color(x).lerp(new T.Color('#2b3138'),.2).getStyle()):null,sC=col&&!lit?new T.Color(col).lerp(new T.Color('#2b3138'),.22):seatC,c=canvas(256,rows*16),g=c.getContext('2d'),s='#'+sC.getHexString(),d='#'+sC.clone().multiplyScalar(.45).getHexString();
+  for(let r=0;r<rows;r++){g.fillStyle=d;g.fillRect(0,r*16,256,16);g.fillStyle=s;for(let x=21;x<256;x+=9.4){if(lit)g.fillStyle=lit[Math.floor(rnd()*5)];g.fillRect(x,r*16+3,7.6,8)}}g.fillStyle='#8a9098';g.fillRect(0,0,18,c.height);g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<c.height;y+=8)g.fillRect(0,y,18,3);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=8;return CACHE[k]=t};
  const seatM=(rows,len,col)=>{const t=seats(rows,col).clone();t.repeat.set(len/14,1);t.needsUpdate=true;return new T.MeshStandardMaterial({map:t,roughness:.95,side:T.DoubleSide,color:night?0xb0b6c0:0xffffff})};
  const wall=std(night?0x323a44:0x6d757d),dark=std(night?0x1b2027:0x3a4149);
@@ -142,9 +142,9 @@ G.R3env=(T_,S,o)=>{
   const pts=[],ca=Math.cos(ry),sa=Math.sin(ry);for(let r=0;r<rows;r++)for(let u=-len/2+.5;u<len/2-.3;u+=SP){const bl=((u+len/2)%14+14)%14;if(bl<1.2||rnd()>f)continue;const lx=u+(rnd()-.5)*.15,lz=-(r+.55)*rowD;pts.push([x+lx*ca+lz*sa,y0+r*rowH+.02,z-lx*sa+lz*ca,lx/len>awayFrom?1:rnd()<.86?team:.5,mix(1,.62,r/rows)])}
   crowd(pts,par);return {h:y0+h,d:dep,g}};
  // hornstúka: bogadregin tenging á stórum völlum
- const corner=(par,{rows,y0,r0,sx,sz,rowH=.44,f=fill})=>{const dep=rows*rowD,h=rows*rowH,cx=sx*55.5,cz=sz*36,th=sx>0?(sz<0?Math.PI/2:0):(sz<0?Math.PI:Math.PI*1.5);
+ const corner=(par,{rows,y0,r0,sx,sz,rowH=.44,f=fill,col=null})=>{const dep=rows*rowD,h=rows*rowH,cx=sx*55.5,cz=sz*36,th=sx>0?(sz<0?Math.PI/2:0):(sz<0?Math.PI:Math.PI*1.5);
   const add=(rt,rb,hh,y,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,hh,14,1,true,th,Math.PI/2),mat);m.position.set(cx,y,cz);par.add(m)};
-  add(r0+dep,r0,h,y0+h/2,seatM(rows,(r0+dep/2)*1.57));add(r0,r0,y0+.75,(y0+.75)/2,new T.MeshStandardMaterial({color:wall.color,side:T.DoubleSide}));add(r0+dep+.3,r0+dep+.3,y0+h+2,(y0+h+2)/2,new T.MeshStandardMaterial({color:dark.color,side:T.DoubleSide}));
+  add(r0+dep,r0,h,y0+h/2,seatM(rows,(r0+dep/2)*1.57,col));add(r0,r0,y0+.75,(y0+.75)/2,new T.MeshStandardMaterial({color:wall.color,side:T.DoubleSide}));add(r0+dep+.3,r0+dep+.3,y0+h+2,(y0+h+2)/2,new T.MeshStandardMaterial({color:dark.color,side:T.DoubleSide}));
   const pts=[];for(let r=0;r<rows;r++){const R=r0+(r+.55)*rowD,n=Math.floor(R*1.571/SP);for(let i=1;i<n;i++){if(rnd()>f)continue;const a=i/n*Math.PI/2;pts.push([cx+sx*Math.sin(a)*R,y0+r*rowH+.02,cz+sz*Math.cos(a)*R,rnd()<.86?0:.5,mix(1,.62,r/rows)])}}crowd(pts,par)};
  const box=(par,w,h,d,x,y,z,mat)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);par.add(m);return m};
  const lampM=new T.MeshBasicMaterial({color:night?0xfffbe8:0xcfd6dc,toneMapped:!night}),glowT=(()=>{const c=canvas(128,128),g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,250,235,.95)');gr.addColorStop(.07,'rgba(255,246,226,.55)');gr.addColorStop(.18,'rgba(255,244,220,.2)');gr.addColorStop(.4,'rgba(255,242,215,.06)');gr.addColorStop(.7,'rgba(255,240,210,.014)');gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
@@ -154,7 +154,8 @@ G.R3env=(T_,S,o)=>{
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=len/42;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(len,h),new T.MeshBasicMaterial({map:t,color:new T.Color(1,1,1).multiplyScalar(night?.8:.82)}));m.position.set(x,y,z);m.rotation.y=ry;par.add(m)};
  const roofM=std(night?0x232a33:0xb9c0c7,.6,{metalness:.2,side:T.DoubleSide});
  const occ=[],hvC=lay&&!inni&&G.R3hverfi?{occ}:null;let hv=null;
- if(lay)G.R3isl({hv:hvC,T,S,near,std,box,stand,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,lampM,glow,fascia,roofM,dark,wall,rough},o);
+ let stR=null;if(stor)stR=G.R3stor({T,S,near,std,box,stand,corner,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,lampM,glow,fascia,dark,rough,lite,L:stor},o);
+ else if(lay)G.R3isl({hv:hvC,T,S,near,std,box,stand,crowd,rnd,canvas,CACHE,night,grey,late,snow,home,fill,HX,HZ,lampM,glow,fascia,roofM,dark,wall,rough},o);
  else if(big){
   const t1={rows:24,y0:1.3},h1=t1.y0+24*.44,d2=15.5,t2={rows:huge?26:18,y0:h1+2.6,rowH:.56},f2=Math.min(1,fill*.97),dep2=t2.rows*rowD,h2=t2.y0+t2.rows*t2.rowH,F=[[S,'far'],[near,'near']];
   for(const [par,nm] of F){const s=nm==='far'?-1:1;stand(par,{len:111,...t1,z:s*40,ry:s<0?0:Math.PI,awayFrom:nm==='far'?.36:9});
@@ -212,12 +213,12 @@ G.R3env=(T_,S,o)=>{
  }
  // ---- skuggi af stúkunni myndavélarmegin: ósýnilegur kassi sem varpar skugga á völlinn þótt stúkan sjálf sé falin ----
  if(hq&&!lite&&!night&&!grey&&(big||mid)){const cm0=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),ca=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),cm0);m.position.set(x,y,z);m.castShadow=true;S.add(m)};
-  if(big){const H=huge?36:31,D=huge?28:22;ca(230,1,D,0,H,51+D/2)}else{ca(108,.8,16,0,14,47)}}
+  if(stR){if(stR.cast)ca(230,1,stR.cast[1]*.7,0,stR.cast[0],44+stR.ut+stR.cast[1]*.68)}else if(big){const H=huge?36:31,D=huge?28:22;ca(230,1,D,0,H,51+D/2)}else{ca(108,.8,16,0,14,47)}}
  // ---- geislar frá flóðljósum ----
- if(!lite&&night&&G.R3beams){const k=(kind==='fog'?.3:wet||snow?.2:.085)*(big?1:.8),l=big?[-48,-10,29].map(x=>[x,huge?35:30,-(40+15.5-4.4)]):[[-1,-1],[1,-1]].map(([x,z])=>[x*(HX+9),mid?33:23,z*(HZ+13)]);G.R3beams(T,S,l,k)}
+ if(!lite&&night&&G.R3beams){const k=(kind==='fog'?.3:wet||snow?.2:.085)*(big?1:.8),l=stR?stR.beams:big?[-48,-10,29].map(x=>[x,huge?35:30,-(40+15.5-4.4)]):[[-1,-1],[1,-1]].map(([x,z])=>[x*(HX+9),mid?33:23,z*(HZ+13)]);G.R3beams(T,S,l,k)}
  // ---- fánar: rísa upp úr stúkunni þegar heimaliðið skorar ----
  {const N=big?26:mid?14:7,geo=new T.PlaneGeometry(1,1,8,3),ig=new T.InstancedBufferGeometry();geo.translate(.5,0,0);ig.index=geo.index;ig.setAttribute('position',geo.attributes.position);ig.setAttribute('uv',geo.attributes.uv);const P=new Float32Array(N*3),D=new Float32Array(N*2);
-  for(let i=0;i<N;i++){const s=i%3,sd=i%2?1:-1;let x,y,z;if(big){const r=2+rnd()*16;if(s===0){x=(rnd()-.5)*70;z=-40-r*.8;y=1.3+r*.44+1.6}else{x=sd*(59.5+r*.8);z=(rnd()-.5)*56;y=1.3+r*.44+1.6}}else if(mid){const r=2+rnd()*8;x=sd*(59.5+r*.8);z=(rnd()-.5)*50;y=1+r*.44+1.6}else{x=sd*(HX+7.6);z=(rnd()-.5)*40;y=2}P.set([x,y,z],i*3);D.set([rnd()*20,.8+rnd()*.5],i*2)}
+  for(let i=0;i<N;i++){const s=i%3,sd=i%2?1:-1;let x,y,z;if(big){const ut=stR?stR.ut:0,r=2+rnd()*(stR?stR.rmin:16);if(s===0){x=(rnd()-.5)*70;z=-40-ut-r*.8;y=1.3+r*.44+1.6}else{x=sd*(59.5+ut+r*.8);z=(rnd()-.5)*56;y=1.3+r*.44+1.6}}else if(mid){const r=2+rnd()*8;x=sd*(59.5+r*.8);z=(rnd()-.5)*50;y=1+r*.44+1.6}else{x=sd*(HX+7.6);z=(rnd()-.5)*40;y=2}P.set([x,y,z],i*3);D.set([rnd()*20,.8+rnd()*.5],i*2)}
   ig.setAttribute('iPos',new T.InstancedBufferAttribute(P,3));ig.setAttribute('iD',new T.InstancedBufferAttribute(D,2));ig.instanceCount=N;
   const fm=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT:uni.uT,uExc:uni.uExc,uLight:uni.uLight,a:{value:cH[0]},b:{value:cH[1]}},vertexShader:`attribute vec3 iPos;attribute vec2 iD;uniform float uT;uniform vec2 uExc;varying vec2 vU;varying float vS;
    void main(){float up=smoothstep(.55,.95,uExc.x);vec3 r=normalize(cross(vec3(0.,1.,0.),cameraPosition-iPos));float w=sin(position.x*5.-uT*7.+iD.x);float sw=sin(uT*2.1+iD.x)*.7;

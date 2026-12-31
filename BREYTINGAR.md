@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.01 – Stóru vellirnir
+- **Öll enska deildin og stærstu félög Evrópu** fá nú sama og íslensku liðin í 3.96 og 3.98: sinn eigin völl, búninga, merki og hverfi. Þetta eru öll 20 liðin í úrvalsdeildinni og 28 félög á Spáni, Ítalíu, í Þýskalandi, Frakklandi og Danmörku.
+- **Vellirnir í þrívídd** eru hver með sínu lagi: hæðir, horn, þak, möstur og útveggir, og borgin í kring. Leikurinn byrjar á loftmynd af vellinum. Sætafjöldinn er sá rétti.
+- **Championship og League One** (48 félög) fá líka sinn völl, búninga, merki og eina línu um bæinn, en vellirnir eru einfaldari.
+- **Merkin eru okkar eigin teikningar** með mynd úr borginni, ekki eftirlíkingar af merkjum félaganna.
+- Heima-, úti- og varabúningar fyrir öll 96 félögin í réttum litum og mynstri.
+- **Leikdagur í borginni:** teiknuð mynd af umhverfinu, fólk á leið á völlinn, sjoppan og einn sem mætir alltaf. Grannaslagir heita sínum nöfnum, og Lundúnaslagir teljast ekki allir til erkifjenda.
+- Sagt er frá ferðinni þegar langt er á milli, og þegar flogið er á milli landa.
+- **Í tímavélinni** leika félögin á gömlu völlunum: Highbury, Maine Road, Goodison Park, Roker Park og fleirum, þar til þau fluttu.
+
 ## 4.00 – Má ég bjóða honum samning?
 - **Aðstoðarþjálfarinn spyr þig fyrst.** Þegar samningar eru að renna út sendir hann eitt bréf með tillögu: hverjir, hvað þeir fá á viku og hversu lengi. Þú samþykkir, breytir tölunum, biður hann að prútta eða segir nei. Vilji leikmaður meira sérðu hvað hann biður um.
 - Bréfið sýnir launin fyrir og eftir og hvort launasjóðurinn þolir þetta. Þeir sem hann myndi sleppa eru taldir upp og þú getur boðið þeim samt.

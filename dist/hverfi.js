@@ -101,7 +101,7 @@ const SL=[ // [liðin, is, en]: fyrsta færslan sem á við gildir
  [['KFA','Höttur','Sindri'],'Austurlandsslagurinn','The East derby'],[['ÍA','Kári','Skallagrímur','Víkingur Ó.'],'Vesturlandsslagurinn','The West derby'],
  [['KR','Valur','Fram','Víkingur R.','Fylkir','Þróttur R.','ÍR','Leiknir R.','Fjölnir'],'Reykjavíkurslagurinn','The Reykjavík derby']];
 G.slagurOf=(a,b)=>{const s=G.S,A=s&&s.clubs[a],B=s&&s.clubs[b];if(!A||!B||A.country!=='isl'||B.country!=='isl')return null;const r=SL.find(q=>q[0].includes(A.name)&&q[0].includes(B.name));return r?[r[1],r[2]]:null};
-{const r0=G.isRival;if(r0)G.isRival=(a,b)=>r0(a,b)||a!==b&&!!G.slagurOf(a,b)}
+{const r0=G.isRival;if(r0)G.isRival=(a,b)=>{if(r0(a,b))return true;if(a===b)return false;const q=G.slagurOf(a,b);return !!q&&(q[2]||0)<4}} // Lundúnaslagir og aðrir stórir hópar fá nafnið en teljast ekki allir til erkifjenda
 
 // ---------- Vegalengdir: [leið, km að gatnamótum við stofnveg, km þaðan] ----------
 const LEID={Akranes:['N',40,9],Borgarnes:['N',74,0],'Ólafsvík':['N',74,118],'Ísafjörður':['N',160,295],'Blönduós':['N',243,0],'Sauðárkrókur':['N',243,47],'Dalvík':['N',378,35],'Ólafsfjörður':['N',378,52],Akureyri:['N',388,0],'Grenivík':['N',395,30],'Húsavík':['N',430,34],'Egilsstaðir':['N',635,0],'Reyðarfjörður':['N',635,34],

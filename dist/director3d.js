@@ -224,7 +224,9 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   pos=[52.5+(c.mx-52.5)*.34,25,CY+67];look=[c.mx,0,c.my];const D=Math.hypot(pos[0]-look[0],pos[1],pos[2]-look[2]);fov=fovFor(c.mh,D);d=c.mh*aspect/2+6}
  // upphafsatriði: kraninn sígur úr stúkunni niður að miðjuhringnum
  else if(mode==='intro'){const a=cl((now-L.intro.t0)/Math.max(1,L.intro.len||5600),0,1),e=a*a*(3-2*a),sd=L.uT?-1:1,inni=!!(L.m.wxInfo&&L.m.wxInfo.inni);near=false;
-  pos=inni?[52.5+sd*mix(44,12,e),mix(8.4,6.2,e),CY+mix(42,38,e)]:[52.5+sd*mix(47,12,e),mix(31,6.8,e),CY+mix(76,41,e)];look=[52.5-sd*mix(7,0,e),mix(8,1.3,e),mix(-10,CY-3,e)];fov=mix(46,34,e);d=60}
+  // stóru vellirnir: fyrst úr lofti að utan, svo inn í stúkuna. Heildartíminn er sá sami
+  if(L.stor&&a<.46){const q=a/.46,u=q*q*(3-2*q),an=sd*mix(.86,.4,u),R=mix(L.stor*2.15,L.stor*1.3,u);near=true;pos=[52.5+Math.sin(an)*R*1.1,mix(L.stor*.95,L.stor*.66,u),CY+Math.cos(an)*R];look=[52.5,mix(4,8,u),CY-4];fov=mix(41,38,u);d=90}else{const e=L.stor?(x=>.3+.7*x*x*(3-2*x))((a-.46)/.54):a*a*(3-2*a);
+  pos=inni?[52.5+sd*mix(44,12,e),mix(8.4,6.2,e),CY+mix(42,38,e)]:[52.5+sd*mix(47,12,e),mix(31,6.8,e),CY+mix(76,41,e)];look=[52.5-sd*mix(7,0,e),mix(8,1.3,e),mix(-10,CY-3,e)];fov=mix(46,34,e);d=60}}
  else if(mode==='celeb'){const C=cel,s=at(C.s)||{x:C.spot[0],y:C.spot[1]},h=st.hold;const px=C.spot[0]-C.dir*mix(10.5,8.6,sm(0,3,h)),py=C.spot[1]-C.up*mix(6.5,4.6,sm(0,3,h));
   if(cut){c.lx=s.x;c.ly=s.y}damp(c,'lx',s.x,.16,dt);damp(c,'ly',s.y,.16,dt);pos=[px,1.75,py];look=[c.lx,1.22,c.ly];fov=mix(38,30,sm(1.2,3.6,h));d=16}
  else if(mode==='coach'){const q=st.bench.co[st.bench.u],sd=st.bench.u?-1:1;if(cut){c.lx=q.rx;c.ly=q.ry}damp(c,'lx',q.rx,.35,dt);damp(c,'ly',q.ry,.35,dt);const hug=cel&&L.celeb.C.kind==='bench'&&L.celeb.team===st.bench.u;pos=hug?[c.lx-sd*(2.9-age*.14),1.6,c.ly+5.2-age*.2]:[c.lx+sd*(2.1-age*.16),1.62,c.ly+4.7-age*.22];look=[c.lx+(hug?sd*.45:-sd*.12),1.28,c.ly+(hug?.3:0)];fov=hug?31:27;d=10}

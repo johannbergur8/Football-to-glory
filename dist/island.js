@@ -107,7 +107,7 @@ G.groundOf=c=>{if(!c||c.country!=='isl')return null;let v=V[c.name];if(v)return 
  const m=V2[c.name],h=hash(c.name);return {n:m?m[0]:T(c.name+'-völlur',c.name+' ground'),st:m?m[1]:'',sq:120+h%5*40,alls:500+h%6*100,g:m&&m[3]?1:0,f:h%3?{len:26+h%4*4,rows:4,roof:0,seat:c.col[0]}:{bakki:1,len:70},e:['grind',h%2?'bakki':'grind'],sc:m?m[2]:'baer',b:[['hus',(h%2?1:-1)*(38+h%12),-54,18,12,6,'#e4e0d4']]}};
 // sætafjöldi og áhorfendur eins og þeir birtast; tekjurnar reiknast áfram af c.cap svo fjárhagur félaganna breytist ekki
 G.seatsOf=(c,x)=>Math.round((x??c.cap)*(c.capK||1)/10)*10;
-if(G.attendanceFor){const base=G.attendanceFor;G.attendanceFor=f=>{const a=base(f);if(!a)return a;const h=G.S.clubs[f.h];a.raw=a.att;if(h&&h.capK){a.att=Math.max(20,Math.round(h.cap*h.capK*Math.pow(a.fill,1.7)));a.see=Math.min(1,a.att/Math.max(60,h.cap*h.capK))}return a}}
+if(G.attendanceFor){const base=G.attendanceFor;G.attendanceFor=f=>{const a=base(f);if(!a)return a;const h=G.S.clubs[f.h];a.raw=a.att;if(h&&h.capK){a.att=Math.max(20,Math.round(h.cap*h.capK*(h.country==='isl'?Math.pow(a.fill,1.7):Math.min(.998,Math.pow(a.fill,.55)))));a.see=Math.min(1,a.att/Math.max(60,h.cap*h.capK))}return a}}
 
 // ---------- Félögin fá litina, varalitina og vallarstærðina ----------
 G.islFelog=S=>{if(!S||!S.clubs)return;for(const c of S.clubs){if(!c||c.country!=='isl')continue;const k=KIT[c.name];if(k&&!c.kitX){c.col=[k[0][0],k[0][1]];c.alt=[k[1][0],k[1][1]]}
