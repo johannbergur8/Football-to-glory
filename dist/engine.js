@@ -54,7 +54,7 @@ class Match{
   // heimavöllur og liðsandi (meðaltal móráls) gefa smá forskot
   this.boost=[home,away].map((c,t)=>{const mo=G.clubMorale(c);return 1+(t===0&&!opts.neutral?((G.EXP||EXD).home??.012):0)+G.clamp((mo-70)/1700,-.018,.018)});this.subs=[0,0];this.maxSubs=G.eraSubs?G.eraSubs():5;this.user=opts.user??-1;this.home=0;
   // kvörðun leikkerfa: smá leiðrétting svo ekkert kerfi sé almennt miklu betra eða verra (mælt 70+ leikir gegn 4-4-2)
-  {const FA=(G.EXP||EXD).FA||{'4-3-3':1.022,'5-3-2':1.02,'3-5-2':1.006,'4-5-1':.975};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
+  {const FA=(G.EXP||EXD).FA||{'4-3-3':1.022,'5-3-2':1.04,'3-5-2':1.034,'4-5-1':.975};[home,away].forEach((c,t)=>{this.boost[t]*=FA[c.formation]||1})}
   this.p=[];
   [home,away].forEach((club,t)=>{
    const lineup=club.lineup&&G.validLineup(club)?club.lineup:(G.fillLineup?G.fillLineup(club):G.autoLineup(club)),shape=G.shapeOf(club);

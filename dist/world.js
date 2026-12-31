@@ -281,15 +281,15 @@ function realPlan(lg,past,rows){
  return out
 }
 // Tölvulið velja leikkerfi sem hentar hópnum (gráðug pörun bestu manna í stöður)
-G.bestFormation=club=>{
+G.bestFormation=(club,hrein)=>{
  const sq=G.squad(club.id).filter(p=>!p.inj&&!p.ban);if(sq.length<11)return club.formation;
  let best=club.formation,bv=-1;const sc={};
  for(const f of ['4-4-2','4-3-3','4-2-3-1','3-5-2','4-1-4-1','5-3-2']){const sh=G.FORMATIONS[f];if(!sh)continue;
   const used=new Set();let sum=0;
   for(const [pos] of sh){let bp=null,br=-1;for(const p of sq){if(used.has(p.id))continue;const r=G.ratingIn({...p,cond:100},pos);if(r>br){br=r;bp=p}}if(bp){used.add(bp.id);sum+=br}}
   sc[f]=sum;if(sum>bv){bv=sum;best=f}}
- // núverandi kerfi haldið ef það er nær jafngott (fjölbreytni milli liða)
- return sc[club.formation]!=null&&sc[club.formation]>=bv*.985?club.formation:best
+ // núverandi kerfi haldið ef það er nær jafngott (fjölbreytni milli liða); þitt lið byrjar í því sem hentar hópnum best
+ return !hrein&&sc[club.formation]!=null&&sc[club.formation]>=bv*.985?club.formation:best
 };
 G.setBudgets=club=>{
  const eco=G.tierEconomy(club.country,club.tier),wages=G.clubWages(club.id);
@@ -402,7 +402,9 @@ function mini(country,tier,seed){
 // og ef tímabilið er hafið líka við stöðuna í töflunni.
 G.boardTarget=club=>{
  const lg=G.leagueOf(club),n=lg.clubs.length,rows=G.standings(lg),rank=rows.findIndex(r=>r.id===club.id)+1,played=(lg.table[club.id]||{}).p||0;
- const xs=new Map(lg.clubs.map(id=>[id,G.clubXI(id)])),pre=[...lg.clubs].sort((a,b)=>xs.get(b)-xs.get(a)).indexOf(club.id)+1;
+ const xs=new Map(lg.clubs.map(id=>[id,G.clubXI(id)])),rod=[...lg.clubs].sort((a,b)=>xs.get(b)-xs.get(a)).indexOf(club.id)+1;
+ // í jafnri deild ræður heppnin miklu: stjórnin krefst ekki titils þegar fimm lið eru nær jafn góð. Aldrei harðara en styrkleikaröðin sjálf
+ const zk=.072*Math.sqrt((n-1)*2),mjukt=1+lg.clubs.reduce((q,id)=>id===club.id?q:q+1/(1+Math.exp(zk*(xs.get(club.id)-xs.get(id)))),0),pre=Math.max(rod,Math.round((rod+mjukt)/2));
  const expect=played>=4?Math.max(1,Math.round(pre*.6+rank*.4)):pre;
  const top='Promotion or a top finish';
  // markmiðið passar við væntingar: topp þrír aðeins fyrir lið sem búist er við að endi þar, annars topp sex (Evrópusæti)

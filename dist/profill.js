@@ -54,7 +54,7 @@ G.profReroll=seed=>{const p=G.prof();if(!p||p.lock||!(p.r>0))return {ok:false};c
 // uppeldi: aðeins vöxtur hjá 21 árs og yngri í þínu liði
 {const b=G.growMonth;if(b)G.growMonth=(p,club,focus,mul)=>{const d=mul&&club&&p.age<=21?G.profAdj('ung'):0;return b(p,club,focus,d&&p.c===S().user?{...mul,up:mul.up*(1+d*.012)}:mul)}}
 // samningar: launakröfur til þín og verðmiðar sem þú færð
-{const b=G.wageDemand;if(b)G.wageDemand=(p,club)=>{const w=b(p,club),s=S(),d=club&&s&&club.id===s.user?G.profAdj('sam'):0;return d?Math.max(50,Math.round(w*(1-d*.006)/50)*50):w}}
+{const b=G.wageDemand;if(b)G.wageDemand=(p,club)=>{const w=b(p,club),s=S(),d=club&&s&&club.id===s.user?G.profAdj('sam'):0;return d?G.launaR(w*(1-d*.006)):w}}
 {const b=G.asking;if(b)G.asking=(p,buyer)=>{const f=b(p,buyer),s=S(),d=buyer&&s&&buyer.id===s.user?G.profAdj('sam'):0;return d?Math.round(f*(1-d*.005)/1e3)*1e3:f}}
 // þrek: endurheimt þinna manna
 {const b=G.recover;if(b)G.recover=(p,base)=>{const r=b(p,base),s=S(),d=p&&s&&p.c===s.user?G.profAdj('thr'):0;return d?r*(1+d*.01):r}}

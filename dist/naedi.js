@@ -31,9 +31,13 @@ const SUMAR={isl:1,nor:1,swe:1};
 G.sumarLand=c=>!!(c&&SUMAR[c.country]);
 G.samLok=p=>{const s=S();if(!s||p.c==null||p.c<0||p.loan||p.ce==null||p.ce<=s.day)return;const c=s.clubs[p.c];if(!c)return;const w=SUMAR[c.country]?[12,31]:[6,30],y=G.ymd(p.ce)[0];let b=null,bd=1e9;for(const k of [y-1,y,y+1]){const d=G.day(k,w[0],w[1]);if(d<s.day+20)continue;const q=Math.abs(d-p.ce);if(q<bd||q===bd&&d>b){bd=q;b=d}}if(b!=null)p.ce=b};
 const allir=()=>{const s=S();if(s&&s.players&&!s.net)for(const p of s.players)G.samLok(p)};
-{const c0=G.setContract;if(c0)G.setContract=(p,...a)=>{const r=c0(p,...a);try{if(S()&&S().clubs)G.samLok(p)}catch(e){}return r};
- const n0=G.newGame;if(n0)G.newGame=o=>{const r=n0(o);try{const s=S();if(s&&!s.net&&s.samA==null)s.samA=1;allir()}catch(e){console.warn('næði',e)}return r};
- const l0=G.load;if(l0)G.load=()=>{const r=l0();if(r)try{allir()}catch(e){console.warn('næði',e)}return r};
+// hvenær endar nýr samningur? Framlenging leggst aftan við tímabilið sem er í gangi og styttir aldrei gildandi samning
+G.samEndir=(p,ar,c,framl)=>{const s=S();c=c||s.clubs[p.c];if(!c)return s.day+Math.round(ar*365);const w=SUMAR[c.country]?[12,31]:[6,30],gild=framl&&p.ce>s.day,t=(gild&&p.ce-s.day<370?p.ce:s.day+20)+Math.round(ar*365),lagm=Math.max(s.day+20,gild?p.ce+30:0),y=G.ymd(Math.max(t,lagm))[0];
+ let b=null,bd=1e9;for(let k=y-1;k<=y+2;k++){const d=G.day(k,w[0],w[1]);if(d<lagm)continue;const q=Math.abs(d-t);if(q<=bd){bd=q;b=d}}return b??t};
+{const c0=G.setContract;if(c0)G.setContract=(p,ar,laun,dagur)=>{const fyrra=p.ce,r=c0(p,ar,laun,dagur);try{const s=S();if(s&&s.clubs&&!s.net&&p.c>=0&&!p.loan){if(dagur==null)p.ce=G.samEndir({c:p.c,ce:fyrra},ar,null,p.boughtDay!==s.day);else G.samLok(p)}}catch(e){}return r};
+ const n0=G.newGame;if(n0)G.newGame=o=>{const r=n0(o);try{const s=S();if(s&&!s.net){if(s.samA==null)s.samA=2;s.samV=1}allir()}catch(e){console.warn('næði',e)}return r};
+ // eldri ferlar: frá 4.00 spyr aðstoðarþjálfarinn fyrst. Þeir sem slökktu sjálfir á honum halda því.
+ const l0=G.load;if(l0)G.load=()=>{const r=l0();if(r)try{const s=S();if(s&&!s.net&&!s.samV){s.samV=1;if(s.samA!==0)s.samA=2}allir()}catch(e){console.warn('næði',e)}return r};
  const d0=G.dayTick;if(d0)G.dayTick=(...a)=>{const r=d0(...a);try{const s=S();if(s&&!s.net&&G.ymd(s.day)[2]===1)allir()}catch(e){}return r}}
 
 // ---------- Verkefni vikunnar á síðunni eftir leik ----------

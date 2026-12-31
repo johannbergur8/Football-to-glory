@@ -177,6 +177,7 @@ function needsReply(m){const s=S();if(!m.action||m.evDone||s.net)return false;
  if(m.action==='job')return (s.manager.offers||[]).some(o=>o.id===m.offer);
  if(m.action==='gossip')return !!(s.gossipOpen&&s.gossipOpen.id===m.gossip);
  if(m.action==='bribe')return !!(s.bribe&&s.bribe.id===m.bribe&&s.bribe.status==='offer');
+ if(m.action==='samT')return !!(G.samBidur&&G.samBidur(m));
  if(m.action==='renew'){const p=player(m.pid);return !!p&&p.c===s.user&&p.ce-s.day<190}
  if(m.action==='renews')return (m.pids||[]).some(id=>{const p=player(id);return p&&p.c===s.user&&p.ce-s.day<190});
  return !m.read}
@@ -247,6 +248,7 @@ function msgView(m){
  if(m.action==='renews')act=`<ul class="rnL">${(m.pids||[]).map(player).filter(p=>p&&p.c===s.user&&p.ce-s.day<190).map(p=>`<li><span class="pos ${G.POS_GROUP[p.pos]}">${p.pos}</span><b>${esc(p.n)}</b><span class="mut small">${rt(G.caOf(p))} · ${contractLeft(p)}</span><button data-act="renew:${p.id}">${t('Offer new contract')}</button></li>`).join('')||`<li>${t('No contracts are running out.')}</li>`}</ul>${G.samBtn?`<div class="row">${G.samBtn()}</div>`:''}`;
  if(m.action==='renew'){const p=player(m.pid);if(p&&p.c===s.user)act=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${G.samBtn?G.samBtn():''}</div>`}
  if(m.action==='job'){const o=(s.manager.offers||[]).find(x=>x.id===m.offer);if(o)act=`<div class="row"><button class="pri" data-act="job:${o.id}">${t('Accept job')}</button><button data-act="jobno:${o.id}">${t('Decline')}</button></div>`;else act=`<div class="small mut">${t('This offer is closed.')}</div>`}
+ if(m.action==='samT'&&G.samView)act=G.samView(m);
  if(m.action==='ev'||m.action==='evp')act=evAct(m);
  const sd=G.dashSender?G.dashSender(m):null;
  return `<div class="card mView" data-k="${sd?sd.k:''}" style="box-shadow:none;background:var(--soft)">${sd?`<div class="mHead"><span class="mIco" aria-hidden="true">${sd.ico}</span><span><b>${esc(sd.name)}</b><span class="k">${G.fmtDate(m.day)}</span></span></div>`:`<div class="k">${G.fmtDate(m.day)}</div>`}<h3>${esc(G.msgTxt(m,'title'))}</h3>${m.pic&&G.pressPic?`<div class="ppic">${G.pressPic(m.pic,m.id,m)}</div>`:''}<p style="margin:0;white-space:pre-line">${esc(G.renameText?G.renameText(G.msgTxt(m,'body')||''):(G.msgTxt(m,'body')||''))}</p>${act}</div>`
@@ -654,11 +656,11 @@ function settings(){
  <label class="small">${t('Currency')}<select id="setCur">${Object.keys(G.fx).map(k=>`<option ${G.currency===k?'selected':''}>${k}</option>`).join('')}</select></label>
  <label class="small">${t('3D quality')}<select onchange="try{localStorage.vs2q=this.value}catch(e){}"><option value="ultra" ${(G.R3&&G.R3.quality())==='ultra'?'selected':''}>${t('Ultra (real players, about 5 MB extra)')}</option><option value="mid" ${(G.R3&&G.R3.quality())==='mid'?'selected':''}>${t('Real players, simpler light (phones)')}</option><option value="high" ${(G.R3&&G.R3.quality())==='high'?'selected':''}>${t('High (shadows, sharp)')}</option><option value="low" ${(G.R3&&G.R3.quality())==='low'?'selected':''}>${t('Low (faster)')}</option></select></label></div>
  <div class="row"><button class="dang" data-act="newgame">${t('Start a new career')}</button></div><div class="small mut">${t('Your career is saved in this browser automatically.')}</div></div>
- ${G.naediKort?G.naediKort():''}${G.hljKort?G.hljKort():''}
+ ${G.abendingKort?G.abendingKort():''}${G.naediKort?G.naediKort():''}${G.hljKort?G.hljKort():''}
  ${G.mediaPeople?(()=>{const pp=G.mediaPeople(),cn=G.customNames(),row=n=>`<label class="small">${esc(n)}<input data-rename="${esc(n)}" value="${esc(cn[n]||'')}" placeholder="${esc(n)}"></label>`;
   return `<div class="card"><h2>${t('Pundits and gossip writers')}</h2><div class="small mut">${t('Give the pundits and gossip columnists your own names, for example your friends. The names are only saved in this browser and are not part of the game for anyone else. Leave a field empty to use the default name.')}</div>
   <h3>${t('Pundits')}</h3><div class="grid g3">${pp.pundits.map(row).join('')}</div><h3>${t('Gossip writers')}</h3><div class="grid g3">${pp.jokers.map(row).join('')}</div></div>`})():''}
- ${G.verndKort?G.verndKort():''}${G.abendingKort?G.abendingKort():''}${G.teljaKort?G.teljaKort():''}`
+ ${G.verndKort?G.verndKort():''}${G.teljaKort?G.teljaKort():''}`
 }
 
 // ---- Nýr leikur: byrjunarskjárinn er í start.js ----

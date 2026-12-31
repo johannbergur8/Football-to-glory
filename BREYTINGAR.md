@@ -2,6 +2,18 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.00 – Má ég bjóða honum samning?
+- **Aðstoðarþjálfarinn spyr þig fyrst.** Þegar samningar eru að renna út sendir hann eitt bréf með tillögu: hverjir, hvað þeir fá á viku og hversu lengi. Þú samþykkir, breytir tölunum, biður hann að prútta eða segir nei. Vilji leikmaður meira sérðu hvað hann biður um.
+- Bréfið sýnir launin fyrir og eftir og hvort launasjóðurinn þolir þetta. Þeir sem hann myndi sleppa eru taldir upp og þú getur boðið þeim samt.
+- Stundum finnur hann samningslausan mann sem myndi bæta liðið og spyr hvort hann megi bjóða honum samning.
+- Undir Hópur velur þú: „Ég sem“, „Spyr mig fyrst“ eða „Sér um allt“. Svarir þú engu í tvær vikur gengur hann frá framlengingum sjálfur.
+- Framlenging bætist aftan við tímabilið sem er í gangi. Áður gat eins árs samningur endað sama dag og sá gamli.
+- Launakröfur við framlengingu: enginn biður lengur um launalækkun nema hann sé kominn á aldur, og leikmenn yfir þrítugu tvöfalda ekki launin sín. Laun í neðstu deildum eru námunduð rétt (áður fóru þau úr 20 í 50 evrur á viku við framlengingu).
+- **Enginn er rekinn án viðvörunar.** Hún kemur minnst mánuði áður, líka þegar tímabilið endar illa. Þá heldur þú starfinu en byrjar með minna traust.
+- Stjórnin krefst ekki titils þegar nokkur lið eru nær jafn góð.
+- 3-5-2 og 5-3-2 voru lakari en önnur leikkerfi. Nú eru öll kerfin álíka góð. Liðið þitt byrjar í því kerfi sem hentar hópnum best.
+- **Ábendingar:** takkinn er nú á forsíðunni, ofarlega í Stillingum og eftir hvern leik. Eftir þriðja leik er spurt einu sinni hvernig leikurinn sé.
+
 ## 3.99 – Minna ónæði
 Spiluð voru nokkur tímabil með átta félögum (KR, Haukar, Fylkir, Smári, Leeds, Port Vale, Real Madrid, Brann) og talið hversu oft leikurinn truflar.
 - **„Áfram“ stoppar mun sjaldnar.** Aðeins þegar leikur er framundan eða mál bíður svars. Fyrsta tímabilið með KR fór úr 179 smellum í um 90.

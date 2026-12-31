@@ -44,11 +44,12 @@ G.interest=(p,club)=>{ // 0 vill alls ekki .. 1 mjög spenntur
 G.marketWage=p=>{const ca=G.caOf(p),s=S();let best=null,bd=1e9;
  for(const lg of s.leagues){const e=G.tierEconomy(lg.country,lg.tier),d=Math.abs(e.caMean+6-ca);if(d<bd){bd=d;best=lg}}
  const v=G.value(p),rep=G.clamp(Math.round((ca-30)*1.4),5,99),wf=best&&best.wf||1;return (300+Math.max(v*.0017,150000*Math.exp((ca-86)/8.5)))*(.75+rep/200)*wf};
+G.launaR=x=>x<1000?Math.max(10,Math.round(x/10)*10):Math.round(x/50)*50;
 G.wageDemand=(p,club)=>{
  const base=G.fairWage(p,club.rep),i=G.interest(p,club),cur=p.c>=0?p.wage:0;
  // leikmaður sem fer niður um deild vill samt fá nálægt því sem hann fengi annars staðar
  const mk=G.caOf(p)>club.str+6?G.marketWage(p)*(.8+.2*(1-i)):0;
- return Math.round(Math.max(base*(1.35-.5*i),cur*1.08,mk)/50)*50
+ return G.launaR(Math.max(base*(1.35-.5*i),cur*1.08,mk))
 };
 
 // ---- Tilboð notandans ----
@@ -99,7 +100,9 @@ G.startTalks=(p,fee,renew=false)=>{
  const i=G.interest(p,me);
  if(!renew&&i<.12)return {ok:false,msg:G.t('{player} is not interested in joining {club}.',{player:p.n,club:me.name})};
  const talks={id:G.uid(),pid:p.id,fee,renew,demand:G.wageDemand(p,me)*(renew?(.9+(70-p.morale)/200):1),years:p.age>=31?1:p.age>=28?2:3,role:G.expectedRole(p,me),rounds:0,status:'open'};
- talks.demand=Math.round(talks.demand/50)*50;
+ // framlenging: enginn biður um launalækkun nema hann sé kominn á aldur, og rúmlega þrítugur maður tvöfaldar ekki launin sín
+ if(renew&&p.wage>0){const a=p.age;talks.demand=G.clamp(talks.demand,p.wage*(a<=23?1.08:a<=28?1.04:a<=31?1:a<=33?.92:.85),Math.max(60,p.wage*(a>=31?1.25:1.9)))}
+ talks.demand=G.launaR(talks.demand);
  talks.min=Math.round(talks.demand*G.rf(.84,.95));talks.log=[];
  s.talks=s.talks||[];s.talks=s.talks.filter(t=>t.pid!==p.id);s.talks.push(talks);
  return {ok:true,talks,msg:G.t('{player} is open to talks.',{player:p.n})}
@@ -110,7 +113,7 @@ G.offerContract=(talksId,wage,years,role)=>{
  if(tk.min==null){tk.min=Math.round(tk.demand*.9);tk.log=[]}
  const R=Object.fromEntries(G.ROLES),roleF=R[role]/R[tk.role];
  const scale=Math.min(1.25,Math.max(.8,1/roleF))*(p.age>=30?(years>=2?.95:1.05):(years>=4?1.03:1));
- const ask=Math.round(tk.demand*scale/50)*50,floor=Math.round(tk.min*scale/50)*50;
+ const ask=G.launaR(tk.demand*scale),floor=Math.min(ask,G.launaR(tk.min*scale));
  if(!tk.renew&&p.c>=0&&p.c!==s.user&&!G.userWindow()){tk.status='failed';const b0=s.bids.find(x=>x.pid===p.id&&x.buyer===s.user&&x.status==='accepted');if(b0)b0.status='collapsed';return {ok:false,done:true,msg:G.t('The transfer window is closed. The deal is off.')}}
  const projected=G.clubWages(s.user)+wage-(tk.renew?p.wage:0);
  if(projected>me.wbud*1.0001&&!tk.renew)return {ok:false,msg:G.t('This would take you over your wage budget ({wb}/week).',{wb:G.money(me.wbud)})};
@@ -130,8 +133,8 @@ G.offerContract=(talksId,wage,years,role)=>{
  }
  // hann gefur eftir og færir sig nær tilboðinu þínu, en aldrei niður fyrir lágmarkið sitt
  const gap=ask-wage,close=wage>=floor*.85,give=close?G.rf(.35,.55):G.rf(.1,.25);
- const nextAsk=Math.max(floor,Math.round((ask-gap*give)/50)*50);
- tk.demand=Math.round(nextAsk/scale/50)*50;
+ const nextAsk=Math.max(floor,G.launaR(ask-gap*give));
+ tk.demand=nextAsk/scale;
  const him=(close?G.t('{player} is close to agreeing. He can accept {wage} per week.',{player:p.n,wage:G.money(nextAsk)})
   :G.t('{player} thinks the offer is too low. He could come down to {wage} per week.',{player:p.n,wage:G.money(nextAsk)}))+(tk.rounds>=4?' '+G.t('(last chance)'):'');
  tk.log.push({you,him});

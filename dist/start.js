@@ -187,7 +187,7 @@ async function begin(Q){
   // byrjað í miðju tímabili: heimurinn spólar áfram áður en þú tekur við
   let ff=null;if(D&&D.ff){await say(2,T('Spóla fram í miðja dramatíkina','Fast-forwarding to the drama'));G.seedRng((Math.random()*2**31|0)||1);ff=await G.GATES.forward(D,club,async()=>{await painted()})}
   W.manager.name=s.name.trim()||t('Manager');W.user=club.id;W.manager.club=club.id;W.manager.joined=W.day;if(G.markJoin)G.markJoin(club);W.manager.rep=G.clamp(Math.round(club.rep*.55),8,60);
-  W.inbox=[];if(D)SC.start(D.id);if(ff&&ff.opp!=null)W.scen.opp=ff.opp;if(D&&(D.ff||D.mx)&&D.id!=='q_kr'&&W.fw)W.fw.off=1;G.autoLineup(club);G.boardSetup(club);
+  W.inbox=[];if(D)SC.start(D.id);if(ff&&ff.opp!=null)W.scen.opp=ff.opp;if(D&&(D.ff||D.mx)&&D.id!=='q_kr'&&W.fw)W.fw.off=1;if(!D&&G.bestFormation){club.formation=G.bestFormation(club,true);club.roles=null}G.autoLineup(club);G.boardSetup(club);
   if(G.startDifficulty)G.startDifficulty(s.diff);
   G.inbox({type:'welcome',title:t('Welcome to {club}',{club:club.name}),body:t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})+'\n\n'+t('Use the Continue button at the top to move forward in time. It stops when something needs your attention.')});
   const w=G.windowAt(club.country,W.day);if(w)G.inbox({type:'window',title:t('The transfer window is open'),body:t('You can buy and sell players until {date}.',{date:G.fmtDate(w.cl,{day:'numeric',month:'long'})})});

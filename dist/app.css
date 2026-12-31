@@ -956,3 +956,15 @@ button.plPos:disabled{opacity:.8;cursor:default}
 @media (prefers-reduced-motion:reduce){.hv *{animation:none!important}}
 
 .chDone{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--accs);color:var(--acct);font-size:14px}
+
+/* ---- tillaga aðstoðarþjálfarans um samninga ---- */
+.samR{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 10px}.samV{display:inline-flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;flex-wrap:wrap}.samV button{background:transparent;border:0;border-radius:9px;min-height:36px;padding:6px 12px;color:inherit}.samV button[aria-pressed=true]{background:var(--club);color:var(--clubt)}
+.samT{display:grid;gap:12px}.samT p{margin:0}.stU{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stU>li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;background:var(--panel);border-radius:12px;padding:8px 12px 4px}
+.stU>li.off .stN,.stU>li.off .stV,.stU>li.off .stL i{opacity:.5}.stU>li.dn{grid-template-columns:auto minmax(0,1fr);padding-bottom:8px}.stU>li.dn .stR{grid-column:2}
+.stC{display:grid;place-items:center start;min-width:22px;min-height:36px}.stC input{width:20px;height:20px;margin:0}
+.stU>li:only-child:not(.dn){grid-template-columns:auto minmax(0,1fr) auto}.stU>li:only-child .stC{display:none}.stN{display:grid;min-width:0}.stN b{overflow-wrap:break-word;line-height:1.2}.stV{display:grid;justify-items:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stB{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}.stp{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px}.stp b{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}.stp button{min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:20px;line-height:1}.stp button:disabled{opacity:.3}
+.stL{grid-column:1/-1;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:10px}.stL i{font-style:normal;font-weight:700;color:var(--tx)}.stL i[data-t="3"]{color:var(--acc)}.stL i[data-t="1"]{color:var(--amb)}.stL i[data-t="0"]{color:var(--red)}.stE{background:transparent;border:0;color:var(--tx);text-decoration:underline;text-underline-offset:3px;padding:4px 0 4px 10px;min-height:36px;font:inherit}
+.stS.neg{color:var(--red)}.stD summary{cursor:pointer;font-weight:600;min-height:32px}.stD ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.stD li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+@media (max-width:700px){.samT .row .pri{flex:1 1 100%}}

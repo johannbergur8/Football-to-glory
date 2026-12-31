@@ -37,17 +37,29 @@ async function senda(){
  if(r&&r.ok){drog='';d.innerHTML=`<div class="abTk"><h2>${T('Takk!','Thank you!')}</h2><p>${T('Þetta er komið á skrifborðið hjá formanninum. Hann setti kaffibolla ofan á það, sem þýðir að það skiptir máli.','It is on the chairman’s desk. He has put a coffee cup on top of it, which means it matters.')}</p><button class="pri" data-ab="loka">${T('Loka','Close')}</button></div>`;d.querySelector('button').focus();return}
  b.disabled=false;v.textContent=r&&r.status===429?T('Þú hefur sent nokkrar ábendingar í dag. Reyndu aftur á morgun.','You have sent several today. Try again tomorrow.'):T('Þetta fór ekki af stað. Athugaðu netið og reyndu aftur. Textinn er enn hér.','That did not go through. Check your connection and try again. Your text is still here.')
 }
-document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='senda')senda()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='senda')senda();else if(a==='eink')einkunn(x)});
 G.abendingBtn=(fra,cls='')=>stadur()?`<button type="button" class="${cls}" data-ab="opna:${fra}">${T('Senda ábendingu','Send feedback')}</button>`:'';
 G.abendingKort=()=>stadur()?`<div class="card"><h2>${T('Senda ábendingu','Send feedback')}</h2><p class="small">${T('Leikurinn er enn í smíðum. Segðu frá því sem vantar eða er bilað.','The game is still being built. Tell us what is missing or broken.')}</p><div class="row">${G.abendingBtn('stillingar','pri')}</div></div>`:'';
 // eftir leik: ein lítil lína neðst
-const base=G.render;
-if(base)G.render=(...a)=>{const r=base(...a);try{if(G.UI&&G.UI.view==='post'&&stadur()){const e=document.querySelector('.ftEnd');if(e&&!document.getElementById('abFt'))e.insertAdjacentHTML('afterend',`<p class="abFt small mut" id="abFt">${T('Var eitthvað skrítið í leiknum?','Did something look odd in that match?')} ${G.abendingBtn('eftir leik','abL')}</p>`)}}catch(e){}return r};
+const base=G.render,lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// einu sinni í hverjum vafra, eftir þriðja leik: hvernig finnst þér leikurinn? Einn takki dugar, textinn er valfrjáls.
+const EINK=[['Geggjaður','Brilliant'],['Fínn','Good'],['Ruglingslegur','Confusing'],['Pirrandi','Annoying']];
+const leikir=()=>{const s=G.S;if(!s||s.net)return 0;return Object.values(s.leagues||{}).reduce((a,l)=>a+(l.table&&l.table[s.user]?l.table[s.user].p:0),0)};
+const spurn=()=>lg('vs2einkunn')||leikir()<3?'':`<div class="abQ" id="abQ"><b>${T('Hvernig finnst þér leikurinn hingað til?','How do you like the game so far?')}</b><div class="row">${EINK.map(([a,b],i)=>`<button type="button" data-ab="eink:${i}">${T(a,b)}</button>`).join('')}<button type="button" class="ghost" data-ab="eink:x">${T('Seinna','Later')}</button></div><span class="small mut">${T('Svarið fer nafnlaust til þess sem smíðar leikinn.','Your answer goes anonymously to the person who makes the game.')}</span></div>`;
+const einkunn=async i=>{ls('vs2einkunn','1');const q=document.getElementById('abQ');if(i==='x'){if(q)q.remove();return}
+ const e=EINK[+i];if(!e)return;ur='einkunn eftir 3 leiki';
+ try{fetch(SLOD,{method:'POST',body:JSON.stringify({t:'Einkunn: '+e[0],v:utgafa(),u:G.vafri(),s:ur,x:''}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})}catch(x){}
+ if(q)q.innerHTML=`<b>${T('Takk!','Thank you!')}</b> <span>${+i<2?T('Hvað mætti samt vera betra?','What could still be better?'):T('Hvað er það sem truflar?','What is bothering you?')}</span><div class="row"><button type="button" class="pri" data-ab="opna:einkunn ${e[0]}">${T('Skrifa nokkur orð','Write a few words')}</button></div>`};
+G.abendingHeim=()=>stadur()?`<div class="card abH"><span>${T('Vantar eitthvað eða er eitthvað bilað?','Is something missing or broken?')}</span>${G.abendingBtn('forsíða')}</div>`:'';
+if(base)G.render=(...a)=>{const r=base(...a);try{if(G.UI&&stadur()){
+ if(G.UI.view==='post'){const e=document.querySelector('.ftEnd');if(e&&!document.getElementById('abFt'))e.insertAdjacentHTML('afterend',`${spurn()}<p class="abFt small mut" id="abFt">${T('Var eitthvað skrítið í leiknum?','Did something look odd in that match?')} ${G.abendingBtn('eftir leik','small')}</p>`)}
+ else if(G.UI.view==='home'){const e=document.querySelector('.dash');if(e&&!e.querySelector('.abH'))e.insertAdjacentHTML('beforeend',G.abendingHeim())}}}catch(e){}return r};
 const st=document.createElement('style');st.textContent=`
 .abD{border:0;border-radius:16px;padding:22px;background:var(--panel);color:var(--tx,inherit);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px #0008}.abD::backdrop{background:#000a}
 .abD h2{margin:0 0 6px}.abD p{margin:0 0 10px}.abD textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;resize:vertical;min-height:110px;margin-bottom:10px}
 .abD .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .abV{color:var(--red);font-weight:600}.abV:empty{display:none}.abTk{text-align:left}
-.abFt{text-align:center;margin:14px 0 0}.abFt .abL{background:none;border:0;padding:4px;font:inherit;color:inherit;text-decoration:underline;min-height:32px}`;
+.abFt{text-align:center;margin:14px 0 0}.abFt button{margin-left:8px}
+.abH{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.abQ{background:var(--panel);border-radius:14px;padding:14px 16px;margin:14px 0 0;display:grid;gap:10px}.abQ .row{gap:8px;flex-wrap:wrap}`;
 document.head.append(st)
 })(globalThis.G);

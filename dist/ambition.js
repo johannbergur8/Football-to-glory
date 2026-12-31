@@ -40,7 +40,7 @@ const ok=p=>p.age>=18&&!p.loan&&p.c===S().user;
 G.ambTag=p=>on()&&ok(p)&&G.ambHappy(p)<26?` <span class="pos FW" title="${T('Hann vill á stærra svið','He wants a bigger stage')}">${G.t('WANTS MORE')}</span>`:'';
 
 // laun sem duga til að halda honum: miklu hærri en félagið borgar fyrir sömu getu, og munurinn vex eftir því sem hann vex frá liðinu
-G.ambWage=p=>{const c=me(),str=G.country(c.country).strength,x=G.ambOver(p,1)+(p.age>31?6:p.age>29?3:0),w=G.fairWage(p,c.rep)*(1.3+G.clamp(x+3,0,18)*(.02+.33*(1-str)));return Math.max(Math.round(p.wage*1.25/50)*50,w<1000?Math.round(w/10)*10:Math.round(w/50)*50)};
+G.ambWage=p=>{const c=me(),str=G.country(c.country).strength,x=G.ambOver(p,1)+(p.age>31?6:p.age>29?3:0),w=G.fairWage(p,c.rep)*(1.3+G.clamp(x+3,0,18)*(.02+.33*(1-str)));return Math.max(G.launaR(p.wage*1.25),w<1000?Math.round(w/10)*10:Math.round(w/50)*50)};
 const canPay=(p,w)=>G.clubWages(S().user)-p.wage+w<=me().wbud;
 const clause=p=>{const v=G.value(p,null,true)*(1.35+.5*h(p,6)),r=v<1e6?25e3:v<1e7?1e5:1e6;return Math.round(v/r)*r};
 
@@ -207,7 +207,7 @@ if(baseTalks)G.startTalks=(p,fee,renew=false)=>{
  if(!renew||!on()||p.c!==S().user)return baseTalks(p,fee,renew);
  const s=S();if(p.noR>s.day)return {ok:false,msg:T(`${p.n} vill ekki ræða nýjan samning að sinni.`,`${p.n} does not want to discuss a new contract for now.`)};
  const v=G.ambHappy(p,1);if(v<12&&p.age>=18&&G.ambOver(p,1)>13)return {ok:false,msg:T(`${p.n} ætlar ekki að framlengja. Félagið er orðið of lítið fyrir hann.`,`${p.n} will not extend. The club has become too small for him.`)};
- const r=baseTalks(p,fee,renew);if(!r.ok)return r;const tk=r.talks,want=G.ambWage(p),small=x=>x<1000?Math.round(x/10)*10:Math.round(x/50)*50;
+ const r=baseTalks(p,fee,renew);if(!r.ok)return r;const tk=r.talks,want=p.age>=31?Math.min(G.ambWage(p),p.wage*1.35):G.ambWage(p),small=x=>x<1000?Math.round(x/10)*10:Math.round(x/50)*50;
  if(tk.demand>want){tk.demand=small(want);tk.min=Math.round(tk.demand*G.rf(.86,.95))}
  if(v<46&&p.age>=18){tk.demand=Math.max(tk.demand,small(want*(v<26?1:.9)));tk.min=Math.round(tk.demand*G.rf(.9,.97));tk.years=Math.min(2,tk.years);tk.maxY=2;tk.rc=clause(p);
   tk.note=T(`Hann horfir á stærra svið: mest tvö ár, og klásúla upp á ${mny(tk.rc)} fylgir samningnum.`,`He has his eye on a bigger stage: two years at most, and a release clause of ${mny(tk.rc)} comes with the deal.`)}

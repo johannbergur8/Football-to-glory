@@ -256,7 +256,7 @@ function promotions(country){
   for(const id of lg.clubs)if(id!==s.user){const c=s.clubs[id];const f=G.bestFormation(c);if(f!==c.formation){c.formation=f;c.roles=null;c.lineup=null}}
  }
  if(G.cupsNewSeason)G.cupsNewSeason(country,startYear);
- for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];club.budExtra=0;G.setBudgets(club);if(id===s.user&&G.applyUserBudget)G.applyUserBudget(club);if(id===s.user){G.boardSetup(club);G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})})}}
+ for(const id of lgs.flatMap(l=>l.clubs)){const club=s.clubs[id];club.budExtra=0;G.setBudgets(club);if(id===s.user&&G.applyUserBudget)G.applyUserBudget(club);if(id===s.user){const kalt=club.warned||(club.conf??50)<25;G.boardSetup(club);if(kalt){club.conf=45;if(s.cfLog&&s.cfLog[0]){s.cfL=45;s.cfLog[0]={d:s.day,v:0,is:'Nýtt tímabil, en stjórnin man eftir því síðasta',en:'New season, but the board remembers the last one'}}}club.warned=false;const b=G.t('The board expects: {target}. Transfer budget {tb}, wage budget {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)}),ki='\n\nÞú heldur starfinu, en naumlega. Atkvæðin féllu 4–3 og Hallvarður taldi tvisvar. Traustið byrjar lægra en venjulega.',ke='\n\nYou keep your job, but only just. The vote was 4–3 and Hallvarður counted twice. You start with less trust than usual.';G.inbox({type:'board',title:G.t('New season: {season}',{season:G.seasonLabel(country,startYear)}),body:!kalt?b:b+(G.lang==='is'?ki:ke)})}}
  // ferilskrá: leikmenn sem hafa verið hjá þér fá tímabilið skráð (aðrir ekki, til að halda vistuninni lítilli)
  const lab=G.seasonLabel(country,lgs[0].season-(G.country(country).season.cross?1:1));
  for(const p of s.players)if(p.c>=0&&lgs.some(l=>l.clubs.includes(p.c))){
@@ -290,8 +290,10 @@ G.boardReview=(afterMatch,result)=>{
  if(row.p>=6){const gap=rank-exp;club.conf=G.clamp(club.conf-Math.max(0,gap-2)*1.6+Math.max(0,-gap)*1.5,0,100)}
  // nýr þjálfari fær tíma: að jafnaði a.m.k. hálft tímabil nema allt sé í rúst
  const games=(lg.clubs.length-1)*2,inCharge=s.day-s.manager.joined;
- if((club.conf<12&&row.p>=Math.ceil(games*.45)&&inCharge>150)||(club.conf<4&&inCharge>120&&row.p>=8))G.sack();
- else if(club.conf<25&&!club.warned){club.warned=true;G.inbox({type:'board',important:true,title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
+ // enginn er rekinn án viðvörunar: hún kemur a.m.k. einu mati (mánuði) áður, líka þegar traustið hrynur á lokadegi tímabilsins
+ const rek=(club.conf<12&&row.p>=Math.ceil(games*.45)&&inCharge>150)||(club.conf<4&&inCharge>120&&row.p>=8);
+ if(rek&&club.warned)G.sack();
+ else if((rek||club.conf<25)&&!club.warned){club.warned=true;G.inbox({type:'board',important:true,title:G.t('The board is unhappy'),body:G.t('Results must improve quickly or you will lose your job.')})}
  if(club.conf>40)club.warned=false
 };
 G.sack=()=>{
@@ -349,6 +351,7 @@ G.acceptJob=offerId=>{
  if(G.mediaEvent)G.mediaEvent((G.lang==='is'?G.pair(`${m.name||'Nýr þjálfari'} tekur við ${club.name}`,`${m.name||'New manager'} takes charge of ${club.name}`):G.pair(`${m.name||'New manager'} takes charge of ${club.name}`,`${m.name||'Nýr þjálfari'} tekur við ${club.name}`)),(G.lang==='is'?G.pair('„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“','"An exciting appointment. Now we find out if he can handle a bigger stage."'):G.pair('"An exciting appointment. Now we find out if he can handle a bigger stage."','„Spennandi ráðning. Nú sjáum við hvort hann ræður við stærra svið.“')));
  if(m.club>=0){m.seasons.unshift({club:s.clubs[m.club].name,left:true,season:G.fmtDate(s.day,{year:'numeric'})})}
  s.user=club.id;m.club=club.id;m.joined=s.day;G.markJoin&&G.markJoin(club);m.trophiesAtJoin=(m.trophies||[]).length;m.sacked=false;club.vacant=false;m.offers=[];
+ club.formation=G.bestFormation(club,true);club.roles=null; // nýja liðið fer í kerfið sem hentar hópnum
  G.setBudgets(club);G.boardSetup(club);G.autoLineup(club);
  for(const b of s.bids)if(['pending','countered','accepted'].includes(b.status))b.status='withdrawn';s.talks=[];
  G.inbox({type:'welcome',title:G.t('Welcome to {club}',{club:club.name}),body:G.t('The board expects: {target}. Your transfer budget is {tb} and your wage budget is {wb} per week.',{target:G.t(club.target),tb:G.money(club.tbud),wb:G.money(club.wbud)})});

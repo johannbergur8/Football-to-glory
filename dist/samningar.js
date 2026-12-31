@@ -1,12 +1,12 @@
-// samningar.js — Aðstoðarþjálfarinn getur séð um að framlengja samninga (S.samA=1). Hann notar sömu viðræður og spilarinn (G.startTalks,
+// samningar.js — Aðstoðarþjálfarinn getur séð alveg um að framlengja samninga (S.samA=1). Rofinn og bréfið þar sem hann spyr fyrst: samtillaga.js. Hann notar sömu viðræður og spilarinn (G.startTalks,
 // G.offerContract) en semur ekki um verð: hann borgar það sem beðið er um. Sá sem semur sjálfur sparar því oftast eitthvað.
 // Hann framlengir við þá sem skipta máli, sleppir hinum og segir frá því einu sinni í mánuði. Leikmenn sem hann nær ekki til fara áfram til þín.
 (function(G){
 'use strict';
 if(!G||!G.startTalks||!G.dayTick)return;
 const S=()=>G.S,is=()=>G.lang==='is',T=(a,b)=>is()?G.pair(a,b):G.pair(b,a),esc=s=>G.esc(String(s??''));
-const on=()=>{const s=S();return !!(s&&!s.net&&!s.mom&&s.user>=0&&s.samA)};
-G.samAuto=on;
+const on=()=>{const s=S();return !!(s&&!s.net&&!s.mom&&s.user>=0&&s.samA===1)};
+G.samAuto=()=>{const s=S();return !!(s&&!s.net&&!s.mom&&s.user>=0&&s.samA)}; // hann sér um eða spyr: gömlu áminningarnar þagna
 const nofn=l=>l.length>1?l.slice(0,-1).join(', ')+T(' og ',' and ')+l[l.length-1]:l[0];
 // á að framlengja við hann?
 function vill(p,c,n){
@@ -37,12 +37,4 @@ G.samVinna=()=>{
 {const b=G.dayTick;G.dayTick=()=>{b();const s=S();if(!on())return;try{if(G.ymd(s.day)[2]===1)G.samVinna()}catch(e){console.error(e)}}}
 // kveikja eða slökkva; þegar kveikt er byrjar hann strax
 G.samRofi=v=>{const s=S();if(!s||s.net||s.user<0)return null;s.samA=v?1:0;if(!v)return null;for(const p of G.squad(s.user))delete p.samN;return G.samVinna()};
-// „Spila strax“: kveikt frá byrjun, með skýringu
-G.samByrjun=()=>{const s=S();if(!s||s.net||s.user<0)return;s.samA=1;s.samK=1;G.inbox({type:'staff',title:T('Ég sé um samningana','I will handle the contracts'),body:T('Ég framlengi við lykilmennina þegar samningarnir þeirra eru að renna út og læt þig vita einu sinni í mánuði. Viljir þú semja sjálf(ur) er rofinn undir Hópur. Ég borga það sem þeir biðja um, svo þú færð oftast betra verð en ég.','I will extend the deals of the key players when they are running out, and let you know once a month. If you would rather do it yourself, the switch is under Squad. I pay what they ask for, so you will usually get a better price than me.')})};
-if(typeof document==='undefined')return;
-G.samRofaHtml=()=>{const s=S();return !s||s.net||s.mom||s.user<0?'':`<label class="small autoxi samR"><input type="checkbox" data-sam="rofi" ${s.samA?'checked':''}> ${T('Aðstoðarþjálfari sér um að framlengja samninga','The assistant takes care of extending contracts')}</label>`};
-G.samBtn=()=>on()||!S()||S().net?'':`<button data-sam="allt">${T('Láta aðstoðarþjálfarann sjá um samningana','Let the assistant handle contracts')}</button>`;
-const kveikja=v=>{const r=G.samRofi(v);G.save();G.render();G.toast(v?r&&r.ja?T(`Aðstoðarþjálfarinn er byrjaður og samdi strax við ${r.ja}.`,`The assistant has started and signed ${r.ja} right away.`):T('Aðstoðarþjálfarinn sér um samningana.','The assistant will handle contracts.'):T('Þú sérð sjálf(ur) um samningana.','You handle the contracts yourself.'))};
-document.addEventListener('change',e=>{const x=e.target.closest&&e.target.closest('[data-sam=rofi]');if(x)kveikja(x.checked)});
-document.addEventListener('click',e=>{const x=e.target.closest('[data-sam=allt]');if(x)kveikja(true)});
 })(globalThis.G);
