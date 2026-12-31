@@ -168,7 +168,10 @@ M.smooth=(L,p,list)=>{const F=L.fr,k=Math.floor(p),w=p-k,A=F[k],B=F[k+1],Z=F[k-1
 M.due=(L,p,LEAD,cb)=>{const tl=tlOf(L);for(let i=tl.act.length-1;i>=0;i--){const a=tl.act[i];if(a.k<p-12)break;if(a.fp===tl.pass)continue;const ld=(LEAD[a.kind]??.4)/DT;if(p>=a.k-ld&&p<a.k+2.5){a.fp=tl.pass;cb(a,(p-a.k)*DT)}}};
 M.reset=L=>{tlOf(L).pass++};
 // ---- fögnuður: markaskorarinn hleypur út að horninu og félagarnir elta ----
-M.celeb=(L,list,h)=>{const c=L.celeb;if(!c)return null;if(c.rifr)return G.hitiSena(L,list,h);let C=c.C;
+M.celeb=(L,list,h)=>{const c=L.celeb;if(!c)return null;if(c.rifr)return G.hitiSena(L,list,h);
+ // fyrst sést boltinn liggja í netinu og menn lyfta höndum þar sem þeir standa, svo er klippt á fagnið
+ if(c.vid){if(h<c.vid){for(const it of list){if(it.o.t===c.team){if(h>.12+hash(it.i,5)*.3)it.cel=1}else if(it.o.pos!=='GK'&&h>.25)it.sad=1}return null}h-=c.vid}
+ let C=c.C;
  if(!C){const tl=tlOf(L),fl=[...tl.fl].reverse().find(x=>x.kind==='goal'),gx=(fl?fl.p1[0]:((L.fr[Math.floor(L.pos)]||{b:[52]}).b[0]))>52.5?PW:0,dir=gx?1:-1,mates=list.filter(i=>i.o.t===c.team&&i.o.pos!=='GK');
   let s=mates.find(i=>i.o.pl.id===c.by);if(!s)s=mates.slice().sort((a,b)=>Math.abs(a.x-gx)-Math.abs(b.x-gx))[0]||list[0];if(!s)return null;
   // fjórar gerðir: dans við hornið, rennt á hnjánum, hlaupið til þjálfarans, eða allir í einn hnapp
@@ -255,7 +258,7 @@ M.cam=(L,st,dt,now)=>{const c=L.cam3||(L.cam3={mode:'',x:52.5,y:34,h:26}),tl=tlO
   const X=r.air?6.6:5.3,Zf=r.air?1.2:2.4,px=mix(c.bx,c.lx,.45),py=mix(c.by,c.ly,.45);pos=[px+ch*X*s+sh*Zf,r.air?1.7:1.2,py-sh*X*s+ch*Zf];look=[c.lx,c.lz,c.ly];fov=r.air?44:33;d=14}
  else{const r=L.replay,fl=r.fl,gx=r.gx,dir=gx?1:-1,sh=fl?fl.p0:[gx-dir*14,CY,0],ux=fl?fl.p1[0]-sh[0]:dir,uy=fl?fl.p1[1]-sh[1]:0,l=Math.hypot(ux,uy)||1;
   if(cut){c.lx=b.x;c.ly=b.y;c.lz=1}damp(c,'lx',b.x,.55,dt);damp(c,'ly',b.y,.55,dt);damp(c,'lz',cl(b.z,.8,1.9),.6,dt);
-  if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const nr=1-sm(13,19,Math.abs(gx-sh[0])),lx=mix(mix(c.lx,sh[0],.25),(sh[0]+gx)/2-dir*1.2,nr*.85);look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(mix(10,mix(7,9.6,nr),sm(0,5,age)),D),11,34);d=22}
+  if(mode==='side'){const x0=cl(sh[0]-dir*1,gx-26,gx+26);pos=[mix(x0,c.lx,.35),2.7,PH+2.4];const nr=1-sm(13,19,Math.abs(gx-sh[0]));let lx=mix(mix(c.lx,sh[0],.25),(sh[0]+gx)/2-dir*1.2,nr*.85);const ho=mix(10,mix(7,9.6,nr),sm(0,5,age)),hb=cl((Math.abs(b.x-lx)+2.8)*2/aspect,ho,14);if(cut)c.hs=hb;damp(c,'hs',hb,hb>c.hs?.3:.8,dt);{const hw=Math.max(ho,c.hs)*aspect/2-3.2;lx=cl(lx,c.lx-hw,c.lx+hw)}look=[lx,c.lz,c.ly];const D=Math.hypot(pos[0]-lx,pos[2]-c.ly);fov=cl(fovFor(Math.max(ho,c.hs),D),11,44);d=22} // víðara í byrjun svo boltinn sjáist alltaf, þysjað inn þegar hann nálgast
   else if(mode==='net'){const s=(sh[1]>CY?-1:1);pos=[gx+dir*3.6,2.15,CY+s*2.6];look=[mix(gx-dir*7,c.lx,.7),mix(.9,c.lz,.6),mix(CY,c.ly,.75)];fov=44;d=18}
   else{const s=uy>0?-1:1;pos=[sh[0]-ux/l*6.8-uy/l*s*1.9,1.9,sh[1]-uy/l*6.8+ux/l*s*1.9];pos[2]=cl(pos[2],-3,PH+3);look=[mix(sh[0],gx,.75),mix(1,c.lz,.5),mix(sh[1],fl?fl.p1[1]:CY,.75)];fov=mix(38,33,sm(0,4,age));d=20}}
  return {pos,look,fov,near,mode,cut,half:d||24}};

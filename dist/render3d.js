@@ -31,7 +31,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=403'),import('./hq/moves.js?v=403').catch(()=>null),import('./hq/moves2.js?v=403').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=404'),import('./hq/moves.js?v=404').catch(()=>null),import('./hq/moves2.js?v=404').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -343,6 +343,10 @@ function build(host,opt){
  BOOTS=[0x0f0f0f,0x0f0f0f,0xf8fafc,0xff3b8b,0x22d3ee,0xfacc15,0xff6a00,0x7c3aed,0x16a34a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.35,metalness:.1}));
  soleM=new T.MeshStandardMaterial({color:0x1f2937,roughness:.6});
  limb=(geo,mat,len)=>{const g=new T.Group(),m=new T.Mesh(geo,mat);m.position.y=-len/2;m.castShadow=hq;g.add(m);return g};};
+ // einlitir hlutar á sama lið eru steyptir saman í eitt net með litum á hornpunktunum: teiknikallanir falla um helming, sem munar um í símum
+ let foldM=null;
+ const fold=G0=>{const L=G0.children.filter(m=>m.isMesh&&!m.material.map);if(L.length<2)return;const P=[],N=[],C=[],I=[];let b=0;for(const m of L){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix),p=g.attributes.position,n=g.attributes.normal,c=m.material.color;P.push(...p.array);N.push(...n.array);for(let i=0;i<p.count;i++)C.push(c.r,c.g,c.b);if(g.index)for(const i of g.index.array)I.push(i+b);else for(let i=0;i<p.count;i++)I.push(i+b);b+=p.count;g.dispose()}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);foldM=foldM||new T.MeshStandardMaterial({vertexColors:true,roughness:.72});const m=new T.Mesh(g,foldM);m.castShadow=L.some(q=>q.castShadow);G0.remove(...L);G0.add(m)};
  function lowPlayer(kit,num,gkCol,id=1,o={}){lowInit();const rl=!!o.real,skinHex=rl?0xc9966f:SKN[(id*7)%SKN.length],hairHex=rl?0x2b1d13:HAIR[(id*3)%HAIR.length];
   const h=x=>((id*2654435761+x*40503)>>>0)%1000/1000; // stöðug „slembitala“ fyrir hvern leikmann
   const g=new T.Group(),body=new T.Group();g.add(body);
@@ -373,6 +377,7 @@ function build(host,opt){
   const arm=side=>{const A=new T.Group();A.position.set(side*.215,1.5,0);const u=limb(GEO.arm,shirt,.3),f=limb(GEO.fa,gkCol?socks:skin,.27);f.position.y=-.3;u.add(f);
    const hd=new T.Mesh(GEO.hand,glove);hd.scale.set(.85,1.2,.7);hd.position.y=-.29;f.add(hd);A.add(u);body.add(A);return {A,f}};
   const aL=arm(-1),aR=arm(1);
+  g.traverse(q=>{if(q.isGroup)fold(q)});
   const sc=.95+h(4)*.1;g.scale.set(sc,sc,sc); // hæð leikmanna mismunandi
   S.add(g);return {g,body,headG,L,R:Rr,aL,aR,ph:h(6)*6,x:null,y:null,face:0,sp:0}}
  function lowAnimate(p,x,y,dt,o){

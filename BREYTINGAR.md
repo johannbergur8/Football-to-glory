@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.04 – Markið, rigningin og stúkan
+Annar og þriðji hluti næturvinnunnar: atvikin á vellinum og útlitið í þrívídd.
+- **Boltinn sést í netinu:** myndavélin bíður tæpa sekúndu eftir marki, menn lyfta höndum þar sem þeir standa, og svo er klippt á fagnið. Heildarbiðin er sú sama eða 0,4 sekúndum lengri.
+- **Endursýningin byrjar á boltanum.** Þegar sóknin kom langt að sýndi hliðarvélin tómt gras fyrstu sekúnduna. Nú fylgir hún boltanum og þysjar inn.
+- **Rigning og snjór sjást alltaf.** Þegar vindurinn blés í aðra áttina (annar hver leikur) lentu droparnir utan skjásins. Þetta gilti í tvívídd og þrívídd.
+- **Áhorfendur eru fólk líka í nærmynd.** Í fögnum, stimpingum og við spjöld breyttust þeir í litaða kassa.
+- **Næturhimininn:** skarpar stjörnur, og fíngert net sem sást í dökkum himni er farið. Snjóbreiðan dofnar út í myrkrið í stað þess að enda í hvítri rönd.
+- Þök stúknanna eru ekki lengur græn að neðan.
+- **Léttara í símum:** í lægstu gæðum eru teiknikallanir um 40% færri (úr um 700 í um 400).
+
 ## 4.03 – Allt verður vitlaust
 Beiðni notandans: leikmenn eiga að geta tryllst út í dómarann, tæklað ljótt eða ýtt hver við öðrum.
 - **Hiti byggist upp í leiknum** af brotum, spjöldum, vítum og grannaslag og dvínar svo aftur. Sömu reglur gilda fyrir bæði lið.

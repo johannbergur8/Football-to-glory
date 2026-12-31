@@ -264,7 +264,7 @@ const LOW={
  miss:[{is:'fagnaði aðeins of snemma',en:'celebrated slightly too early'},{is:'hefði skorað úr þessu, að eigin sögn',en:'would have scored that, apparently'},{is:'grípur um höfuðið, sem er enn á sínum stað',en:'checks that the head is still in place'},{is:'sagði eitthvað sem við þýðum ekki',en:'said something we are not going to translate'}]};
 let lowI=0;const lowPick=k=>{const a=LOW[k];return a[(lowI++*5+live.fr.length)%a.length]};
 function coachCut(t2,drama){if(!is3d||!live.r3||!live.r3.bench||live.phase==='ff'||speed>=2||matchMedia('(prefers-reduced-motion: reduce)').matches)return {};
- const mine=t2===live.uT,d=speed?(drama?5600:4300):drama?6200:4700;live.low=lowPick(mine?'glad':'sad');return {cut:d/1000,dur:d+(speed?1900:2600)}}
+ const mine=t2===live.uT,d=speed?(drama?6000:4700):drama?6600:5100;live.low=lowPick(mine?'glad':'sad');return {cut:d/1000,dur:d+(speed?1500:2400)}}
 // upphafsatriðið: keppni, liðin og sæti þeirra, eins og í sjónvarpsútsendingu
 function introCard(c,cv){const I=live.intro,n=performance.now(),a=G.clamp((n-I.t0-700)/450,0,1)*G.clamp((I.t0+I.dur-n)/350,0,1),e=a*a*(3-2*a);if(e<=0)return;
  const s=S(),f=live.f,H=s.clubs[f.h],A=s.clubs[f.a],W=cv.width,Hh=cv.height,u=Math.max(11,W/62);let comp='',sub=['',''];
@@ -313,7 +313,7 @@ function onEvent(e){
    if(d3){const R=(simTo(kk+8),G.M3.replays(live,kk,e.by,!!drama))||[],fine=e.tech==='bicycle'||e.tech==='volley'||e.tech==='chip'||e.tech==='solo';
     reps=(sp===0||drama&&sp<=1?R:sp>=3&&!drama?[]:R.length?[{...R[fine?1:0],rate:R[fine?1:0].rate*(sp>=2?1.3:1.12)}]:[]).map(r=>({...r,...lab}))}
    else reps=sp>=3&&!drama?null:{gx:(e.t===0)!==((live.fr[kk]||{}).h===2)?PW:0,from:Math.max(0,kk-Math.round((sp===0?(drama?7:5.5):drama?4.6:3.4)/DT)),to:kk+Math.round(.7/DT),rate:(drama?.38:.56)*(sp===0?.78:sp>=2?1.3:1),...lab}}
-  live.celeb={team:e.t,by:e.by,t0:performance.now(),dur:d3?[drama?6200:4700,drama?5600:4300,drama?4800:3500,drama?3800:2600][sp]:[drama?4300:3000,drama?3600:2600,2200,1700][sp],hold:true,drama:!!drama,
+  live.celeb={team:e.t,by:e.by,t0:performance.now(),vid:d3&&!matchMedia('(prefers-reduced-motion: reduce)').matches?sp>=3?.5:.9:0,dur:d3?[drama?6600:5100,drama?6000:4700,drama?5100:3800,drama?3900:2700][sp]:[drama?4300:3000,drama?3600:2600,2200,1700][sp],hold:true,drama:!!drama,
    ...coachCut(e.t,!!drama),rep:reps};
   if(live.skp){live.celeb=live.flash=live.drama=null}
   if(G.sfx){const home=e.t===0;G.sfx.swell(home?(drama?.75:.55):.2,home?(drama?6:4):2.6,home?950:860,home?0:.55);
