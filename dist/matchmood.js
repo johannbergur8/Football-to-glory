@@ -39,7 +39,7 @@ M.tick=(L,now,dt,o)=>{const m=L.mood;if(!m)return;const M3=G.M3,p=L.pos,F=L.fr[M
  for(const t of [0,1])m.burst[t]=Math.max(0,m.burst[t]-dt*(m.burst[t]>.6?.09:.16));
  const from=m.lp;m.lp=p;const fresh=p>from&&p-from<4&&!L.replay&&!quiet;
  if(fresh&&tl.outs)for(const q of tl.outs)if(q.k>from&&q.k<=p){if(q.kind==='goal'){m.burst[q.t]=1.25;if(sx.net)sx.net()}else if((q.kind==='miss'||q.kind==='save')&&(q.xg>.05||q.pen)){m.burst[q.t]=Math.max(m.burst[q.t],.42+Math.min(.4,q.xg));if(sx.ooh)sx.ooh(q.t===0?1:.45,Math.min(1,.45+q.xg*2))}}
- if(L.celeb&&L.celeb.hold)m.burst[L.celeb.team]=Math.max(m.burst[L.celeb.team],1.15);
+ if(L.celeb&&L.celeb.hold){if(L.celeb.rifr){for(const t of [0,1])m.burst[t]=Math.max(m.burst[t],L.celeb.rifr.k==='stimp'?.95:t===L.celeb.rifr.t?.8:.35)}else m.burst[L.celeb.team]=Math.max(m.burst[L.celeb.team],1.15)}
  // spark heyrist þegar fóturinn hittir boltann
  if(fresh&&o.rate<2.6&&sx.kick&&tl.act)for(let i=tl.act.length-1;i>=0&&tl.act[i].k>from-1;i--){const a=tl.act[i];if(a.k>from&&a.k<=p&&/pass|strike|pen|head|bike/.test(a.kind))sx.kick(a.hard?1:a.kind==='strike'?.7:a.kind==='head'?.35:.38)}
  const base=.05+late*tight*.16;for(const t of [0,1])m.exc[t]=cl(base+(D.t===t?D.v*.42:0)+m.burst[t],0,1.15);

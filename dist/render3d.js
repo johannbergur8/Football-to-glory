@@ -31,7 +31,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=402'),import('./hq/moves.js?v=402').catch(()=>null),import('./hq/moves2.js?v=402').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=403'),import('./hq/moves.js?v=403').catch(()=>null),import('./hq/moves2.js?v=403').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -145,7 +145,7 @@ function build(host,opt){
  // birta frá himninum (ljos3d.js): sama sólarátt og aðalljósið
  const gry=(wx.kind||'clear')!=='clear',ko=parseFloat(String(wx.kickoff||'15').replace(':','.')),lt=!night&&!gry&&ko>=17.4,wt=/rain|sleet/.test(wx.kind||''),LO={night,grey:gry,late:lt,snow,wet:wt,sun:night?[34,86,58]:lt?[-92,56,64]:[-66,66,58]};
  let post=null,ibl=null;if(full&&G.R3ibl){try{ibl=G.R3ibl(T,R,LO)}catch(e){console.warn('ibl',e)}try{post=opt.post===false?null:G.R3post(T,R,LO)}catch(e){console.warn('post',e)}}
- const spray=ultra&&hq&&G.R3spray?G.R3spray(T,S,LO):null,SPR=[];
+ let vatn=null;const spray=ultra&&hq&&G.R3spray?G.R3spray(T,S,LO):null,SPR=[];
  const env=G.R3env(T,S,{...opt,env:ibl,post:!!post,hq,lite:!full,home:opt.home||[opt.homeCol||'#c8102e','#ffffff'],away:opt.away});
  // ---- leikmenn ----
  // raunverulegir leikmenn: hlutlaus húð og sama andlit, en almenn tilbrigði í hári, skeggi og skóm (ekki líking við neinn)
@@ -288,6 +288,17 @@ function build(host,opt){
   const kn=p.kn=(p.kn||0)+((o.cel===5?1:0)-(p.kn||0))*Math.min(1,d*(o.cel===5?7:4)),hg=p.hg=(p.hg||0)+((o.cel===4?1:0)-(p.hg||0))*Math.min(1,d*5);
   const kl=p.kl=(p.kl||0)+((o.cel===6?1:0)-(p.kl||0))*Math.min(1,d*5),up=o.cel===1?1:0;p.arm+=(up-p.arm)*Math.min(1,d*5);p.wing=(p.wing||0)+((o.cel===2&&sp>2?1:0)-(p.wing||0))*Math.min(1,d*4);p.oh=(p.oh||0)+((o.oh?1:0)-(p.oh||0))*Math.min(1,d*4.5);
   p.cy=(p.cy||0)+((o.carry?1:0)-(p.cy||0))*Math.min(1,d*7);{const t=W.stand>.82&&!p.gk&&!o.calm&&!o.cel&&!o.oh&&!one&&hh(p.id,Math.floor(p.it/11)+40)<.3?1:0;p.hip=(p.hip||0)+(t-(p.hip||0))*Math.min(1,d*(t?2.2:5))}const ct=p.ct=(p.ct||0)+((o.ctl&&sp<1.5&&!one?1:0)-(p.ct||0))*Math.min(1,d*(o.ctl?4:7));
+  // skap: lófar út, bent, ýtt, hopað, haldið aftur af, veifað burt, höfði skýlt, flautað (hiti.js)
+  if(o.skap||p.sko){const w=p.skw||(p.skw=[0,0,0,0,0,0,0,0,0]);let mx=0;for(let i=1;i<9;i++){const t=o.skap===i?1:0;w[i]+=(t-w[i])*Math.min(1,d*(t?(i===3?13:7.5):6));if(w[i]>mx)mx=w[i]}p.sko=mx>.02;
+   if(p.sko&&bw>.05){p.g.rotation.set(0,p.face,0);p.g.updateMatrixWorld(true);const it=p.it,z=p.id%7,W2=i=>w[i]*bw,ld=p.lf?1:-1,sp1=(w[3]*.3+w[7]*.42+w[2]*.1-w[4]*.3-w[1]*.04)*bw;if(Math.abs(sp1)>.005){p.B.Spine.quaternion.multiply(Q.setFromEuler(E1.set(sp1,0,0)));p.g.updateMatrixWorld(true)}
+    if(w[1]>.02){const q=Math.sin(it*3.1+z)*.16;for(const e of [1,-1])arm(p,e,[e*.55,-.62+q,.42],[e*.72,.12+q*1.6,.62],W2(1))}
+    if(w[2]>.02){const q=Math.sin(it*7+z)*.1;arm(p,ld,[ld*.2,-.12+q,.95],[-ld*.06,.05+q*1.8,1],W2(2));arm(p,-ld,[-ld*.5,-.8,-.1],[-ld*.35,-.5,.62],W2(2)*.8)}
+    if(w[3]>.02)for(const e of [1,-1])arm(p,e,[e*.24,-.2,.95],[-e*.05,.06,1],W2(3));
+    if(w[4]>.02)for(const e of [1,-1])arm(p,e,[e*.84,-.12,.42],[e*.5,.42,.62],W2(4));
+    if(w[5]>.02){const q=Math.sin(it*2.2+z)*.12;for(const e of [1,-1])arm(p,e,[e*.86,-.22+q*e,.42],[e*.34,-.02,.95],W2(5))}
+    if(w[6]>.02){const q=Math.sin(it*6.4+z);arm(p,ld,[ld*.42,-.3,.78],[ld*(.25+q*.62),.42,.7],W2(6))}
+    if(w[7]>.02)for(const e of [1,-1])arm(p,e,[e*.66,.42,.5],[-e*.78,.62,.05],W2(7));
+    if(w[8]>.02){arm(p,-1,[-.42,-.42,.62],[.5,.9,.1],W2(8));arm(p,1,[.86,.2+.1*Math.sin(it*4),.3],[.5,.8,.3],W2(8)*.9)}}}
   if((p.arm>.02||p.oh>.02||p.wing>.02||p.cy>.02||kn>.02||hg>.02||kl>.02||ct>.02||p.hip>.02)&&bw>.05){p.g.rotation.set(0,p.face,0);p.g.updateMatrixWorld(true);
    if(p.hip>.02){const w=p.hip*p.hip*(3-2*p.hip)*bw;for(const e of [1,-1])arm(p,e,[e*.62,-.78,-.16],[-e*.62,-.42,.5],w)}
    // boltanum skýlt: hnén bogin, fóturinn yfir boltanum og þunginn færist á milli fóta
@@ -366,11 +377,12 @@ function build(host,opt){
   S.add(g);return {g,body,headG,L,R:Rr,aL,aR,ph:h(6)*6,x:null,y:null,face:0,sp:0}}
  function lowAnimate(p,x,y,dt,o){
   const v=Math.hypot(p.vx,p.vy),dx=p.vx,dy=p.vy;p.sp+=(Math.min(1,v/7)-p.sp)*.25;p.ph+=dt*(4+p.sp*9);
-  if(v>.4)p.face=Math.atan2(dx,dy);else if(o&&o.ball){p.face=Math.atan2(o.ball.x-x,o.ball.y-y)}
+  if(v>.4)p.face=Math.atan2(dx,dy);else if(o&&o.face!=null)p.face=o.face;else if(o&&o.ball){p.face=Math.atan2(o.ball.x-x,o.ball.y-y)}
   const s=Math.sin(p.ph),a=.12+p.sp*.6;
   if(o&&o.cel){p.L.th.rotation.x=0;p.R.th.rotation.x=0;p.L.shin.rotation.x=.1;p.R.shin.rotation.x=.1;p.aL.A.rotation.set(0,0,-2.6);p.aR.A.rotation.set(0,0,2.6);p.aL.f.rotation.x=0;p.aR.f.rotation.x=0;if(p.body)p.body.rotation.y=0;p.g.position.y=o.cel?Math.abs(Math.sin(performance.now()/150+p.ph))*.3:0}
   else{p.L.th.rotation.x=s*a;p.R.th.rotation.x=-s*a;p.L.shin.rotation.x=Math.max(0,-s)*a*1.6+.08;p.R.shin.rotation.x=Math.max(0,s)*a*1.6+.08;
    p.aL.A.rotation.set(-s*a*.85,0,-.12-p.sp*.05);p.aR.A.rotation.set(s*a*.85,0,.12+p.sp*.05);p.aL.f.rotation.x=-.5-p.sp*.75;p.aR.f.rotation.x=-.5-p.sp*.75;
+   if(o&&o.skap){const q=Math.sin(p.ph*1.4)*.15,[xl,xr,z,fl,fr]={1:[-.75+q,-.75+q,.5,-.9,-.9],2:[-.1,-1.45+q,.12,-1.2,-.1],3:[-1.45,-1.45,.08,-.1,-.1],4:[-.9,-.9,.8,-.8,-.8],5:[-1.15+q,-1.15-q,.5,-.45,-.45],6:[-.2,-1.6+q*3,.2,-.6,-.4],7:[-2.6,-2.6,.2,-1.3,-1.3],8:[-.6,-1.1,.5,-.8,-2.1]}[o.skap];p.aL.A.rotation.set(xl,0,-z);p.aR.A.rotation.set(xr,0,z);p.aL.f.rotation.x=fl;p.aR.f.rotation.x=fr}
    // hlaupastíll: hallar sér fram á spretti, hoppar örlítið í hverju skrefi og snýr öxlum á móti skrefunum
    p.g.position.y=Math.abs(Math.cos(p.ph))*.045*p.sp;if(p.body)p.body.rotation.y=s*.12*p.sp;if(p.headG)p.headG.rotation.y=-s*.08*p.sp}
   if(p.kick){p.kick=Math.max(0,p.kick-dt*4.2);const u=1-p.kick;p.R.th.rotation.x=(u<.25?.5-u*7:-1.25*Math.cos((u-.25)*2.1));p.R.shin.rotation.x=u<.25?.9-u*3.4:.05} // spyrna
@@ -452,7 +464,7 @@ function build(host,opt){
    if(ultra&&vb.mode==='held'&&vb.i===it.i&&!q.one){const a=start(q,'throw',-1.3,{hold:1});q.one.t=.2}
    if(q.one&&q.one.kind==='throw'&&q.one.o.hold)q.one.t=Math.min(q.one.t,.24);
    if(tk&&!it.face){if(tk.A===it&&tk.t<.06)it.face=tk.a.h;else if(tk.B===it&&tk.t<.4)it.face=tk.a.h+Math.PI}
-   animate(q,it.x,it.y,adt,{ball:vb,snap,own:vb.i===it.i,ctl:press&&car===it&&!q.gk,guard:!!car&&it.o.t!==car.o.t&&!q.gk&&Math.hypot(it.x-car.x,it.y-car.y)<3.6,carry:q.gk&&vb.mode==='hands'&&vb.i===it.i&&vb.t>.45,cel:it.cel,sad:it.sad,face:it.face,oh:oh===it.i,ck:tl?tl.goalK:3,trk:tk?tk.A===it&&tk.w>.001?{S:tk.S,D:tk.S,w:tk.w,s:tk.a.s,h:tk.a.h,t:tk.t,key:tk.a,up:tk.S.look&&tk.t>0?-.5:0}:tk.B===it&&tk.wd>.001&&!(q.one&&!q.one.out)?{S:tk.S,D:G.TR3.DEF,w:tk.wd,s:tk.a.s,h:tk.a.h+Math.PI,t:tk.t,key:tk.a,up:tk.S.look&&tk.t>.05?-.55:0}:null:null})}
+   animate(q,it.x,it.y,adt,{ball:vb,snap,own:vb.i===it.i,ctl:press&&car===it&&!q.gk,guard:!!car&&it.o.t!==car.o.t&&!q.gk&&Math.hypot(it.x-car.x,it.y-car.y)<3.6,carry:q.gk&&vb.mode==='hands'&&vb.i===it.i&&vb.t>.45,cel:it.cel,sad:it.sad,face:it.face,skap:it.skap,calm:it.calm,oh:oh===it.i,ck:tl?tl.goalK:3,trk:tk?tk.A===it&&tk.w>.001?{S:tk.S,D:tk.S,w:tk.w,s:tk.a.s,h:tk.a.h,t:tk.t,key:tk.a,up:tk.S.look&&tk.t>0?-.5:0}:tk.B===it&&tk.wd>.001&&!(q.one&&!q.one.out)?{S:tk.S,D:G.TR3.DEF,w:tk.wd,s:tk.a.s,h:tk.a.h+Math.PI,t:tk.t,key:tk.a,up:tk.S.look&&tk.t>.05?-.55:0}:null:null})}
   for(const [o,q] of players)if(!seen.has(o))q.g.visible=false;
   // ---- boltinn: við fætur, í höndum eða á flugi ----
   let X=vb.x,Y=vb.y,Z=vb.z;const oi=vb.i!=null?by.get(vb.i):null,oq=oi&&players.get(oi.o);
@@ -493,21 +505,23 @@ function build(host,opt){
   {const cd=M.cardAt(L,p),on=cd&&p>=cd.k&&p<cd.k+19&&!L.replay,cp=on&&by.get(cd.i);let tx,ty,f=null;
    if(cp){const u=cp.y>PH/2?-1:1;tx=cp.x+(cp.x>52.5?-1.7:1.7);ty=cp.y+u*.15;f=Math.atan2(cp.x-tx,cp.y-ty);if(p>cd.k+4&&ref.ck!==cd.k){ref.ck=cd.k;if(Math.hypot(tx-ref.rx,ty-ref.ry)>3){ref.rx=tx+(cp.x>52.5?-2.4:2.4);ref.ry=ty;ref.x=null}}}else{tx=cl(nx+(nx<52.5?11:-11),21,84);ty=cl(ny+(ny<34?9:-9),10,58);if(C){tx=mix2(ref.rx,52.5,.3);ty=34}}
    if(vis0){vis0=0;ref.g.visible=lin[0].g.visible=lin[1].g.visible=true}
+   const hs=C&&C.rifr?C.ref:null;if(hs){tx=hs.x;ty=hs.y;f=hs.face;if(Math.hypot(tx-ref.rx,ty-ref.ry)>13){const k=6/Math.hypot(tx-ref.rx,ty-ref.ry);ref.rx=tx-(tx-ref.rx)*k;ref.ry=ty-(ty-ref.ry)*k;ref.x=null}}
    const step=(q,tx,ty,mx)=>{const dx=tx-q.rx,dy=ty-q.ry,l=Math.hypot(dx,dy);
      // sama mjúka hreyfingin og hjá leikmönnunum: ferðin vex og dvínar, enginn rykkur þegar boltinn er sendur langt
-     for(let r=Math.min(1,adt),h;r>1e-4;r-=h){h=Math.min(.05,r);const w=on?1.6:.95;q.wx=(q.wx||0)+(w*w*(tx-q.rx)-2*w*(q.wx||0))*h;q.wy=(q.wy||0)+(w*w*(ty-q.ry)-2*w*(q.wy||0))*h;const v=Math.hypot(q.wx,q.wy);if(v>mx){q.wx*=mx/v;q.wy*=mx/v}q.rx+=q.wx*h;q.ry+=q.wy*h}
+     for(let r=Math.min(1,adt),h;r>1e-4;r-=h){h=Math.min(.05,r);const w=hs&&q===ref?3.4:on?1.6:.95;q.wx=(q.wx||0)+(w*w*(tx-q.rx)-2*w*(q.wx||0))*h;q.wy=(q.wy||0)+(w*w*(ty-q.ry)-2*w*(q.wy||0))*h;const v=Math.hypot(q.wx,q.wy);if(v>mx){q.wx*=mx/v;q.wy*=mx/v}q.rx+=q.wx*h;q.ry+=q.wy*h}
      if(snap&&l>9){q.wx=q.wy=0}if(snap&&l>9){q.rx=tx;q.ry=ty}};
-   step(ref,tx,ty,7);for(const it of st.list){const dx=ref.rx-it.x,dy=ref.ry-it.y,l=Math.hypot(dx,dy);if(l<1.1&&l>.01&&!on){ref.rx+=dx/l*(1.1-l)*.3;ref.ry+=dy/l*(1.1-l)*.3}}
-   animate(ref,ref.rx,ref.ry,adt,{ball:vb,snap,calm:1,face:on&&Math.hypot(tx-ref.rx,ty-ref.ry)<.5?f:null});
-   const show=on&&p>cd.k+7&&p<cd.k+17;ref.cd=(ref.cd||0)+((show?1:0)-(ref.cd||0))*Math.min(1,Math.max(adt,.016)*7);card.visible=ultra&&ref.cd>.1;
-   if(ultra&&ref.cd>.02){ref.g.updateMatrixWorld(true);arm(ref,-1,[-.22,1,.25],[-.05,1,.12],ref.cd);ref.B.RightHand.getWorldPosition(hand);card.position.copy(hand).y+=.16;card.rotation.set(0,ref.face,0);card.material.color.set(cd&&cd.red?0xd92323:0xf5d20a)}
+   step(ref,tx,ty,7);for(const it of st.list){const dx=ref.rx-it.x,dy=ref.ry-it.y,l=Math.hypot(dx,dy);if(l<1.1&&l>.01&&(!on||hs)&&!(hs&&C.vatn==null&&l>.62&&L.celeb.rifr.k==='stimp')){ref.rx+=dx/l*(1.1-l)*.3;ref.ry+=dy/l*(1.1-l)*.3}}
+   animate(ref,ref.rx,ref.ry,adt,{ball:vb,snap,calm:1,skap:hs?hs.pose:0,face:hs?(Math.hypot(tx-ref.rx,ty-ref.ry)<2.2?f:null):on&&Math.hypot(tx-ref.rx,ty-ref.ry)<.5?f:null});
+   const show=hs?!!hs.card:on&&p>cd.k+7&&p<cd.k+17;ref.cd=(ref.cd||0)+((show?1:0)-(ref.cd||0))*Math.min(1,Math.max(adt,.016)*7);card.visible=ultra&&ref.cd>.1;
+   if(ultra&&ref.cd>.02){ref.g.updateMatrixWorld(true);arm(ref,-1,[-.22,1,.25],[-.05,1,.12],ref.cd);ref.B.RightHand.getWorldPosition(hand);card.position.copy(hand).y+=.16;card.rotation.set(0,ref.face,0);card.material.color.set((hs?hs.card===2:cd&&cd.red)?0xd92323:0xf5d20a)}
    lin.forEach((q,i)=>{const F=L.fr[Math.floor(p)];let t=nx;if(F){const xs=[];for(const it of st.list)if((i===0)===(it.x>52.5))xs.push(it.x);xs.sort((a,b)=>i===0?b-a:a-b);const ln=xs[1]??nx;t=i===0?Math.max(52.5,Math.max(ln,nx)):Math.min(52.5,Math.min(ln,nx))}q.ry=i===0?-1.15:PH+1.15;{const C=hold>0&&L.celeb&&L.celeb.C;if(C&&C.kind==='bench'&&i===0&&Math.abs(t-C.spot[0])<7)t=C.spot[0]+(q.rx>=C.spot[0]?7:-7)}const d=t-q.rx;q.rx+=cl(d*1.6,-7,7)*adt;if(snap&&Math.abs(d)>6)q.rx=t;animate(q,q.rx,q.ry,adt,{ball:vb,snap,calm:1,watch:1});
     if(ultra){q.g.updateMatrixWorld(true);q.B.RightHand.getWorldPosition(hand);flagG[i].position.copy(hand);flagG[i].rotation.y=q.face}else flagG[i].visible=false})}
+  if(G.R3vatn&&(vatn||C&&C.vatn)){if(!vatn)vatn=G.R3vatn(T,S);vatn.step(C&&C.vatn?C.vatn:0,C&&C.spot,H*QS/(2*Math.tan(cam.fov*Math.PI/360)))} // vökvunarkerfið
   // ---- þjálfararnir og bekkirnir ----
   if(bench)bench.step({L,p,st,vb,nx,ny,dt:adt>1e-4?adt:hold>0?rdt:0,rdt,hold,C,snap,by,now});st.bench=bench;
   // ---- myndavél ----
   st.aspect=W/H;const c=M.cam(L,st,rdt,now);if(st.debugCam){c.pos=st.debugCam.pos;c.look=st.debugCam.look;c.fov=st.debugCam.fov||30;c.near=st.debugCam.near??true}
-  cam.position.set(c.pos[0]-PW/2,c.pos[1],c.pos[2]-PH/2);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(c.look[0]-PW/2,c.look[1],c.look[2]-PH/2);cam.updateMatrixWorld();env.near.visible=!!c.near;env.soft(c.mode==='celeb'||c.mode==='coach'||c.mode==='react'||c.mode==='card'?1:0);env.aim(c.look[0]-PW/2,c.look[2]-PH/2,c.half);
+  cam.position.set(c.pos[0]-PW/2,c.pos[1],c.pos[2]-PH/2);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(c.look[0]-PW/2,c.look[1],c.look[2]-PH/2);cam.updateMatrixWorld();env.near.visible=!!c.near;env.soft(c.mode==='celeb'||c.mode==='rifr'||c.mode==='coach'||c.mode==='react'||c.mode==='card'?1:0);env.aim(c.look[0]-PW/2,c.look[2]-PH/2,c.half);
   // í nærmyndum hverfur sá sem stendur alveg uppi í myndavélinni
   if(c.mode!=='main')for(const q of [...players.values(),ref,...lin,...(bench&&c.mode!=='coach'?bench.co:[])])if(q.g.visible&&Math.hypot(q.g.position.x-cam.position.x,q.g.position.z-cam.position.z)<(c.mode==='corner'?1.6:3.1))q.g.visible=false;if(!ref.g.visible||!lin[0].g.visible||!lin[1].g.visible)vis0=1;
   // ---- nákvæmni eftir stærð á skjá, og mjúkir skuggar ----

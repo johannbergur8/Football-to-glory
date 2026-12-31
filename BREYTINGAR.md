@@ -2,6 +2,20 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.03 – Allt verður vitlaust
+Beiðni notandans: leikmenn eiga að geta tryllst út í dómarann, tæklað ljótt eða ýtt hver við öðrum.
+- **Hiti byggist upp í leiknum** af brotum, spjöldum, vítum og grannaslag og dvínar svo aftur. Sömu reglur gilda fyrir bæði lið.
+- **Mótmæli:** eftir víti, rautt spjald eða harða tæklingu hópast leikmenn að dómaranum, benda og fórna höndum. Hann bakkar og gefur stundum gult. Gerist í um það bil öðrum hverjum leik.
+- **Stimpingar:** þegar sýður upp úr hlaupa menn saman, ýta hver við öðrum og aðrir halda aftur af þeim. Markverðirnir hlaupa allan völlinn til að vera með. Dómarinn skilur liðin að og bókar báða bóga. Gerist um fimm til sex sinnum á tímabili.
+- Stundum setur Steinþór vallarstjóri vökvunarkerfið í gang.
+- **Þú ræður:** á meðan má velja „Róa þá niður“ eða „Standa með þeim“. Það seinna kveikir í liðinu en getur kostað þig gult spjald. Ekkert gerist ef þú svarar ekki.
+- **Ljótar tæklingar:** harðari rennitæklingar, alltaf spjald.
+- **Rautt spjald:** sá sem er rekinn út af stendur nú hjá dómaranum og gengur niðurlútur af velli. Áður hvarf hann á staðnum.
+- Sést í þrívídd með eigin myndavél, og í tvívídd þar sem þysjað er inn á hópinn. Bilstöng sleppir senunni. Með minni hreyfingu í stillingum er senan stutt og myndavélin kyrr.
+- Enginn slær eða sparkar í annan. Raunverulegir leikmenn sýna aðeins venjuleg viðbrögð og eru ekki nefndir í lýsingunni; rautt spjald í stimpingum fá aðeins skáldaðir leikmenn.
+- Slökkt er á þessu í sögulegu áskorununum svo þær séu réttar.
+- Mælt í 400 leikjum: gul spjöld fóru úr 3,4 í um 4 í leik, sem er nær alvöru. Mörk og skot eru óbreytt.
+
 ## 4.02 – Þungi í hlaupunum
 Fyrsti hluti næturvinnunnar: hreyfingar leikmanna. Horft var á leiki ramma fyrir ramma og ferlarnir mældir aftur á móti opnu rakningargögnunum frá 3.90.
 - **Leikmenn hallast nú inn í beygjuna.** Áður hölluðust þeir út úr henni í fjórum beygjum af hverjum fimm, sem er öfugt við það sem fólk gerir. Hallinn fer eftir því hve hart er beygt.

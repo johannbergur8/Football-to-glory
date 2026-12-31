@@ -84,12 +84,13 @@ G.R3bench=(T,k)=>{
  const POSE=['hip','cross','pock','clap','cross','hip'];
  function coach(q,c){
   const {L,p,vb,dt,hold,C,snap,nx}=c,M=G.M3,s=q.s,o={ball:vb,snap:snap&&!hold,calm:1};let tx=X0[s]+cl((nx-52.5)*.085,-3.3,3.3),ty=Y0+Math.sin(p*.021+s*2)*.35,v=1.5,pose='';
-  const mine=hold>0&&L.celeb?L.celeb.team===s?1:-1:0,fin=L.fin?L.fin.res*(s===O.u?1:-1):null;
+  const mine=hold>0&&L.celeb&&!L.celeb.rifr?L.celeb.team===s?1:-1:0,fin=L.fin?L.fin.res*(s===O.u?1:-1):null;
   if(fin!=null){tx=q.rx;ty=q.ry;o.face=0;const a=(c.now-L.fin.t0)/1000;if(fin>0){o.cel=rnd(s,7+Math.floor(L.fr.length)%5)<.45?3:1;o.ck=Math.floor(L.fr.length)%977}else if(fin<0){o.sad=1;o.oh=a<1.7}else pose=a<2.2?'hip':'cross'}
   else if(mine>0){const cb=C&&C.kind==='bench',bk=L.celeb.t0;if(q.ck!==bk){q.ck=bk;q.t0=hold;q.go=rnd(Math.floor(bk)%9973,3)}
    if(cb){tx=C.spot[0]+(s?.6:-.6);ty=C.spot[1]-.75;v=5.4}else{tx=X0[s]+(q.go<.5?-1:1)*Math.min(6.5,hold*4.2);ty=-1.75;v=5}
    const far=Math.hypot(tx-q.rx,ty-q.ry)>.35;o.cel=far?2:cb?(C.t1&&hold<C.t1+1.5?4:1):q.go<.42||L.celeb.drama?3:1;if(!far)o.face=cb?Math.atan2(C.spot[0]-q.rx,C.spot[1]-q.ry):0;o.ck=Math.floor(bk)%977}
   else if(mine<0){tx=q.rx;ty=q.ry;const ct=(L.celeb.cut||4.7);o.oh=hold<2.2+rnd(s,4)||hold>ct-.6&&hold<ct+1;o.sad=1;if(hold>ct-1.5)pose=hold<ct+1?'':'hip';o.face=hold<ct+1.5?0:Math.PI*.8}
+  else if(hold>0&&L.celeb&&L.celeb.rifr){const sk=L.celeb.rifr.k==='stimp'||L.celeb.rifr.t===s;tx=q.rx+(s?.4:-.4)*Math.sin(hold*1.3);ty=Math.max(-1.7,-2.1);v=2.4;pose=sk?(Math.floor(hold*.9+s*.5)%3===1?'hip':'shout'):'cross';o.face=C?Math.atan2(C.spot[0]-q.rx,C.spot[1]-q.ry):0} // þjálfararnir kalla inn á völlinn þegar allt sýður upp úr
   else if(s===O.u&&L.kallT&&c.now<L.kallT){pose=L.kallP||'shout';tx=q.rx;ty=q.ry} // þú kallar inn á völlinn eða upp í stúku (hlidarlina.js)
   else{const R=M.out(L,p);let t=-1;if(R&&(R.kind==='miss'||R.kind==='save')&&R.i!=null&&L.m.p[R.i])t=L.m.p[R.i].t;
    if(R&&t===s&&(R.xg>.14||R.pen)&&p>R.k+1&&p<R.k+(L.cam3&&L.cam3.mode==='coach'?21:15)&&R.dead&&!L.replay)o.oh=1;
@@ -110,9 +111,9 @@ G.R3bench=(T,k)=>{
    const F=L.fr[Math.floor(c.p)],warm=!!F&&F.h===2;ex.length=2;
    for(const q of subs){if(q.i<4)continue;if(!warm){if(q.wu){q.wu=0;q.dirty=1;q.x=null;q.far.visible=true;q.near.visible=false}continue}
     const ln=LANE[q.s],ly=q.i===4?-2.05:-3.0;if(!q.wu){q.wu=1;q.x=null;q.rx=ln[q.i===4?0:1]+(q.i===4?3:-3);q.ry=ly;q.dir=q.i===4?1:-1;q.rest=0}
-    const cel=hold>0&&L.celeb&&L.celeb.team===q.s||L.fin&&L.fin.res*(q.s===O.u?1:-1)>0;let v=0;if(cel)q.rest=1.5;else if(q.rest>0)q.rest-=dt;else{v=q.i===4?2.5:3.1;q.rx+=q.dir*v*dt;if(q.rx>ln[1]||q.rx<ln[0]){q.rx=cl(q.rx,ln[0],ln[1]);q.dir=-q.dir;q.rest=1.6+rnd(Math.floor(c.p/40),q.i+q.s*3)*3.2}}
+    const cel=hold>0&&L.celeb&&!L.celeb.rifr&&L.celeb.team===q.s||L.fin&&L.fin.res*(q.s===O.u?1:-1)>0;let v=0;if(cel)q.rest=1.5;else if(q.rest>0)q.rest-=dt;else{v=q.i===4?2.5:3.1;q.rx+=q.dir*v*dt;if(q.rx>ln[1]||q.rx<ln[0]){q.rx=cl(q.rx,ln[0],ln[1]);q.dir=-q.dir;q.rest=1.6+rnd(Math.floor(c.p/40),q.i+q.s*3)*3.2}}
     animate(q,q.rx,q.ry,dt,{ball:vb,snap:c.snap&&!hold,calm:1,cel:cel?1:0,face:cel?0:null});ex.push(q)}
-   for(const q of subs){if(q.wu)continue;const up=hold>0&&L.celeb&&L.celeb.team===q.s&&hold>.25+q.i*.09||L.fin&&L.fin.res*(q.s===O.u?1:-1)>0?1:0;q.u+=(up-q.u)*Math.min(1,dt*(up?4.5:2.2));if(q.u<.004)q.u=0;
+   for(const q of subs){if(q.wu)continue;const up=hold>0&&L.celeb&&!L.celeb.rifr&&L.celeb.team===q.s&&hold>.25+q.i*.09||L.fin&&L.fin.res*(q.s===O.u?1:-1)>0?1:0;q.u+=(up-q.u)*Math.min(1,dt*(up?4.5:2.2));if(q.u<.004)q.u=0;
     const u=q.u;if(u>0||q.dirty){q.dirty=u>0;for(const n of kbones)q.B[n].quaternion.copy(q.pS[n]).slerp(q.pU[n],u);
      const hop=u>.8&&up?Math.abs(Math.sin(lt*6+q.ph0))*.2:0;q.g.position.set(q.bx+(up?Math.sin(lt*2+q.ph0)*.05:0),lerp(-.455,0,u)+hop,-PH/2-4.98+u*1.75)}
     const y=cl(Math.atan2(vb.x-PW/2-q.bx,vb.y+4.9),-.9,.9);q.hd=(q.hd||0)+(y-(q.hd||0))*Math.min(1,dt*2+.001);q.B.Neck.quaternion.copy(q.nk).multiply(Q.setFromEuler(E.set(-.24,q.hd*.75,0)))}}
