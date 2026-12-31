@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.09 – Færðu menn í miðjum leik
+Ábending frá spilara: það vantaði að geta fært leikmenn á milli staða þegar leikurinn er byrjaður.
+- **Undir „Skiptingar“:** smelltu á leikmann og svo á lausa stöðu eða annan leikmann á vellinum. Það kostar enga skiptingu. Talan sýnir hversu góður hann er í hverri stöðu. Líka hægt að draga.
+- **Eftir rautt spjald** sést skarðið í rauðu. Ef aðstoðarþjálfarinn sér um skiptingar fyllir hann í það sjálfur, og þú getur breytt því.
+- **Ef markvörðurinn er rekinn út af** kemur varamarkvörðurinn inn. Ef hann er ekki til fer útileikmaður í markið. Áður stóð markið autt.
+- Sömu reglur gilda fyrir andstæðinginn.
+- „Þið báðuð, við löguðum“: spjald á heimaskjánum, einu sinni, um það sem spilarar báðu um.
+- Eftir fyrsta tímabilið er spurt hvað þér finnst.
+
 ## 4.08 – Fyrstu mínúturnar
 Margir nýir gestir hættu áður en fyrsta leiknum lauk. Þessi útgáfa er fyrir þá.
 - **Einn stór takki á forsíðunni:** „Spila strax“ dregur lið úr hattinum og flautar á. Liðin eru strax fyrir neðan, fyrir þá sem vilja velja sjálfir.

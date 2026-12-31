@@ -82,7 +82,7 @@ class Match{
  addPlayer(pl,t,slot,idx){
   const u=undefined,o={pl,t,pos:slot[0],bx:slot[1],by:slot[2],fwd:G.POS_GROUP[slot[0]]==='FW'||slot[1]>=.58&&/^(ML|MR|AM)$/.test(slot[0]),x:0,y:0,vx:0,vy:0,e:Math.max(55,pl.cond??100),dec:0,run:null,yc:0,off:false,rating:6.5,touches:0,trk:0,trT:0,trs:0,air:0,dr2:u,g:0,as:0,sh:0,tk:0,pc:0,pa:0,sv:0,mins:0,in:this.t,
    // allir reitir skilgreindir strax svo hlutirnir fái sömu lögun (hraðari vél)
-   sp:u,ic:u,sd:u,drib:u,stun:u,beat:u,solo:u,lost:u,bt:u,int:u,_pr:false,hand:u,mk:u,mk0:u,gx:u,gy:u,pD:0,ax:0,ay:0,mx:u,mxL:u,sx:0,sy:0,xg:u,lastPasser:u,lastPassT:u,injured:u,sentOff:u,subbedOff:u,_fp:u,_fv:1};
+   sp:u,ic:u,sd:u,drib:u,stun:u,beat:u,solo:u,lost:u,bt:u,int:u,_pr:false,hand:u,mk:u,mk0:u,gx:u,gy:u,pD:0,ax:0,ay:0,mx:u,mxL:u,sx:0,sy:0,xg:u,lastPasser:u,lastPassT:u,injured:u,sentOff:u,subbedOff:u,_fp:u,_fv:1,rad:u};
   o.x=this.homeX(o);o.y=o.by*PH;
   if(idx===undefined)this.p.push(o);else this.p[idx]=o;
   return o
@@ -142,7 +142,8 @@ class Match{
   this.decide();
   this.movePlayers();
   this.duels();
-  const as=this.assist&&!this.userSubbed;if(this.user!==1||this.autoUser||as)this.aiSubs(1);if(this.user!==0||this.autoUser||as)this.aiSubs(0)
+  const as=this.assist&&!this.userSubbed;if(this.user!==1||this.autoUser||as)this.aiSubs(1);if(this.user!==0||this.autoUser||as)this.aiSubs(0);
+  if(this.st[0].red+this.st[1].red&&this.ball.state==='dead'){this.rodun(0);this.rodun(1)}
  }
  get added1(){return this._a1??(this._a1=G.ri(0,3)*60)}
  get added2(){if(this._a2!=null)return this._a2;if(!(G.EXP||EXD).added)return this._a2=G.ri(2,6)*60;if(this.t<88*60)return 600;const ev=this.events.filter(e=>e.t>45*60&&(e.type==='goal'||e.type==='sub'||e.type==='card'||e.type==='injury'||e.type==='penalty')).length;return this._a2=G.clamp(Math.round(2+ev*.45+G.rf(-.5,1.5)),3,10)*60}
@@ -652,6 +653,22 @@ class Match{
   // eftir 70. mínútu: ferskir fætur ef færri en 3 skiptingar
   if(this.t>70*60&&this.subs[t]<Math.min(3,this.maxSubs)&&R()<.025){const o=this.team(t).filter(o=>o.pos!=='GK').sort((a,b)=>a.e-b.e)[0];if(o)this.sub(t,o,null)}
  }
+ // 4.09: leikmaður færður í aðra stöðu í miðjum leik. s=[staða, x, y] eins og í leikkerfunum
+ faera(o,s){o.pos=s[0];o.bx=s[1];o.by=s[2];o.fwd=G.POS_GROUP[s[0]]==='FW'||s[1]>=.58&&/^(ML|MR|AM)$/.test(s[0]);o.run=null;o.mk=o.mk0=undefined;if(this._bal)this._bal[o.t].t=-99}
+ // Raðað upp á nýtt eftir rautt spjald, eins hjá báðum liðum. Fari markvörður út af kemur varamarkvörður inn, annars fer útileikmaður í markið.
+ // Fari varnarmaður út af fyllir sá í skarðið sem kostar liðið minnst. Hafi spilarinn raðað sjálfur er engu breytt nema markið standi autt.
+ rodun(t){
+  const mine=t===this.user&&!this.autoUser,self=mine&&(this.radad||!(this.assist&&!this.userSubbed));
+  for(const x of this.p){if(x.t!==t||!x.sentOff||x.rad)continue;x.rad=true;
+   const on=this.team(t),slot=[x.pos,x.bx,x.by],v=(o,pos)=>G.caOf(o.pl,pos)*G.posFit(o.pl,pos);
+   if(x.pos==='GK'){if(on.some(o=>o.pos==='GK'))continue;
+    const g=this['bench'+t].filter(p=>p.pos==='GK')[0],fr=o=>(o.pos==='ST'?0:o.pos==='AM'?6:o.pos==='ML'||o.pos==='MR'?10:20)+v(o,o.pos)*.3,out=on.slice().sort((a,b)=>fr(a)-fr(b))[0];let n=null;
+    if(g&&out&&this.sub(t,out,g))n=this.p[this.p.length-1];else n=on.slice().sort((a,b)=>b.pl.a.gk-a.pl.a.gk||v(a,a.pos)-v(b,b.pos))[0];
+    if(n){this.faera(n,slot);n.sp={x:t?PW-1.5:1.5,y:PH/2};this.emit('faert',{t,by:n.pl.id,pos:'GK',rautt:1})}continue}
+   if(self||!/^D/.test(x.pos))continue;
+   const nS=on.filter(o=>o.pos==='ST').length,nA=on.filter(o=>o.pos==='AM').length;let b=null;
+   for(const o of on){if(o.pos==='GK'||/^D/.test(o.pos))continue;const d=v(o,x.pos)-v(o,o.pos)*.5+(o.pos==='ST'?nS>1?9:-6:o.pos==='AM'?5:o.pos==='MC'?3:0);if(!b||d>b.d)b={o,d}}
+   if(b){this.faera(b.o,slot);this.emit('faert',{t,by:b.o.pl.id,pos:x.pos,rautt:1})}}}
  sub(t,outO,inPl){
   const bench=this['bench'+t];if(this.subs[t]>=this.maxSubs||!bench.length)return false;
   const inP=inPl||bench.slice().sort((a,b)=>G.ratingIn(b,outO.pos)-G.ratingIn(a,outO.pos))[0];

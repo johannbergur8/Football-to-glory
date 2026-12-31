@@ -438,7 +438,8 @@ function build(host,opt){
   M.smooth(L,p,st.list);const C=hold>0?M.celeb(L,st.list,hold):null;if(!C&&hold===0&&!L.replay)env.relax();
   let vb=M.ball(L,p,hold)||{x:52.5,y:34,z:.11,vis:1};const by=new Map();st.vb=vb;
   const tl=L.tl,seen=new Set();
-  const get=it=>{const o=it.o;let q=players.get(o);if(!q){const kit=st.kits[o.t],gk=o.pos==='GK';q=mkP(kit,st.num(o),gk?(Array.isArray(st.gk)?st.gk[o.t]:st.gk):null,o.pl.id,{real:!!o.pl.real,name:G.sn(o.pl.n),sp:SPONS[(opt.sp&&opt.sp[o.t]||0)%SPONS.length]});players.set(o,q)}return q};
+  const get=it=>{const o=it.o;let q=players.get(o);const gk=o.pos==='GK';if(q&&q.gk0!==gk){q.g.visible=false;q=null} // fór í markið eða úr því: ný treyja
+   if(!q){const kit=st.kits[o.t];q=mkP(kit,st.num(o),gk?(Array.isArray(st.gk)?st.gk[o.t]:st.gk):null,o.pl.id,{real:!!o.pl.real,name:G.sn(o.pl.n),sp:SPONS[(opt.sp&&opt.sp[o.t]||0)%SPONS.length]});q.gk0=gk;players.set(o,q)}return q};
   for(const it of st.list)by.set(it.i,it);
   if(ultra)M.due(L,p,LEAD,(a,late)=>{const it=by.get(a.i);if(!it)return;const q=get(it);let kind=a.kind,o={...a,mir:0};
    if(a.lat!=null)o.gf=it.x>52.5?-Math.PI/2:Math.PI/2;if(kind==='spread'){const gf=o.gf;o.ang=null;o.mir=!(-Math.sin(gf)*a.lat>0)}

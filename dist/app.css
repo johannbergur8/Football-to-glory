@@ -1002,3 +1002,4 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .stdG{grid-template-columns:repeat(3,72px)!important;justify-content:center;margin:12px 0}.stdG .plPos{height:46px}.stdG .plPos b{font-size:14px}.stdG .plPos.nu{border:2px dashed var(--mut);background:transparent;color:var(--mut)}
 .stdR{flex-wrap:wrap}
 @media(max-width:560px){.stdT{min-height:40px}.stdR button{flex:1 1 100%;min-height:46px}}
+@media(min-width:1240px){.mvSel #lView{max-width:164px}}

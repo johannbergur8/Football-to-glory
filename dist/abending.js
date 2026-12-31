@@ -61,7 +61,7 @@ async function senda(){
 }
 // stutt ábending sem annar hluti leiksins sendir þegar spilarinn ýtir á takka sem segir það (stada.js)
 G.abendingSenda=async(t,fra)=>{if(!stadur())return false;try{const r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:String(t).slice(0,MAX),v:utgafa(),u:'',s:fra||'',x:''}),credentials:'omit',referrerPolicy:'no-referrer'});return r.ok}catch(e){return false}};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='lesid'||a==='aftur'){const d=document.getElementById('abSv');if(d)d.close?d.close():d.remove();if(a==='aftur')setTimeout(()=>G.abending('svar'),50)}else if(a==='senda')senda();else if(a==='eink')einkunn(x)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='lesid'||a==='aftur'){const d=document.getElementById('abSv');if(d)d.close?d.close():d.remove();if(a==='aftur')setTimeout(()=>G.abending('svar'),50)}else if(a==='senda')senda();else if(a==='eink')einkunn(x);else if(a==='nytt'){ls('vs2nytt',NYTT);const k=document.getElementById('abNy');if(k)k.remove()}});
 G.abendingBtn=(fra,cls='')=>stadur()?`<button type="button" class="${cls}" data-ab="opna:${fra}">${T('Senda ábendingu','Send feedback')}</button>`:'';
 G.abendingKort=()=>stadur()?`<div class="card"><h2>${T('Senda ábendingu','Send feedback')}</h2><p class="small">${T('Leikurinn er enn í smíðum. Segðu frá því sem vantar eða er bilað.','The game is still being built. Tell us what is missing or broken.')}</p><div class="row">${G.abendingBtn('stillingar','pri')}</div></div>`:'';
 // eftir leik: ein lítil lína neðst
@@ -75,7 +75,16 @@ const einkunn=async i=>{ls('vs2einkunn','1');const q=document.getElementById('ab
  try{fetch(SLOD,{method:'POST',body:JSON.stringify({t:'Einkunn: '+e[0],v:utgafa(),u:G.vafri(),s:ur,x:''}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})}catch(x){}
  if(q)q.innerHTML=`<b>${T('Takk!','Thank you!')}</b> <span>${+i<2?T('Hvað mætti samt vera betra?','What could still be better?'):T('Hvað er það sem truflar?','What is bothering you?')}</span><div class="row"><button type="button" class="pri" data-ab="opna:einkunn ${e[0]}">${T('Skrifa nokkur orð','Write a few words')}</button></div>`};
 G.abendingHeim=()=>stadur()?`<div class="card abH"><span>${T('Vantar eitthvað eða er eitthvað bilað?','Is something missing or broken?')}</span>${G.abendingBtn('forsíða')}</div>`:'';
-if(base)G.render=(...a)=>{const r=base(...a);try{if(G.UI&&stadur()){
+// eftir fyrsta tímabilið: hvað finnst þér? Einu sinni í hverjum vafra (sama tímabil er munað svo spjaldið hverfi ekki við endurteikningu)
+const timabil=()=>{const r=G.S&&G.S.review;if(!r||G.S.net)return '';const k=String(r.season),v=lg('vs2timabil');if(v&&v!==k)return '';if(!v)ls('vs2timabil',k);
+ return `<section class="card abT1" aria-labelledby="abT1H"><h2 id="abT1H">${T('Heilt tímabil að baki. Hvað finnst þér?','A whole season done. What do you think?')}</h2><p>${T('Nú hefurðu séð flest sem leikurinn býður upp á. Hvað myndir þú laga, bæta við eða henda út? Ein lína dugar, og svarið birtist hér í leiknum.','You have now seen most of what the game has to offer. What would you fix, add or throw out? One line is enough, and the reply shows up here in the game.')}</p><div class="row">${G.abendingBtn('eftir tímabil','pri')}</div></section>`};
+// „Þið báðuð, við löguðum“: einu sinni hjá þeim sem áttu feril þegar þessi útgáfa kom. Nýir gestir sjá það aldrei.
+const NYTT='409';let nyr=null;
+const nytt=()=>{if(nyr==null)nyr=!G.S;if(nyr){if(lg('vs2nytt')!==NYTT)ls('vs2nytt',NYTT);return ''}if(lg('vs2nytt')===NYTT||!G.S||G.S.net||G.S.mom)return '';
+ return `<section class="card abNy" id="abNy" aria-labelledby="abNyH"><h2 id="abNyH">${T('Þið báðuð, við löguðum','You asked, we fixed it')}</h2><ul><li>${T('<b>Færðu menn á milli staða í miðjum leik,</b> til dæmis eftir rautt spjald. Það er undir „Skiptingar“.','<b>Move players to other positions during a match,</b> for example after a red card. It is under “Substitutions”.')}</li><li>${T('<b>Er leikmaður skráður í ranga stöðu?</b> Ýttu á „Röng staða?“ á spjaldinu hans og leiðréttu hana.','<b>Is a player listed in the wrong position?</b> Press “Wrong position?” on his card and correct it.')}</li><li>${T('<b>Einkunnin lækkar minna</b> þegar menn spila utan sinnar stöðu.','<b>Ratings drop less</b> when players play out of position.')}</li></ul><div class="row"><button type="button" class="pri" data-ab="nytt">${T('Flott','Great')}</button>${G.abendingBtn('nýtt í leiknum')}</div></section>`};
+if(base)G.render=(...a)=>{const r=base(...a);try{const ny=nytt();if(ny&&G.UI&&G.UI.view==='home'&&!document.getElementById('abNy')){const e=document.querySelector('#main .dash');if(e)e.insertAdjacentHTML('afterbegin',ny)}if(G.UI&&stadur()){
+ if(G.UI.view==='review'){const e=document.querySelector('#main .review');if(e&&!e.querySelector('.abT1')){const h=timabil();if(h)e.lastElementChild.insertAdjacentHTML('beforebegin',h)}}
+
  if(G.UI.view==='post'){const e=document.querySelector('.ftEnd');if(e&&!document.getElementById('abFt'))e.insertAdjacentHTML('afterend',`${spurn()}<p class="abFt small mut" id="abFt">${T('Var eitthvað skrítið í leiknum?','Did something look odd in that match?')} ${G.abendingBtn('eftir leik','small')}</p>`)}
  else if(G.UI.view==='home'){const e=document.querySelector('.dash');if(e&&!e.querySelector('.abH'))e.insertAdjacentHTML('beforeend',G.abendingHeim())}}}catch(e){}return r};
 const st=document.createElement('style');st.textContent=`
@@ -86,6 +95,7 @@ const st=document.createElement('style');st.textContent=`
 .abD .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .abV{color:var(--red);font-weight:600}.abV:empty{display:none}.abTk{text-align:left}
 .abFt{text-align:center;margin:14px 0 0}.abFt button{margin-left:8px}
+.abNy ul{margin:4px 0 14px;padding-left:20px;display:grid;gap:7px;line-height:1.4}.abNy h2,.abT1 h2{margin:0 0 6px}.abT1 p{margin:0 0 12px;max-width:62ch}.abNy .row{gap:8px}
 .abH{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.abQ{background:var(--panel);border-radius:14px;padding:14px 16px;margin:14px 0 0;display:grid;gap:10px}.abQ .row{gap:8px;flex-wrap:wrap}`;
 document.head.append(st)
 })(globalThis.G);
