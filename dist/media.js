@@ -9,6 +9,8 @@ const fill=(s,v)=>G.isFix(G.fill(s,v));
 const OUT_EN={'Hliðarlínan':'The Touchline','Sparkvarpið':'The Kickcast','Vallarfréttir':'Ground News','Slúðurhornið':'The Gossip Corner','Brandarahornið':'The Joke Corner'},outN=n=>G.lang==='is'?n:OUT_EN[n]||n; // miðlarnir heita líka eitthvað á ensku
 const OUTLETS=[['hl','Hliðarlínan'],['sv','Sparkvarpið'],['vf','Vallarfréttir']].map(([id,n])=>({id,get name(){return outN(n)}}));
 const GOSSIP_OUTLET={id:'sh',name:'Slúðurhornið'};
+// fyrirsagnirnar rúlla svo sama lína komi ekki aftur og aftur í pósthólfið
+const SLT=[['Slúðurhornið: ','Gossip corner: '],['Heyrst hefur: ','Word is: '],['Óstaðfest: ','Unconfirmed: '],['Lesandi hringdi inn: ','A reader rang in: '],['Kjaftasaga vikunnar: ','Rumour of the week: '],['Vinur vinar segir: ','A friend of a friend says: '],['Á kaffistofunni er rætt um: ','Talk of the canteen: '],['Nágranni leysir frá skjóðunni: ','A neighbour tells all: ']];
 const PUNDITS=[
  {n:'Bjössi Blástur',role:{en:'podcast host, permanently excited',is:'hlaðvarpsstjórnandi, alltaf í stuði'},mood:'hype'},
  {n:'Lúlli Línuvörður',role:{en:'columnist since 1981',is:'pistlahöfundur síðan 1981'},mood:'grumpy'},
@@ -164,7 +166,7 @@ function weekly(){
   G.media({kind:'gossip',pic:item.pic,mgr:!p,outlet:GOSSIP_OUTLET.name,author,role:(G.lang==='is'?G.pair('slúðurpenni','gossip columnist'):G.pair('gossip columnist','slúðurpenni')),title:(G.lang==='is'?G.pair(`Slúður: ${p?p.n:mgr}`,`Gossip: ${p?p.n:mgr}`):G.pair(`Gossip: ${p?p.n:mgr}`,`Slúður: ${p?p.n:mgr}`)),body});
   if(p&&item.party)p.cond=Math.max(40,p.cond-12);
   s.gossipOpen={id,pid:p?p.id:null};
-  G.inbox({type:'gossip',pic:item.pic,mgr:!p,action:p?'gossip':null,gossip:id,title:((G.lang==='is'?G.pair('Slúðurhornið: ','Gossip corner: '):G.pair('Gossip corner: ','Slúðurhornið: ')))+(p?p.n:mgr),body:body+' — '+author+(p&&item.party?((G.lang==='is'?G.pair(' (Hann er þreyttur á æfingum.)',' (He looks tired in training.)'):G.pair(' (He looks tired in training.)',' (Hann er þreyttur á æfingum.)'))):'')});
+  G.inbox({type:'gossip',pic:item.pic,mgr:!p,action:p?'gossip':null,gossip:id,title:(h=>G.lang==='is'?G.pair(h[0],h[1]):G.pair(h[1],h[0]))(SLT[(s.slN=(s.slN||0)+1)%SLT.length])+(p?p.n:mgr),body:body+' — '+author+(p&&item.party?((G.lang==='is'?G.pair(' (Hann er þreyttur á æfingum.)',' (He looks tired in training.)'):G.pair(' (He looks tired in training.)',' (Hann er þreyttur á æfingum.)'))):'')});
   if(!p)s.gossipOpen=null;
  }
  // slúður

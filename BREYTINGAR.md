@@ -2,6 +2,16 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.06 – Heil tímabil
+Fimmti hluti næturvinnunnar: um 30 tímabil spiluð með 14 félögum, frá Kára í 2. deild til Real Madrid, og með ÍA 1995 og Leeds 1992 í tímavélinni. Engar villur komu upp.
+- **Risarnir í Evrópu eru risar.** Meistari Íslands vann Manchester United í þriðja hverjum leik í tímavélinni og komst einu sinni í átta liða úrslit Meistaradeildarinnar. Nú vinnst slíkur leikur í um það bil einu sinni af tuttugu, svo ævintýrið er enn mögulegt.
+- Færri 8–0 úrslit í Evrópu og bikar í leikjum annarra liða.
+- **Fyrirsagnirnar rúlla:** „Úr heita pottinum“ og „Slúðurhornið“ komu með sömu fyrirsögn tugum sinnum á ferli. Nú eru átta útgáfur af hvorri.
+- Fleiri svör frá aðstoðarþjálfaranum þegar samningar eru undirritaðir.
+- Í tímavélinni er ekki lengur talað um Evrópudeildina áður en hún varð til.
+- Mælt: óvirkur þjálfari var aldrei rekinn á fyrsta tímabili hjá Manchester United, Everton og Bayern (20 tímabil), en Leeds 1992 rak hann tvisvar af sex þegar liðið var neðst.
+- Þrívíddarskrárnar (um 5 MB) eru ekki sóttar aftur í hverri útgáfu.
+
 ## 4.05 – Læsilegra og síminn á hlið
 Fjórði hluti næturvinnunnar: 18 síður skoðaðar á báðum málum, í síma og tölvu, í ljósu og dökku.
 - **Síminn á hlið í leik:** völlurinn fyllir nú hæðina vinstra megin og stjórntækin eru hægra megin. Áður sást bara hálfur völlurinn undir haus og valmynd.

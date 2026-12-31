@@ -69,9 +69,11 @@ class Match{
   this.lvCmp=Math.min(Math.pow(1/this.lvMul,.85),this.X.cmpT);
   const lvl=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>(o.pl.a.pac+o.pl.a.pas+o.pl.a.dri+o.pl.a.sho+o.pl.a.def+o.pl.a.sta)/6)));
   // 3.20: hjálpin miðast við muninn eins og hann er eftir þjöppun. Áður var hún reiknuð af óþjöppuðum mun og sneri úrslitunum við í neðri deildum.
-  const wk=lvl[0]<lvl[1]?0:1,far=Math.abs((home.str||0)-(away.str||0))>15,cq=far?1:this.lvCmp/this.X.cmpT,gap=(lvl[1-wk]/Math.max(1,lvl[wk])-1)*(this.X.gapOld?1:cq);
+  const wk=lvl[0]<lvl[1]?0:1,ca=[0,1].map(t=>G.avg(this.p.filter(o=>o.t===t).map(o=>G.caOf?G.caOf(o.pl):50))),caG=ca[1-wk]-ca[wk],far=Math.abs((home.str||0)-(away.str||0))>15||home.country!==away.country&&caG>12,cq=far?1:this.lvCmp/this.X.cmpT,gap=(lvl[1-wk]/Math.max(1,lvl[wk])-1)*(this.X.gapOld?1:cq);
   const gT=this.X.gapOld?Math.min(.06,this.X.gcT/this.lvCmp):this.X.gcT/this.X.cmpT;if(gap>gT)this.boost[wk]*=1+(gap-gT)*(opts.gapClose??.82);
-  if(Math.abs((home.str||0)-(away.str||0))>15)this.lvCmp=1; // leikir milli getustiga (t.d. KR gegn Inter) halda fullum mun
+  // 4.06: meistari Íslands vinnur Manchester United ekki í þriðja hverjum leik. Þegar munurinn er mjög mikill er hann látinn standa.
+  if(far&&caG>10){const f=Math.min(.034,(caG-10)*.0019);this.boost[wk]*=1-f;this.boost[1-wk]*=1+f}
+  if(far)this.lvCmp=1; // leikir milli getustiga (t.d. KR gegn Inter) halda fullum mun
   // deildarbragur (2.78): [skotvilji, nýting]. Þýska deildin er opnari, sú spænska varfærnari; bæði lið fá sama stuðul
   this.lgF=home.country&&home.country===away.country&&!opts.neutral&&(this.X.lgF||{})[home.country]||[1,1];
   this.ball={x:PW/2,y:PH/2,z:0,vx:0,vy:0,vz:0,owner:-1,state:'dead',from:-1,lastTouch:-1,target:null,passer:-1,shotBy:-1};

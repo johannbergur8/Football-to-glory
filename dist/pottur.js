@@ -94,9 +94,10 @@ G.pottVal=()=>{const x=flokkar();if(!x)return null;const q=st();
  return null};
 const setja=(t,x)=>t.replace(/\{(\w+)\}/g,(z,k)=>k==='mgr'?S().manager.name:k==='SC'?x.sc:x[k]!=null?x[k]:z);
 G.pottTexti=(r,l)=>r.v.filter(Array.isArray).map(([w,is,en])=>{const b=setja(l==='is'?is:en,r.x);return w?(l==='en'&&w===a?'Ægir the lifeguard':w)+': '+b:b}).join('\n');
+const POTT=[['Úr heita pottinum','From the hot tub'],['Potturinn hefur talað','The hot tub has spoken'],['Fréttir úr 38 gráðum','News from 38 degrees'],['Þing í heita pottinum','Parliament in the hot tub'],['Gvendur, Didda og Mundi','Gvendur, Didda and Mundi'],['Potturinn var fullur í morgun','The hot tub was full this morning'],['Skýrsla úr heita pottinum','A report from the hot tub'],['Rætt í pottinum','Discussed in the hot tub']];
 function senda(){
  const s=S(),q=st(),r=G.pottVal();if(!r)return;q.n++;q.last=s.day;
- const ti=['Úr heita pottinum','From the hot tub'],bo=l=>(l==='is'?r.x.isl?'':'Þrír Íslendingar fylgjast með félaginu úr heita pottinum í hverfislauginni.\n\n':r.x.isl?'':'Three Icelanders follow the club from the hot tub at their local pool.\n\n')+G.pottTexti(r,l),is=G.lang==='is';
+ const ti=POTT[(q.n-1)%POTT.length],bo=l=>(l==='is'?r.x.isl?'':'Þrír Íslendingar fylgjast með félaginu úr heita pottinum í hverfislauginni.\n\n':r.x.isl?'':'Three Icelanders follow the club from the hot tub at their local pool.\n\n')+G.pottTexti(r,l),is=G.lang==='is';
  const first=q.n===1||!r.x.isl&&q.n<2,B=l=>first||r.x.isl?bo(l):G.pottTexti(r,l);
  G.inbox({type:'pott',title:is?G.pair(ti[0],ti[1]):G.pair(ti[1],ti[0]),body:is?G.pair(B('is'),B('en')):G.pair(B('en'),B('is'))})}
 {const b=G.finishUserMatch;G.finishUserMatch=(f,m)=>{const r=b(f,m);try{const s=S();if(s&&!s.net&&!s.mom&&s.user>=0&&s.lastMatch){const q=st();if(!q.n||s.day-q.last>=6&&G.rand()<.6)q.due=s.day+1}}catch(e){console.warn('pottur',e)}return r}}

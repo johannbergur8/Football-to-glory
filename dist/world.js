@@ -208,7 +208,8 @@ G.makeFixtures=(league,startYear)=>{
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=G.rand()}while(p>L);return k-1}
 G.quickResult=(h,a)=>{
  // kvarðað við leikvélina (2.73): heimavöllur um +0,35 mörk í leik (var +0,7), fleiri mörk á Íslandi eins og í vélinni og í raun
- const d=G.clubStrength(h)-G.clubStrength(a),c=G.S&&G.S.clubs[h],is=c&&c.country==='isl',k=is?1.08:1,sl=is?.052:.06;
+ // 4.06: mjög mikill munur (yfir 12) telur minna umfram það, eins og í leikvélinni; annars komu 8–0 leikir á færibandi í Evrópu og bikar
+ const d0=G.clubStrength(h)-G.clubStrength(a),d=Math.abs(d0)>12?Math.sign(d0)*(12+(Math.abs(d0)-12)*.35):d0,c=G.S&&G.S.clubs[h],is=c&&c.country==='isl',k=is?1.08:1,sl=is?.052:.06;
  return [poisson(1.575*k*Math.exp(sl*d)),poisson(1.225*k*Math.exp(-sl*d))]
 };
 // Tölfræði leikmanna í leikjum sem eru reiknaðir fljótt: líklegt byrjunarlið (bestu menn með smá skiptingu),
