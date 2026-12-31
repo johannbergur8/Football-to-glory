@@ -150,10 +150,19 @@ M.ball=(L,p,hold=0)=>{const tl=tlOf(L),F=L.fr;
  const Z=F[k-1]&&F[k+2]&&A.b[2]+B.b[2]>.4?[F[k-1].b[2],A.b[2],B.b[2],F[k+2].b[2]]:null,z=Z?.5*(2*Z[1]+(Z[2]-Z[0])*w+(2*Z[0]-5*Z[1]+4*Z[2]-Z[3])*w*w+(3*Z[1]-Z[0]-3*Z[2]+Z[3])*w*w*w):mix(A.b[2],B.b[2],w);
  return {x:mix(A.b[0],B.b[0],w),y:mix(A.b[1],B.b[1],w),z:Math.max(.11,z),mode:A.bs==='dead'?'dead':'free',vis:1}};
 // ---- mýkri hlaup: ferill í gegnum fjóra ramma í stað beinna strika, og leikmenn standa ekki hver inni í öðrum ----
+// Þeir sem eru fjarri boltanum fá auk þess meðalferil yfir tæpa sekúndu, svo ferðin vaxi og dvíni eins og hjá þungum líkama í stað smárykkja. Nálægt boltanum er ferillinn sá sami og í leiknum.
+const SW=7,SD=2*3.3*3.3;
 M.smooth=(L,p,list)=>{const F=L.fr,k=Math.floor(p),w=p-k,A=F[k],B=F[k+1],Z=F[k-1],C=F[k+2];if(!A)return;
  const ok=B&&Z&&C&&Z.h===A.h&&B.h===A.h&&C.h===A.h;
- for(const it of list){const i=L.m.p.indexOf(it.o);it.i=i;if(ok&&i<Z.n){for(const [c,n] of [[0,'x'],[1,'y']]){const a=Z.P[i*2+c],b=A.P[i*2+c],d=B.P[i*2+c],e=C.P[i*2+c];if(Math.abs(d-b)<3&&Math.abs(b-a)<3&&Math.abs(e-d)<3)it[n]=.5*(2*b+(d-a)*w+(2*a-5*b+4*d-e)*w*w+(3*b-a-3*d+e)*w*w*w)}}it.x0=it.x;it.y0=it.y}
- for(let n=0;n<2;n++)for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){const p1=list[a],p2=list[b];let dx=p2.x-p1.x,dy=p2.y-p1.y,d=Math.hypot(dx,dy);if(d>=.82)continue;if(d<.01){dx=hash(p1.i,p2.i)-.5;dy=.5;d=Math.hypot(dx,dy)}const s=(.82-d)*.42/d;p1.x-=dx*s;p1.y-=dy*s;p2.x+=dx*s;p2.y+=dy*s}};
+ // hve margir samfelldir rammar eru til beggja vegna
+ let R=0;if(ok){R=1;while(R<SW+1&&F[k-R]&&F[k+R+1]&&F[k-R].h===A.h&&F[k+R+1].h===A.h&&F[k-R].n===A.n&&F[k+R+1].n===A.n)R++;R--}
+ for(const it of list){const i=L.m.p.indexOf(it.o);it.i=i;if(ok&&i<Z.n){for(const [c,n] of [[0,'x'],[1,'y']]){const a=Z.P[i*2+c],b=A.P[i*2+c],d=B.P[i*2+c],e=C.P[i*2+c];if(Math.abs(d-b)<3&&Math.abs(b-a)<3&&Math.abs(e-d)<3)it[n]=.5*(2*b+(d-a)*w+(2*a-5*b+4*d-e)*w*w+(3*b-a-3*d+e)*w*w*w)}
+   if(R>=SW&&!it.o.off){let sx=0,sy=0,sw=0,nd=99,jp=0;for(let j=-SW;j<=SW+1;j++){const f=F[k+j],x=f.P[i*2],y=f.P[i*2+1],e=Math.abs(j-w);if(f.f[i]&1){jp=1;break}
+      if(j>-SW){const g=F[k+j-1];if(Math.abs(x-g.P[i*2])+Math.abs(y-g.P[i*2+1])>2.6){jp=1;break}}
+      const g=e>=SW+.999?0:Math.exp(-e*e/SD)*(1-Math.pow(e/(SW+1),4));sx+=x*g;sy+=y*g;sw+=g;const db=Math.hypot(f.b[0]-x,f.b[1]-y)+e*.75-(f.own===i?3:0);if(db<nd)nd=db}
+    if(!jp&&sw>0){let u=cl((nd-3)/7,0,1);u=u*u*(3-2*u);it.x+=(sx/sw-it.x)*u;it.y+=(sy/sw-it.y)*u}}}
+  it.x0=it.x;it.y0=it.y}
+ for(let n=0;n<2;n++)for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){const p1=list[a],p2=list[b],dm=p1.o.t===p2.o.t?1:.82;let dx=p2.x-p1.x,dy=p2.y-p1.y,d=Math.hypot(dx,dy);if(d>=dm)continue;if(d<.01){dx=hash(p1.i,p2.i)-.5;dy=.5;d=Math.hypot(dx,dy)}const s=(dm-d)*.42/d;p1.x-=dx*s;p1.y-=dy*s;p2.x+=dx*s;p2.y+=dy*s}};
 // ---- hreyfingar sem eiga að vera í gangi núna; hver er ræst einu sinni í hverri sýningu ----
 M.due=(L,p,LEAD,cb)=>{const tl=tlOf(L);for(let i=tl.act.length-1;i>=0;i--){const a=tl.act[i];if(a.k<p-12)break;if(a.fp===tl.pass)continue;const ld=(LEAD[a.kind]??.4)/DT;if(p>=a.k-ld&&p<a.k+2.5){a.fp=tl.pass;cb(a,(p-a.k)*DT)}}};
 M.reset=L=>{tlOf(L).pass++};

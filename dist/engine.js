@@ -147,7 +147,7 @@ class Match{
 
  moveBall(){
   const b=this.ball;
-  if(b.state==='owned'){const o=this.owner();const d=this.dirOf(o.t),sp=Math.hypot(o.vx,o.vy);b.x=o.x+(sp>.5?o.vx/sp:d)*.7;b.y=o.y+(sp>.5?o.vy/sp:0)*.7;b.z=0;return}
+  if(b.state==='owned'){const o=this.owner();const d=this.dirOf(o.t),sp=Math.hypot(o.vx,o.vy);b.x=clamp(o.x+(sp>.5?o.vx/sp:d)*.7,.18,PW-.18);b.y=clamp(o.y+(sp>.5?o.vy/sp:0)*.7,.18,PH-.18);b.z=0;return}
   if(b.state==='dead')return;
   b.px=b.x;b.py=b.y;
   // jarðbolti hægir á sér á leiðinni: hraðastur þegar hann fer af fætinum, hægastur þegar tekið er við honum
@@ -595,6 +595,8 @@ class Match{
     for(const q of this.opp(t)){const rx=(q.x-o.x)*d,ry=q.y-o.y;if(rx>0&&rx<1.8&&Math.abs(ry)<1.4){if(o.vx*d>.4)o.vx=.4*d;o.dec=Math.min(o.dec,2.8);break}}
    }
    o.x=clamp(o.x+o.vx*DT,-1,PW+1);o.y=clamp(o.y+o.vy*DT,-1,PH+1);
+   // sá sem er með boltann eða er að taka við honum fer ekki út fyrir línuna með hann
+   if(live&&(o===own||o===rcv)){const e=.32;if(o.x<e||o.x>PW-e){o.x=clamp(o.x,e,PW-e);if((o.x<PW/2)===(o.vx<0))o.vx*=.2}if(o.y<e||o.y>PH-e){o.y=clamp(o.y,e,PH-e);if((o.y<PH/2)===(o.vy<0))o.vy*=.2}}
    if(o===own&&o.drib&&dist(o.x,o.y,o.drib.x,o.drib.y)<1){o.drib=o.dr2;o.dr2=null}
    const sp=Math.sqrt(o.vx*o.vx+o.vy*o.vy);o.e=Math.max(20,o.e-DT*(.0035+.0016*sp*sp/16)*(1.55-this.at(o,'sta')/20)*100/100);
    o.mins+=DT/60

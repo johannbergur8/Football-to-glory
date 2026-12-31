@@ -2,6 +2,15 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.02 – Þungi í hlaupunum
+Fyrsti hluti næturvinnunnar: hreyfingar leikmanna. Horft var á leiki ramma fyrir ramma og ferlarnir mældir aftur á móti opnu rakningargögnunum frá 3.90.
+- **Leikmenn hallast nú inn í beygjuna.** Áður hölluðust þeir út úr henni í fjórum beygjum af hverjum fimm, sem er öfugt við það sem fólk gerir. Hallinn fer eftir því hve hart er beygt.
+- **Enginn rekur boltann utan vallar lengur.** Um tvisvar í leik gerðist það að maður var með boltann allt að metra fyrir aftan endalínu og gaf fyrir þaðan. Nú stoppar hann við línuna.
+- **Mýkri ferð fjarri boltanum:** hraðinn vex og dvínar yfir tæpa sekúndu í stað smárykkja og menn snúa sjaldnar við. Nálægt boltanum er allt óbreytt. Þetta gildir líka í tvívíddinni.
+- Samherjar hlaupa síður hver í gegnum annan.
+- Sá sem snýr sér í sendingu eða hreinsun gerir það á eðlilegum hraða í stað þess að smella í rétta átt.
+- Úrslitin eru óbreytt: mörk, skot og sendingar voru borin saman í 220 leikjum fyrir og eftir.
+
 ## 4.01 – Stóru vellirnir
 - **Öll enska deildin og stærstu félög Evrópu** fá nú sama og íslensku liðin í 3.96 og 3.98: sinn eigin völl, búninga, merki og hverfi. Þetta eru öll 20 liðin í úrvalsdeildinni og 28 félög á Spáni, Ítalíu, í Þýskalandi, Frakklandi og Danmörku.
 - **Vellirnir í þrívídd** eru hver með sínu lagi: hæðir, horn, þak, möstur og útveggir, og borgin í kring. Leikurinn byrjar á loftmynd af vellinum. Sætafjöldinn er sá rétti.

@@ -31,7 +31,7 @@ function cluster(g,cell){const n=g.part.length,par=new Int32Array(n).map((_,i)=>
  rep.forEach((r,v)=>{const q=cp[cid[v]],l=Math.hypot(q[3],q[4],q[5])||1;for(let c=0;c<3;c++){o.pos[v*3+c]=q[c]/q[6];o.nor[v*3+c]=q[3+c]/l}for(let c=0;c<2;c++){o.uv[v*2+c]=g.uv[r*2+c];o.zone[v*2+c]=g.zone[r*2+c]}for(let c=0;c<4;c++){o.ji[v*4+c]=g.ji[r*4+c];o.jw[v*4+c]=g.jw[r*4+c]}o.part[v]=g.part[r]});
  return o}
 const toGeo=g=>{const q=new T.BufferGeometry(),A=(n,a,s)=>q.setAttribute(n,new T.BufferAttribute(a,s));A('position',g.pos,3);A('normal',g.nor,3);A('uv',g.uv,2);A('skinIndex',g.ji,4);A('skinWeight',g.jw,4);A('aPart',g.part,1);A('aZone',g.zone,2);q.setIndex(new T.BufferAttribute(g.idx,1));return q};
-function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=401'),import('./hq/moves.js?v=401').catch(()=>null),import('./hq/moves2.js?v=401').catch(()=>null)]).then(async ([as,mv,mv2])=>{
+function loadHQ(){if(hqLoading)return hqLoading;hqLoading=Promise.all([import('./hq/players.js?v=402'),import('./hq/moves.js?v=402').catch(()=>null),import('./hq/moves2.js?v=402').catch(()=>null)]).then(async ([as,mv,mv2])=>{
  const D=as.HQDATA,TL=new T.TextureLoader(),tex=async(f,srgb)=>{const t=await TL.loadAsync(f);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
  const [body,nrm,hair]=await Promise.all([tex('hq/body.webp',1),tex('hq/body-normal.webp'),tex('hq/hair.webp',1)]);
  const san=n=>T.PropertyBinding.sanitizeNodeName(n||''),FING=/Hand(Thumb|Index|Middle|Ring|Pinky)/;
@@ -253,7 +253,7 @@ function build(host,opt){
   else want=sp<3.4&&(rel>1.15||o.guard)&&!o.cel&&!o.own&&(rdy>.5||o.guard||o.watch)?bA:mA;
   if(!tg)p.tg=null;if(one&&one.o.ang!=null&&one.t<one.tc+.15)want=one.o.ang;
   // snúningur: takmarkaður hraði og mjúk byrjun í stað þess að smella í nýja stefnu
-  {const er=wrap(want-p.face);if(one&&one.o.ang!=null){p.face+=er*(1-Math.exp(-d*14));p.fw=0}else{const wm=sp<1?7.5:Math.max(4.6,9.6-sp*.6),wt=cl(er*(sp<1?6.5:9),-wm,wm);p.fw=(p.fw||0)+(wt-(p.fw||0))*(1-Math.exp(-d*16));p.face+=p.fw*d}}
+  {const er=wrap(want-p.face);if(one&&one.o.ang!=null){p.face+=cl(er*(1-Math.exp(-d*14)),-12.5*d,12.5*d);p.fw=0}else{const wm=sp<1?7.5:Math.max(4.6,9.6-sp*.6),wt=cl(er*(sp<1?6.5:9),-wm,wm);p.fw=(p.fw||0)+(wt-(p.fw||0))*(1-Math.exp(-d*16));p.face+=p.fw*d}}
   const lie=one&&/dive|slide|trip|bike|block|getup|spread|tip/.test(one.kind);if(lie)p.face=one.f0??(one.f0=one.o.lat!=null?one.o.gf:one.o.ang??p.face);
   // hreyfing: vægi klippa eftir stefnu (átta áttir) og hraða (ganga, skokk, hlaup); skrefin passa við vegalengdina svo fæturnir renni ekki
   const fs=Math.sin(p.face),fc=Math.cos(p.face),vf=p.vx*fs+p.vy*fc,vs=p.vx*fc-p.vy*fs,W={...W0};p.gd=(p.gd||0)+((o.guard?1:0)-(p.gd||0))*Math.min(1,d*5);
@@ -310,8 +310,9 @@ function build(host,opt){
    else if(one.cp&&(o1.at||o1.bv)&&!o1.lat){const A=p.face,D=o1.dir??o1.ang??p.face,cp=one.cp,s=p.sc,fs=Math.sin(A),fc=Math.cos(A),T0=o1.bv||o1.at,h=cp.h,e2=cp.e,so=stand((fc*h.x+fs*h.z)*s,h.y*s,(fc*h.z-fs*h.x)*s,(fc*e2.x+fs*e2.z)*s,e2.y*s,(fc*e2.z-fs*e2.x)*s,Math.sin(D),Math.cos(D),cp.y*s-.115),rx=T0[0]-Math.sin(D)*so-(fc*cp.x+fs*cp.z)*s,ry=T0[1]-Math.cos(D)*so-(fc*cp.z-fs*cp.x)*s,mm=one.kind==='poke'||one.kind==='slide'?1.2:1.3;let dx=rx-x,dy=ry-y;const l=Math.hypot(dx,dy);if(l>mm){dx*=mm/l;dy*=mm/l}const k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=dx*e;gy+=dy*e}
    else if(o1.at&&!o1.lat){const w=one.kind==='head'||one.kind==='bike'?.12:one.kind==='slide'?.9:.52,A=o1.ang??p.face,mxx=cl(o1.at[0]-Math.sin(A)*w-x,-1.3,1.3),myy=cl(o1.at[1]-Math.cos(A)*w-y,-1.3,1.3),k=c<0?cl(1+c/.42,0,1):cl(1-c/.5,0,1),e=k*k*(3-2*k);gx+=mxx*e;gy+=myy*e}}
   if(o.cel===1&&sp<1.2)h=Math.abs(Math.sin(p.it*6.2+p.id))*.17;if(o.cel===4)h=Math.abs(Math.sin(p.it*5.4))*.14*hg;if(kn>.01)h=-.47*kn*kn*(3-2*kn);if(ct>.02)h-=.06*ct;
-  const acc=(p.pf!=null?wrap(p.face-p.pf)/d:0);p.pf=p.face;p.bank+=(cl(acc*sp*.012,-.16,.16)-p.bank)*Math.min(1,d*5);
-  p.g.position.set(gx-PW/2,h,gy-PH/2);p.g.rotation.set(0,p.face,p.bank*bw*p.g.scale.x);
+  // í beygju hallast hann inn í hana, eftir því hve hart hann skiptir um stefnu (hliðarhröðun), og stígur á móti þegar hann tekur á rás til hliðar
+  {const ax=p.lvx==null?0:(p.vx-p.lvx)/d,ay=p.lvx==null?0:(p.vy-p.lvy)/d;p.lvx=p.vx;p.lvy=p.vy;const al=cl(ax*Math.cos(p.face)-ay*Math.sin(p.face),-9,9);p.lat=(p.lat||0)+(al-(p.lat||0))*(1-Math.exp(-d/.15));p.bank+=(cl(-p.lat*.052,-.25,.25)*cl(sp/2.2,0,1)-p.bank)*(1-Math.exp(-d*9))}
+  p.g.position.set(gx-PW/2,h+Math.abs(p.bank)*bw*.08,gy-PH/2);p.g.rotation.set(0,p.face,p.bank*bw*p.g.scale.x);
   if(o.trk&&!one&&!lie)trickPose(p,gx,gy,o.trk);else p.tk=null;
   footLock(p,dt,!o.trk&&!FAST&&!one&&!p.cel&&!lie&&!o.snap&&!p.off&&Math.abs(h)<.005&&kn<.02&&hg<.02&&ct<.3&&p.g.scale.x>0)}
  // ---- einfaldari leikmenn (símar og hægar tölvur): kubbalíkan úr keilum og kúlum ----

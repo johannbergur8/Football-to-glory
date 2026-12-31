@@ -372,6 +372,7 @@ function draw(alpha){
  const P0=live.intro?0:live.replay?live.replay.pos:live.pos,k0=Math.floor(P0),A=ff?live.ffFrame:live.fr[k0],B=ff?A:(live.fr[Math.min(live.fr.length-1,k0+1)]||A),al=ff?0:P0-k0;if(!A)return;
  const jump=Math.abs(B.t-A.t)>1,lerp=(a,b)=>jump?a:a+(b-a)*al;
  const list=[];for(let i=0;i<A.n;i++){if(A.f[i]&1)continue;list.push({o:m.p[i],x:lerp(A.P[i*2],B.P[i*2]??A.P[i*2]),y:lerp(A.P[i*2+1],B.P[i*2+1]??A.P[i*2+1]),yc:A.f[i]&2})}
+ if(!is3d&&!ff&&!jump&&G.M3&&G.M3.smooth)try{G.M3.smooth(live,P0,list)}catch(e){} // sami mjúki ferill og í þrívíddinni
  list.sort((a,b)=>a.y-b.y);
  const own=A.own>=0?m.p[A.own]:null;live.dpos=ff?(live.ffPos??live.pos):P0;
  if(is3d){draw3d(c,cv,list,own,{x:lerp(A.b[0],B.b[0]),y:lerp(A.b[1],B.b[1]),z:lerp(A.b[2],B.b[2])},(live.gag&&live.gagFocus)||(!live.replay&&live.penFocus)||null);c.globalAlpha=1;overlays(c,cv,ff);return}
@@ -563,7 +564,7 @@ function loop(now){
   // dauður bolti (beðið eftir hornspyrnu, aukaspyrnu, útsparki): spólað hratt yfir biðina
   const deadF=live.fr[Math.floor(live.pos)],R3=is3d&&!!live.r3&&!!G.M3,inPen=live.penUntil&&live.pos<live.penUntil,dead=deadF&&(R3?deadF.d3:deadF.dead)&&!inPen?4:1;
   // í 3D er klippt yfir langa bið (eins og í sjónvarpi) í stað þess að spóla hratt
-  if(R3&&dead>1&&live.phase!=='ff')skipDead();const full3=R3&&view==='full',LA=R3?G.M3.LOOK+(full3?6:0):1;
+  if(R3&&dead>1&&live.phase!=='ff')skipDead();const full3=R3&&view==='full',LA=R3?G.M3.LOOK+(full3?6:0):G.M3?9:1;
   // „Allur leikurinn“ í 3D: spilað hratt, en hægt mjúklega niður í rauntíma þegar skot eða flott brella er að koma
   let rate=rateOf();if(full3&&speed<3){for(const {e,k} of live.q){const a=e.type==='shot'?[13,8]:e.type==='trick'&&e.ok&&G.TR3&&G.TR3.fancy(e.tr)?[6,Math.round((e.d+1.1)/DT)]:null;if(a&&k-live.pos<a[0])live.near=Math.max(live.near||0,k+a[1])}
    const near=live.pos<live.near||inPen,to=near?Math.min(rate,speed<=1?1.25:2.2):rate;live.vr=live.vr==null?to:live.vr+(to-live.vr)*(1-Math.exp(-dt*(near?9:3)));rate=live.vr}
