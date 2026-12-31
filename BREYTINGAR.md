@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.10 – Sérstakar æfingar og ný útgáfa
+- **Sérstakar æfingar** (áður áætlanir leikmanna) eru á einum stað undir „Æfingar“. Þar sést hver notar plássin þrjú, hægt er að losa þau með „Hætta“ og velja næsta mann. Ábending frá spilara.
+- Séu öll plássin í notkun sýnir leikmannaspjaldið hverjir nota þau, og þar er líka hægt að losa pláss. Takkinn „Sérstök æfing“ er efst á spjaldinu.
+- Þegar leikmaður hefur lært stöðu segir bréfið hvort plássið sé laust.
+- **Ný útgáfa:** leikurinn lætur vita þegar ný útgáfa er komin og uppfærir með einum takka. Ferillinn vistast fyrst, og borðinn birtist aldrei í miðjum leik.
+- **Gult spjald sést við leikmanninn** undir „Skiptingar“, svo auðveldara sé að taka hann út af áður en hann fær rautt.
+
 ## 4.09 – Færðu menn í miðjum leik
 Ábending frá spilara: það vantaði að geta fært leikmenn á milli staða þegar leikurinn er byrjaður.
 - **Undir „Skiptingar“:** smelltu á leikmann og svo á lausa stöðu eða annan leikmann á vellinum. Það kostar enga skiptingu. Talan sýnir hversu góður hann er í hverri stöðu. Líka hægt að draga.

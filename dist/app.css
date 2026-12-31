@@ -1003,3 +1003,10 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .stdR{flex-wrap:wrap}
 @media(max-width:560px){.stdT{min-height:40px}.stdR button{flex:1 1 100%;min-height:46px}}
 @media(min-width:1240px){.mvSel #lView{max-width:164px}}
+/* sérstakar æfingar */
+.plL{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.plL li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--soft)}.plL li.laus{background:transparent;border:1px dashed var(--mut);justify-content:space-between}
+.plN{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.plN small{color:var(--mut);font-size:13px}.plB{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.plL li:not(.laus) button{background:var(--panel);border:1px solid var(--line)}.plL .plVar{background:var(--red)!important;color:var(--panel)!important}
+.plFull p{margin:0;font-size:14px}.plFull li{padding:6px 10px}
+.plV{display:grid;gap:4px;max-height:60vh;overflow:auto}.plV button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;min-height:46px;background:var(--soft)}.plV .n{font:800 19px/1 var(--disp)}
+.plan.ny{scroll-margin-top:12px}
+@media (max-width:560px){.plL li{flex-wrap:wrap}.plL .plN{flex:1 1 60%}.plL button{min-height:40px}}
