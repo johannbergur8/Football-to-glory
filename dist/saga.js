@@ -68,8 +68,9 @@ const NEAR={DC:'DR',DR:'DC',DL:'DC',DM:'MC',MC:'DM',ML:'MR',MR:'ML',AM:'MC',ST:'
 G.sagaSquad=(cc,tier,name,y,str)=>{
  const X=G.SAGA_P&&G.SAGA_P[cc],D=DATA(cc);if(!X||!D)return null;if(!X.L)X.L=X.P.split('|');
  const l=X.S[y]&&X.S[y][D.c.indexOf(name)];if(!l||l.length<16)return null; // færri en 8 þekktir: skáldaður hópur
- const n={},row=[];for(let i=0;i<l.length;i+=2){const q=X.L[l[i]].split(';');const [p1,...p2]=q[2].split('/');row.push({n:q[0],b:+q[1],p:p1,p2:p2.join('/'),t:q[3]||cc,z:+q[4]||0,r:l[i+1]});if(!GEN[p1])n[p1]=(n[p1]||0)+1}
- for(const o of row)if(GEN[o.p]){const c=GEN[o.p].slice().sort((a,b)=>(n[a]||0)/WANT[a]-(n[b]||0)/WANT[b])[0];o.g=1;o.p=c;n[c]=(n[c]||0)+1}
+ const n={},row=[];for(let i=0;i<l.length;i+=2){const q=X.L[l[i]].split(';');const [p1,...p2]=q[2].split('/');row.push({n:q[0],b:+q[1],p:p1,p2:p2.join('/'),t:q[3]||cc,z:+q[4]||0,r:l[i+1]});if(!GEN[p1]&&y-q[1]>=18)n[p1]=(n[p1]||0)+1}
+ // 16 og 17 ára menn eru aftast í hverjum hópi og breyta ekki stöðum hinna
+ for(const o of row)if(!GEN[o.p]){if(y-o.b<18)n[o.p]=(n[o.p]||0)+1}else{const c=GEN[o.p].slice().sort((a,b)=>(n[a]||0)/WANT[a]-(n[b]||0)/WANT[b])[0];o.g=1;o.p=c;n[c]=(n[c]||0)+1}
  return row.map(o=>{const ca=Math.max(20,Math.min(94,Math.round(str+o.r)));return [o.n,o.p,o.g?NEAR[o.p]:o.p2,y-o.b,o.t.length===3?o.t:'oth:'+(o.t==='?'?'':o.t),ca,G.sagaPot(cc,o.n,o.b,y,ca,o.z)].join(';')}).join('|')};
 // ---- hvaða tímabil er í gangi (byrjunarár tímabils í deild notandans) ----
 const hist=()=>{const s=S();return s&&s.hist?s.hist:null};

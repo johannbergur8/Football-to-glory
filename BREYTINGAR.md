@@ -2,6 +2,13 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.12 – Ungu leikmennirnir
+- **16 og 17 ára leikmenn eru komnir í leikinn.** Á Íslandi eru það 129 leikmenn: allir á þeim aldri sem spiluðu deildarleik sumarið 2026 samkvæmt KSÍ, frá Bestu deild niður í 5. deild. Erlendis bætist 21 við.
+- **Líka í ferlum sem eru byrjaðir,** ef ferillinn er á fyrstu tveimur árunum. Tölvupóstur segir hverjir bætast við hjá þér.
+- **Í tímavélinni** bætast við menn sem byrjuðu ungir, til dæmis Wayne Rooney hjá Everton 2002, Ryan Giggs hjá United 1990 og Eiður Smári hjá Val 1994.
+- Einkunnir, stöður og eiginleikar allra sem voru fyrir eru óbreytt. Enginn er yngri en 16 ára.
+- Raunverulegir leikmenn undir 18 ára eru aldrei í slúðri, gríni eða ósættisfréttum.
+
 ## 4.11 – Ráð í miðjum leik
 Ábendingar frá spilurum.
 - **Aðstoðarþjálfarinn gefur ráð í leiknum:** undir „Skiptingar“ segir hann hvað hann myndi gera, til dæmis „Við erum undir og þurfum fleiri fram. Heimisson fari úr MC í ST“, og þú ýtir á „Gera þetta“. Gulur punktur á takkanum sýnir að hann sé með ráð. Ráðin voru mæld í nokkur hundruð leikjum og þau sem hjálpuðu ekki voru tekin út.

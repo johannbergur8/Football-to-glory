@@ -59,7 +59,7 @@ function quote(p,list,key){return p.real||p.age<18?null:L(fresh(key,list))}
 // viðbrögð: kind = 'nfs' (merktur ekki til sölu) eða 'reject' (tilboði hafnað)
 G.playerReaction=(p,kind)=>{
  const s=S(),w=wantsOut(p),nm=p.n;
- let mood=w>.6?'angry':w>.3?'meh':'happy';if(kind==='reject'&&mood==='happy')mood='meh';
+ let mood=w>.6?'angry':w>.3?'meh':'happy';if(kind==='reject'&&mood==='happy')mood='meh';if(mood==='angry'&&p.real&&p.age<18)mood='meh'; // engar ósættisfréttir um raunverulega leikmenn undir 18
  if(mood==='happy'){p.morale=Math.min(100,p.morale+8);
   const q=quote(p,HAPPY,'happy');G.inbox({type:'news',title:(is()?G.pair(`${nm} er ánægður`,`${nm} is delighted`):G.pair(`${nm} is delighted`,`${nm} er ánægður`)),body:q||((is()?G.pair('Hann er ánægður með að vera metinn og einbeitir sér að næsta leik.','He is pleased to be valued and is focused on the next match.'):G.pair('He is pleased to be valued and is focused on the next match.','Hann er ánægður með að vera metinn og einbeitir sér að næsta leik.')))});return 'happy'}
  if(mood==='meh'){const q=quote(p,MEH,'meh');G.inbox({type:'news',title:(is()?G.pair(`${nm} er alveg sama`,`${nm} doesn’t care`):G.pair(`${nm} doesn’t care`,`${nm} er alveg sama`)),body:q||((is()?G.pair('Hann tekur fréttunum með ró.','He takes the news calmly.'):G.pair('He takes the news calmly.','Hann tekur fréttunum með ró.')))});return 'meh'}

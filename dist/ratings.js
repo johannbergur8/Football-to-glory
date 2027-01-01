@@ -53,7 +53,7 @@ G.potFor=(p,ca)=>{
 
 // lágmarksþak hjá nokkrum ungum mönnum sem eru þegar í fremstu röð í sínum árgangi (okkar mat)
 const TOP={'Lamine Yamal':96,'Pau Cubarsí':92,'Estêvão':92,'Désiré Doué':92,'João Neves':92,'Warren Zaïre-Emery':91,'Kenan Yıldız':92,'Arda Güler':91,'Ayyoub Bouaddi':91,'Dean Huijsen':90,'Leny Yoro':89,
- 'Endrick':90,'Franco Mastantuono':89,'Lennart Karl':90,'Rio Ngumoha':89,'Geovany Quenda':89,'Kobbie Mainoo':89,'Nico Paz':90,'Luka Vušković':90,'Yan Diomande':91,'Orri Óskarsson':82,'Hákon Arnar Haraldsson':80,'Viktor Daðason':82};
+ 'Endrick':90,'Franco Mastantuono':89,'Lennart Karl':90,'Rio Ngumoha':89,'Geovany Quenda':89,'Kobbie Mainoo':89,'Nico Paz':90,'Luka Vušković':90,'Yan Diomande':91,'Orri Óskarsson':82,'Hákon Arnar Haraldsson':80,'Viktor Daðason':82,'Max Dowman':91};
 G.realPot=p=>{const t=TOP[p.n];if(t&&p.age<=23&&p.pot<t)p.pot=t;return p};
 
 // ---------- 3) Þróun ----------
