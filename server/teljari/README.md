@@ -38,7 +38,7 @@ Gestur er sama nettenging og sami vafri innan dagsins. Sami maður í síma og t
 
 Undir „Senda ábendingu“ í leiknum skrifar spilari texta og sendir sjálfur (`dist/abending.js`). Með fylgja útgáfa leiksins, gróft heiti tækis og vafra, hvar í leiknum textinn var skrifaður og síðasta villa ef einhver var. Spilari getur skrifað nafnið sitt á Facebook ef hann vill heyra af breytingunni; það fer þá aftast í textann og er eytt með honum. Hvorki IP-tala, hakk né ferillinn er geymt með textanum.
 
-Hver gestur getur sent fimm á dag og alls er tekið við 400 á dag. Ábending er geymd þar til eigandinn eyðir henni, þó aldrei lengur en í ár.
+Hver gestur getur sent fimm á dag, auk þrjátíu leiðréttinga á stöðum leikmanna, og alls er tekið við 400 á dag. Ábending er geymd þar til eigandinn eyðir henni, þó aldrei lengur en í ár.
 
 Hver ábending ber slembinúmer sem vafri spilarans býr til. Þegar eigandinn ýtir á „Svara“ á tölusíðunni birtist svarið í leiknum næst þegar hann er opnaður í sama vafra (`POST /svor`). Númerið er nýtt fyrir hverja ábendingu og tengir þær ekki saman.
 

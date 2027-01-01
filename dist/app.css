@@ -1010,3 +1010,4 @@ button.plPos:disabled{opacity:.8;cursor:default}
 .plV{display:grid;gap:4px;max-height:60vh;overflow:auto}.plV button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;min-height:46px;background:var(--soft)}.plV .n{font:800 19px/1 var(--disp)}
 .plan.ny{scroll-margin-top:12px}
 @media (max-width:560px){.plL li{flex-wrap:wrap}.plL .plN{flex:1 1 60%}.plL button{min-height:40px}}
+#lSubBtn{position:relative}#lSubBtn.rad::after{content:'';position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#ffd84d;box-shadow:0 0 0 2px #0b1712}

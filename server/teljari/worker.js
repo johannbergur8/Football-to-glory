@@ -24,6 +24,8 @@ const HAMARK_ABENDING = 8000; // bæti; textinn sjálfur er mest 1000 stafir
 const HAMARK_SVAR = 3000; // bæti; svarið er mest 500 stafir
 const KODI = /^[0-9a-f]{32}$/;
 const A_DAG_GESTUR = 5;
+const A_DAG_STODUR = 30; // leiðréttingar á stöðum leikmanna: sumir fara yfir allt liðið sitt
+const STADA = 'leiðrétting á stöðu';
 const A_DAG_ALLS = 400;
 
 const SKRA_SQL =
@@ -141,9 +143,10 @@ async function abending(request, env) {
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM abendingar WHERE timi >= ?1').bind(dagur).first();
   if (n >= A_DAG_ALLS) return new Response(null, { status: 429, headers: cors });
   // eitt sæti fyrir hverja ábendingu gestsins í dag; ef þau eru öll tekin er komið nóg
+  const stada = b.s === STADA;
   let laust = false;
-  for (let i = 1; i <= A_DAG_GESTUR && !laust; i++) {
-    const r = await env.DB.prepare('INSERT OR IGNORE INTO gestir (dagur, atvik, hakk) VALUES (?1, ?2, ?3)').bind(dagur, 'abending' + i, hakk).run();
+  for (let i = 1; i <= (stada ? A_DAG_STODUR : A_DAG_GESTUR) && !laust; i++) {
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO gestir (dagur, atvik, hakk) VALUES (?1, ?2, ?3)').bind(dagur, (stada ? 'stada' : 'abending') + i, hakk).run();
     laust = r.meta.changes > 0;
   }
   if (!laust) return new Response(null, { status: 429, headers: cors });
@@ -159,8 +162,8 @@ async function abending(request, env) {
 async function svor(request, env) {
   const { svar, cors } = hlid(request, env);
   if (svar) return svar;
-  const b = await lesaHlut(request, 1000);
-  const kodar = b && Array.isArray(b.k) ? [...new Set(b.k.filter((x) => typeof x === 'string' && KODI.test(x)))].slice(0, 10) : [];
+  const b = await lesaHlut(request, 2000);
+  const kodar = b && Array.isArray(b.k) ? [...new Set(b.k.filter((x) => typeof x === 'string' && KODI.test(x)))].slice(0, 30) : [];
   if (!kodar.length) return new Response(null, { status: 400, headers: cors });
   const spurn = kodar.map((_, i) => '?' + (i + 1)).join(', ');
   const { results } = await env.DB.prepare("SELECT kodi AS k, svar AS s FROM abendingar WHERE svar <> '' AND kodi IN (" + spurn + ')').bind(...kodar).all();

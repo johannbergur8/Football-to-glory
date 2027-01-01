@@ -410,6 +410,8 @@ function draw(alpha){
  if(live.celeb&&live.celeb.rifr&&!ff&&!live.replay&&G.hitiTeikn2)G.hitiTeikn2(c,live,X,Y,S8);if(zm)c.restore();live.zm=zm;
  overlays(c,cv,ff);
 }
+// punktur á „Skiptingar“ þegar aðstoðarþjálfarinn er með ráð (radgjof.js); skoðað á nokkurra mínútna fresti í leiktíma
+function radTick(){const m=live.m;if(live.skp||m.over||live.phase==='ff'||!G.subsRad||m.t-(live.radT??-1e9)<150)return;live.radT=m.t;const r=G.subsRad(live),b=$('#lSubBtn');if(!b)return;b.classList.toggle('rad',!!r);b.title=r?t('Assistant')+': '+r.af+' '+r.hvad:''}
 function funTick(now){
  const m=live.m;if(live.gag&&now>live.gag.t0+live.gag.dur)live.gag=null;
  if(live.gag||!m.fun||!G.funnyDraw)return;const F=live.fr[Math.floor(live.pos)];if(!F)return;
@@ -527,7 +529,7 @@ function m_idx(o){return live.m.p.indexOf(o)}
 function m_num(o){return live.m.p.filter(z=>z.t===o.t).indexOf(o)%11+1}
 function hud(){
  const m=live.m,F=live.fr[Math.floor(live.pos)]||live.fr[0];
- if(F.t>=900)telur('m15');if(F.h===2)telur('half');
+ radTick();if(F.t>=900)telur('m15');if(F.h===2)telur('half');
  if(G.touchHud&&live.tab==='tl')G.touchHud(live);
  const st=(F&&F.st&&!(m.over&&live.pos>=live.fr.length-1.01))?F.st:m.st,tot=st[0].poss+st[1].poss||1,pos=Math.round(st[0].poss/tot*100);
  $('#lScore').textContent=F.sc.join(' – ');$('#lClock').textContent=clockText(live.halfBreak&&F.h===2?{t:2700,h:1}:F);

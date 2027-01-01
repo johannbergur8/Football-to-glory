@@ -409,7 +409,7 @@ function abending(x) {
   svaraTakki.addEventListener('click', () => {
     if (!form.hidden) { form.hidden = true; return; }
     const reitur = el('textarea', { maxlength: '500', 'aria-label': 'Svar til spilarans' });
-    reitur.value = x.svar || 'Takk fyrir ábendinguna! Þetta er komið í leikinn.';
+    reitur.value = x.svar || (x.skjar === 'leiðrétting á stöðu' ? 'Takk fyrir leiðréttinguna! Staðan er núna rétt hjá öllum.' : 'Takk fyrir ábendinguna! Þetta er komið í leikinn.');
     const senda = el('button', { type: 'button', class: 'adal', text: 'Senda svar' });
     senda.addEventListener('click', async () => { if (!reitur.value.trim()) return reitur.focus(); senda.disabled = true; await breyta(x.id, 'svara', reitur.value.trim()); senda.disabled = false; });
     form.replaceChildren(reitur, el('div', { class: 'rod' }, el('span', { class: 'mut small', text: 'Birtist í leiknum næst þegar viðkomandi opnar hann.' }), senda));

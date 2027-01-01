@@ -2,6 +2,12 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.11 – Ráð í miðjum leik
+Ábendingar frá spilurum.
+- **Aðstoðarþjálfarinn gefur ráð í leiknum:** undir „Skiptingar“ segir hann hvað hann myndi gera, til dæmis „Við erum undir og þurfum fleiri fram. Heimisson fari úr MC í ST“, og þú ýtir á „Gera þetta“. Gulur punktur á takkanum sýnir að hann sé með ráð. Ráðin voru mæld í nokkur hundruð leikjum og þau sem hjálpuðu ekki voru tekin út.
+- **Leiðréttar stöður hjá öllum:** Hilmar Símonarson (MC) og Jakob Auðun Sindrason (DC) hjá KF. Gildir líka í ferlum sem eru byrjaðir, og einkunnin breytist ekki.
+- Nú er hægt að fá svar við leiðréttingum á stöðum í leiknum, og senda má allt að þrjátíu á dag.
+
 ## 4.10 – Sérstakar æfingar og ný útgáfa
 - **Sérstakar æfingar** (áður áætlanir leikmanna) eru á einum stað undir „Æfingar“. Þar sést hver notar plássin þrjú, hægt er að losa þau með „Hætta“ og velja næsta mann. Ábending frá spilara.
 - Séu öll plássin í notkun sýnir leikmannaspjaldið hverjir nota þau, og þar er líka hægt að losa pláss. Takkinn „Sérstök æfing“ er efst á spjaldinu.

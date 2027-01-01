@@ -16,22 +16,23 @@ const utgafa=()=>{const s=document.querySelector('script[src*="abending.js"]'),m
 G.vafri=()=>{const u=navigator.userAgent||'',os=/iPhone|iPod/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac':/Linux|CrOS/.test(u)?'Linux':'';
  const b=/FBAN|FBAV|FB_IAB/.test(u)?'Facebook':/Instagram/.test(u)?'Instagram':/EdgA?\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/OPR\/|Opera/.test(u)?'Opera':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
  return [os,b].filter(Boolean).join(', ')};
-// ---- svör: númer ábendinganna minna, mest tíu, í mesta lagi í hálft ár ----
+// ---- svör: númer ábendinganna minna, mest þrjátíu, í mesta lagi í hálft ár ----
 const MIN='ahl_abend',HALFTAR=182*864e5;
 const minar=()=>{try{const a=JSON.parse(localStorage.getItem(MIN)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[0-9a-f]{32}$/.test(x.k)&&Date.now()-x.d<HALFTAR):[]}catch(e){return []}};
-const geyma=a=>{try{if(a.length)localStorage.setItem(MIN,JSON.stringify(a.slice(-10)));else localStorage.removeItem(MIN);return true}catch(e){return false}};
+const geyma=a=>{try{if(a.length)localStorage.setItem(MIN,JSON.stringify(a.slice(-30)));else localStorage.removeItem(MIN);return true}catch(e){return false}};
 const numer=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
 let svor=[],spurt=false;
 async function saekjaSvor(){
  if(spurt||!stadur())return;const a=minar();if(!a.length)return;spurt=true;
  try{const r=await fetch(SLOD.replace(/a$/,'svor'),{method:'POST',body:JSON.stringify({k:a.map(x=>x.k)}),credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;
-  const l=await r.json();if(!Array.isArray(l))return;svor=l.filter(x=>x&&typeof x.s==='string').map(x=>({...x,t:(a.find(y=>y.k===x.k)||{}).t||''}));synaSvar()}catch(e){}}
+  const l=await r.json();if(!Array.isArray(l))return;// sama svar við mörgum ábendingum (til dæmis leiðréttingum á stöðum) kemur í einum glugga
+  const h=new Map();for(const x of l)if(x&&typeof x.s==='string'){const g=h.get(x.s)||{s:x.s,k:[],t:[]};g.k.push(x.k);const y=a.find(y=>y.k===x.k);if(y&&y.t)g.t.push(y.t);h.set(x.s,g)}svor=[...h.values()];synaSvar()}catch(e){}}
 // aldrei ofan í leik eða annan glugga: beðið þar til það er rólegt
 function synaSvar(){
  if(!svor.length)return;if(document.querySelector('dialog[open],.modal,.nsLoad')||G.liveMatch&&G.liveMatch()||G.UI&&G.UI.view==='match'){setTimeout(synaSvar,4000);return}
  const x=svor.shift(),d=document.createElement('dialog');d.className='abD';d.id='abSv';d.setAttribute('aria-labelledby','abSvH');
- d.innerHTML=`<h2 id="abSvH">${T('Svar við ábendingunni þinni','A reply to your feedback')}</h2>${x.t?`<p class="small mut">${T('Þú skrifaðir','You wrote')}: ${esc(G.lang==='is'?`„${x.t}“`:`“${x.t}”`)}</p>`:''}<p class="abSvT">${esc(x.s)}</p><div class="row"><button type="button" class="ghost" data-ab="aftur">${T('Senda aðra ábendingu','Send more feedback')}</button><span style="flex:1"></span><button type="button" class="pri" data-ab="lesid" autofocus>${T('Flott','Great')}</button></div>`;
- document.body.append(d);d.addEventListener('close',()=>{geyma(minar().filter(y=>y.k!==x.k));d.remove();setTimeout(synaSvar,600)});if(d.showModal)d.showModal();else d.setAttribute('open','')}
+ d.innerHTML=`<h2 id="abSvH">${T('Svar við ábendingunni þinni','A reply to your feedback')}</h2>${x.t.length?`<p class="small mut">${T('Þú sendir','You sent')}: ${x.t.slice(0,4).map(t=>esc(G.lang==='is'?`„${t}“`:`“${t}”`)).join(', ')}${x.t.length>4?T(` og ${x.t.length-4} í viðbót`,` and ${x.t.length-4} more`):''}</p>`:''}<p class="abSvT">${esc(x.s)}</p><div class="row"><button type="button" class="ghost" data-ab="aftur">${T('Senda aðra ábendingu','Send more feedback')}</button><span style="flex:1"></span><button type="button" class="pri" data-ab="lesid" autofocus>${T('Flott','Great')}</button></div>`;
+ document.body.append(d);d.addEventListener('close',()=>{geyma(minar().filter(y=>!x.k.includes(y.k)));d.remove();setTimeout(synaSvar,600)});if(d.showModal)d.showModal();else d.setAttribute('open','')}
 setTimeout(saekjaSvor,2500);
 let drog='',ur='',nafn='';
 const lina=()=>T(`Með fylgir: útgáfa ${utgafa()||'?'}, ${G.vafri()||'óþekktur vafri'}${villa?' og síðasta villa sem kom upp':''}. Ferillinn þinn fylgir ekki. Svar birtist hér í leiknum; vafrinn geymir númer ábendingarinnar til þess.`,`Sent along: version ${utgafa()||'?'}, ${G.vafri()||'unknown browser'}${villa?' and the last error that came up':''}. Your career is not sent. A reply shows up here in the game; your browser keeps the number of your feedback for that.`);
@@ -60,7 +61,7 @@ async function senda(){
  b.disabled=false;v.textContent=r&&r.status===429?T('Þú hefur sent nokkrar ábendingar í dag. Reyndu aftur á morgun.','You have sent several today. Try again tomorrow.'):T('Þetta fór ekki af stað. Athugaðu netið og reyndu aftur. Textinn er enn hér.','That did not go through. Check your connection and try again. Your text is still here.')
 }
 // stutt ábending sem annar hluti leiksins sendir þegar spilarinn ýtir á takka sem segir það (stada.js)
-G.abendingSenda=async(t,fra)=>{if(!stadur())return false;try{const r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:String(t).slice(0,MAX),v:utgafa(),u:'',s:fra||'',x:''}),credentials:'omit',referrerPolicy:'no-referrer'});return r.ok}catch(e){return false}};
+G.abendingSenda=async(t,fra)=>{if(!stadur())return false;const k=numer();try{const r=await fetch(SLOD,{method:'POST',body:JSON.stringify({t:String(t).slice(0,MAX),v:utgafa(),u:'',s:fra||'',x:'',k}),credentials:'omit',referrerPolicy:'no-referrer'});if(r.ok&&k)geyma([...minar(),{k,t:String(t).slice(0,88),d:Date.now()}]);return r.ok}catch(e){return false}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ab]');if(!el)return;const [a,x]=el.dataset.ab.split(':');if(a==='opna'){e.preventDefault();G.abending(x)}else if(a==='loka'){const d=document.getElementById('abD');if(d)d.close?d.close():d.remove()}else if(a==='lesid'||a==='aftur'){const d=document.getElementById('abSv');if(d)d.close?d.close():d.remove();if(a==='aftur')setTimeout(()=>G.abending('svar'),50)}else if(a==='senda')senda();else if(a==='eink')einkunn(x);else if(a==='nytt'){ls('vs2nytt',NYTT);const k=document.getElementById('abNy');if(k)k.remove()}});
 G.abendingBtn=(fra,cls='')=>stadur()?`<button type="button" class="${cls}" data-ab="opna:${fra}">${T('Senda ábendingu','Send feedback')}</button>`:'';
 G.abendingKort=()=>stadur()?`<div class="card"><h2>${T('Senda ábendingu','Send feedback')}</h2><p class="small">${T('Leikurinn er enn í smíðum. Segðu frá því sem vantar eða er bilað.','The game is still being built. Tell us what is missing or broken.')}</p><div class="row">${G.abendingBtn('stillingar','pri')}</div></div>`:'';
@@ -83,8 +84,9 @@ const HVAD=[[409,'<b>Færðu menn á milli staða í miðjum leik,</b> til dæmi
  [409,'<b>Er leikmaður skráður í ranga stöðu?</b> Ýttu á „Röng staða?“ á spjaldinu hans og leiðréttu hana.','<b>Is a player listed in the wrong position?</b> Press “Wrong position?” on his card and correct it.'],
  [409,'<b>Einkunnin lækkar minna</b> þegar menn spila utan sinnar stöðu.','<b>Ratings drop less</b> when players play out of position.'],
  [410,'<b>Sérstakar æfingar eru á einum stað.</b> Undir „Æfingar“ sérðu hver notar plássin, getur losað þau og valið næsta mann.','<b>Individual training is in one place.</b> Under “Training” you can see who uses the slots, free them and pick the next player.']];
+HVAD.push([411,'<b>Ráð í miðjum leik.</b> Aðstoðarþjálfarinn stingur upp á stöðubreytingu undir „Skiptingar“ og þú samþykkir með einum smelli.','<b>Advice during matches.</b> Your assistant suggests a change of position under “Substitutions” and you accept it with one click.'],[411,'<b>Takk fyrir að leiðrétta stöður!</b> Leiðréttingar eru skoðaðar og svo lagaðar hjá öllum í næstu uppfærslu, og svör birtast hér í leiknum.','<b>Thank you for correcting positions!</b> Corrections are checked and then fixed for everyone in the next update, and replies show up here in the game.',()=>G.squad(G.S.user).some(p=>p.pOrg)]);
 const NYTT=String(Math.max(...HVAD.map(x=>x[0])));let nyr=null;
-const nytt=()=>{if(nyr==null)nyr=!G.S;if(nyr){if(lg('vs2nytt')!==NYTT)ls('vs2nytt',NYTT);return ''}const sed=+lg('vs2nytt')||0,l=HVAD.filter(x=>x[0]>sed);if(!l.length||!G.S||G.S.net||G.S.mom)return '';
+const nytt=()=>{if(nyr==null)nyr=!G.S;if(nyr){if(lg('vs2nytt')!==NYTT)ls('vs2nytt',NYTT);return ''}const sed=+lg('vs2nytt')||0,ma=x=>x[0]>sed&&(!x[3]||G.S.user>=0&&x[3]());if(sed>=+NYTT||!G.S||G.S.net||G.S.mom)return '';const l=HVAD.filter(ma);if(!l.length)return '';
  return `<section class="card abNy" id="abNy" aria-labelledby="abNyH"><h2 id="abNyH">${T('Þið báðuð, við löguðum','You asked, we fixed it')}</h2><ul>${l.map(x=>`<li>${T(x[1],x[2])}</li>`).join('')}</ul><div class="row"><button type="button" class="pri" data-ab="nytt">${T('Flott','Great')}</button>${G.abendingBtn('nýtt í leiknum')}</div></section>`};
 if(base)G.render=(...a)=>{const r=base(...a);try{const ny=nytt();if(ny&&G.UI&&G.UI.view==='home'&&!document.getElementById('abNy')){const e=document.querySelector('#main .dash');if(e)e.insertAdjacentHTML('afterbegin',ny)}if(G.UI&&stadur()){
  if(G.UI.view==='review'){const e=document.querySelector('#main .review');if(e&&!e.querySelector('.abT1')){const h=timabil();if(h)e.lastElementChild.insertAdjacentHTML('beforebegin',h)}}

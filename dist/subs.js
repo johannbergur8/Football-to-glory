@@ -11,25 +11,13 @@ const last=n=>G.sn(n).replace(/^(.{13}).+/,'$1…');
 const grp=p=>G.POS_GROUP&&G.POS_GROUP[p]||'';
 const eCol=e=>e>=75?'var(--good,#3CC48A)':e>=55?'#e8b23a':'#e5484d';
 const now=o=>Math.round(G.caOf(o.pl,o.pos)*G.posFit(o.pl,o.pos)*(.72+.28*Math.min(1,o.e/85))); // hversu góður er hann núna, þreyttur
-const nuna=(o,pos)=>Math.round(G.caOf(o.pl,pos)*G.posFit(o.pl,pos)*(.72+.28*Math.min(1,o.e/85)));
+const {alive,nuna,frjalsar}=G.stodur; // radgjof.js
 const fit=(p,pos)=>G.ratingIn(p,pos);
-// ---- lausar stöður: skarð eftir rautt spjald fyrst, svo ein laus af hverri gerð sem er ekki ofan í öðrum leikmanni ----
-const SP=[['DL',.22,.12],['DC',.18,.5],['DR',.22,.88],['DM',.34,.5],['ML',.46,.12],['MC',.44,.5],['MR',.46,.88],['AM',.57,.5],['ST',.69,.5]],YS=[.5,.35,.65,.22,.78];
-const frjalsar=(m,u,so)=>{
- const on=alive(m,u),near=(x,y,l)=>l.some(o=>Math.hypot((o.bx-x)*1.35,o.by-y)<.165),out=[];
- if(!on.some(o=>o.pos==='GK'))return [{s:['GK',.03,.5],r:1}];
- for(const x of m.p)if(x.t===u&&x.sentOff&&x.pos!=='GK'&&!near(x.bx,x.by,on.filter(o=>o!==so))&&!out.some(g=>g.s[0]===x.pos))out.push({s:[x.pos,x.bx,x.by],r:1});
- for(const [p,x,y] of SP){if(so&&so.pos===p||out.some(g=>g.s[0]===p))continue;const mid=!/[LR]$/.test(p),all=[...on.filter(o=>o!==so),...out.map(g=>({bx:g.s[1],by:g.s[2]}))];const v=(mid?YS:[y]).find(v=>!near(x,v,all));if(v!=null)out.push({s:[p,x,v]})}
- return out};
-// miðjumenn, miðverðir og framherjar dreifast jafnt um línuna sína þegar fjölgar eða fækkar í henni
-const LIN={1:[.5],2:[.38,.62],3:[.27,.5,.73],4:[.17,.39,.61,.83],5:[.12,.31,.5,.69,.88]};
-const jafna=(m,u,pos)=>{if(!/^(DC|DM|MC|AM|ST)$/.test(pos))return;const l=alive(m,u).filter(o=>o.pos===pos).sort((a,b)=>a.by-b.by),v=LIN[l.length];if(v)l.forEach((o,i)=>{o.by=v[i]})};
 const nafn=o=>G.sn(o.pl.n);
-function faera(live,o,g){const m=live.m,u=live.uT,s=st(m),fra=o.pos;m.faera(o,g.s);if(g.s[0]!=='GK'){jafna(m,u,fra);jafna(m,u,g.s[0])}s.q=s.q.filter(x=>x.o!==o);buid(live,T(`${nafn(o)} fer í stöðuna ${g.s[0]}.`,`${nafn(o)} moves to ${g.s[0]}.`))}
-function vixla(live,a,b){const m=live.m,A=[a.pos,a.bx,a.by],B=[b.pos,b.bx,b.by];m.faera(a,B);m.faera(b,A);buid(live,T(`${nafn(a)} og ${nafn(b)} skipta um stöðu.`,`${nafn(a)} and ${nafn(b)} swap positions.`))}
+function faera(live,o,g){const m=live.m,u=live.uT,s=st(m);G.stodur.faera(m,u,o,g.s);s.q=s.q.filter(x=>x.o!==o);buid(live,T(`${nafn(o)} fer í stöðuna ${g.s[0]}.`,`${nafn(o)} moves to ${g.s[0]}.`))}
+function vixla(live,a,b){G.stodur.vixla(live.m,a,b);buid(live,T(`${nafn(a)} og ${nafn(b)} skipta um stöðu.`,`${nafn(a)} and ${nafn(b)} swap positions.`))}
 // aðstoðarþjálfarinn sér áfram um skiptingar en breytir ekki uppstillingu sem þú hefur valið sjálfur
 function buid(live,msg){const s=st(live.m);live.m.radad=true;live.radad=1;s.sel=null;s.pick=null;s.msg=msg;if(G.leikGeyma)G.leikGeyma(live,true)}
-const alive=(m,u)=>m.team(u).filter(o=>!o.sentOff&&!o.off);
 // tillaga aðstoðarþjálfarans: meiddur fyrst, annars þreyttur maður þar sem bekkurinn er betri núna
 function tip(m,u,q){
  const bench=m['bench'+u].filter(p=>!q.some(x=>x.p===p)),outs=alive(m,u).filter(o=>!q.some(x=>x.o===o)&&(o.pos!=='GK'||o.injured));let b=null;
@@ -37,6 +25,9 @@ function tip(m,u,q){
  return b&&(b.o.injured||b.d>=3)?b:null}
 const eDot=e=>`<span class="sbE"><i style="width:${Math.max(4,Math.round(e))}%;background:${eCol(e)}"></i></span>`;
 
+// ráð um stöðu eða hugarfar; ekkert ef þjálfarinn hefur verið sendur upp í stúku
+const rad=live=>G.radgjof&&!(live.mgrCards>=2)?G.radgjof(live.m,live.uT):null;
+G.subsRad=rad;
 G.subsBox=(live,hb)=>{
  const m=live.m,u=live.uT,s=st(m),left=(m.maxSubs||5)-m.subs[u],on=alive(m,u),bench=m['bench'+u];
  s.q=s.q.filter(x=>on.includes(x.o)&&bench.includes(x.p)).slice(0,left);
@@ -53,10 +44,11 @@ G.subsBox=(live,hb)=>{
  const free=bench.filter(p=>!s.q.some(x=>x.p===p)).sort((a,b)=>so?fit(b,so.pos)-fit(a,so.pos):0),best=so&&free[0];
  const rows=free.map(p=>{const v=so?fit(p,so.pos):G.caOf(p),d=so?v-now(so):null;
   return `<button class="sbB${sp===p?' sel':''}${best===p&&d>0?' best':''}" data-sbi="${p.id}" draggable="true" ${full&&!sp?'disabled':''} aria-pressed="${sp===p}"><span class="pos ${grp(p.pos)}">${p.pos}</span><span class="n"><b>${esc(p.n)}</b><small>${p.pos2?`<i title="${T('Getur líka spilað','Can also play')}">${G.pos2s(p).join(' ')}</i> · `:''}${p.age} ${T('ára','yrs')}${so&&G.posFit(p,so.pos)<.9?' · '+T('ekki hans staða','not his position'):''}</small></span><span class="v">${v}</span>${d!=null?`<em class="${d>=0?'up':'dn'}">${d>0?'+':''}${d}</em>`:''}</button>`}).join('');
- const tp=!full&&!so&&!sp&&tip(m,u,s.q);
+ const tp=!full&&!so&&!sp&&tip(m,u,s.q),rd=!so&&!sp?rad(live):null;
  const sagt=s.msg;s.msg='';
  const msg=sagt&&!so&&!sp?sagt:skard==='GK'&&!so?T('Enginn er í markinu! Smelltu á leikmann og svo á GK, eða settu varamarkvörðinn inn á.','Nobody is in goal! Click a player and then GK, or bring on the reserve goalkeeper.'):left<=0&&!so?T('Skiptingarnar eru búnar, en þú getur fært menn á milli staða.','All substitutions are used, but you can still move players around.'):full&&!so?T('Ekki er hægt að gera fleiri skiptingar.','No more substitutions available.'):so?so.pos==='GK'?T(`Hver kemur inn fyrir ${G.nm?G.nm(so.pl.n,'þf'):so.pl.n}?`,`Who comes on for ${so.pl.n}?`):T('Veldu varamann í staðinn, eða smelltu á lausa stöðu eða annan leikmann á vellinum til að færa hann.','Pick a substitute, or click a free position or another player on the pitch to move him.'):sp?T(`Fyrir hvern kemur ${sp.n} inn? Talan sýnir muninn.`,`Who does ${sp.n} replace? The number shows the difference.`):skard?T(`Skarð er í stöðunni ${skard}. Smelltu á leikmann og svo á stöðuna til að færa hann þangað.`,`There is a gap at ${skard}. Click a player and then the position to move him there.`):T('Smelltu á leikmann til að skipta honum út eða færa hann í aðra stöðu. Einnig má draga.','Click a player to replace him or move him to another position. You can also drag.');
  return `<div class="sbx${hb?' hb':''}"><div class="row sp sbHead"><h3>${T('Skiptingar og stöður','Changes and positions')} <span class="pips" title="${m.subs[u]}/${m.maxSubs||5}">${Array.from({length:m.maxSubs||5},(_,i)=>`<i class="${i<m.subs[u]?'used':i<m.subs[u]+s.q.length?'plan':''}"></i>`).join('')}</span></h3><span class="small ${so||sp?'':'mut'}" aria-live="polite">${esc(msg)}</span></div>
+ ${rd?`<div class="sbRad"><span><b>${G.t('Assistant')}:</b> ${esc(rd.af)} <span class="sbHv">${esc(rd.hvad)}</span></span><button type="button" class="small pri" data-sbrad="1">${T('Gera þetta','Do this')}</button></div>`:''}
  <div class="sbGrid"><div class="sbPitch${so&&so.pos!=='GK'?' velja':''}" role="group" aria-label="${T('Þínir menn á vellinum','Your players on the pitch')}">${auka}${toks}</div>
  <div class="sbBench" role="group" aria-label="${T('Bekkurinn','The bench')}">${rows||`<div class="empty small">${T('Bekkurinn er tómur.','The bench is empty.')}</div>`}</div></div>
  ${tp?`<button class="sbTip" data-sbtip="1"><b>${G.t('Assistant')}:</b> ${esc(tp.o.pl.n)} <span class="mut">${Math.round(tp.o.e)}%</span> <span aria-hidden="true">→</span> ${esc(tp.p.n)} <span class="mut">${tp.p.pos} ${fit(tp.p,tp.o.pos)}</span><span class="sbUse">${T('Nota tillögu','Use this')}</span></button>`:''}
@@ -72,6 +64,7 @@ G.subsBind=(live,el,hb,redraw,resume)=>{
   // tveir útileikmenn: þeir skipta um stöðu. Markvörðurinn verður alltaf í markinu.
   if(a&&a.pos!=='GK'&&o.pos!=='GK'){vixla(live,a,o);redraw();return}s.sel=s.sel===i?null:i;redraw()};
  const pickG=(i,o)=>{const a=o||(s.sel!=null?m.p[s.sel]:null);if(!a||a.pos==='GK'){s.msg=T('Veldu fyrst leikmanninn sem á að fara þangað.','First pick the player who should go there.');redraw();return}const g=frjalsar(m,u,a)[i];if(g)faera(live,a,g);redraw()};
+ {const b=el.querySelector('[data-sbrad]');if(b)b.onclick=()=>{const r=rad(live);if(!r){redraw();return}const g=r.gera();if(r.k==='hug'){s.msg=g;const y=document.querySelector('#lStyle');if(y)y.value=String(m.style[u]);if(G.leikGeyma)G.leikGeyma(live,true)}else buid(live,g);live.rad=null;redraw()}}
  for(const b of el.querySelectorAll('[data-sbg]'))b.onclick=()=>pickG(+b.dataset.sbg);
  const pickI=id=>{if(s.sel!=null){add(m.p[s.sel],bench().find(p=>p.id===id));return}s.pick=s.pick===id?null:id;redraw()};
  for(const b of el.querySelectorAll('[data-sbo]'))b.onclick=()=>pickO(+b.dataset.sbo);
@@ -118,6 +111,7 @@ if(typeof document!=='undefined'){const c=document.createElement('style');c.text
 .sbB .n{display:flex;flex-direction:column;line-height:1.2;min-width:0}.sbB .n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbB .n small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbB .v{font:800 19px/1 var(--disp)}.sbB em{justify-self:end}.sbB.sel,.sbB.over{border-color:#ffd84d}.sbB.best{border-color:#1d7a50}
 .sbB .pos{justify-self:start}
+.sbRad{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--soft);line-height:1.4}.sbRad button{flex:none;min-height:40px}.sbHv{font-weight:700}
 .sbTip{display:flex;align-items:center;gap:7px;text-align:left;flex-wrap:wrap;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);background:transparent;cursor:pointer}.sbUse{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .sbFoot{gap:10px;min-height:0}.sbQ{display:flex;gap:6px;flex-wrap:wrap}.sbC{display:inline-flex;align-items:center;gap:6px;background:#ffd84d;color:#0f1f18;border-radius:8px;padding:3px 4px 3px 10px;font-size:14px}.sbC button{background:#0002;color:inherit;border:0;min-height:0;width:24px;height:24px;padding:0;border-radius:6px;font-size:16px;line-height:1}
 @media (max-width:760px){.sbGrid{grid-template-columns:minmax(0,1fr)}.sbT{width:64px}.sbT .nm{max-width:72px;font-size:11px}.sbT .c{width:34px;height:34px}.sbT .c b{width:27px;height:27px;font-size:14px}}

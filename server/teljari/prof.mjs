@@ -205,6 +205,12 @@ athuga('langur texti styttur í 1000', r.status === 204 && A[1].texti.length ===
 for (let i = 0; i < 3; i++) await ab({ t: 'númer ' + i });
 r = await ab({ t: 'sú sjötta' });
 athuga('sjötta ábending gestsins sama dag → 429', r.status === 429 && (await allarAb()).length === 5, r.status);
+r = await ab({ t: 'Röng staða: A (B) ML → DC', s: 'leiðrétting á stöðu' });
+athuga('leiðrétting á stöðu hefur sitt eigið hámark', r.status === 204, r.status);
+for (let i = 2; i <= 30; i++) { const q = await ab({ t: 'Röng staða: ' + i, s: 'leiðrétting á stöðu' }); if (q.status !== 204) athuga('leiðrétting ' + i, false, q.status); }
+r = await ab({ t: 'Röng staða: 31', s: 'leiðrétting á stöðu' });
+athuga('31. leiðréttingin sama dag → 429', r.status === 429, r.status);
+await db.prepare("DELETE FROM abendingar WHERE texti LIKE 'Röng staða%'").run();
 r = await ab({ t: 'annar gestur' }, { ip: '198.51.100.8' });
 athuga('annar gestur kemst að', r.status === 204);
 athuga('ábendingar telja ekki sem heimsóknir', (await rod('abending1')) === null);
