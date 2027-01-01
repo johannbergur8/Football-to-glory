@@ -325,11 +325,13 @@ G.openPlayer=id=>{
  const lt=p.loan?`<div class="banner">${p.c===s.user?t('On loan from {club} until {date}.',{club:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})}):t('On loan at {club} from {from} until {date}.',{club:clubName(p.c),from:s.clubs[p.loan.from].name,date:G.fmtDate(p.loan.until,{day:'numeric',month:'long'})})}</div>`:'';
  if(mine&&p.loan){actions=lt}
  else if(!mine&&p.loan){actions=lt}
+ else if(mine&&G.ofUngur(p))actions=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button></div><div class="small mut">${esc(G.ungtSvar(p))}</div>`;
  else if(mine){actions=`<div class="row"><button class="pri" data-act="renew:${p.id}">${t('Offer new contract')}</button>${!p.ban?`<button data-act="discban:${p.id}">${t('Disciplinary ban')}</button>`:''}<button data-act="list:${p.id}">${p.listed?t('Remove from transfer list'):t('Add to transfer list')}</button><button data-act="nfs:${p.id}">${p.nfs?t('Allow offers again'):t('Not for sale')}</button><button data-act="loanout:${p.id}" ${w?'':'disabled'}>${t('Loan out')}</button></div>`}
  else if(me()){
   const bid=s.bids.find(b=>b.pid===p.id&&b.buyer===s.user&&['pending','countered','accepted'].includes(b.status));
   if(p.c<0)actions=`<button class="pri" data-act="talks:${p.id}">${t('Offer contract')}</button>`;
   else if(bid)actions=`<div class="banner ok">${t('Offer status')}: ${t(bid.status)}${bid.status==='accepted'?` · <button class="pri" data-act="talks:${p.id}">${t('Agree personal terms')}</button>`:''}</div>`;
+  else if(G.ofUngur(p))actions=`<div class="banner">${esc(G.ungtSvar(p))}</div>`;
   else actions=`<div class="row" style="align-items:flex-end">${moneyField('bidFee',Math.max(0,Math.min(G.value(p),Math.floor(me().tbud/1e4)*1e4)),t('Your offer'))}${G.bidTipHtml&&w?G.bidTipHtml(p):''}<button class="pri" data-act="bid:${p.id}" ${w?'':'disabled'}>${t('Make offer')}</button>${G.knows&&G.knows(p)<100?`<button data-act="scout:${p.id}">${t('Send scout')}</button>`:''}<button data-act="loanin:${p.id}" ${w?'':'disabled'} title="${t('Loan fee')}: ${G.money(G.loanInTerms?G.loanInTerms(p).fee:0)}">${t('Ask to loan him')}</button></div><div class="small mut">${w?t('Transfer budget')+': '+G.money(me().tbud)+' · '+t('Interest in your club')+': '+interestText(p):t('The transfer window is closed. Next window opens {date}.',{date:G.fmtDate(G.nextWindow(me().country,s.day).o,{day:'numeric',month:'long'})})}</div>`;
  }
  const caT=(()=>{const r=G.rtRange&&G.rtRange(p),v=r?(r[0]+r[1])/2:G.caOf(p),c=me();return c?tier(v,c.str+4,c.str-8):3})();

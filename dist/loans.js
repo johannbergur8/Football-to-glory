@@ -19,6 +19,7 @@ G.loanTargets=p=>{
 };
 G.loanOut=(pid,clubId)=>{
  const s=S(),p=s.players.find(x=>x.id===pid);if(!p||p.c!==s.user||p.loan)return {ok:false,msg:(is()?G.pair('Ekki hægt.','Not possible.'):G.pair('Not possible.','Ekki hægt.'))};
+ if(G.ofUngur(p))return {ok:false,msg:G.ungtSvar(p)};
  if(!G.userWindow())return {ok:false,msg:G.t('The transfer window is closed.')};
  const list=G.loanTargets(p),to=clubId!=null?list.find(c=>c.id===clubId):list[0];
  if(!to)return {ok:false,msg:(is()?G.pair('Ekkert félag vill fá hann að láni núna.','No club wants him on loan right now.'):G.pair('No club wants him on loan right now.','Ekkert félag vill fá hann að láni núna.'))};
@@ -29,6 +30,7 @@ G.loanOut=(pid,clubId)=>{
 G.loanInTerms=p=>({fee:Math.round(G.value(p)*.04/1e3)*1e3,share:.75});
 G.loanIn=pid=>{
  const s=S(),p=s.players.find(x=>x.id===pid),c=me();if(!p||p.c<0||p.c===s.user||p.loan)return {ok:false,msg:(is()?G.pair('Ekki hægt.','Not possible.'):G.pair('Not possible.','Ekki hægt.'))};
+ if(G.ofUngur(p))return {ok:false,msg:G.ungtSvar(p)};
  if(!G.userWindow())return {ok:false,msg:G.t('The transfer window is closed.')};
  const owner=s.clubs[p.c],rank=G.squadRank(p),{fee,share}=G.loanInTerms(p);
  if(rank<=11&&!(p.age<=21&&rank>5))return {ok:false,msg:(is()?G.pair(`Svar frá ${G.dat(owner.name)}: þeir lána ekki fastamenn.`,`${owner.name} will not loan out a regular starter.`):G.pair(`${owner.name} will not loan out a regular starter.`,`Svar frá ${G.dat(owner.name)}: þeir lána ekki fastamenn.`))};
@@ -46,7 +48,7 @@ function aiLoans(){
   if(c.id===s.user||c.tier>=3||!G.windowAt(c.country,s.day)||G.rand()>.35)continue;
   const sq=G.squad(c.id);if(sq.length<20)continue;
   const ranked=sq.map(p=>[p,G.caOf(p)]).sort((a,b)=>b[1]-a[1]);
-  const cand=ranked.slice(16).map(x=>x[0]).filter(p=>p.age<=21&&!p.loan&&p.pos!=='GK');if(!cand.length)continue;
+  const cand=ranked.slice(16).map(x=>x[0]).filter(p=>p.age<=21&&!G.ofUngur(p)&&!p.loan&&p.pos!=='GK');if(!cand.length)continue;
   const p=G.pick(cand),ca=G.caOf(p);
   const to=s.clubs.filter(t=>t.id!==s.user&&t!==c&&t.country===c.country&&t.tier>c.tier&&!t.vacant&&G.squad(t.id).length<26&&t.str>=ca-10&&t.str<=ca+2);
   if(!to.length)continue;const t=G.pick(to);move(p,t.id,G.rf(.5,1));

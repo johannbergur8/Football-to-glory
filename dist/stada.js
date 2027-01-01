@@ -25,7 +25,7 @@ G.stadaRett=(p,np)=>G.stadaMa(p)&&breyta(p,np);
 // en eldri ferlar hér, einu sinni hver. Hafi spilarinn breytt stöðunni sjálfur er ekkert snert. Bætist alltaf aftast í listann.
 const LEID=[['Hilmar Símonarson','DR','MC'],['Jakob Auðun Sindrason','ML','DC']];
 G.stadaListi=()=>{const s=S();if(!s||s.net||s.mom||!s.players)return 0;let n=0;for(const [nafn,ur,i] of LEID.slice(s.leid||0)){const l=s.players.filter(p=>p.real&&p.n===nafn&&p.pos===ur&&!p.pOrg);if(l.length===1&&!s.hist&&breyta(l[0],i)){delete l[0].pOrg;n++}}s.leid=LEID.length;return n};
-{const n0=G.newGame,l0=G.load;if(n0)G.newGame=o=>{const r=n0(o),s=r||G.S;if(s){s.leid=LEID.length;s.ung=1}return r};if(l0)G.load=()=>{const r=l0();if(r)try{G.ungirInn&&G.ungirInn();G.stadaListi()}catch(e){console.warn('stöður',e)}return r}}
+{const n0=G.newGame,l0=G.load;if(n0)G.newGame=o=>{const r=n0(o),s=r||G.S;if(s){s.leid=LEID.length;s.ung=2}return r};if(l0)G.load=()=>{const r=l0();if(r)try{G.ungirInn&&G.ungirInn();G.stadaListi()}catch(e){console.warn('stöður',e)}return r}}
 G.stadaBaka=p=>{const o=p&&p.pOrg;if(!o||!G.stadaMa(p))return false;const ca=G.caOf(p),n=p.a;p.a={};A.forEach((k,i)=>p.a[k]=G.clamp(o.a[i]+(n[k]-o.n[i]),1,20));p.pos=o.p;p.pos2=o.q;delete p.pOrg;if(G.caOf(p)!==ca&&G.tune)G.tune(p,ca);return true};
 if(typeof document==='undefined')return;
 const esc=s=>G.esc(String(s??'')),GRID=[[null,'ST',null],[null,'AM',null],['ML','MC','MR'],[null,'DM',null],['DL','DC','DR']];

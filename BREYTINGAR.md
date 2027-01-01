@@ -2,6 +2,10 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.13 – Allir sem spiluðu
+- **Ellefu leikmenn bætast við, 14 og 15 ára.** Nú eru allir með sem spiluðu deildarleik sumarið 2026 samkvæmt KSÍ, sama hvað þeir eru gamlir. Þeir koma líka í ferla sem eru á fyrstu tveimur árunum.
+- **Yngri en 16 ára skipta ekki um félag:** ekki er hægt að kaupa þá, selja, lána eða láta fara. Samningurinn þeirra framlengist sjálfur.
+
 ## 4.12 – Ungu leikmennirnir
 - **16 og 17 ára leikmenn eru komnir í leikinn.** Á Íslandi eru það 129 leikmenn: allir á þeim aldri sem spiluðu deildarleik sumarið 2026 samkvæmt KSÍ, frá Bestu deild niður í 5. deild. Erlendis bætist 21 við.
 - **Líka í ferlum sem eru byrjaðir,** ef ferillinn er á fyrstu tveimur árunum. Tölvupóstur segir hverjir bætast við hjá þér.

@@ -26,7 +26,10 @@ G.asking=(p,buyer)=>{
  if(buyer&&seller&&buyer.country===seller.country&&buyer.tier===seller.tier)f*=1.12;
  return Math.round(v*f/1e4)*1e4||1e4
 };
-G.notForSale=(p,buyer)=>{const seller=S().clubs[p.c];return G.squadRank(p)<=2&&seller.rep>buyer.rep+8&&!p.listed};
+// Yngri en 16 ára skipta ekki um félag: hvorki keyptir, seldir, lánaðir né látnir fara
+G.ofUngur=p=>p.age<16;
+G.ungtSvar=p=>G.lang==='is'?G.pair(`${p.n} er yngri en 16 ára og skiptir ekki um félag.`,`${p.n} is under 16 and cannot change clubs.`):G.pair(`${p.n} is under 16 and cannot change clubs.`,`${p.n} er yngri en 16 ára og skiptir ekki um félag.`);
+G.notForSale=(p,buyer)=>{if(G.ofUngur(p))return true;const seller=S().clubs[p.c];return G.squadRank(p)<=2&&seller.rep>buyer.rep+8&&!p.listed};
 
 // ---- Hvað vill leikmaðurinn í laun og hvort hann vill koma ----
 G.ROLES=[['Star',1.25],['Key',1.1],['Regular',1],['Rotation',.85],['Backup',.72],['Prospect',.6]];
@@ -57,6 +60,7 @@ G.makeBid=(playerId,fee)=>{
  const s=S(),p=s.players.find(x=>x.id===playerId),me=s.clubs[s.user];
  if(!p||p.c===s.user)return {ok:false,msg:'Invalid player'};
  if(p.c<0)return G.startTalks(p,0);
+ if(G.ofUngur(p))return {ok:false,msg:G.ungtSvar(p)};
  if(!G.userWindow())return {ok:false,msg:'The transfer window is closed.'};
  if(fee>me.tbud)return {ok:false,msg:'That is more than your transfer budget.'};
  if(G.interest(p,me)<.12)return {ok:false,msg:G.t('{player} is not interested in joining {club}.',{player:p.n,club:me.name})};
@@ -162,6 +166,7 @@ function aiBidsForUser(){
  const mine=G.squad(s.user);
  if(s.lastInBid!=null&&s.day-s.lastInBid<6)return; // í mesta lagi um eitt tilboð á viku
  for(const p of mine){
+  if(G.ofUngur(p))continue;
   const v=G.value(p),interestRate=(p.listed?.025:.0009)*(G.caOf(p)>me.str?1.6:1)*(p.nfs?.15:1);
   if(G.rand()>interestRate)continue;
   if(p.loan||s.bids.some(b=>b.pid===p.id&&b.dir==='in'&&['pending','countered'].includes(b.status)))continue;
@@ -226,6 +231,7 @@ G.expireContracts=(summer)=>{
  const s=S(),farnir=[],haettir=[];
  for(const p of s.players){
   if(p.c<0||p.loan||p.ce>s.day||G.sumarLand&&G.sumarLand(s.clubs[p.c])===!!summer)continue; // á miðju tímabili rennur enginn samningur út
+  if(G.ofUngur(p)){G.setContract(p,2,G.fairWage(p,s.clubs[p.c].rep));continue}
   if(p.c===s.user){farnir.push(p);p.c=-1;p.wage=0;G.touch();continue}
   const rk=G.squadRank(p),keep=rk<=18&&p.age<34&&G.rand()<(rk<=5?.93:.75); // félög missa bestu mennina sína sjaldan frítt
   if(keep)G.setContract(p,G.ri(1,3),G.fairWage(p,s.clubs[p.c].rep));else{p.c=-1;p.wage=0;G.touch()}
@@ -233,7 +239,7 @@ G.expireContracts=(summer)=>{
  // tölvulið grisja of stóra hópa á sumrin (annars stækka hóparnir endalaust með unglingum)
  for(const c of s.clubs){if(c.id===s.user||(G.sumarLand?G.sumarLand(c)===!!summer:!summer))continue;const sq=G.squad(c.id).filter(p=>!p.loan);if(sq.length<=27)continue;
   const gk=sq.filter(p=>p.pos==='GK').length;
-  const cut=sq.map(p=>[p,G.caOf(p)-(p.age<=21?Math.max(0,p.pot-G.caOf(p))*.4:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(p=>!(p.pos==='GK'&&gk<=3)).slice(0,sq.length-26);
+  const cut=sq.map(p=>[p,G.caOf(p)-(p.age<=21?Math.max(0,p.pot-G.caOf(p))*.4:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(p=>!G.ofUngur(p)&&!(p.pos==='GK'&&gk<=3)).slice(0,sq.length-26);
   for(const p of cut){p.c=-1;p.wage=0;if(c.lineup){c.lineup.xi=c.lineup.xi.map(x=>x===p.id?null:x);c.lineup.bench=c.lineup.bench.filter(x=>x!==p.id)}}G.touch()}
  // gamlir leikmenn leggja skóna á hilluna
  for(const p of s.players){
@@ -247,7 +253,7 @@ G.expireContracts=(summer)=>{
   if(n===1)G.inbox({type:'news',pid:one.id,title:G.t(farnir.length?'{player} has left the club':'{player} retires',{player:one.n}),body:G.t(farnir.length?'His contract expired.':'He has decided to end his career.')});
   else{const I=`${farnir.length?'Samningar runnu út: '+nf(farnir)+'.':''}${farnir.length&&haettir.length?'\n\n':''}${haettir.length?'Lögðu skóna á hilluna: '+nf(haettir)+'.':''}`,E=`${farnir.length?'Contracts expired: '+nf(farnir)+'.':''}${farnir.length&&haettir.length?'\n\n':''}${haettir.length?'Retired: '+nf(haettir)+'.':''}`,ti=n%10===1&&n!==11?`${n} leikmaður farinn frá félaginu`:`${n} leikmenn farnir frá félaginu`,te=`${n} players have left the club`;G.inbox({type:'news',important:true,title:is?G.pair(ti,te):G.pair(te,ti),body:is?G.pair(I,E):G.pair(E,I)})}}
  // samningslausir sem enginn vill
- for(const p of s.players)if(p.c<0&&!p.retired&&G.rand()<(p.real?.12:p.age>=29?.45:.25))p.retired=true;
+ for(const p of s.players)if(p.c<0&&!p.retired&&!(p.real&&p.age<20)&&G.rand()<(p.real?.12:p.age>=29?.45:.25))p.retired=true;
  s.players=s.players.filter(p=>!p.retired);G.touch()
 };
 // Fylla upp í hópa tölvuliða
@@ -297,7 +303,7 @@ function aiDebt(){
   if(c.id===s.user)continue;const eco=G.tierEconomy(c.country,c.tier);
   if(c.bal>=-eco.tv*.15){continue}
   c.tbud=0;if(!G.windowAt(c.country,s.day))continue;
-  const sq=G.squad(c.id).filter(p=>!p.loan&&!(p.pos==='GK'&&G.squad(c.id).filter(x=>x.pos==='GK').length<=2)).sort((a,b)=>b.wage-a.wage);
+  const sq=G.squad(c.id).filter(p=>!p.loan&&!G.ofUngur(p)&&!(p.pos==='GK'&&G.squad(c.id).filter(x=>x.pos==='GK').length<=2)).sort((a,b)=>b.wage-a.wage);
   const p=sq[0];if(!p)continue;const ca=G.caOf(p),fee=Math.round(G.value(p)*.75/1e4)*1e4;
   let buyer=null;
   for(let k=0;k<150;k++){const b=s.clubs[Math.floor(G.rand()*s.clubs.length)];if(!b||b===c||b.id===s.user||b.vacant)continue;

@@ -32,7 +32,7 @@ let pid=1;
 let OLDN=null;const seedName=n=>{if(!OLDN){OLDN={};for(const k in G.ISL_NOFN||{})OLDN[G.ISL_NOFN[k]]=k.split('|')[0]}return OLDN[n]||n};
 function fixedRng(key,fn){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
  const keep=G.rngState();G.seedRng(h%2147483645+1);try{return fn()}finally{G.seedRng(keep)}}
-// 16 og 17 ára leikmenn eru sprækir: hraðinn er aldrei undir meðallagi þeirra sjálfra, heildareinkunnin helst sú sama
+// Leikmenn undir 18 ára eru sprækir: hraðinn er aldrei undir meðallagi þeirra sjálfra, heildareinkunnin helst sú sama
 const ungur=p=>{if(p.age<18&&p.pos!=='GK'&&G.tune){const ca=G.caOf(p),m=Math.min(18,Math.round(ca/5)+1);if(p.a.pac<m){const o={...p.a};p.a.pac=m;const w=G.WEIGHTS[G.POS_GROUP[p.pos]];
   for(let i=0;i<20&&G.caOf(p)>ca;i++){let b=null;for(const k in w)if(k!=='pac'&&k!=='gk'&&p.a[k]>2&&(!b||p.a[k]>p.a[b]))b=k;if(!b)break;p.a[b]--}
   for(let i=0;i<20&&G.caOf(p)<ca;i++){let b=null;for(const k in w)if(k!=='pac'&&k!=='gk'&&p.a[k]<20&&(!b||w[k]<w[b]))b=k;if(!b)break;p.a[b]++}
@@ -386,14 +386,14 @@ G.addLeagues=(country,ixs,yrs)=>{
   if(S.lvl0)S.lvl0[lg.id]=+G.avg(lg.clubs.map(id=>G.clubStrength(id))).toFixed(1)}
  G.touch&&G.touch();return news
 };
-// 16 og 17 ára leikmenn komu í hópana í útgáfu 4.12. Ferlar sem voru byrjaðir áður fá þá hér, einu sinni hver og aðeins á fyrstu
+// Leikmenn undir 18 ára komu í hópana í útgáfum 4.12 (16 og 17 ára) og 4.13 (14 og 15 ára). Ferlar sem voru byrjaðir áður fá þá hér, einu sinni hver og aðeins á fyrstu
 // tveimur árunum. Sömu reikningar og í buildLeague, svo þeir fá nákvæmlega sömu getu og í nýjum ferli.
 G.ungirInn=()=>{
- const S=G.S;if(!S||S.ung||!S.players||!S.clubs)return 0;S.ung=1;
+ const S=G.S;if(!S||S.ung>=2||!S.players||!S.clubs)return 0;const hi=S.ung?16:18;S.ung=2; // sá sem fékk 4.12 fær aðeins þá sem komu í 4.13
  const yr=G.ymd(S.day)[0]-2026;if(S.net||S.mom||S.hist||!(S.user>=0)||yr>1)return 0;
- const R={};for(const k in G.REAL_SQUADS2||{}){const [cc,,n]=k.split('|');for(const r of G.REAL_SQUADS2[k].split('|')){const x=r.split(';');if(+x[3]<18)(R[cc+'|'+n]=R[cc+'|'+n]||[]).push([x[0],x[1],x[2],+x[3],x[4],+x[5]])}}
+ const R={};for(const k in G.REAL_SQUADS2||{}){const [cc,,n]=k.split('|');for(const r of G.REAL_SQUADS2[k].split('|')){const x=r.split(';');if(+x[3]<hi)(R[cc+'|'+n]=R[cc+'|'+n]||[]).push([x[0],x[1],x[2],+x[3],x[4],+x[5]])}}
  const T0=G.country('isl').tiers[0],e0=G.tierEconomy('isl',0);
- for(const k in G.REAL_SQUADS||{})for(const [m,pos,pos2,age,nat,b] of G.REAL_SQUADS[k])if(age<18)(R['isl|'+k]=R['isl|'+k]||[]).push([m,pos,pos2,age,nat,null,b]);
+ for(const k in G.REAL_SQUADS||{})for(const [m,pos,pos2,age,nat,b] of G.REAL_SQUADS[k])if(age<hi)(R['isl|'+k]=R['isl|'+k]||[]).push([m,pos,pos2,age,nat,null,b]);
  const had=new Set(S.players.map(p=>p.n)),inn=[];let n=0;
  for(const c of S.clubs)for(const [m,pos,pos2,age,nat,ca,b] of R[c.country+'|'+c.name]||[]){if(had.has(m))continue;had.add(m);
   const oth=nat.startsWith('oth'),i=(T0.clubs||[]).findIndex(x=>x[0]===c.name),str=ca==null?Math.round((T0.teams/2-i)/T0.teams*12)+fixedRng('club|'+c.name,()=>G.ri(-2,2)):0;
@@ -401,7 +401,7 @@ G.ungirInn=()=>{
   p.n=m;p.real=1;p.pos2=pos2||null;if(oth){p.nat='oth';p.natName=nat.slice(4)}if(G.realPot)G.realPot(p);
   S.players.push(ungur(p));G.touch();G.setContract(p,2+fixedRng(m,()=>G.rf(0,1.5)),G.fairWage(p,c.rep,c),S.day);n++;if(c.id===S.user)inn.push(p)}
  if(inn.length)G.inbox({type:'youth',title:G.lang==='is'?G.pair('Ungir leikmenn bætast í hópinn','Young players join the squad'):G.pair('Young players join the squad','Ungir leikmenn bætast í hópinn'),
-  body:(l=>G.lang==='is'?G.pair('Nú eru 16 og 17 ára leikmenn líka í leiknum. Þessir koma inn hjá þér: '+l+'.','The game now includes 16 and 17-year-olds. These players join you: '+l+'.'):G.pair('The game now includes 16 and 17-year-olds. These players join you: '+l+'.','Nú eru 16 og 17 ára leikmenn líka í leiknum. Þessir koma inn hjá þér: '+l+'.'))(inn.map(p=>`${p.n} (${p.pos}, ${p.age})`).join(', '))});
+  body:(l=>G.lang==='is'?G.pair('Nú eru leikmenn undir 18 ára líka í leiknum. Inn hjá þér koma: '+l+'.','The game now includes players under 18. Joining you: '+l+'.'):G.pair('The game now includes players under 18. Joining you: '+l+'.','Nú eru leikmenn undir 18 ára líka í leiknum. Inn hjá þér koma: '+l+'.'))(inn.map(p=>`${p.n} (${p.pos}, ${p.age})`).join(', '))});
  return n
 };
 // Lítill heimur fyrir Vinadeild: aðeins ein deild (sama aðferð og í venjulegum leik)
