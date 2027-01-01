@@ -420,7 +420,7 @@ function abending(x) {
     x.svar ? el('p', { class: 'sv' }, el('b', { text: 'Þú svaraðir: ' }), x.svar, el('span', { class: 'mut small', text: x.lesid ? '  Komið til skila.' : '  Bíður eftir að viðkomandi opni leikinn.' })) : null,
     x.villa ? el('p', { class: 'vl', text: 'Villa í leiknum: ' + x.villa }) : null,
     el('div', { class: 'rod' }, el('span', { class: 'mut small', text: um }),
-      el('span', { class: 'rod' }, x.haegt ? svaraTakki : parseFloat(x.utgafa) < 4.08 ? el('span', { class: 'mut small', text: 'Ekki hægt að svara: sent úr eldri útgáfu' }) : null, x.lokid ? takki('Opna aftur', 'opna') : takki('Lokið', 'lokid'), takki('Eyða', 'eyda'))), form);
+      el('span', { class: 'rod' }, x.haegt ? svaraTakki : el('span', { class: 'mut small', text: 'Ekki hægt að svara: sent ' + (parseFloat(x.utgafa) < (x.skjar === 'leiðrétting á stöðu' ? 4.11 : 4.08) ? 'úr eldri útgáfu' : 'án svarnúmers') }), x.lokid ? takki('Opna aftur', 'opna') : takki('Lokið', 'lokid'), takki('Eyða', 'eyda'))), form);
 }
 function abendingar(g) {
   const allar = g.abendingar || [], nyjar = allar.filter((x) => !x.lokid), lok = allar.filter((x) => x.lokid);
