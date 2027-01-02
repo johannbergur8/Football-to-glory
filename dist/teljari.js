@@ -1,4 +1,5 @@
-// teljari.js — Nafnlaus talning: hve margir opna leikinn, hefja feril eða áskorun (þar af með „Spila strax“), byrja á leik og klára leik.
+// teljari.js — Nafnlaus talning: hve margir opna leikinn, hefja feril eða áskorun (þar af með „Spila strax“), byrja á leik og klára leik,
+// klára heilt tímabil og deila leiknum.
 // Þrepin í leiknum (horfa, m15, half, horfd, aftur, d3, hattur) eru send mest einu sinni í hverri heimsókn.
 // Aðeins heiti atviksins er sent og ekkert er geymt í vafranum (nema gestur slökkvi sjálfur á talningunni; þá man vafrinn það val).
 // Virkt eingöngu á GitHub-síðunni. Vafrar sem biðja um að vera ekki raktir eru ekki taldir, né þeir sem slökkva í stillingum.
@@ -34,6 +35,7 @@ document.addEventListener('visibilitychange',reyna);
 
 // Leikur spilaður: yst utan um allar viðbætur við G.finishUserMatch, svo æfingaleikir og áskoranir teljist líka
 {const b=G.finishUserMatch;if(b)G.finishUserMatch=(f,m)=>{const r=b(f,m);telja('match');return r}}
+{const b=G.endOfSeason;if(b)G.endOfSeason=(...a)=>{const r=b(...a);telja('timabil');return r}}
 
 // Rofinn í stillingum (aðeins sýndur þar sem talið er)
 const T=(a,b)=>G.lang==='is'?a:b;
@@ -42,7 +44,7 @@ G.teljaKort=()=>{
  const fr=fridur();
  return `<div class="card"><h2>${T('Nafnlaus talning','Anonymous counting')}</h2>
  <label class="small"><input type="checkbox" ${slokkt()||fr?'':'checked'} ${fr?'disabled':''} onchange="G.teljaRofi(this.checked)"> ${T('Telja mig með','Count me in')}</label>
- <div class="small mut">${fr?T('Vafrinn þinn biður um að vera ekki rakinn, svo þú telst ekki með.','Your browser asks not to be tracked, so you are not counted.'):T('Leikurinn telur hve margir opna hann, hefja feril, byrja á leik, horfa fram að hálfleik og klára leik. Ekkert er geymt í vafranum þínum og IP-tala er aldrei skráð. Þjónninn þekkir sama gest innan dagsins með dulkóðuðu merki sem er eytt eftir miðnætti.','The game counts how many people open it, start a career, begin a match, watch until half-time and finish one. Nothing is stored in your browser and your IP address is never recorded. The server recognises the same visitor within a day using a scrambled marker that is deleted after midnight.')}</div></div>`
+ <div class="small mut">${fr?T('Vafrinn þinn biður um að vera ekki rakinn, svo þú telst ekki með.','Your browser asks not to be tracked, so you are not counted.'):T('Leikurinn telur hve margir opna hann, hefja feril, byrja á leik, horfa fram að hálfleik, klára leik eða tímabil og deila leiknum. Ekkert er geymt í vafranum þínum og IP-tala er aldrei skráð. Þjónninn þekkir sama gest innan dagsins með dulkóðuðu merki sem er eytt eftir miðnætti.','The game counts how many people open it, start a career, begin a match, watch until half-time, finish a match or a season and share the game. Nothing is stored in your browser and your IP address is never recorded. The server recognises the same visitor within a day using a scrambled marker that is deleted after midnight.')}</div></div>`
 };
 // línan á byrjunarskjánum
 G.teljaLina=()=>stadur()&&!fridur()?`<p class="nsTel">${slokkt()?T('Talning heimsókna er slökkt hjá þér.','Visit counting is off for you.'):T('Við teljum heimsóknir nafnlaust. Ekkert er geymt í vafranum þínum.','We count visits anonymously. Nothing is stored in your browser.')} <button type="button" onclick="G.teljaRofi(${slokkt()});G.startScreen()">${slokkt()?T('Kveikja','Turn on'):T('Slökkva','Turn off')}</button></p>`:'';

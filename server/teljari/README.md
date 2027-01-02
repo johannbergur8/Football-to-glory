@@ -18,8 +18,10 @@ Leikurinn (`dist/teljari.js`) sendir eitt af tólf atvikum:
 | `m15`, `half`, `horfd` | Horft fram á 15. mínútu, fram að hálfleik og til enda. |
 | `aftur` | Leik haldið áfram sem hafði lokast í miðju kafi. |
 | `d3` | Horft á leik í þrívídd. |
+| `timabil` | Heilt tímabil klárað. Talið frá 2. janúar 2027. |
+| `deilt` | Ýtt á að deila, afrita eða sækja mynd í deiliglugganum. Talið frá 2. janúar 2027. |
 
-Sjö síðustu atvikin eru talin frá 31. desember 2026 og send mest einu sinni í hverri heimsókn.
+Atvikin frá `hattur` niður í `d3` eru talin frá 31. desember 2026 og send mest einu sinni í hverri heimsókn.
 
 Aðeins heiti atviksins er sent og ekkert er geymt í vafranum. Ein undantekning: slökkvi gestur á talningunni man vafrinn það val.
 

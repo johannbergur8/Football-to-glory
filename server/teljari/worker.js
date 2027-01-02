@@ -18,7 +18,7 @@ import SIDA from './sida.html';
 // Síður sem mega senda talningu. Breytan UPPRUNI (kommuaðskilin) í stillingum þjónsins tekur við af þessu ef hún er til.
 const SJALFGEFINN_UPPRUNI = 'https://johannbergur8.github.io';
 const leyfdir = (env) => new Set(String(env.UPPRUNI || SJALFGEFINN_UPPRUNI).split(',').map((s) => s.trim()).filter(Boolean));
-const ATVIK = new Set(['open', 'career', 'strax', 'start', 'match', 'hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3']);
+const ATVIK = new Set(['open', 'career', 'strax', 'start', 'match', 'hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3', 'timabil', 'deilt']);
 const HAMARK_BODY = 200; // bæti; raunveruleg beiðni er um 40
 const HAMARK_ABENDING = 8000; // bæti; textinn sjálfur er mest 1000 stafir
 const HAMARK_SVAR = 3000; // bæti; svarið er mest 500 stafir

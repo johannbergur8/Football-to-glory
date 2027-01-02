@@ -2,6 +2,11 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.14 – Deildu tímabilinu
+- **Eftir fyrsta tímabilið** spyr leikurinn hvað þér finnst og biður þig að deila honum með vinum. Þeir sem voru búnir með fyrsta tímabilið fá beiðnina einu sinni í lok þess næsta. Eftir það kemur hún ekki aftur.
+- **Mynd af tímabilinu:** „Deila tímabilinu“ í lok hvers tímabils býr til mynd með liðinu þínu, sætinu, töflunni, bikurum og markahæsta manni. Á henni stendur að úrslitin séu úr tölvuleik.
+- **Deiliglugginn** er nú með takka fyrir Facebook og annan sem afritar texta og slóð, líka fyrir úrslit leikja.
+
 ## 4.13 – Allir sem spiluðu
 - **Ellefu leikmenn bætast við, 14 og 15 ára.** Nú eru allir með sem spiluðu deildarleik sumarið 2026 samkvæmt KSÍ, sama hvað þeir eru gamlir. Þeir koma líka í ferla sem eru á fyrstu tveimur árunum.
 - **Yngri en 16 ára skipta ekki um félag:** ekki er hægt að kaupa þá, selja, lána eða láta fara. Samningurinn þeirra framlengist sjálfur.

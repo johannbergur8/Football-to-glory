@@ -56,7 +56,7 @@ function review(){
    <div><div class="k">${esc(r.league)} · ${esc(r.season)}</div><h1>${head}</h1>
    <p class="revRank"><b>${G.ord(r.rank)}</b> ${t('place of {n}',{n:r.of})} · ${t('The board expected place {exp}.',{exp:r.exp})}</p>${G.vowLine?G.vowLine(r):''}
    ${won?`<p>${r.trophies.map(x=>`<span class="chip gold">${esc(x)}</span>`).join(' ')}</p>`:''}
-   <p class="mut">${verdict} ${t('Your reputation is now {rep}/100.',{rep:r.rep})}</p></div></div>
+   <p class="mut">${verdict} ${t('Your reputation is now {rep}/100.',{rep:r.rep})}</p>${G.seasonCard&&!s.net?`<div class="row revDl"><button data-act="shareseason">${G.lang==='is'?'Deila tímabilinu':'Share your season'}</button></div>`:''}</div></div>
   ${(()=>{const po=(s.cups||[]).find(c=>c.kind==='playoff'&&!c.done&&c.alive.includes(r.club));return po?`<div class="banner warn"><b>${t('The season is not over yet!')}</b> ${esc(G.cupName(po))}: ${t('first match on {date}.',{date:G.fmtDate(Math.min(...po.rounds[0].ties.filter(x=>x.h===r.club||x.a===r.club).map(x=>x.d)),{weekday:'long',day:'numeric',month:'long'})})}</div>`:''})()}
   <div class="grid g2">
    <div class="card"><h2>${t('Final table')}</h2><table>${show.map(x=>`<tr class="${x.id===r.club?'me':''}"><td class="n">${x.i+1}</td><td>${G.crest(s.clubs[x.id],18)} ${esc(s.clubs[x.id].name)}</td><td class="n">${x.p??''}</td><td class="n"><b>${x.pts??''}</b></td></tr>`).join('')}</table></div>

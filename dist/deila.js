@@ -1,4 +1,4 @@
-// deila.js — Deilispjald: mynd af úrslitum síðasta leiks (staða, markaskorarar, uppstilling þín og slóð leiksins)
+// deila.js — Deilispjald: mynd af úrslitum síðasta leiks (staða, markaskorarar, uppstilling þín og slóð leiksins) eða tímabilinu öllu
 // sem hægt er að sækja eða deila. Myndin er teiknuð í vafranum og fer hvergi nema þú sendir hana áfram.
 // Á henni stendur alltaf að hún sé úr tölvuleik, svo enginn taki hana fyrir raunveruleg úrslit.
 // Félög eru sýnd með litum sínum og skammstöfun: engin merki félaga eða styrktaraðila.
@@ -6,7 +6,7 @@
 'use strict';
 if(!G||typeof document==='undefined')return;
 const S=()=>G.S,is=()=>G.lang==='is',T=(a,b)=>is()?a:b,esc=s=>G.esc(String(s??''));
-const W=1080,H=1350,CHALK='#EDF2EC',MUT='#9DB5A9',SLOD=typeof location!=='undefined'&&/\.pages\.dev$/.test(location.hostname)?location.hostname:'johannbergur8.github.io/Football-to-glory';
+const W=1080,H=1350,CHALK='#EDF2EC',MUT='#9DB5A9',SLOD='ahlidarlinunni.pages.dev';
 const DISP='BSD,"Barlow Condensed","Arial Narrow",sans-serif',TXT='Barlow,system-ui,sans-serif';
 const lum=c=>{try{return G.lum?G.lum(c):.4}catch(e){return .4}};
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#5B6E64';
@@ -76,20 +76,60 @@ function teikna(d){
  g.textAlign='right';g.fillStyle='#62D8A4';g.font='700 26px '+TXT;g.fillText(SLOD,W-60,H-50);
  return c}
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ð/g,'d').replace(/þ/g,'th').replace(/æ/g,'ae').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const letur=async()=>{try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('900 58px BSD'),document.fonts.load('600 26px Barlow'),document.fonts.load('700 26px Barlow'),document.fonts.load('500 24px Barlow')])}catch(e){}};
 G.shareCard=async()=>{
  const d=data();if(!d)return null;
- try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('900 58px BSD'),document.fonts.load('600 26px Barlow'),document.fonts.load('700 26px Barlow'),document.fonts.load('500 24px Barlow')])}catch(e){}
+  await letur();
  const c=teikna(d),file=`a-hlidarlinunni-${slug(shortOf(d.H))}-${d.score[0]}-${d.score[1]}-${slug(shortOf(d.A))}.png`;
  return {canvas:c,file,d}};
-async function opna(){
- const r=await G.shareCard();if(!r||!G.modal)return;
- const url=r.canvas.toDataURL('image/png'),alt=`${r.d.H.name} ${r.d.score[0]}–${r.d.score[1]} ${r.d.A.name}`;
+// ---- tímabilið á mynd ----
+function dataT(){
+ const s=S(),r=s&&s.review;if(!r||s.net)return null;const c=s.clubs[r.club];if(!c)return null;
+ const mv=r.move||(r.zone==='up'||r.zone==='down'?r.zone:''),cup=(r.trophies||[]).filter(x=>!String(x).startsWith(r.league+' '));
+ const head=r.rank===1?T('Meistarar!','Champions!'):mv==='up'?T('Upp um deild!','Promoted!'):cup.length?T('Bikar í hús!','Trophy winners!'):mv==='down'?T('Fall um deild','Relegated'):T(`${r.rank}. sæti`,`${G.ord(r.rank)} place`);
+ const mork=p=>{const h=(p.hx||[]).filter(h=>h[0]===r.season&&h[1]===c.name).pop();return h?h[3]:p.st?p.st.g:0},top=G.squad(c.id).map(p=>[mork(p),p]).sort((a,b)=>b[0]-a[0])[0];
+ const rows=(r.rows||[]).map((x,i)=>({...x,i:i+1,n:s.clubs[x.id].name}));let syna=rows.slice(0,7);if(r.rank>7)syna=[...rows.slice(0,3),null,...rows.slice(Math.min(r.rank-2,rows.length-3),Math.min(r.rank-2,rows.length-3)+3)];
+ return {c,r,head,cup,rows:syna,top:top&&top[0]>0?{n:top[1].n,g:top[0]}:null,mgr:s.manager&&s.manager.name||'',gull:r.rank===1||cup.length>0||mv==='up'}}
+function teiknaT(d){
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),GULL='#F2C94C';
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#143B2C');bg.addColorStop(.55,'#0C281F');bg.addColorStop(1,'#081C15');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.022)';for(let i=0;i<W;i+=180)g.fillRect(i,0,90,H);
+ const gl=g.createRadialGradient(W/2,300,10,W/2,300,640);gl.addColorStop(0,d.gull?'rgba(242,201,76,.20)':'rgba(255,241,194,.12)');gl.addColorStop(1,'rgba(255,241,194,0)');g.fillStyle=gl;g.fillRect(0,0,W,960);
+ g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=CHALK;g.font='900 58px '+DISP;g.fillText(T('Á HLIÐARLÍNUNNI','ON THE TOUCHLINE'),60,88);
+ g.textAlign='right';g.fillStyle=MUT;fitText(g,d.r.league+' · '+d.r.season,W-60,86,470,30,'600 %px '+TXT);
+ g.fillStyle=CHALK;g.fillRect(60,118,W-120,3);
+ disc(g,W/2,236,82,d.c);
+ g.textBaseline='alphabetic';g.textAlign='center';g.fillStyle=CHALK;fitText(g,d.c.name,W/2,376,W-160,46,'700 %px '+TXT,26);
+ g.fillStyle=d.gull?GULL:CHALK;fitText(g,d.head.toUpperCase(),W/2,516,W-120,148,'900 %px '+DISP,60);
+ const L=[];L.push(T(`${d.r.rank}. sæti af ${d.r.of}. Stjórnin bjóst við ${d.r.exp}. sæti.`,`${G.ord(d.r.rank)} of ${d.r.of}. The board expected ${G.ord(d.r.exp)}.`));if(d.cup.length)L.push(d.cup.slice(0,2).join(' · '));if(d.top)L.push(T('Markahæstur: ','Top scorer: ')+d.top.n+', '+G.fjT(d.top.g,['mark','mörk'],['goal','goals']));
+ g.fillStyle=CHALK;L.forEach((l,i)=>fitText(g,l,W/2,578+i*46,W-140,32,'500 %px '+TXT,20));
+ // taflan: þitt lið í lit
+ const y0=578+L.length*46+14,rh=Math.min(66,(H-250-y0)/d.rows.length);
+ d.rows.forEach((x,i)=>{const y=y0+i*rh;if(!x){g.fillStyle=MUT;g.textAlign='center';g.font='700 30px '+TXT;g.fillText('…',W/2,y+rh*.55);return}
+  const me=x.id===d.r.club;g.fillStyle=me?(d.gull?GULL:'#62D8A4'):i%2?'rgba(237,242,236,.05)':'rgba(237,242,236,.09)';g.beginPath();if(g.roundRect)g.roundRect(60,y,W-120,rh-6,10);else g.rect(60,y,W-120,rh-6);g.fill();
+  g.fillStyle=me?'#0C281F':CHALK;const b=y+(rh-6)/2+11,w=me?'800':'500';g.textAlign='right';g.font=w+' 32px '+TXT;g.fillText(x.i+'.',132,b);g.textAlign='left';fitText(g,x.n,156,b,620,32,w+' %px '+TXT,20);g.textAlign='right';g.font='800 32px '+TXT;g.fillText(x.pts??'',W-88,b)});
+ g.textAlign='center';g.fillStyle=CHALK;g.font='700 36px '+TXT;g.fillText(T('Hvað nærð þú langt með þitt lið?','How far can you take your team?'),W/2,H-166);
+ g.textAlign='left';g.font='600 26px '+TXT;g.fillText(T('Úr tölvuleiknum Á hliðarlínunni. Ekki raunveruleg úrslit.','From the video game On the Touchline. Not a real result.'),60,H-88);
+ g.fillStyle=MUT;g.font='500 24px '+TXT;if(d.mgr)g.fillText(T('Þjálfari: ','Manager: ')+d.mgr,60,H-50);
+ g.textAlign='right';g.fillStyle='#62D8A4';g.font='700 26px '+TXT;g.fillText(SLOD,W-60,H-50);
+ return c}
+G.seasonCard=async()=>{const d=dataT();if(!d)return null;await letur();return {canvas:teiknaT(d),file:`a-hlidarlinunni-${slug(d.c.name)}-${slug(d.r.season)}.png`,d}};
+// ---- glugginn: mynd, deiling, Facebook, afritun og niðurhal ----
+const talid=()=>{try{if(G.telja)G.telja('deilt')}catch(e){}};
+async function syna(r,titill,alt,texti){
+ const url=r.canvas.toDataURL('image/png'),sl='https://'+SLOD+'/';
  let blob=null;try{blob=await new Promise(ok=>r.canvas.toBlob(ok,'image/png'))}catch(e){}
- const f=blob&&typeof File==='function'?new File([blob],r.file,{type:'image/png'}):null,can=!!(f&&navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[f]})}catch(e){return false}})());
- G.modal(`<div class="dl"><div class="row sp"><h2>${T('Deila úrslitunum','Share the result')}</h2><button data-act="close" class="pX" aria-label="${T('Loka','Close')}">✕</button></div>
+ const f=blob&&typeof File==='function'?new File([blob],r.file,{type:'image/png'}):null,can=!!(f&&navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[f]})}catch(e){return false}})()),simi=!can&&!!navigator.share&&matchMedia('(pointer:coarse)').matches,ha=can||simi;
+ G.modal(`<div class="dl"><div class="row sp"><h2>${titill}</h2><button data-act="close" class="pX" aria-label="${T('Loka','Close')}">✕</button></div>
   <img class="dlImg" src="${url}" alt="${esc(alt)}" width="${W}" height="${H}">
-  <div class="small mut">${T('Myndin er búin til í vafranum þínum og fer hvergi nema þú sendir hana áfram. Ef niðurhalið virkar ekki má hægrismella á myndina og vista hana þannig.','The image is made in your browser and goes nowhere unless you send it on. If the download does not work, right-click the image and save it that way.')}</div>
-  <div class="row">${can?`<button class="pri" id="dlShare">${T('Deila','Share')}</button>`:''}<a class="btn ${can?'':'pri'}" id="dlGet" href="${url}" download="${esc(r.file)}">${T('Sækja mynd','Download image')}</a><span style="flex:1"></span><button data-act="close">${T('Loka','Close')}</button></div></div>`);
- const b=document.getElementById('dlShare');if(b)b.onclick=async()=>{try{await navigator.share({files:[f],title:alt,text:alt+' · '+SLOD})}catch(e){}}}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act="share"]');if(!el)return;e.preventDefault();opna()});
+  <div class="row dlB">${ha?`<button class="pri" id="dlShare">${T('Deila','Share')}</button>`:''}<a class="btn ${ha?'':'pri'}" id="dlFb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(sl)}">${T('Deila á Facebook','Share on Facebook')}</a><button id="dlCopy">${T('Afrita texta og slóð','Copy text and link')}</button><a class="btn" id="dlGet" href="${url}" download="${esc(r.file)}">${T('Sækja mynd','Download image')}</a></div>
+  <div class="small mut">${T('Facebook sýnir slóðina á leikinn. Viltu hafa myndina með? Sæktu hana fyrst og settu hana í færsluna. Ef niðurhalið virkar ekki skaltu halda fingri á myndinni eða hægrismella. Myndin er búin til í vafranum þínum og fer hvergi nema þú sendir hana.','Facebook shows the link to the game. Want the image too? Download it first and add it to your post. If the download does not work, press and hold the image or right-click it. The image is made in your browser and goes nowhere unless you send it.')}</div></div>`);
+ const el=i=>document.getElementById(i),b=el('dlShare');
+ if(b)b.onclick=async()=>{try{await navigator.share(can?{files:[f],title:alt,text:texti+' '+sl}:{title:alt,text:texti,url:sl});talid()}catch(e){}};
+ el('dlFb').onclick=talid;el('dlGet').onclick=talid;
+ el('dlCopy').onclick=async e=>{const k=e.currentTarget,t=texti+' '+sl;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){try{const a=document.createElement('textarea');a.value=t;a.readOnly=true;k.after(a);a.select();a.setSelectionRange(0,999);ok=document.execCommand('copy');a.remove()}catch(y){}}
+  k.textContent=ok?T('Afritað','Copied'):T('Ekki tókst að afrita','Could not copy');if(ok)talid()}}
+async function opna(){const r=await G.shareCard();if(!r||!G.modal)return;const a=`${r.d.H.name} ${r.d.score[0]}–${r.d.score[1]} ${r.d.A.name}`;syna(r,T('Deila úrslitunum','Share the result'),a,a+' '+T('í tölvuleiknum Á hliðarlínunni.','in the video game On the Touchline.'))}
+async function opnaT(){const r=await G.seasonCard();if(!r||!G.modal)return;const {c,r:v}=r.d,a=`${c.name}: ${T(v.rank+'. sæti',G.ord(v.rank)+' place')}, ${v.league} ${v.season}`;syna(r,T('Deila tímabilinu','Share your season'),a,T(`Tímabilið mitt í tölvuleiknum Á hliðarlínunni. ${a}. Hvað nærð þú langt með þitt lið?`,`My season in the video game On the Touchline. ${a}. How far can you take your team?`))}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act="share"],[data-act="shareseason"]');if(!el)return;e.preventDefault();el.dataset.act==='share'?opna():opnaT()});
 })(globalThis.G=globalThis.G||{});

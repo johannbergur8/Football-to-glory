@@ -155,7 +155,7 @@ const ATVIK = [
   { k: 'match', heiti: 'Kláruðu leik', eint: 'leikur', fleirt: 'leikir' },
 ];
 // þrepin í leiknum sjálfum: aðeins í „Hvar hættir fólk“, ekki í yfirlitinu
-const THREP = ['hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3'].map((k) => ({ k }));
+const THREP = ['hattur', 'horfa', 'm15', 'half', 'horfd', 'aftur', 'd3', 'timabil', 'deilt'].map((k) => ({ k }));
 const TIMABIL = [['dag', 'Í dag'], ['vika', 'Þessi vika'], ['man', 'Þessi mánuður'], ['alls', 'Frá upphafi']];
 
 // ---- lykillinn: úr tenglinum (#lykill) eða úr geymslu vafrans ----
@@ -282,6 +282,8 @@ function leidin(R) {
     return ol;
   };
   s.append(stigi([['open', 'Opnuðu leikinn'], ['career', 'Hófu feril eða áskorun'], ['start', 'Byrjuðu á leik'], ['match', 'Kláruðu leik']], allir), el('p', { class: 'mut small', text: 'Hlutfall af gestum dagsins. Sá sem heldur áfram með eldri feril telst ekki hafa hafið feril, en telst með í leikjunum. Leikir sem hefjast eru taldir frá 30. desember 2026.' }));
+  const lengra = [[d.timabil.vafrar, 'kláruðu heilt tímabil'], [d.deilt.vafrar, 'ýttu á að deila leiknum']].filter((x) => x[0]).map(([n, x]) => tala(n) + ' ' + x);
+  if (lengra.length) s.append(el('p', { text: 'Í dag: ' + lengra.join(', ') + '.' }));
   const horfa = d.horfa.vafrar;
   if (horfa) {
     s.append(el('h3', { text: 'Þau sem horfðu á leik' }), stigi([['horfa', 'Byrjuðu að horfa'], ['m15', 'Náðu 15. mínútu'], ['half', 'Náðu hálfleik'], ['horfd', 'Horfðu til enda']], horfa));
