@@ -2,6 +2,9 @@
 
 Leikurinn var endurskrifaður frá grunni. Útlitið (stíll 4, „Hreint og bjart“, ljóst og dökkt) er það sama, en allt sem gerist undir húddinu er nýtt. Fyrri útgáfan er geymd í `eldri-utgafa/v1/`.
 
+## 4.15 – Stöður hjá KF
+- Leiðréttar stöður frá spilara, hjá öllum: Friðrik Örn Ásgeirsson (DC), Jón Frímann Kjartansson (DL), Alex Helgi Óskarsson (DR) og Elis Beck Kristófersson (MR). Gildir líka í ferlum sem eru byrjaðir, og einkunnirnar breytast ekki.
+
 ## 4.14 – Deildu tímabilinu
 - **Eftir fyrsta tímabilið** spyr leikurinn hvað þér finnst og biður þig að deila honum með vinum. Þeir sem voru búnir með fyrsta tímabilið fá beiðnina einu sinni í lok þess næsta. Eftir það kemur hún ekki aftur.
 - **Mynd af tímabilinu:** „Deila tímabilinu“ í lok hvers tímabils býr til mynd með liðinu þínu, sætinu, töflunni, bikurum og markahæsta manni. Á henni stendur að úrslitin séu úr tölvuleik.
